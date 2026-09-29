@@ -69,7 +69,12 @@ changes (where available).
 
 ## Other Changes
 
-- N/A
+- Panasonic RW2 files now offer embedded lens distortion and chromatic
+  aberration correction, covering built-in and Lumix-branded lenses that
+  lensfun has no profile for. Chromatic aberration correction covers high
+  resolution (sensor-shift) frames and the bodies whose correction data
+  has been characterized. When a selected correction is not available from
+  a file's metadata, the lens correction module now says which one and why.
 
 ## Bug Fixes
 
