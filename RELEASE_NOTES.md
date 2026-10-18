@@ -69,7 +69,17 @@ changes (where available).
 
 ## Other Changes
 
-- N/A
+- Improved DNG support:
+  - The DNG input profiles apply 'ProfileLookTable' and
+    'ProfileGainTableMap', the local tone mapping of the camera. Images
+    carrying a gain table map use the DNG input profile by default.
+  - The DNG profile tables no longer clip highlights.
+  - In the display-referred workflow, base curve defaults to the
+    'ProfileToneCurve' of the DNG.
+  - Embedded lens correction honours the optical center and the
+    tangential distortion terms of the DNG opcodes.
+  - A message is shown when a DNG requires an opcode that darktable
+    does not support.
 
 ## Bug Fixes
 
