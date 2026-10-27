@@ -24,6 +24,7 @@ typedef enum dt_distance_transform_t
 
 #define DT_DISTANCE_TRANSFORM_MAX (1e20)
 
+// returns the maximum distance or -1 on allocation failure
 float dt_image_distance_transform(const float *const src,
                                   float *const out,
                                   const size_t width,

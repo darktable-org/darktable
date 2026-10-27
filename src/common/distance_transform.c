@@ -97,31 +97,46 @@ float dt_image_distance_transform(const float *const src,
                                   const float clip,
                                   const dt_distance_transform_t mode)
 {
-  switch(mode)
+  if(mode != DT_DISTANCE_TRANSFORM_NONE && mode != DT_DISTANCE_TRANSFORM_MASK)
   {
-    case DT_DISTANCE_TRANSFORM_NONE:
-      break;
-    case DT_DISTANCE_TRANSFORM_MASK:
-      DT_OMP_FOR()
-      for(size_t i = 0; i < width * height; i++)
-        out[i] = (src[i] < clip) ? 0.0f : DT_DISTANCE_TRANSFORM_MAX;
-      break;
-    default:
-      dt_iop_image_fill(out, 0.0f, width, height, 1);
-      dt_print(DT_DEBUG_ALWAYS,
-               "[dt_image_distance_transform] called with unsupported mode %i", mode);
-      return 0.0f;
+    dt_iop_image_fill(out, 0.0f, width, height, 1);
+    dt_print(DT_DEBUG_ALWAYS,
+             "[dt_image_distance_transform] called with unsupported mode %i", mode);
+    return 0.0f;
   }
+  if(!width || !height) return 0.0f;
 
   const size_t maxdim = MAX(width, height);
+  const size_t nthreads = MIN(dt_get_num_threads(), MIN(width, height));
+  const size_t scratch_stride = dt_round_size((3 * maxdim + 1) * sizeof(float),
+                                              DT_CACHELINE_BYTES) / sizeof(float);
+  const size_t index_stride = dt_round_size(maxdim * sizeof(int),
+                                            DT_CACHELINE_BYTES) / sizeof(int);
+  float *scratch = dt_alloc_align_float(scratch_stride * nthreads);
+  int *indices = dt_alloc_align_int(index_stride * nthreads);
+  if(!scratch || !indices)
+  {
+    dt_free_align(scratch);
+    dt_free_align(indices);
+    return -1.0f;
+  }
+
+  if(mode == DT_DISTANCE_TRANSFORM_MASK)
+  {
+    DT_OMP_FOR()
+    for(size_t i = 0; i < width * height; i++)
+      out[i] = (src[i] < clip) ? 0.0f : DT_DISTANCE_TRANSFORM_MAX;
+  }
+
   float max_distance = 0.0f;
-  DT_OMP_PRAGMA(parallel num_threads(darktable.num_openmp_threads) reduction(max : max_distance)
+  DT_OMP_PRAGMA(parallel num_threads(nthreads) reduction(max : max_distance)
                 dt_omp_firstprivate(out, maxdim, width, height))
   {
-    float *f = dt_alloc_align_float(maxdim);
-    float *z = dt_alloc_align_float(maxdim + 1);
-    float *d = dt_alloc_align_float(maxdim);
-    int *v = dt_alloc_align_int(maxdim);
+    const size_t thread = (size_t)dt_get_thread_num();
+    float *f = scratch + thread * scratch_stride;
+    float *z = f + maxdim;
+    float *d = z + maxdim + 1;
+    int *v = indices + thread * index_stride;
 
     // transform along columns
     DT_OMP_PRAGMA(for schedule (static))
@@ -146,11 +161,9 @@ float dt_image_distance_transform(const float *const src,
         max_distance = fmaxf(max_distance, val);
       }
     }
-    dt_free_align(f);
-    dt_free_align(d);
-    dt_free_align(z);
-    dt_free_align(v);
   }
+  dt_free_align(scratch);
+  dt_free_align(indices);
   return max_distance;
 }
 
