@@ -1322,6 +1322,10 @@ changes (where available).
   to narrow down the collection was not handled correctly when returning
   from darkroom.
 
+- Fixed the GPS pin and flash emoji and the color label icons of the
+  extended overlay staying visible on all lighttable thumbnails instead
+  of only the hovered one.
+
 ## Lua
 
 ### API Version
