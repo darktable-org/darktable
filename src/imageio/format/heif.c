@@ -136,14 +136,13 @@ int write_image(dt_imageio_module_data_t *data,
   const size_t width = d->global.width;
   const size_t height = d->global.height;
   const int bit_depth = d->bit_depth;
+  const int subsample = d->subsample;
+
+  char* subsample_string = "";
 
   struct heif_image* image = NULL;
   struct heif_error err;
   uint8_t *icc_profile_data = NULL;
-
-  const int subsample = dt_conf_get_int("plugins/imageio/format/heif/subsample");
-  char* subsample_string = "";
-
 
 
   switch(bit_depth)
