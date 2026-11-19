@@ -73,7 +73,10 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fixed random crashes while starting up, mostly seen while the splash
+  screen was still showing, where a Lua script or a background task
+  could build and rearrange interface elements from its own thread
+  while the main window was still being assembled.
 
 ## Lua
 
