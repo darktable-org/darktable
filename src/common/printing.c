@@ -207,6 +207,21 @@ void dt_printing_setup_page(dt_images_box *imgs,
   }
 }
 
+int dt_printing_default_resolution(const dt_printer_info_t *printer)
+{
+  // use smaller axis of reported resolutions such as 2880x1440
+  int res = MIN(printer->hw_xdpi, printer->hw_ydpi);
+  if(res <= 0)
+    res = 300;  // default if unknown
+#ifndef _WIN32
+  // halving keeps an integer fraction of the raster resolution, as print
+  // driver rasterizers may scale images up by replicating pixels
+  while(res > 360)
+    res /= 2;
+#endif
+  return res;
+}
+
 static void _align_pos(const dt_image_pos *ref,
                        const dt_alignment_t alignment,
                        const int32_t width,

@@ -341,9 +341,10 @@ gboolean dt_win_sync_cached_dm_to_pinfo(dt_win32_print_ctx_t *ctx)
   if(wprinter)
   {
     //resolution
-    pinfo->printer.resolution = dt_win_resolve_dpi_from_dm(dm, wprinter); // assume square pixels
-    int dpiX = pinfo->printer.resolution;
-    int dpiY = pinfo->printer.resolution;
+    pinfo->printer.hw_xdpi = pinfo->printer.hw_ydpi = dt_win_resolve_dpi_from_dm(dm, wprinter); // assume square pixels
+    pinfo->printer.resolution = dt_printing_default_resolution(&pinfo->printer);
+    int dpiX = pinfo->printer.hw_xdpi;
+    int dpiY = pinfo->printer.hw_ydpi;
     
     HDC hdc = CreateDCW(L"WINSPOOL", wprinter, NULL, dm);
     if(hdc)
@@ -427,7 +428,11 @@ void dt_get_printer_info(const char *printer_name_utf8, dt_printer_info_t *pinfo
       if(pi2w && GetPrinterW(hPrinter, 2, (LPBYTE)pi2w, needed, &returned))
       {
         dmW = (DEVMODEW *)pi2w->pDevMode;
-        if(dmW) pinfo->resolution = dt_win_resolve_dpi_from_dm(dmW, wprinter);
+        if(dmW)
+        {
+          pinfo->hw_xdpi = pinfo->hw_ydpi = dt_win_resolve_dpi_from_dm(dmW, wprinter);
+          pinfo->resolution = dt_printing_default_resolution(pinfo);
+        }
       }
     }
 
@@ -982,9 +987,9 @@ GList *dt_get_quality_list(const char *printer_name_utf8)
   }
   else
   {
-    // Fallback: just wrap the effective resolution from dt_get_printer_info
+    // Fallback: just wrap the raster resolution from dt_get_printer_info
     dt_win_quality_t *q = g_malloc(sizeof(*q));
-    q->xdpi = q->ydpi = info.resolution;
+    q->xdpi = q->ydpi = info.hw_xdpi > 0 ? info.hw_xdpi : info.resolution;
     list = g_list_append(list, q);
   }
 
