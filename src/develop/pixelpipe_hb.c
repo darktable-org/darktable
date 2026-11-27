@@ -1613,6 +1613,7 @@ static inline dt_dev_pixelpipe_stopper_t _module_pipe_stop(dt_dev_pixelpipe_t *p
 
   // colorout as a marker for "late in the pipe"
   const gboolean ignore_late = simple
+                            && stopper != DT_DEV_PIXELPIPE_STOP_NODES
                             && module->iop_order >= dt_ioppr_get_iop_order(module->dev->iop_order_list, "colorout", 0);
 
   const gboolean ignore_visual = (stopper == DT_DEV_PIXELPIPE_STOP_ZOOM || stopper == DT_DEV_PIXELPIPE_STOP_DATA)
@@ -1659,6 +1660,24 @@ static inline dt_dev_pixelpipe_stopper_t _module_pipe_stop(dt_dev_pixelpipe_t *p
 
 gboolean dt_dev_piece_shutdown(dt_dev_pixelpipe_iop_t *piece, const gboolean test)
 {
+  const dt_dev_pixelpipe_stopper_t stopper = dt_atomic_get_int(&piece->pipe->shutdown);
+  if(stopper <= DT_DEV_PIXELPIPE_PROCESSING)
+    return FALSE;
+
+  // STOP_NODES tears the pipe down, so exit immediately without downgrading
+  // it to STOP_PIECE (which would make dt_dev_process_image_job() restart
+  // instead of releasing pipe->mutex)
+  if(stopper == DT_DEV_PIXELPIPE_STOP_NODES)
+    return TRUE;
+
+  // let upstream modules finish and populate the cache when a later module changed
+  if(stopper == DT_DEV_PIXELPIPE_STOP_DATA
+     && piece->module
+     && darktable.develop
+     && darktable.develop->history_last_module
+     && darktable.develop->history_last_module->iop_order > piece->module->iop_order)
+    return FALSE;
+
   /** If the remaining payload of the testing piece is small, we prefer to continue processing
       and thus return FALSE to possibly avoid the costly DT_DEV_PIXELPIPE_STOP_PIECE shutdown
       mode (invalidating all following cachelines).
@@ -1666,16 +1685,13 @@ gboolean dt_dev_piece_shutdown(dt_dev_pixelpipe_iop_t *piece, const gboolean tes
   if(!test)
     return FALSE;
 
-  const dt_dev_pixelpipe_stopper_t stopper = dt_atomic_get_int(&piece->pipe->shutdown);
-  if(stopper <= DT_DEV_PIXELPIPE_PROCESSING)
-    return FALSE;
-
   /** There is a pending shutdown request while processing a piece with high payload.
       By setting shutdown to DT_DEV_PIXELPIPE_STOP_PIECE we deligate the shutdown to
       _module_pipe_stop() and enforce cacheline invalidations for iop_orders following
       the testing module.
   */
-  dt_atomic_set_int(&piece->pipe->shutdown, DT_DEV_PIXELPIPE_STOP_PIECE);
+  if(stopper != DT_DEV_PIXELPIPE_STOP_PIECE)
+    dt_atomic_set_int(&piece->pipe->shutdown, DT_DEV_PIXELPIPE_STOP_PIECE);
   return TRUE;
 }
 
