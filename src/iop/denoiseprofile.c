@@ -1558,8 +1558,15 @@ static void process_wavelets(dt_iop_module_t *self,
   // clear the output buffer, which will be accumulating all of the detail scales
   dt_iop_image_fill(out, 0.0f, width, height, 4);
 
+  gboolean aborted = FALSE;
   for(int scale = 0; scale < max_scale; scale++)
   {
+    if(dt_dev_piece_shutdown(piece, (max_scale - scale) > 1))
+    {
+      aborted = TRUE;
+      break;
+    }
+
     const float sigma = 1.0f;
     const float varf = sqrtf(2.0f + 2.0f * 4.0f * 4.0f + 6.0f * 6.0f) / 16.0f; // about 0.5
     const float sigma_band = powf(varf, scale) * sigma;
@@ -1579,24 +1586,27 @@ static void process_wavelets(dt_iop_module_t *self,
     buf1 = buf3;
   }
 
-  // add in the final residue
-  DT_OMP_SIMD(aligned(buf1, out : 64))
-  for(size_t k = 0; k < 4U * npixels; k++)
-    out[k] += buf1[k];
+  if(!aborted)
+  {
+    // add in the final residue
+    DT_OMP_SIMD(aligned(buf1, out : 64))
+    for(size_t k = 0; k < 4U * npixels; k++)
+      out[k] += buf1[k];
 
-  if(!d->use_new_vst)
-  {
-    backtransform(out, width, height, aa, bb);
-  }
-  else if(d->wavelet_color_mode == MODE_RGB)
-  {
-    backtransform_v2(out, width, height, d->a[1] * compensate_p,
-                     p, d->b[1], d->bias - 0.5 * logf(in_scale), wb);
-  }
-  else
-  {
-    backtransform_Y0U0V0(out, width, height, d->a[1] * compensate_p,
-                         p, d->b[1], d->bias - 0.5 * logf(in_scale), wb, toRGB_trans);
+    if(!d->use_new_vst)
+    {
+      backtransform(out, width, height, aa, bb);
+    }
+    else if(d->wavelet_color_mode == MODE_RGB)
+    {
+      backtransform_v2(out, width, height, d->a[1] * compensate_p,
+                       p, d->b[1], d->bias - 0.5 * logf(in_scale), wb);
+    }
+    else
+    {
+      backtransform_Y0U0V0(out, width, height, d->a[1] * compensate_p,
+                           p, d->b[1], d->bias - 0.5 * logf(in_scale), wb, toRGB_trans);
+    }
   }
 
   dt_free_align(buf);
@@ -1819,11 +1829,13 @@ static void process_nlmeans(dt_iop_module_t *self,
                                       .patch_radius = P,
                                       .search_radius = K,
                                       .decimate = 0,
-                                      .norm = norm2 };
-  nlmeans_denoise(in, ovoid, roi_in, roi_out, &params);
+                                      .norm = norm2,
+                                      .piece = piece };
+  const gboolean completed = nlmeans_denoise(in, ovoid, roi_in, roi_out, &params);
 
   dt_free_align(in);
-  nlmeans_backtransform(d,ovoid,roi_in,scale,compensate_p,wb,aa,bb,p);
+  if(completed)
+    nlmeans_backtransform(d,ovoid,roi_in,scale,compensate_p,wb,aa,bb,p);
 }
 
 static void sum_rec(const size_t npixels,
@@ -2020,6 +2032,8 @@ static int process_nlmeans_cl(dt_iop_module_t *self,
             CLARG(width), CLARG(height), CLARG(aa), CLARG(p), CLARG(bb), CLARG(wb));
   if(err != CL_SUCCESS) goto final;
 
+  gboolean aborted = FALSE;
+
 #if USE_NEW_IMPL_CL
 
   const dt_aligned_pixel_t norm2 = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -2036,12 +2050,13 @@ static int process_nlmeans_cl(dt_iop_module_t *self,
         .decimate = 0,
         .norm = norm2,
         .pipetype = piece->pipe->type,
+        .piece = piece,
         .kernel_dist = gd->kernel_denoiseprofile_dist,
         .kernel_horiz = gd->kernel_denoiseprofile_horiz,
         .kernel_vert = gd->kernel_denoiseprofile_vert,
         .kernel_accu = gd->kernel_denoiseprofile_accu
       };
-  err = nlmeans_denoiseprofile_cl(&params, devid, dev_tmp, dev_U2, roi_in);
+  err = nlmeans_denoiseprofile_cl(&params, devid, dev_tmp, dev_U2, roi_in, &aborted);
   if(err != CL_SUCCESS) goto final;
 
 #else // old&current code
@@ -2106,10 +2121,19 @@ static int process_nlmeans_cl(dt_iop_module_t *self,
 
   // each pass also adds the mirrored offset -q, so the row kj_index = 0
   // stops at ki_index = 0: its right half is the mirror of its left half
+  const int total_patches = K * (2 * K + 1) + K + 1;
+  int done = 0;
   for(int kj_index = -K; kj_index <= 0; kj_index++)
   {
     for(int ki_index = -K; ki_index <= (kj_index < 0 ? K : 0); ki_index++)
     {
+      if(dt_dev_piece_shutdown(piece, (total_patches - done) > 5))
+      {
+        aborted = TRUE;
+        break;
+      }
+      done++;
+
       // This formula is made for:
       // - ensuring that j = kj_index and i = ki_index when d->scattering is 0
       // - ensuring that no patch can appear twice (provided that d->scattering is
@@ -2160,6 +2184,7 @@ static int process_nlmeans_cl(dt_iop_module_t *self,
       if(err != CL_SUCCESS) goto error;
       dt_opencl_finish_sync_pipe(devid, piece->pipe->type);
     }
+    if(aborted) break;
   }
 
  error:
@@ -2168,7 +2193,7 @@ static int process_nlmeans_cl(dt_iop_module_t *self,
 
 #endif /* shared finalize USE_NEW_IMPL_CL */
 
-  if(err == CL_SUCCESS)
+  if(err == CL_SUCCESS && !aborted)
   {
     if(!d->use_new_vst)
     {
@@ -2394,8 +2419,15 @@ static int process_wavelets_cl(dt_iop_module_t *self,
   dev_buf2 = dev_tmp;
 
   /* decompose image into detail scales and coarse */
+  gboolean aborted = FALSE;
   for(int s = 0; s < max_scale; s++)
   {
+    if(dt_dev_piece_shutdown(piece, TRUE))
+    {
+      aborted = TRUE;
+      break;
+    }
+
     const float sigma = 1.0f;
     const float varf = sqrtf(2.0f + 2.0f * 4.0f * 4.0f + 6.0f * 6.0f) / 16.0f; // about 0.5
     const float sigma_band = powf(varf, s) * sigma;
@@ -2414,8 +2446,14 @@ static int process_wavelets_cl(dt_iop_module_t *self,
   }
 
   /* now synthesize again */
-  for(int s = max_scale - 1; s >= 0; s--)
+  for(int s = max_scale - 1; !aborted && s >= 0; s--)
   {
+    if(dt_dev_piece_shutdown(piece, s > 0))
+    {
+      aborted = TRUE;
+      break;
+    }
+
     // variance stabilizing transform maps sigma to unity.
     const float sigma = 1.0f;
     // it is then transformed by wavelet scales via the 5 tap a-trous filter:
@@ -2537,43 +2575,46 @@ static int process_wavelets_cl(dt_iop_module_t *self,
     dev_buf1 = dev_buf3;
   }
 
-  // copy output of last run of synthesize kernel to dev_tmp (if not
-  // already there) note: we need to take swap of buffers into
-  // account, so current output lies in dev_buf1
-  if(dev_buf1 != dev_tmp)
+  if(!aborted)
   {
-    const size_t region[2] = { width, height };
-    err = dt_opencl_enqueue_copy_image(devid, dev_buf1, dev_tmp, CLIMG_ORIGIN, CLIMG_ORIGIN, region);
-    if(err != CL_SUCCESS) goto error;
-  }
+    // copy output of last run of synthesize kernel to dev_tmp (if not
+    // already there) note: we need to take swap of buffers into
+    // account, so current output lies in dev_buf1
+    if(dev_buf1 != dev_tmp)
+    {
+      const size_t region[2] = { width, height };
+      err = dt_opencl_enqueue_copy_image(devid, dev_buf1, dev_tmp, CLIMG_ORIGIN, CLIMG_ORIGIN, region);
+      if(err != CL_SUCCESS) goto error;
+    }
 
-  if(!d->use_new_vst)
-  {
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_denoiseprofile_backtransform, width, height,
-            CLARG(dev_tmp), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(aa), CLARG(sigma2));
-  }
-  else if(d->wavelet_color_mode == MODE_RGB)
-  {
-    const float bias = d->bias - 0.5 * logf(scale);
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_denoiseprofile_backtransform_v2, width, height,
-                              CLARG(dev_tmp), CLARG(dev_out), CLARG(width), CLARG(height),
-                              CLARG(aa), CLARG(p), CLARG(bb), CLARG(bias), CLARG(wb));
-  }
-  else
-  {
-    err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
-    dev_RGB = dt_opencl_copy_host_to_device_constant(devid, sizeof(float) * 9, toRGB);
-    if(dev_RGB == NULL) goto error;
+    if(!d->use_new_vst)
+    {
+      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_denoiseprofile_backtransform, width, height,
+              CLARG(dev_tmp), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(aa), CLARG(sigma2));
+    }
+    else if(d->wavelet_color_mode == MODE_RGB)
+    {
+      const float bias = d->bias - 0.5 * logf(scale);
+      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_denoiseprofile_backtransform_v2, width, height,
+                                CLARG(dev_tmp), CLARG(dev_out), CLARG(width), CLARG(height),
+                                CLARG(aa), CLARG(p), CLARG(bb), CLARG(bias), CLARG(wb));
+    }
+    else
+    {
+      err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
+      dev_RGB = dt_opencl_copy_host_to_device_constant(devid, sizeof(float) * 9, toRGB);
+      if(dev_RGB == NULL) goto error;
 
-    const float bias = d->bias - 0.5 * logf(scale);
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_denoiseprofile_backtransform_Y0U0V0, width, height,
-                              CLARG(dev_tmp),
-                              CLARG(dev_out), CLARG(width), CLARG(height),
-                              CLARG(aa), CLARG(p), CLARG(bb), CLARG(bias), CLARG(wb),
-                              CLARG(dev_RGB));
+      const float bias = d->bias - 0.5 * logf(scale);
+      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_denoiseprofile_backtransform_Y0U0V0, width, height,
+                                CLARG(dev_tmp),
+                                CLARG(dev_out), CLARG(width), CLARG(height),
+                                CLARG(aa), CLARG(p), CLARG(bb), CLARG(bias), CLARG(wb),
+                                CLARG(dev_RGB));
+    }
+    if(err == CL_SUCCESS)
+      dt_opencl_finish_sync_pipe(devid, piece->pipe->type);
   }
-  if(err == CL_SUCCESS)
-    dt_opencl_finish_sync_pipe(devid, piece->pipe->type);
 
 error:
   dt_opencl_release_mem_object(dev_RGB);
