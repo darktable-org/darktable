@@ -60,8 +60,8 @@ static inline float lerp_lookup_unbounded(const float x, read_only image2d_t lut
       const float f = ft - t;
       const int2 p1 = (int2)((t & 0xff), (t >> 8) + n_lut * 256);
       const int2 p2 = (int2)(((t + 1) & 0xff), ((t + 1) >> 8) + n_lut * 256);
-      const float l1 = read_imagef(lut, sampleri, p1).x;
-      const float l2 = read_imagef(lut, sampleri, p2).x;
+      const float l1 = Areadsingle(lut, p1.x, p1.y);
+      const float l2 = Areadsingle(lut, p2.x, p2.y);
       return l1 * (1.0f - f) + l2 * f;
     }
     else return unbounded_coeffs[1] * dtcl_pow(x*unbounded_coeffs[0], unbounded_coeffs[2]);
@@ -73,7 +73,7 @@ static inline float lookup(read_only image2d_t lut, const float x)
 {
   const int xi = clamp((int)(x * 0x10000ul), 0, 0xffff);
   const int2 p = (int2)((xi & 0xff), (xi >> 8));
-  return read_imagef(lut, sampleri, p).x;
+  return Areadsingle(lut, p.x, p.y);
 }
 
 static inline float lookup_unbounded(read_only image2d_t lut, const float x, constant const float *const a)
@@ -86,7 +86,7 @@ static inline float lookup_unbounded(read_only image2d_t lut, const float x, con
     {
       const int xi = clamp((int)(x * 0x10000ul), 0, 0xffff);
       const int2 p = (int2)((xi & 0xff), (xi >> 8));
-      return read_imagef(lut, sampleri, p).x;
+      return Areadsingle(lut, p.x, p.y);
     }
     else return a[1] * dtcl_pow(x*a[0], a[2]);
   }
@@ -105,7 +105,7 @@ static inline float lookup_unbounded_last_node(read_only image2d_t lut, const fl
     {
       const int xi = clamp((int)(x * 0x10000ul), 0, 0xffff);
       const int2 p = (int2)((xi & 0xff), (xi >> 8));
-      return read_imagef(lut, sampleri, p).x;
+      return Areadsingle(lut, p.x, p.y);
     }
     else return a[1] * dtcl_pow(x*a[0], a[2]);
   }

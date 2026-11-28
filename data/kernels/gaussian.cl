@@ -443,7 +443,7 @@ lookup_unbounded(read_only image2d_t lut, const float x, global float *a)
     {
       const int xi = clamp((int)(x * 0x10000ul), 0, 0xffff);
       const int2 p = (int2)((xi & 0xff), (xi >> 8));
-      return read_imagef(lut, sampleri, p).x;
+      return Areadsingle(lut, p.x, p.y);
     }
     else return a[1] * dtcl_pow(x*a[0], a[2]);
   }
