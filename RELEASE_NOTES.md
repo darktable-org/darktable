@@ -290,6 +290,11 @@ changes (where available).
   controls and its camera presets, because the white balance is then
   controlled in color calibration.
 
+- "Copy" and "paste" of the history stack now include the white
+  balance module between raw files of the same camera model, and
+  between non-raw images, because color calibration can now derive its
+  illuminant from it. Selective copy and paste is unchanged.
+
 - The recent collections module now handles single or double click
   according to the preference setting for collections.
 
