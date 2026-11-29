@@ -138,6 +138,17 @@ changes (where available).
   data. Existing edits are left unchanged; new edits get it by
   default.
 
+- The pixelpipe processing got a load of improvements under the hood:
+  For a better darkroom user responsiveness, a running pipe can be
+  safely interrupted and will restart from cached data, this includes
+  new caches for raster and details masks.
+  As many modules got OpenCL implementations and we have improved OpenCL
+  tiling, the pixelpipe performance has been improved.
+  The internal color math and many module algorithms - both for OpenCL
+  and CPU - have been under review and got significant improvements
+  leading to far less differences between OpenCL and CPU processing
+  and generally to more precise results.
+
 ## UI/UX Improvements
 
 - Added back and forward navigation in collections, with user-assignable
