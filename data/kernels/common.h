@@ -52,6 +52,7 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
 
 #define DT_2PI_F 6.28318530717958647693f
 #define INVERSE_SQRT_3 0.5773502691896258f
+#define DT_ONE_THIRD 0x1.555556p-2f // the float nearest to 1/3, as in src/common/math.h
 
 #define LUT_ELEM 512 // gamut LUT number of elements:
 
@@ -96,6 +97,10 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
   static inline float4 cbrt_refined_4(const float4 x)
   {
     return cbrt(x);
+  }
+  static inline float sqrt_refined(const float x)
+  {
+    return sqrt(x);
   }
   static inline float dt_fast_hypot(const float x, const float y)
   {
@@ -209,6 +214,16 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
 
     return (float4)(cbrt_refined(x.x), cbrt_refined(x.y),
                     cbrt_refined(x.z), cbrt_refined(x.w));
+  }
+
+  // sqrt(x) refined by one FP32 Newton step on the fma residual
+  static inline float sqrt_refined(const float x)
+  {
+    const float y = sqrt(x);
+    if(!(y > 0.0f) || isinf(y))
+      return y;
+    const float residual = fma(-y, y, x);
+    return fma(residual, fp32_div(0.5f, y), y);
   }
 
   static inline float _radius_hypotf(const float x, const float y)

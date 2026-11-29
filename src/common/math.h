@@ -28,6 +28,7 @@
 #define DT_MEGA 1048576lu
 
 #define NORM_MIN 1.52587890625e-05f // norm can't be < to 2^(-16)
+#define DT_ONE_THIRD 0x1.555556p-2f // the float nearest to 1/3, as in data/kernels/common.h
 
 // select speed vs accuracy tradeoff
 // supported values for EXP_POLY_DEGREE are 4 and 5

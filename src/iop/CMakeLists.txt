@@ -168,6 +168,9 @@ add_iop(toneequal "toneequal.c" DEFAULT_VISIBLE)
 add_iop(filmicrgb "filmicrgb.c")
 add_iop(negadoctor "negadoctor.c")
 add_iop(channelmixerrgb "channelmixerrgb.c" "../chart/common.c")
+# The OpenCL kernels follow the CPU loop operation by operation, which the
+# Release -ffast-math would reassociate and contract to fma.
+target_compile_options(channelmixerrgb PRIVATE -fno-fast-math -ffp-contract=off)
 add_iop(censorize "censorize.c")
 add_iop(colorbalancergb "colorbalancergb.c")
 add_iop(cacorrectrgb "cacorrectrgb.c")
