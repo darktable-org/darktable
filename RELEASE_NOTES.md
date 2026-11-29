@@ -384,6 +384,11 @@ changes (where available).
   coalesces into a single load, and waiting for the pipeline no longer
   busy-spins the UI thread.
 
+- Denoise (profiled) and astrophoto denoise (non-local means) now abort
+  early when a darkroom edit, zoom, or image switch invalidates the
+  running pipeline, rather than finishing all patches or wavelet scales
+  before restarting.
+
 ## Documentation updates
 
 - The stable documentation for 5.8 can be found [here](https://docs.darktable.org/usermanual/5.8/en/)
