@@ -5407,7 +5407,7 @@ void sf_grain_delta_ml(const sf_grain_layers_t *layers,
 
   if(mono)
   {
-    const float dm = (dens[0] + dens[1] + dens[2]) / 3.0f;
+    const float dm = (dens[0] + dens[1] + dens[2]) * DT_ONE_THIRD;
     const float pos = _sf_grain_curve_inverse(&layers->layer_curve_total[0][1], nle, 3, dm);
     float total_abs = 0.0f;
     for(int sl = 0; sl < nsub; sl++)

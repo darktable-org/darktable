@@ -87,14 +87,22 @@
 #ifdef GRAIN_CL
 typedef uint uint32_t;
 #define floorf floor
-#define sqrtf sqrt
 #define fmaxf fmax
 #define fminf fmin
 #define fmaf fma
+/* OpenCL C allows 2.5 ULP for '/' and 3 ULP for sqrt(), the host rounds both
+   correctly. GRAIN_DIV and GRAIN_SQRT are common.h's fp32_div() and
+   sqrt_refined(), so the including .cl must include common.h first. With
+   DT_OPENCL_FAST both fall back to the plain operation; the sqrt stays
+   sqrt(), never native_sqrt(). */
+#define GRAIN_DIV(a, b) fp32_div((a), (b))
+#define GRAIN_SQRT(x) sqrt_refined(x)
 #else
 #include <math.h>
 #include <stdint.h>
 #pragma STDC FP_CONTRACT OFF
+#define GRAIN_DIV(a, b) ((a) / (b))
+#define GRAIN_SQRT(x) sqrtf(x)
 #endif
 
 #ifndef GRAIN_INLINE
@@ -296,7 +304,7 @@ GRAIN_INLINE float grain_log2f(float x)
   float m = v.f;
 #endif
   if(m > 1.41421356f) { m *= 0.5f; e += 1; }
-  const float s = (m - 1.0f) / (m + 1.0f);
+  const float s = GRAIN_DIV(m - 1.0f, m + 1.0f);
   const float s2 = s * s;
   float p = 0.222222224f;        /* 2/9 */
   p = fmaf(p, s2, 0.285714298f); /* 2/7 */
@@ -322,13 +330,13 @@ GRAIN_INLINE float grain_poisson(float lam,
     } while(prod > limit && k < 64);
     return (float)(k - 1);
   }
-  /* Plain sqrt(), never native_sqrt(): this branch must reproduce the host's
+  /* GRAIN_SQRT, never native_sqrt(): this branch must reproduce the host's
      sqrtf(lam) bit-for-bit (see the grain_exp_neg comment above on why
      exactness here matters) -- native_sqrt has no accuracy guarantee at all
-     and commonly maps to a low-precision hardware rsqrt, which was
-     decorrelating the two renders' grain for every pixel landing in this
-     branch (lam >= GRAIN_POISSON_EXACT_MAX). */
-  return fmaf(sqrtf(lam), grain_normal(seed), lam);
+     and commonly maps to a low-precision hardware rsqrt, which decorrelates
+     the two renders' grain for every pixel landing in this branch
+     (lam >= GRAIN_POISSON_EXACT_MAX). */
+  return fmaf(GRAIN_SQRT(lam), grain_normal(seed), lam);
 }
 
 /* grain_layer_particle: draw the developed density of one emulsion layer.
@@ -350,20 +358,21 @@ GRAIN_INLINE float grain_layer_particle(float density,
                                        float unif,
                                        uint32_t seed)
 {
-  const float p = grain_clampf(density / dmax, 1e-6f, 1.0f - 1e-6f);
+  const float p = grain_clampf(GRAIN_DIV(density, dmax), 1e-6f, 1.0f - 1e-6f);
   /* A sub-layer that carries no density has dmax and npart both zero, making
      this 0/0. The clamp above already absorbs a non-finite ratio (fmaxf
      returns the non-NaN operand), but this divide has no such guard and its
      NaN would reach the returned sample and from there the density buffer. */
-  const float od = dmax / fmaxf(npart, 1e-9f);
+  const float od = GRAIN_DIV(dmax, fmaxf(npart, 1e-9f));
   const float sat = fmaf(-(p * unif), 1.0f - 1e-6f, 1.0f);
-  return grain_poisson(npart * p / sat, seed * 0x9e3779b9u + 1u) * od * sat;
+  return grain_poisson(GRAIN_DIV(npart * p, sat), seed * 0x9e3779b9u + 1u) * od * sat;
 }
 
 #ifdef GRAIN_CL
 #undef floorf
-#undef sqrtf
 #undef fmaxf
 #undef fminf
 #undef fmaf
 #endif
+#undef GRAIN_DIV
+#undef GRAIN_SQRT

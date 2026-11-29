@@ -70,6 +70,7 @@
 #include "develop/imageop_gui.h"
 #include "develop/imageop_math.h"
 #include "common/imagebuf.h"
+#include "common/math.h"
 #include "common/iop_profile.h"
 #include "common/spektra_fetch.h"
 #include "common/opencl.h"
@@ -642,7 +643,7 @@ typedef struct dt_iop_spektrafilm_global_data_t
   int kernel_expose, kernel_lograw, kernel_develop_corr, kernel_develop;
   int kernel_grain_gen_raw_sl, kernel_grain_accumulate, kernel_grain_finalize,
       kernel_grain_add, kernel_grain_usm;
-  int kernel_print_expose, kernel_print_develop, kernel_scan, kernel_passthrough;
+  int kernel_print_expose, kernel_print_develop, kernel_scan;
   int kernel_crop_out, kernel_scan_usm, kernel_glare_gen;
   int kernel_scatter_combine, kernel_halation_apply;
   int kernel_gauss_row_4c, kernel_gauss_col_4c;
@@ -719,7 +720,6 @@ void init_global(dt_iop_module_so_t *self)
   gd->kernel_crop_out = dt_opencl_create_kernel(program, "spektrafilm_crop_out");
   gd->kernel_scan_usm = dt_opencl_create_kernel(program, "spektrafilm_scan_usm");
   gd->kernel_glare_gen = dt_opencl_create_kernel(program, "spektrafilm_glare_gen");
-  gd->kernel_passthrough = dt_opencl_create_kernel(program, "spektrafilm_passthrough");
   gd->kernel_scatter_combine = dt_opencl_create_kernel(program, "spektrafilm_scatter_combine");
   gd->kernel_yvv_row_4c = dt_opencl_create_kernel(program, "spektrafilm_yvv_row_4c");
   gd->kernel_yvv_col_4c = dt_opencl_create_kernel(program, "spektrafilm_yvv_col_4c");
@@ -758,7 +758,6 @@ void cleanup_global(dt_iop_module_so_t *self)
     dt_opencl_free_kernel(gd->kernel_crop_out);
     dt_opencl_free_kernel(gd->kernel_scan_usm);
     dt_opencl_free_kernel(gd->kernel_glare_gen);
-    dt_opencl_free_kernel(gd->kernel_passthrough);
     dt_opencl_free_kernel(gd->kernel_scatter_combine);
     dt_opencl_free_kernel(gd->kernel_yvv_row_4c);
     dt_opencl_free_kernel(gd->kernel_yvv_col_4c);
@@ -2679,7 +2678,7 @@ void process(dt_iop_module_t *self,
       for(size_t k = 0; k < npix; k++)
       {
         const float density = mono ? (plane[k * 3 + 0] + plane[k * 3 + 1] + plane[k * 3 + 2])
-                                         / 3.0f
+                                         * DT_ONE_THIRD
                                    : plane[k * 3 + channel_idx];
         pos[k] = sf_grain_curve_pos(&layers, density, channel_idx);
       }
@@ -2726,7 +2725,7 @@ void process(dt_iop_module_t *self,
       for(size_t k = 0; k < npix; k++)
       {
         const float density = mono ? (plane[k * 3 + 0] + plane[k * 3 + 1] + plane[k * 3 + 2])
-                                         / 3.0f
+                                         * DT_ONE_THIRD
                                    : plane[k * 3 + channel_idx];
         const float delta = (sum[k] - density) * amount;
         if(mono)
@@ -3356,9 +3355,11 @@ int process_cl(dt_iop_module_t *self,
   const sf_sim_gpu_t *g = d->gpu;
 
   if(!sim) /* no data pack / profiles: crop passthrough */
-    return dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_passthrough, ow, oh,
-                                            CLARG(dev_in), CLARG(dev_out), CLARG(ow),
-                                            CLARG(oh), CLARG(ox), CLARG(oy));
+  {
+    const size_t iorigin[2] = { ox, oy };
+    const size_t region[2] = { ow, oh };
+    return dt_opencl_enqueue_copy_image(devid, dev_in, dev_out, iorigin, CLIMG_ORIGIN, region);
+  }
   if(!g) return DT_OPENCL_DEFAULT_ERROR; /* no GPU tables -> CPU fallback */
 
   /* film_format_mm is the long-edge dimension, see modify_roi_in */
@@ -3565,12 +3566,14 @@ int process_cl(dt_iop_module_t *self,
       const float sscl = fmaxf(d->p.scatter_scale, 1e-3f);
       /* per-channel scatter radii (um on film) and tail mixture, identical to
          spektra_core.c's sf_halation() sc_core/sc_tail/tail_amp/tail_rat.
-         Each channel needs its OWN sigma (R/G/B differ), which
-         _sf_scatter_blur_cl() gives it in float4 passes. */
-      /* per-film scatter PSF: cl_sc_core/cl_sc_tail above, clamped in double
-         from the sim's own values -- not fminf() on sf_sim_gpu_t's float
-         mirrors, which rounds once more than the CPU does. */
-      const float amp[3] = { 0.1633f, 0.6496f, 0.1870f }, rat[3] = { 0.5360f, 1.5236f, 2.7684f };
+         Each channel needs its own sigma, which _sf_scatter_blur_cl() gives
+         it in float4 passes. The per-film PSF is cl_sc_core/cl_sc_tail above,
+         clamped in double from the sim's own values rather than fminf() on
+         sf_sim_gpu_t's float mirrors, which rounds once more than the CPU.
+         amp/rat are double for the same reason: a float constant widened to
+         double is not the CPU's factor, and the sigma can round to a
+         different float. */
+      static const double amp[3] = { 0.1633, 0.6496, 0.1870 }, rat[3] = { 0.5360, 1.5236, 2.7684 };
       float sigma[3];
       /* the tail first, into acc: tmpa is still free then and serves a tail
          wide enough to cascade as its second scratch */
@@ -3578,10 +3581,10 @@ int process_cl(dt_iop_module_t *self,
       {
         /* CPU associates as rat * (tail * scl / pixel_um), in double */
         for(int c = 0; c < 3; c++)
-          sigma[c] = fmaxf((float)((double)rat[g3]
+          sigma[c] = fmaxf((float)(rat[g3]
                                    * (cl_sc_tail[c] * (double)sscl / (double)pixel_um)), 1e-6f);
         err = _sf_scatter_blur_cl(devid, gd, plane, acc, tmpa, gtmp4, gauss_w, w, h, sigma,
-                                  amp[g3], g3 == 0);
+                                  (float)amp[g3], g3 == 0);
         SF_CL_STEP("scatter tail accum");
       }
       /* the core into tmpa. CPU: fmaxf((float)(sc_core[c] * scl / pixel_um), 1e-6f) */
