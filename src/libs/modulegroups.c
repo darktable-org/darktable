@@ -1661,18 +1661,15 @@ static void _preset_from_string(dt_lib_module_t *self, gchar *txt, gboolean edit
         AM("agx/look/saturation");                 \
         AM("agx/look/preserve hue");               \
       }                                            \
-      AM("channelmixerrgb/temperature");           \
-      AM("channelmixerrgb/chroma");                \
-      AM("channelmixerrgb/hue");                   \
-      AM("channelmixerrgb/illuminant");            \
-      AM("channelmixerrgb/F source");              \
-      AM("channelmixerrgb/LED source");            \
+      else if(wf_spektrafilm)                      \
+      {                                            \
+        AM("spektrafilm/film stock");              \
+        AM("spektrafilm/print paper");             \
+      }                                            \
     }                                              \
-    else                                           \
-    {                                              \
-      AM("temperature/temperature");               \
-      AM("temperature/tint");                      \
-    }                                              \
+    /* white balance via the temperature module */ \
+    AM("temperature/temperature");                 \
+    AM("temperature/tint");                        \
     AM("colorequal/page");                         \
     AM("colorequal/graph");                        \
     AM("colorequal/node placement");               \
