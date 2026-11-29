@@ -104,23 +104,6 @@ static inline float3 sf_mat3(__constant const float *m, float3 v)
 
 /* ---- [su] Mitchell-Netravali cubic on the tc_n×tc_n×3 spectral LUT ------ */
 
-static float sf_mitchell(float t)
-{
-  const float B = 1.0f / 3.0f, C = 1.0f / 3.0f;
-  const float x = fabs(t);
-  /* fma-pinned, matching mitchell_weight_f() in spektra_sim.c term for term */
-  if(x < 1.0f)
-    return (1.0f / 6.0f)
-           * fma((12.0f - 9.0f * B - 6.0f * C) * x * x, x,
-                 fma((-18.0f + 12.0f * B + 6.0f * C) * x, x, (6.0f - 2.0f * B)));
-  else if(x < 2.0f)
-    return (1.0f / 6.0f)
-           * fma((-B - 6.0f * C) * x * x, x,
-                 fma((6.0f * B + 30.0f * C) * x, x,
-                     fma((-12.0f * B - 48.0f * C), x, (8.0f * B + 24.0f * C))));
-  return 0.0f;
-}
-
 static inline int sf_reflect(int idx, int L)
 {
   if(idx < 0) return -idx;
@@ -150,8 +133,8 @@ static float3 sf_cubic2d(__global const float *lut, int L, float x, float y)
   float wx[4], wy[4];
   for(int i = 0; i < 4; i++)
   {
-    wx[i] = sf_mitchell(xf + 1.0f - i);
-    wy[i] = sf_mitchell(yf + 1.0f - i);
+    wx[i] = dt_mitchell_weight(xf + 1.0f - i);
+    wy[i] = dt_mitchell_weight(yf + 1.0f - i);
   }
   float3 acc = (float3)(0.0f);
   float wsum = 0.0f;

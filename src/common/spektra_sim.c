@@ -50,6 +50,7 @@
 
 #include "common/darktable.h"
 #include "common/imagebuf.h"
+#include "common/math.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -158,7 +159,7 @@ static void mat3_mulv(double out[3],
    precision as the GPU kernel. */
 /* ---- fma parity with spektrafilm.cl -------------------------------------
    The dot products and polynomials below use explicit fmaf() in the same
-   nesting as their kernel twins (sf_mat3, sf_mitchell, sf_cubic2d).
+   nesting as their kernel twins (sf_mat3, dt_mitchell_weight, sf_cubic2d).
 
    Not cosmetic. The host honours -ffp-contract=off, so a bare a*b + c*d + e*f
    compiles to separate multiplies and adds; the device compiler ignores
@@ -1917,26 +1918,10 @@ static inline double mitchell_weight(double t)
   return 0.0;
 }
 
-/* float twin of mitchell_weight(), matching spektrafilm.cl's sf_mitchell()
-   term for term (same B/C, same Horner-free expansion, all in float32). The
-   double version above stays for cubic_interp_2d(), which only runs at
-   sim-build time and has no GPU counterpart to agree with. */
-static inline float mitchell_weight_f(float t)
-{
-  const float B = 1.0f / 3.0f, C = 1.0f / 3.0f;
-  const float x = fabsf(t);
-  /* fma-pinned, matching sf_mitchell in spektrafilm.cl */
-  if(x < 1.0f)
-    return (1.0f / 6.0f)
-           * fmaf((12.0f - 9.0f * B - 6.0f * C) * x * x, x,
-                  fmaf((-18.0f + 12.0f * B + 6.0f * C) * x, x, (6.0f - 2.0f * B)));
-  else if(x < 2.0f)
-    return (1.0f / 6.0f)
-           * fmaf((-B - 6.0f * C) * x * x, x,
-                  fmaf((6.0f * B + 30.0f * C) * x, x,
-                       fmaf((-12.0f * B - 48.0f * C), x, (8.0f * B + 24.0f * C))));
-  return 0.0f;
-}
+/* the float weights are dt_mitchell_weight() of common/math.h, shared with
+   the OpenCL kernels. The double version above stays for cubic_interp_2d(),
+   which only runs at sim-build time and has no GPU counterpart to agree
+   with. */
 
 static inline int safe_index(int idx,
                              int L)
@@ -2145,8 +2130,8 @@ static void cubic_interp_2d_f(float out[3],
   float wx[4], wy[4];
   for(int i = 0; i < 4; i++)
   {
-    wx[i] = mitchell_weight_f(xf + 1.0f - i);
-    wy[i] = mitchell_weight_f(yf + 1.0f - i);
+    wx[i] = dt_mitchell_weight(xf + 1.0f - i);
+    wy[i] = dt_mitchell_weight(yf + 1.0f - i);
   }
   float acc[3] = { 0.0f, 0.0f, 0.0f }, wsum = 0.0f;
   for(int i = 0; i < 4; i++)
