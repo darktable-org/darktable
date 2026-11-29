@@ -800,7 +800,7 @@ static float lerp_lut(const float *const lut, const float v)
   const float f = ft - t;
   const float l1 = lut[t];
   const float l2 = lut[t + 1];
-  return l1 * (1.0f - f) + l2 * f;
+  return mixf(l1, l2, f);
 }
 
 // call only if sure that v<1.0
@@ -816,7 +816,7 @@ static inline float _lerp_lut(const float *const lut, const float v)
   const float f = ft - t;
   const float l1 = lut[t];
   const float l2 = lut[t + 1];
-  return l1 * (1.0f - f) + l2 * f;
+  return mixf(l1, l2, f);
 }
 
 static inline void _apply_tone_curves(dt_aligned_pixel_t pixel,

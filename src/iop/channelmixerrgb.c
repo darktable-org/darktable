@@ -751,7 +751,7 @@ static inline void _gamut_mapping(const dt_aligned_pixel_t input,
     // Ensure the correction does not bring our uyY vector the other side of D50
     // that would switch to the opposite color, so we clip at D50
     // correction * delta[c] + uvY[c]
-    const float tmp = DT_FMA(correction, delta[c], uvY[c]);
+    const float tmp = fmaf(correction, delta[c], uvY[c]);
     uvY[c] = (uvY[c] > D50[c])  ? fmaxf(tmp, D50[c])
                                 : fminf(tmp, D50[c]);
   }
@@ -819,9 +819,7 @@ static inline void _luma_chroma(const dt_aligned_pixel_t input,
       // result to be invalid too otherwise bright saturated blues end
       // up solid black
       const float min_ratio = (output[c] < 0.0f) ? output[c] : 0.0f;
-      const float output_inverse = 1.0f - output[c];
-      output[c] = fmaxf(DT_FMA(output_inverse, coeff_ratio, output[c]),
-                        min_ratio); // output_inverse  * coeff_ratio + output
+      output[c] = fmaxf(mixf(output[c], 1.0f, coeff_ratio), min_ratio);
     }
 
     // The above interpolation between original pixel ratios and

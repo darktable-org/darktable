@@ -335,7 +335,7 @@ static inline float extrapolate_lut(const float *const lut,
   const float f = ft - t;
   const float l1 = lut[t];
   const float l2 = lut[t + 1];
-  return l1 * (1.0f - f) + l2 * f;
+  return mixf(l1, l2, f);
 }
 
 

@@ -116,7 +116,6 @@ typedef struct dt_iop_lut3d_global_data_t
   int kernel_lut3d_tetrahedral;
   int kernel_lut3d_trilinear;
   int kernel_lut3d_pyramid;
-  int kernel_lut3d_none;
 } dt_iop_lut3d_global_data_t;
 
 #ifdef HAVE_GMIC
@@ -1095,9 +1094,9 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
     }
   }
   else
-  { // no lut: identity kernel
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_lut3d_none, width, height,
-      CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height));
+  { // no lut: just copy
+    const size_t region[2] = { width, height };
+    err = dt_opencl_enqueue_copy_image(devid, dev_in, dev_out, CLIMG_ORIGIN, CLIMG_ORIGIN, region);
   }
 
 cleanup:
@@ -1197,7 +1196,6 @@ void init_global(dt_iop_module_so_t *self)
   gd->kernel_lut3d_tetrahedral = dt_opencl_create_kernel(program, "lut3d_tetrahedral");
   gd->kernel_lut3d_trilinear = dt_opencl_create_kernel(program, "lut3d_trilinear");
   gd->kernel_lut3d_pyramid = dt_opencl_create_kernel(program, "lut3d_pyramid");
-  gd->kernel_lut3d_none = dt_opencl_create_kernel(program, "lut3d_none");
 
 #ifdef HAVE_GMIC
   // make sure the cache dir exists
@@ -1214,7 +1212,6 @@ void cleanup_global(dt_iop_module_so_t *self)
   dt_opencl_free_kernel(gd->kernel_lut3d_tetrahedral);
   dt_opencl_free_kernel(gd->kernel_lut3d_trilinear);
   dt_opencl_free_kernel(gd->kernel_lut3d_pyramid);
-  dt_opencl_free_kernel(gd->kernel_lut3d_none);
   free(self->data);
   self->data = NULL;
 }

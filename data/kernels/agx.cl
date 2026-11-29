@@ -150,7 +150,7 @@ static inline float _agx_apply_slope_offset(const float x, const float slope, co
 {
   const float m = fp32_div(slope, 1.0f + offset);
   const float b = offset * m;
-  return m * x + b;
+  return fma(m, x, b);
 }
 
 static inline float _agx_luminance_from_matrix(const float4 pixel, constant float *rendering_to_xyz)

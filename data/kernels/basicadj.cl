@@ -34,7 +34,7 @@ float get_lut_gamma(const float x, const float gamma, read_only image2d_t lut)
   {
     const int xi = clamp((int)(x * 0x10000ul), 0, 0xffff);
     const int2 p = (int2)((xi & 0xff), (xi >> 8));
-    return read_imagef(lut, sampleri, p).x;
+    return Areadsingle(lut, p.x, p.y);
   }
 }
 
@@ -53,7 +53,7 @@ float get_lut_contrast(const float x, const float contrast, const float middle_g
   {
     const int xi = clamp((int)(x * 0x10000ul), 0, 0xffff);
     const int2 p = (int2)((xi & 0xff), (xi >> 8));
-    return read_imagef(lut, sampleri, p).x;
+    return Areadsingle(lut, p.x, p.y);
   }
 }
 
