@@ -82,6 +82,10 @@ add_iop(equalizer "equalizer.c")
 add_iop(rgbcurve "rgbcurve.c")
 add_iop(colorbalance "colorbalance.c" DEFAULT_VISIBLE)
 add_iop(colorin "colorin.c" DEFAULT_VISIBLE)
+# The matrix and Lab conversion must round like the OpenCL kernels: the
+# Release -ffast-math contracts them to fma and turns the division in the
+# Lab function into a reciprocal multiply.
+target_compile_options(colorin PRIVATE -fno-fast-math -ffp-contract=off)
 add_iop(colorout "colorout.c")
 add_iop(colorchecker "colorchecker.c")
 add_iop(clipping "clipping.c" DEFAULT_VISIBLE)

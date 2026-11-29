@@ -79,7 +79,9 @@ static inline float4 lab_f(float4 x)
 {
   const float4 epsilon = 216.0f / 24389.0f;
   const float4 kappa = 24389.0f / 27.0f;
-  return (x > epsilon) ? cbrt_refined_4(x) : (kappa * x + (float4)16.0f) / ((float4)116.0f);
+  /* fp32_div_4() for the CPU's correctly rounded (kappa * x + 16) / 116 */
+  const float4 lin = fp32_div_4(kappa * x + (float4)16.0f, (float4)116.0f);
+  return (x > epsilon) ? cbrt_refined_4(x) : lin;
 }
 
 
