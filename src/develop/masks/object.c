@@ -440,7 +440,7 @@ static gpointer _encode_thread_func(gpointer data)
     dt_seg_get_encoded_rgb(d->seg, &ew, &eh);
     if(ew > 0 && eh > 0 && fw > 0 && fh > 0 && fscale > 0.0f)
     {
-      d->grid = (dt_masks_pixel_grid_t){ fw, fh, ew, eh, fscale };
+      d->grid = (dt_masks_pixel_grid_t){ fw, fh, ew, eh, fscale, td_history_end };
       g_atomic_int_set(&d->encode_state, ENCODE_READY);
       dt_seg_warmup_decoder(d->seg);
       return NULL;
@@ -480,7 +480,7 @@ static gpointer _encode_thread_func(gpointer data)
   }
 
   // the render the encoding and every mask decoded from it are placed by
-  d->grid = (dt_masks_pixel_grid_t){ width, height, out_w, out_h, final_scale };
+  d->grid = (dt_masks_pixel_grid_t){ width, height, out_w, out_h, final_scale, td_history_end };
 
   // encode the image
   gboolean ok = dt_seg_encode_image(d->seg, rgb, out_w, out_h);
