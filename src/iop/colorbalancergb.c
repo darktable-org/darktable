@@ -710,8 +710,8 @@ void process(dt_iop_module_t *self,
     // The hue rotation is implemented as a matrix multiplication.
     const float cos_h = Ych[2];
     const float sin_h = Ych[3];
-    Ych[2] = hue_rotation_matrix[0][0] * cos_h + hue_rotation_matrix[0][1] * sin_h;
-    Ych[3] = hue_rotation_matrix[1][0] * cos_h + hue_rotation_matrix[1][1] * sin_h;
+    Ych[2] = fmaf(hue_rotation_matrix[0][0], cos_h, hue_rotation_matrix[0][1] * sin_h);
+    Ych[3] = fmaf(hue_rotation_matrix[1][0], cos_h, hue_rotation_matrix[1][1] * sin_h);
 
     // Linear chroma : distance to achromatic at constant luminance in scene-referred
     const float chroma_boost = d->chroma_global + scalar_product(opacities, chroma);

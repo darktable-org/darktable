@@ -1316,7 +1316,7 @@ lerp_lookup_unbounded0(read_only image2d_t lut, const float x, global const floa
       const int2 p2 = (int2)(((t + 1) & 0xff), ((t + 1) >> 8));
       const float l1 = Areadsingle(lut, p1.x, p1.y);
       const float l2 = Areadsingle(lut, p2.x, p2.y);
-      return l1 * (1.0f - f) + l2 * f;
+      return dt_mix(l1, l2, f);
     }
     else return a[1] * dtcl_pow(x*a[0], a[2]);
   }

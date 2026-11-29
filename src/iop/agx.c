@@ -675,7 +675,7 @@ static inline float _lerp_hue(const float original_hue,
 
   // interpolate: mix = 0 -> processed_hue; mix = 1 -> original_hue
   // multiply-add: (1 - mix) * shortest_distance_on_hue_circle + original_hue
-  const float mixed_hue = DT_FMA(1.0f - mix, shortest_distance_on_hue_circle, original_hue);
+  const float mixed_hue = fmaf(1.0f - mix, shortest_distance_on_hue_circle, original_hue);
 
   // wrap to [0, 1)
   return mixed_hue - floorf(mixed_hue);
@@ -688,8 +688,7 @@ static inline float _apply_slope_lift(const float x,
   // https://www.desmos.com/calculator/8a26bc7eb8
   const float m = slope / (1.f + lift);
   const float b = lift * m;
-  // m * x + b
-  return DT_FMA(m, x, b);
+  return fmaf(m, x, b);
 }
 
 DT_OMP_DECLARE_SIMD(aligned(pixel_in_out : 16))
