@@ -17,9 +17,9 @@
 */
 
 /** Note :
- * we use finite-math-only and fast-math because divisions by zero are manually avoided in the code
- * fp-contract=fast enables hardware-accelerated Fused Multiply-Add
- * the rest is loop reorganization and vectorization optimization
+ * loop reorganization and vectorization optimization only: the math has to
+ * round like the OpenCL kernels, so no fast-math or fp-contract here
+ * (see the target options in src/iop/CMakeLists.txt)
  **/
 #if defined(__GNUC__)
 #pragma GCC optimize ("unroll-loops", "tree-loop-if-convert", \
@@ -29,7 +29,6 @@
                       "split-ivs-in-unroller", "variable-expansion-in-unroller", \
                       "split-loops", "ivopts", "predictive-commoning",\
                       "tree-loop-linear", "loop-block", "loop-strip-mine", \
-                      "finite-math-only", "fp-contract=fast", "fast-math", \
                       "tree-vectorize", "no-math-errno")
 #endif
 
@@ -745,7 +744,10 @@ static inline void _gamut_mapping(const dt_aligned_pixel_t input,
   const float Delta = Y * (sqf(delta[0]) + sqf(delta[1]));
 
   // Compress chromaticity (move toward white point)
-  const float correction = (compression == 0.0f) ? 0.f : powf(Delta, compression);
+  // compression 1 is the default and must not go through the device's pow()
+  const float correction = (compression == 0.0f) ? 0.f
+                         : (compression == 1.0f) ? Delta
+                         : powf(Delta, compression);
   for(size_t c = 0; c < 2; c++)
   {
     // Ensure the correction does not bring our uyY vector the other side of D50
@@ -786,7 +788,7 @@ static inline void _luma_chroma(const dt_aligned_pixel_t input,
 {
   // Compute euclidean norm
   float norm = euclidean_norm(input);
-  const float avg = fmaxf((input[0] + input[1] + input[2]) / 3.0f, NORM_MIN);
+  const float avg = fmaxf((input[0] + input[1] + input[2]) * DT_ONE_THIRD, NORM_MIN);
 
   if(norm > 0.f && avg > 0.f)
   {
@@ -810,7 +812,7 @@ static inline void _luma_chroma(const dt_aligned_pixel_t input,
         coeff_ratio += sqf(1.0f - output[c]) * saturation[c];
     }
     else
-      coeff_ratio = scalar_product(output, saturation) / 3.f;
+      coeff_ratio = scalar_product(output, saturation) * DT_ONE_THIRD;
 
     // Adjust the RGB ratios with the pixel correction
     for_three_channels(c)
@@ -840,6 +842,38 @@ static inline void _luma_chroma(const dt_aligned_pixel_t input,
   }
 }
 
+/* The pipeline RGB to LMS matrix of the adaptation `kind` and the matrix from
+   the mixed LMS (or RGB) to XYZ, for the CPU loop and the OpenCL kernels */
+static void _adaptation_matrices(const dt_adaptation_t kind,
+                                 const dt_colormatrix_t RGB_to_XYZ,
+                                 const dt_colormatrix_t MIX,
+                                 dt_colormatrix_t RGB_to_LMS,
+                                 dt_colormatrix_t MIX_to_XYZ)
+{
+  switch(kind)
+  {
+    case DT_ADAPTATION_FULL_BRADFORD:
+    case DT_ADAPTATION_LINEAR_BRADFORD:
+      make_RGB_to_Bradford_LMS(RGB_to_XYZ, RGB_to_LMS);
+      make_Bradford_LMS_to_XYZ(MIX, MIX_to_XYZ);
+      break;
+    case DT_ADAPTATION_CAT16:
+      make_RGB_to_CAT16_LMS(RGB_to_XYZ, RGB_to_LMS);
+      make_CAT16_LMS_to_XYZ(MIX, MIX_to_XYZ);
+      break;
+    case DT_ADAPTATION_XYZ:
+      dt_colormatrix_copy(RGB_to_LMS, RGB_to_XYZ);
+      dt_colormatrix_copy(MIX_to_XYZ, MIX);
+      break;
+    case DT_ADAPTATION_RGB:
+    case DT_ADAPTATION_LAST:
+    default:
+      // RGB_to_LMS not applied, since we are not adapting WB
+      dt_colormatrix_mul(MIX_to_XYZ, RGB_to_XYZ, MIX);
+      break;
+  }
+}
+
 DT_OMP_DECLARE_SIMD(aligned(in, out, XYZ_to_RGB, RGB_to_XYZ, MIX : 64) aligned(illuminant, saturation, lightness, grey:16))
 static inline void _loop_switch(const float *const restrict in,
                                 float *const restrict out,
@@ -862,28 +896,7 @@ static inline void _loop_switch(const float *const restrict in,
 {
   dt_colormatrix_t RGB_to_LMS = { { 0.0f, 0.0f, 0.0f, 0.0f } };
   dt_colormatrix_t MIX_to_XYZ = { { 0.0f, 0.0f, 0.0f, 0.0f } };
-  switch (kind)
-  {
-    case DT_ADAPTATION_FULL_BRADFORD:
-    case DT_ADAPTATION_LINEAR_BRADFORD:
-      make_RGB_to_Bradford_LMS(RGB_to_XYZ, RGB_to_LMS);
-      make_Bradford_LMS_to_XYZ(MIX, MIX_to_XYZ);
-      break;
-    case DT_ADAPTATION_CAT16:
-      make_RGB_to_CAT16_LMS(RGB_to_XYZ, RGB_to_LMS);
-      make_CAT16_LMS_to_XYZ(MIX, MIX_to_XYZ);
-      break;
-    case DT_ADAPTATION_XYZ:
-      dt_colormatrix_copy(RGB_to_LMS, RGB_to_XYZ);
-      dt_colormatrix_copy(MIX_to_XYZ, MIX);
-      break;
-    case DT_ADAPTATION_RGB:
-    case DT_ADAPTATION_LAST:
-    default:
-      // RGB_to_LMS not applied, since we are not adapting WB
-      dt_colormatrix_mul(MIX_to_XYZ, RGB_to_XYZ, MIX);
-      break;
-  }
+  _adaptation_matrices(kind, RGB_to_XYZ, MIX, RGB_to_LMS, MIX_to_XYZ);
   const float minval = clip ? 0.0f : -FLT_MAX;
   const dt_aligned_pixel_t min_value = { minval, minval, minval, minval };
 
@@ -2574,10 +2587,16 @@ int process_cl(dt_iop_module_t *self,
     (devid, 12 * sizeof(float), (float*)work_profile->matrix_in);
   const cl_mem output_matrix_cl = dt_opencl_copy_host_to_device_constant
     (devid, 12 * sizeof(float), (float*)work_profile->matrix_out);
-  const cl_mem MIX_cl = dt_opencl_copy_host_to_device_constant
-    (devid, 12 * sizeof(float), d->MIX);
+  dt_colormatrix_t RGB_to_LMS = { { 0.0f, 0.0f, 0.0f, 0.0f } };
+  dt_colormatrix_t MIX_to_XYZ = { { 0.0f, 0.0f, 0.0f, 0.0f } };
+  _adaptation_matrices(d->adaptation, work_profile->matrix_in, d->MIX, RGB_to_LMS, MIX_to_XYZ);
+  const cl_mem RGB_to_LMS_cl = dt_opencl_copy_host_to_device_constant
+    (devid, 12 * sizeof(float), RGB_to_LMS);
+  const cl_mem MIX_to_XYZ_cl = dt_opencl_copy_host_to_device_constant
+    (devid, 12 * sizeof(float), MIX_to_XYZ);
 
-  if(input_matrix_cl == NULL || output_matrix_cl == NULL || MIX_cl == NULL)
+  if(input_matrix_cl == NULL || output_matrix_cl == NULL
+     || RGB_to_LMS_cl == NULL || MIX_to_XYZ_cl == NULL)
     goto error;
   // select the right kernel for the current LMS space
   int kernel = gd->kernel_channelmixer_rgb_rgb;
@@ -2617,7 +2636,8 @@ int process_cl(dt_iop_module_t *self,
           CLARG(dev_in), CLARG(dev_out),
           CLARG(width), CLARG(height),
           CLARG(input_matrix_cl), CLARG(output_matrix_cl),
-          CLARG(MIX_cl), CLARG(illuminant), CLARG(d->saturation),
+          CLARG(RGB_to_LMS_cl), CLARG(MIX_to_XYZ_cl),
+          CLARG(illuminant), CLARG(d->saturation),
           CLARG(d->lightness), CLARG(d->grey),
           CLARG(d->p), CLARG(d->gamut), CLARG(d->clip), CLARG(d->apply_grey),
           CLARG(d->version));
@@ -2625,7 +2645,8 @@ int process_cl(dt_iop_module_t *self,
 error:
   dt_opencl_release_mem_object(input_matrix_cl);
   dt_opencl_release_mem_object(output_matrix_cl);
-  dt_opencl_release_mem_object(MIX_cl);
+  dt_opencl_release_mem_object(RGB_to_LMS_cl);
+  dt_opencl_release_mem_object(MIX_to_XYZ_cl);
   return err;
 }
 
