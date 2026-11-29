@@ -100,17 +100,21 @@ static inline float4 lab_f_inv(float4 x)
 {
   const float4 epsilon = 0.20689655172413796f; // cbrtf(216.0f/24389.0f
   const float4 kappa   = 24389.0f / 27.0f;
-  return (x > epsilon) ? x*x*x : ((float4)116.0f * x - (float4)16.0f)/kappa;
+  /* fp32_div_4() for the CPU's correctly rounded division by kappa */
+  return (x > epsilon) ? x*x*x : fp32_div_4((float4)116.0f * x - (float4)16.0f, kappa);
 }
 
 
 static inline float4 Lab_to_XYZ(float4 Lab)
 {
+  /* the operations of dt_Lab_to_XYZ() on the CPU: products with the
+     reciprocal coefficients, then f.y added to f.x and f.z */
   const float4 d50 = (float4)(0.9642f, 1.0f, 0.8249f, 0.0f);
   float4 f;
-  f.y = (Lab.x + 16.0f)/116.0f;
-  f.x = Lab.y/500.0f + f.y;
-  f.z = f.y - Lab.z/200.0f;
+  f.y = (Lab.x + 16.0f) * (1.0f / 116.0f);
+  f.x = Lab.y * (1.0f / 500.0f) + f.y;
+  f.z = Lab.z * (-1.0f / 200.0f) + f.y;
+  f.w = 0.0f;
   return d50 * lab_f_inv(f);
 }
 
