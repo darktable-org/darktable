@@ -538,7 +538,7 @@ markesteijn_interpolate_twoxtwo(global float *rgb, const int width, const int he
     m[1] = -2.0f;
     m[2] = -1.0f;
     m[3] = 2.0f;
-    m[4] = 1.0f / 3.0f;
+    m[4] = DT_ONE_THIRD;
   }
   else
   {
@@ -546,7 +546,7 @@ markesteijn_interpolate_twoxtwo(global float *rgb, const int width, const int he
     m[1] = -1.0f;
     m[2] = -1.0f;
     m[3] = 1.0f;
-    m[4] = 1.0f / 2.0f;
+    m[4] = 0.5f;
   }
 
   const float g = m[0] * buff[1] + m[1] * (buff + idx)[1] + m[2] * (buff + idx1)[1];
@@ -908,7 +908,7 @@ markesteijn_final(read_only image2d_t in, write_only image2d_t out, const int wi
 
   float4 pixel = Areadpixel(in, x, y);
 
-  pixel = (pixel.w > 0.0f) ? pixel/pixel.w : (float4)0.0f;
+  pixel = (pixel.w > 0.0f) ? fp32_div_4(pixel, (float4)pixel.w) : (float4)0.0f;
   pixel.w = 0.0f;
 
   write_imagef(out, (int2)(x, y), fmax(0.0f, pixel));
