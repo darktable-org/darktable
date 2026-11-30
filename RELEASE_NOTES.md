@@ -1163,6 +1163,8 @@ changes (where available).
 
 - Fixed tethered bracket capture progress using the wrong image total.
 
+- Fixed possible lock while starting after a workspace switch.
+
 - The non-local means modes of denoise (profiled) and astrophoto
   denoise now treat the image edges the same way on the CPU and with
   OpenCL, by mirroring the image. Before, the two gave different
