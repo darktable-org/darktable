@@ -181,7 +181,7 @@ static inline float Kahan_sum(const float m,
    return t2;
 }
 
-static inline float _radius_hypotf(const float x, const float y)
+static inline float hypotf_refined(const float x, const float y)
 {
   /*
   This would be the CPU equivalent fro OpenCL code.
