@@ -428,7 +428,6 @@ union float_int {
 /* _DARKTABLE_RELEASE allows some precision loss for performance making
    sure this matches OpenCL fast vs normal mode to keep differences small.
 */
-#ifdef _DARKTABLE_RELEASE
 
 // a faster, vectorizable version of hypotf() when we know that there
 // won't be overflow, NaNs or infinities. Looses some precision for very small inputs
@@ -437,15 +436,6 @@ static inline float dt_fast_hypotf(const float x, const float y)
 {
   return sqrtf(x * x + y * y);
 }
-
-#else
-
-static inline float dt_fast_hypotf(const float x, const float y)
-{
-  return hypotf(x, y);
-}
-
-#endif
 
 static inline float scharr_gradient(const float *p, const int w)
 {
@@ -459,7 +449,7 @@ static inline float scharr_gradient(const float *p, const int w)
                 + c162 * (p[-1] - p[1]);
   const float gy = c47 * (p[-w-1] - p[w-1]  + p[-w+1] - p[w+1])
                 + c162 * (p[-w] - p[w]);
-  return hypotf(gx, gy);
+  return sqrt(gx * gx + gy * gy);
 }
 
 // fast approximation of expf()

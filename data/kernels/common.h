@@ -108,7 +108,7 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
   }
   static inline float hypot_refined(const float x, const float y)
   {
-    return sqrt(x * x + y * y);
+    return hypot(x, y);
   }
 #else
   #define dtcl_sin(A) sin(A)
@@ -301,7 +301,7 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
 
   static inline float dt_fast_hypot(const float x, const float y)
   {
-    return hypot(x, y);
+    return sqrt_refined(x * x + y * y);
   }
 #endif
 
@@ -327,7 +327,7 @@ static inline float scharr_gradient(global float *in, const int k, const int w)
                 + c162 * (in[k-1]   - in[k+1]);
   const float gy = c47 * (in[k-w-1] - in[k+w-1] + in[k-w+1] - in[k+w+1])
                 + c162 * (in[k-w]   - in[k+w]);
-  return hypot(gx, gy);
+  return sqrt_refined(gx * gx + gy * gy);
 }
 
 static inline float dt_mix(const float x,
