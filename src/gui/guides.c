@@ -24,6 +24,7 @@
 #include "common/math.h"
 #include "control/conf.h"
 #include "dtgtk/button.h"
+#include "gui/accelerators.h"
 #include "gui/gtk.h"
 #include "gui/guides.h"
 
@@ -812,6 +813,29 @@ static void _settings_contrast_changed(GtkWidget *slider,
   dt_control_queue_redraw_center();
 }
 
+static void _cycle_guide_type(dt_action_t *action)
+{
+  const dt_guides_t *guide = _conf_get_guide("global");
+  GtkWidget *combo = darktable.view_manager->guides;
+  const int index = g_list_index(darktable.guides, guide);
+  dt_bauhaus_combobox_set(combo, (index + 1) % dt_bauhaus_combobox_length(combo));
+}
+
+static void _cycle_guide_flip(dt_action_t *action)
+{
+  const dt_guides_t *guide = _conf_get_guide("global");
+  if(!guide || !guide->support_flip) return;
+
+  // the popover can be stale until opened; sync it to the current guide first
+  dt_bauhaus_combobox_set(darktable.view_manager->guides,
+                         g_list_index(darktable.guides, guide));
+  const _guides_settings_t *gw =
+    g_object_get_data(G_OBJECT(darktable.view_manager->guides_popover), "guide-settings");
+  GtkWidget *combo = gw->g_flip;
+  dt_bauhaus_combobox_set(combo, (dt_bauhaus_combobox_get(combo) + 1)
+                                 % dt_bauhaus_combobox_length(combo));
+}
+
 // return the box to be included in the settings popup
 GtkWidget *dt_guides_popover(dt_view_t *self,
                              GtkWidget *button)
@@ -820,6 +844,7 @@ GtkWidget *dt_guides_popover(dt_view_t *self,
 
   // create a new struct for all the widgets
   _guides_settings_t *gw = g_malloc0(sizeof(_guides_settings_t));
+  g_object_set_data_full(G_OBJECT(pop), "guide-settings", gw, g_free);
 
   // title
   GtkWidget *lb = gtk_label_new(_("global guide overlay settings"));
@@ -877,6 +902,10 @@ GtkWidget *dt_guides_popover(dt_view_t *self,
   gtk_container_add(GTK_CONTAINER(pop), vbox);
 
   gtk_widget_show_all(vbox);
+
+  dt_action_t *actions = dt_action_section(DT_ACTION(self), N_("guide lines"));
+  dt_action_register(actions, N_("cycle guide type"), _cycle_guide_type, 0, 0);
+  dt_action_register(actions, N_("cycle guide flip"), _cycle_guide_flip, 0, 0);
 
   return pop;
 }
