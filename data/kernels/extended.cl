@@ -41,7 +41,7 @@ graduatedndp (read_only image2d_t in,
 
   float len = length_base + y*length_inc_y + x*length_inc_x;
   float dens = dtcl_exp2(density * clipf(0.5f + len));
-  pixel = pixel / (color + ((float4)1.0f - color) * (float4)dens);
+  pixel = fp32_div_4(pixel, (float4)(color + ((float4)1.0f - color) * (float4)dens));
   write_ipixel(out, (int2)(x, y), pixel);
 }
 
@@ -788,7 +788,7 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
   // we clip pipeline RGB while reading; this also ensures a proper alpha
-  float4 pix_in = fmax(0.0f, readpixel(in, x, y));
+  float4 pix_in = fmax(0.0f, Areadpixel(in, x, y));
 
   float4 XYZ_D65 = 0.f;
   float4 LMS = 0.f;
@@ -817,8 +817,8 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
   // The hue rotation is implemented as a matrix multiplication.
   const float cos_h = Ych.z;
   const float sin_h = Ych.w;
-  Ych.z = hue_rotation_matrix[0] * cos_h + hue_rotation_matrix[1] * sin_h;
-  Ych.w = hue_rotation_matrix[2] * cos_h + hue_rotation_matrix[3] * sin_h;
+  Ych.z = fma(hue_rotation_matrix[0], cos_h, hue_rotation_matrix[1] * sin_h);
+  Ych.w = fma(hue_rotation_matrix[2], cos_h, hue_rotation_matrix[3] * sin_h);
 
   // Linear chroma : distance to achromatic at constant luminance in scene-referred
   const float chroma_boost = chroma_global + dot(opacities, chroma);
@@ -1045,7 +1045,7 @@ float fastlog2(float x)
 
 float fastlog(float x)
 {
-  return 0.69314718f * fastlog2(x);
+  return M_LN2f * fastlog2(x);
 }
 
 float thinplate(const float4 x, const float4 y)

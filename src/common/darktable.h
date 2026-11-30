@@ -313,14 +313,6 @@ char *dt_version_major_minor();
 
 #define DT_IMAGE_DBLOCKS 64
 
-// If platform supports hardware-accelerated fused-multiply-add
-// This is not only faster but more accurate because rounding happens at the right place
-#ifdef FP_FAST_FMAF
-  #define DT_FMA(x, y, z) fmaf(x, y, z)
-#else
-  #define DT_FMA(x, y, z) ((x) * (y) + (z))
-#endif
-
 #define DT_TRY_GUI_UPDATE(ret)                                         \
      if(!dt_atomic_incr_int_if_zero(&darktable.gui->reset)) return ret \
 

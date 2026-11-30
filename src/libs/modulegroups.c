@@ -1654,25 +1654,22 @@ static void _preset_from_string(dt_lib_module_t *self, gchar *txt, gboolean edit
       {                                            \
         /*AM("agx/white relative exposure");*/     \
         /*AM("agx/black relative exposure");*/     \
-        AM("agx/auto tune levels");                \
+        AM("agx/exposure range/auto tune levels"); \
         AM("agx/curve/contrast");                  \
         AM("agx/curve/shoulder power");            \
         AM("agx/curve/toe power");                 \
         AM("agx/look/saturation");                 \
         AM("agx/look/preserve hue");               \
       }                                            \
-      AM("channelmixerrgb/temperature");           \
-      AM("channelmixerrgb/chroma");                \
-      AM("channelmixerrgb/hue");                   \
-      AM("channelmixerrgb/illuminant");            \
-      AM("channelmixerrgb/F source");              \
-      AM("channelmixerrgb/LED source");            \
+      else if(wf_spektrafilm)                      \
+      {                                            \
+        AM("spektrafilm/film stock");              \
+        AM("spektrafilm/print paper");             \
+      }                                            \
     }                                              \
-    else                                           \
-    {                                              \
-      AM("temperature/temperature");               \
-      AM("temperature/tint");                      \
-    }                                              \
+    /* white balance via the temperature module */ \
+    AM("temperature/temperature");                 \
+    AM("temperature/tint");                        \
     AM("colorequal/page");                         \
     AM("colorequal/graph");                        \
     AM("colorequal/node placement");               \

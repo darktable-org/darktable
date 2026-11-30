@@ -28,6 +28,7 @@
 #define DT_MEGA 1048576lu
 
 #define NORM_MIN 1.52587890625e-05f // norm can't be < to 2^(-16)
+#define DT_ONE_THIRD 0x1.555556p-2f // the float nearest to 1/3, as in data/kernels/common.h
 
 // select speed vs accuracy tradeoff
 // supported values for EXP_POLY_DEGREE are 4 and 5
@@ -66,6 +67,8 @@
 #ifndef M_PI_4f
 #define M_PI_4f 0.78539816339744830962f
 #endif
+
+#define INVERSE_SQRT_3 0.5773502691896258f
 
 // clip channel value to be between 0 and 1
 // NaN-safe: NaN compares false and will result in 0.0
@@ -141,7 +144,29 @@ static inline float mixf(const float x,
                          const float y,
                          const float a)
 {
-  return DT_FMA(y - x, a, x);
+  if(a == 0.0f) return x;
+  if(a == 1.0f) return y;
+  return fmaf(y - x, a, x);
+}
+
+/* Mitchell-Netravali cubic filter weight (B = C = 1/3) at distance t.
+   fma-pinned in the same nesting as dt_mitchell_weight() in
+   data/kernels/common.h, so CPU and OpenCL weights agree bit for bit in
+   files built with -fno-fast-math -ffp-contract=off. */
+static inline float dt_mitchell_weight(const float t)
+{
+  const float B = 1.0f / 3.0f, C = 1.0f / 3.0f;
+  const float x = fabsf(t);
+  if(x < 1.0f)
+    return (1.0f / 6.0f)
+           * fmaf((12.0f - 9.0f * B - 6.0f * C) * x * x, x,
+                  fmaf((-18.0f + 12.0f * B + 6.0f * C) * x, x, (6.0f - 2.0f * B)));
+  else if(x < 2.0f)
+    return (1.0f / 6.0f)
+           * fmaf((-B - 6.0f * C) * x * x, x,
+                  fmaf((6.0f * B + 30.0f * C) * x, x,
+                       fmaf((-12.0f * B - 48.0f * C), x, (8.0f * B + 24.0f * C))));
+  return 0.0f;
 }
 
 // Kahan summation algorithm
@@ -156,7 +181,7 @@ static inline float Kahan_sum(const float m,
    return t2;
 }
 
-static inline float _radius_hypotf(const float x, const float y)
+static inline float hypotf_refined(const float x, const float y)
 {
   /*
   This would be the CPU equivalent fro OpenCL code.
@@ -403,7 +428,6 @@ union float_int {
 /* _DARKTABLE_RELEASE allows some precision loss for performance making
    sure this matches OpenCL fast vs normal mode to keep differences small.
 */
-#ifdef _DARKTABLE_RELEASE
 
 // a faster, vectorizable version of hypotf() when we know that there
 // won't be overflow, NaNs or infinities. Looses some precision for very small inputs
@@ -412,15 +436,6 @@ static inline float dt_fast_hypotf(const float x, const float y)
 {
   return sqrtf(x * x + y * y);
 }
-
-#else
-
-static inline float dt_fast_hypotf(const float x, const float y)
-{
-  return hypotf(x, y);
-}
-
-#endif
 
 static inline float scharr_gradient(const float *p, const int w)
 {
@@ -434,7 +449,7 @@ static inline float scharr_gradient(const float *p, const int w)
                 + c162 * (p[-1] - p[1]);
   const float gy = c47 * (p[-w-1] - p[w-1]  + p[-w+1] - p[w+1])
                 + c162 * (p[-w] - p[w]);
-  return hypotf(gx, gy);
+  return sqrt(gx * gx + gy * gy);
 }
 
 // fast approximation of expf()

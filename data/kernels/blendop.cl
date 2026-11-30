@@ -171,6 +171,8 @@ typedef enum dt_dev_pixelpipe_display_mask_t
 } dt_dev_pixelpipe_display_mask_t;
 
 
+#pragma OPENCL FP_CONTRACT ON
+
 float
 blendif_factor_Lab(const float4 input, const float4 output,
                    const unsigned int blendif, global const float *parameters,
@@ -1678,7 +1680,7 @@ __kernel void calc_Y0_mask(global float *mask,
   const int idx = mad24(row, w, col);
 
   const float4 pt = wb * fmax(0.0f, Areadpixel(in, col, row));
-  mask[idx] = dtcl_sqrt(fp32_div(pt.x + pt.y + pt.z, 3.0f));
+  mask[idx] = dtcl_sqrt(DT_ONE_THIRD * (pt.x + pt.y + pt.z));
 }
 
 __kernel void calc_scharr_mask(global float *in, global float *out, const int w, const int height)

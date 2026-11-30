@@ -898,18 +898,20 @@ int dt_masks_pixel_mouse_moved(dt_iop_module_t *module,
 }
 
 // the stored mask resampled into out on a w x h grid whose pixel (x, y) sits
-// at preview ((x + 0.5) * a[0] + b[0], (y + 0.5) * a[1] + b[1]), as
+// at ((x + 0.5) * a[0] + b[0], (y + 0.5) * a[1] + b[1]) on pipe's output, as
 // dt_masks_pixel_get_mask_roi reads it for the pipe
 static gboolean _resample(const dt_masks_pixel_cache_t *c,
                           const int w,
                           const int h,
                           const float a[2],
                           const float b[2],
+                          dt_develop_t *dev,
+                          dt_dev_pixelpipe_t *pipe,
                           float *const out)
 {
-  float iwidth, iheight;
-  dt_masks_get_image_size(NULL, NULL, &iwidth, &iheight);
+  const float iwidth = pipe->iwidth, iheight = pipe->iheight;
   const size_t n = (size_t)w * h;
+  if(iwidth <= 0.0f || iheight <= 0.0f) return FALSE;
   float *pts = dt_alloc_align_float(2 * n);
   if(!pts) return FALSE;
 
@@ -921,7 +923,7 @@ static gboolean _resample(const dt_masks_pixel_cache_t *c,
       pts[k * 2] = (x + 0.5f) * a[0] + b[0];
       pts[k * 2 + 1] = (y + 0.5f) * a[1] + b[1];
     }
-  if(!dt_dev_distort_backtransform(darktable.develop, pts, n))
+  if(!dt_dev_distort_backtransform_plus(dev, pipe, 0, DT_DEV_TRANSFORM_DIR_ALL, pts, n))
   {
     dt_free_align(pts);
     return FALSE;
@@ -950,7 +952,7 @@ static gboolean _to_preview(const dt_masks_pixel_cache_t *c,
   dt_masks_get_image_size(&wd, &ht, NULL, NULL);
   const float a[2] = { wd / w, ht / h };
   const float b[2] = { 0.0f, 0.0f };
-  return _resample(c, w, h, a, b, out);
+  return _resample(c, w, h, a, b, darktable.develop, darktable.develop->preview_pipe, out);
 }
 
 // a mask as a red tint, premultiplied: in proportion to the mask, or at
@@ -1325,6 +1327,48 @@ gboolean dt_masks_pixel_grid_to_preview(const dt_masks_pixel_grid_t *grid,
   return TRUE;
 }
 
+// where a w x h mask covering grid's render edge to edge lands on the
+// render's frame at scale 1, grid->width x grid->height: mask coordinate c,
+// pixel i covering [i, i + 1), sits at c * a + b. FALSE when grid is unset
+// or w or h is not positive
+static gboolean _grid_to_frame(const dt_masks_pixel_grid_t *grid,
+                               const int w,
+                               const int h,
+                               float a[2],
+                               float b[2])
+{
+  if(w <= 0 || h <= 0 || grid->width <= 0 || grid->height <= 0
+     || grid->rw <= 0 || grid->rh <= 0 || !(grid->scale > 0.0f))
+    return FALSE;
+  // c is at render pixel c * rw / w - 0.5, and render pixel j at j / scale
+  a[0] = grid->rw / (w * grid->scale);
+  a[1] = grid->rh / (h * grid->scale);
+  b[0] = b[1] = -0.5f / grid->scale;
+  return TRUE;
+}
+
+// the pipe of the render grid describes, set up again on imgid for its
+// geometry: a mask over the render sits in the input frame where that pipe
+// takes it, which is where a full pipe applying the stored mask reads it
+// (dt_masks_pixel_get_mask_roi). not the preview pipe's: it runs on the
+// downscaled mipmap and rounds its crops there, which moved masks by several
+// pixels. NULL on error, or when the history now gives another frame
+static dt_masks_pixel_render_t *_render_geometry(const dt_imgid_t imgid,
+                                                 const dt_masks_pixel_grid_t *grid)
+{
+  int w = 0, h = 0;
+  dt_masks_pixel_render_t *r =
+    dt_masks_pixel_render_init(imgid, grid->history_end, &w, &h);
+  if(r && (w != grid->width || h != grid->height))
+  {
+    dt_print(DT_DEBUG_MASKS, "[pixel mask] the render was of a %dx%d frame, the history"
+             " now gives %dx%d", grid->width, grid->height, w, h);
+    dt_masks_pixel_render_cleanup(r);
+    return NULL;
+  }
+  return r;
+}
+
 gboolean dt_masks_pixel_to_render(const dt_masks_pixel_cache_t *c,
                                   const dt_masks_pixel_grid_t *grid,
                                   const int w,
@@ -1332,8 +1376,12 @@ gboolean dt_masks_pixel_to_render(const dt_masks_pixel_cache_t *c,
                                   float *const out)
 {
   float a[2], b[2];
-  return dt_masks_pixel_grid_to_preview(grid, w, h, a, b)
-    && _resample(c, w, h, a, b, out);
+  if(!c || !_grid_to_frame(grid, w, h, a, b)) return FALSE;
+  dt_masks_pixel_render_t *r = _render_geometry(c->imgid, grid);
+  if(!r) return FALSE;
+  const gboolean ok = _resample(c, w, h, a, b, &r->dev, &r->pipe, out);
+  dt_masks_pixel_render_cleanup(r);
+  return ok;
 }
 
 gboolean dt_masks_pixel_store_size(const int mask_w,
@@ -1376,18 +1424,21 @@ gboolean dt_masks_pixel_store(const float *mask,
 {
   // the mask lives after crop, rotate and lens, but is stored before them,
   // like every form's points, so it survives a later crop
-  float wd, ht, iwidth, iheight;
-  dt_masks_get_image_size(&wd, &ht, &iwidth, &iheight);
   float a[2], b[2];
   if(!mask || mask_w <= 0 || mask_h <= 0 || tw <= 0 || th <= 0
-     || wd <= 0.0f || ht <= 0.0f || iwidth <= 0.0f || iheight <= 0.0f
-     || !grid || !dt_masks_pixel_grid_to_preview(grid, mask_w, mask_h, a, b))
+     || !grid || !_grid_to_frame(grid, mask_w, mask_h, a, b))
     return FALSE;
+  const dt_imgid_t imgid = darktable.develop->image_storage.id;
+  dt_masks_pixel_render_t *r = _render_geometry(imgid, grid);
+  if(!r) return FALSE;
+  const float iwidth = r->pipe.iwidth, iheight = r->pipe.iheight;
+  const float wd = grid->width, ht = grid->height;
 
   float *pts = dt_alloc_align_float((size_t)2 * tw * th);
   float *out = dt_alloc_align_float((size_t)tw * th);
-  if(!pts || !out)
+  if(!pts || !out || iwidth <= 0.0f || iheight <= 0.0f)
   {
+    dt_masks_pixel_render_cleanup(r);
     dt_free_align(pts);
     dt_free_align(out);
     return FALSE;
@@ -1405,7 +1456,11 @@ gboolean dt_masks_pixel_store(const float *mask,
   // input pixels forward to where the encode pipe saw them, every one and in
   // one call: liquify maps a point by the extent of all it is given, so
   // bands or a coarser grid would move a mask by up to tens of pixels
-  if(!dt_dev_distort_transform(darktable.develop, pts, (size_t)tw * th))
+  const gboolean moved = dt_dev_distort_transform_plus(&r->dev, &r->pipe, 0,
+                                                       DT_DEV_TRANSFORM_DIR_ALL,
+                                                       pts, (size_t)tw * th);
+  dt_masks_pixel_render_cleanup(r);
+  if(!moved)
   {
     dt_print(DT_DEBUG_MASKS, "[pixel mask] raster: distort transform failed");
     dt_free_align(pts);
@@ -1413,8 +1468,7 @@ gboolean dt_masks_pixel_store(const float *mask,
     return FALSE;
   }
 
-  dt_masks_pixel_cache_t *oc =
-    dt_masks_pixel_get(darktable.develop->image_storage.id, old, NULL);
+  dt_masks_pixel_cache_t *oc = dt_masks_pixel_get(imgid, old, NULL);
   const uint8_t *const om = oc ? oc->mask : NULL;
   const int ow = oc ? oc->width : 0, oh = oc ? oc->height : 0;
 
@@ -1430,7 +1484,7 @@ gboolean dt_masks_pixel_store(const float *mask,
         ? _sample(om, ow, oh, (k % tw + 0.5f) / tw, (k / tw + 0.5f) / th, 0.0f, 0.0f)
         : 0.0f;
     else
-      // the inverse of dt_masks_pixel_grid_to_preview, less half a pixel as
+      // the inverse of _grid_to_frame, less half a pixel as
       // dt_masks_pixel_bilinear takes an index. clamped as _sample reads it
       // back, so the outer half pixel, and the strip a rounded-down render
       // missed, read the edge
@@ -1442,7 +1496,6 @@ gboolean dt_masks_pixel_store(const float *mask,
   dt_masks_pixel_release(oc);
   dt_free_align(pts);
 
-  const dt_imgid_t imgid = darktable.develop->image_storage.id;
   const gboolean ok =
     dt_dtdata_write_gray(imgid, DT_DTDATA_KIND_MASK, DT_DTDATA_ORIGIN_REGENERABLE,
                          producer, out, tw, th, 8, ref);

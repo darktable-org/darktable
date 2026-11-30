@@ -28,7 +28,7 @@ lut3d_tetrahedral(read_only image2d_t in, write_only image2d_t out, const int wi
 
   if(x >= width || y >= height) return;
 
-  const float4 input = clip4(readpixel(in, x, y));
+  const float4 input = clip4(Areadpixel(in, x, y));
   float4 output = dt_lut3d_tetrahedral(input, clut, level);
   output.w = input.w;
   write_imagef(out, (int2)(x, y), output);
@@ -48,7 +48,7 @@ lut3d_trilinear(read_only image2d_t in, write_only image2d_t out, const int widt
 
   if(x >= width || y >= height) return;
 
-  float4 input = clip4(readpixel(in, x, y));
+  float4 input = clip4(Areadpixel(in, x, y));
   float4 output = (float4)(0.0f);
 
   rgbd = input * (float)(level - 1);
@@ -102,7 +102,7 @@ lut3d_pyramid(read_only image2d_t in, write_only image2d_t out, const int width,
 
   if(x >= width || y >= height) return;
 
-  float4 input = clip4(readpixel(in, x, y));
+  float4 input = clip4(Areadpixel(in, x, y));
   float4 output = (float4)(0.0f);
 
   rgbd = input * (float)(level - 1);
@@ -149,17 +149,4 @@ lut3d_pyramid(read_only image2d_t in, write_only image2d_t out, const int width,
   }
   output.w = input.w;
   write_imagef(out, (int2)(x, y), output);
-}
-
-kernel void
-lut3d_none(read_only image2d_t in, write_only image2d_t out, const int width, const int height)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  if(x >= width || y >= height) return;
-
-  float4 input = read_imagef(in, sampleri, (int2)(x, y));
-
-  write_imagef(out, (int2)(x, y), input);
 }

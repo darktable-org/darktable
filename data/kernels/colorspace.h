@@ -79,7 +79,9 @@ static inline float4 lab_f(float4 x)
 {
   const float4 epsilon = 216.0f / 24389.0f;
   const float4 kappa = 24389.0f / 27.0f;
-  return (x > epsilon) ? cbrt(x) : (kappa * x + (float4)16.0f) / ((float4)116.0f);
+  /* fp32_div_4() for the CPU's correctly rounded (kappa * x + 16) / 116 */
+  const float4 lin = fp32_div_4(kappa * x + (float4)16.0f, (float4)116.0f);
+  return (x > epsilon) ? cbrt_refined_4(x) : lin;
 }
 
 
@@ -100,17 +102,21 @@ static inline float4 lab_f_inv(float4 x)
 {
   const float4 epsilon = 0.20689655172413796f; // cbrtf(216.0f/24389.0f
   const float4 kappa   = 24389.0f / 27.0f;
-  return (x > epsilon) ? x*x*x : ((float4)116.0f * x - (float4)16.0f)/kappa;
+  /* fp32_div_4() for the CPU's correctly rounded division by kappa */
+  return (x > epsilon) ? x*x*x : fp32_div_4((float4)116.0f * x - (float4)16.0f, kappa);
 }
 
 
 static inline float4 Lab_to_XYZ(float4 Lab)
 {
+  /* the operations of dt_Lab_to_XYZ() on the CPU: products with the
+     reciprocal coefficients, then f.y added to f.x and f.z */
   const float4 d50 = (float4)(0.9642f, 1.0f, 0.8249f, 0.0f);
   float4 f;
-  f.y = (Lab.x + 16.0f)/116.0f;
-  f.x = Lab.y/500.0f + f.y;
-  f.z = f.y - Lab.z/200.0f;
+  f.y = (Lab.x + 16.0f) * (1.0f / 116.0f);
+  f.x = Lab.y * (1.0f / 500.0f) + f.y;
+  f.z = Lab.z * (-1.0f / 200.0f) + f.y;
+  f.w = 0.0f;
   return d50 * lab_f_inv(f);
 }
 
@@ -398,7 +404,7 @@ static inline float4 XYZ_to_JzAzBz(float4 XYZ_D65)
     // ... through x^n. x^k - y^k = y^k * expm1(k * log1p((x-y)/y)), which is
     // accurate because log1p and expm1 are accurate near zero. The y^k factors
     // are t_m and t_s, already computed
-    const float t_l = dtcl_pow(l, n), t_m = dtcl_pow(m, n), t_s = dtcl_pow(s, n);
+    const float t_l = pow(l, n), t_m = pow(m, n), t_s = pow(s, n);
     const float dt_lm = t_m * expm1(n * log1p(d_lm / m));
     const float dt_sm = t_m * expm1(n * log1p(d_sm / m));
     const float dt_ls = t_s * expm1(n * log1p(d_ls / s));
@@ -422,7 +428,7 @@ static inline float4 XYZ_to_JzAzBz(float4 XYZ_D65)
     const float d_LS = Sp * expm1(p * log1p(dy_ls / y_s));
 
     // Iz is a sum, not a difference
-    out.x = 0.5f * dtcl_pow(y_l, p) + 0.5f * Mp;
+    out.x = 0.5f * pow(y_l, p) + 0.5f * Mp;
     out.y = 3.524000f * d_LM + 0.542708f * d_SM;
     out.z = 0.199076f * d_LS - 1.096799f * d_SM;
     out.w = 0.f;
@@ -648,8 +654,8 @@ static inline float4 dt_xyY_to_uvY(const float4 xyY)
   // Use it for "hue preserving" (as much as possible) gamut mapping in scene-referred space
   const float denominator = -2.f * xyY.x + 12.f * xyY.y + 3.f;
   float4 uvY;
-  uvY.x = 4.f * xyY.x / denominator; // u'
-  uvY.y = 9.f * xyY.y / denominator; // v'
+  uvY.x = fp32_div(4.f * xyY.x, denominator); // u'
+  uvY.y = fp32_div(9.f * xyY.y, denominator); // v'
   uvY.z = xyY.z;                     // Y
   uvY.w = xyY.w;
   return uvY;
@@ -666,8 +672,8 @@ static inline float4 dt_uvY_to_xyY(const float4 uvY)
   // Use it for "hue preserving" (as much as possible) gamut mapping in scene-referred space
   const float denominator = 6.0f * uvY.x - 16.f * uvY.y + 12.0f;
   float4 xyY;
-  xyY.x = 9.f * uvY.x / denominator; // x
-  xyY.y = 4.f * uvY.y / denominator; // y
+  xyY.x = fp32_div(9.f * uvY.x, denominator); // x
+  xyY.y = fp32_div(4.f * uvY.y, denominator); // y
   xyY.z = uvY.z;                     // Y
   xyY.w = uvY.w;
   return xyY;
@@ -701,9 +707,9 @@ static inline float4 dt_xyY_to_XYZ(const float4 xyY)
   float4 XYZ = 0.0f;
   if(xyY.y != 0.0f)
   {
-    XYZ.x = xyY.z * xyY.x / xyY.y;
+    XYZ.x = fp32_div(xyY.z * xyY.x, xyY.y);
     XYZ.y = xyY.z;
-    XYZ.z = xyY.z * (1.f - xyY.x - xyY.y) / xyY.y;
+    XYZ.z = fp32_div(xyY.z * (1.f - xyY.x - xyY.y), xyY.y);
   }
   XYZ.w = xyY.w;
   return XYZ;
@@ -713,7 +719,7 @@ static inline float4 dt_xyY_to_XYZ(const float4 xyY)
 
 static inline float4 convert_XYZ_to_bradford_LMS(const float4 XYZ)
 {
-  // Warning : needs XYZ normalized with Y - you need to downscale before
+  // Warning : needs XYZ normalized with Y - you need to downscale before
   const float4 XYZ_to_Bradford_LMS[3] = { {  0.8951f,  0.2664f, -0.1614f, 0.f },
                                           { -0.7502f,  1.7135f,  0.0367f, 0.f },
                                           {  0.0389f, -0.0685f,  1.0296f, 0.f } };
@@ -723,7 +729,7 @@ static inline float4 convert_XYZ_to_bradford_LMS(const float4 XYZ)
 
 static inline float4 convert_bradford_LMS_to_XYZ(const float4 LMS)
 {
-  // Warning : output XYZ normalized with Y - you need to upscale later
+  // Warning : output XYZ normalized with Y - you need to upscale later
   const float4 Bradford_LMS_to_XYZ[3] = { {  0.9870f, -0.1471f,  0.1600f, 0.f },
                                           {  0.4323f,  0.5184f,  0.0493f, 0.f },
                                           { -0.0085f,  0.0400f,  0.9685f, 0.f } };
@@ -733,7 +739,7 @@ static inline float4 convert_bradford_LMS_to_XYZ(const float4 LMS)
 
 static inline float4 convert_XYZ_to_CAT16_LMS(const float4 XYZ)
 {
-  // Warning : needs XYZ normalized with Y - you need to downscale before
+  // Warning : needs XYZ normalized with Y - you need to downscale before
   const float4 XYZ_to_CAT16_LMS[3] = { {  0.401288f, 0.650173f, -0.051461f, 0.f },
                                        { -0.250268f, 1.204414f,  0.045854f, 0.f },
                                        { -0.002079f, 0.048952f,  0.953127f, 0.f } };
@@ -743,7 +749,7 @@ static inline float4 convert_XYZ_to_CAT16_LMS(const float4 XYZ)
 
 static inline float4 convert_CAT16_LMS_to_XYZ(const float4 LMS)
 {
-  // Warning : output XYZ normalized with Y - you need to upscale later
+  // Warning : output XYZ normalized with Y - you need to upscale later
   const float4 CAT16_LMS_to_XYZ[3] = { {  1.862068f, -1.011255f,  0.149187f, 0.f },
                                        {  0.38752f ,  0.621447f, -0.008974f, 0.f },
                                        { -0.015841f, -0.034123f,  1.049964f, 0.f } };
@@ -1013,7 +1019,7 @@ static inline float lookup_gamut(global const float *gamut_lut, const float x)
 
   // Linearly interpolate the value of the gamut LUT at the hue angle in radians.
   // convert in LUT coordinate
-  const float x_test = (float)LUT_ELEM * (x + M_PI_F) / DT_2PI_F;
+  const float x_test = fp32_div((float)LUT_ELEM * (x + M_PI_F), DT_2PI_F);
 
   // find the 2 closest integer coordinates (next/previous)
   const float x_prev = floor(x_test);
@@ -1028,6 +1034,8 @@ static inline float lookup_gamut(global const float *gamut_lut, const float x)
   const float y_prev = gamut_lut[xi];
 
   // return y_prev if we are on the same integer LUT element or do linear interpolation
-  return y_prev + ((xi != xii) ? (x_test - x_prev) * (gamut_lut[xii] - y_prev) : 0.0f);
+  return (xi != xii)
+    ? dt_mix(y_prev, gamut_lut[xii], x_test - x_prev)
+    : y_prev;
 }
 

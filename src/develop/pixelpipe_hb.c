@@ -2910,7 +2910,12 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
           dt_ioppr_transform_image_colorspace(module, input, tmp, roi_in.width, roi_in.height,
                                               cst_from, cst_to, &cst_tmp, work_profile);
           if(input == tmp)
+          {
+            /* input now holds the converted data; a CPU fallback must not
+               convert it a second time */
+            input_format->cst = cst_tmp;
             dt_dev_pixelpipe_invalidate_cacheline(pipe, input, "**inspace** transform colorspace after copy to host");
+          }
         }
       }
 

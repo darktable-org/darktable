@@ -104,23 +104,6 @@ static inline float3 sf_mat3(__constant const float *m, float3 v)
 
 /* ---- [su] Mitchell-Netravali cubic on the tc_n×tc_n×3 spectral LUT ------ */
 
-static float sf_mitchell(float t)
-{
-  const float B = 1.0f / 3.0f, C = 1.0f / 3.0f;
-  const float x = fabs(t);
-  /* fma-pinned, matching mitchell_weight_f() in spektra_sim.c term for term */
-  if(x < 1.0f)
-    return (1.0f / 6.0f)
-           * fma((12.0f - 9.0f * B - 6.0f * C) * x * x, x,
-                 fma((-18.0f + 12.0f * B + 6.0f * C) * x, x, (6.0f - 2.0f * B)));
-  else if(x < 2.0f)
-    return (1.0f / 6.0f)
-           * fma((-B - 6.0f * C) * x * x, x,
-                 fma((6.0f * B + 30.0f * C) * x, x,
-                     fma((-12.0f * B - 48.0f * C), x, (8.0f * B + 24.0f * C))));
-  return 0.0f;
-}
-
 static inline int sf_reflect(int idx, int L)
 {
   if(idx < 0) return -idx;
@@ -150,8 +133,8 @@ static float3 sf_cubic2d(__global const float *lut, int L, float x, float y)
   float wx[4], wy[4];
   for(int i = 0; i < 4; i++)
   {
-    wx[i] = sf_mitchell(xf + 1.0f - i);
-    wy[i] = sf_mitchell(yf + 1.0f - i);
+    wx[i] = dt_mitchell_weight(xf + 1.0f - i);
+    wy[i] = dt_mitchell_weight(yf + 1.0f - i);
   }
   float3 acc = (float3)(0.0f);
   float wsum = 0.0f;
@@ -170,7 +153,9 @@ static float3 sf_cubic2d(__global const float *lut, int L, float x, float y)
                      fma(w, lut[o + 2], acc.z));
     }
   }
-  return (wsum != 0.0f) ? acc / wsum : acc;
+  return (wsum != 0.0f)
+    ? (float3)(fp32_div(acc.x, wsum), fp32_div(acc.y, wsum), fp32_div(acc.z, wsum))
+    : acc;
 }
 
 /* ---- [dc] density curve interpolation over the uniform le grid ---------- */
@@ -374,15 +359,15 @@ __kernel void spektrafilm_expose(__read_only image2d_t in, __global float4 *plan
 {
   const int x = get_global_id(0), y = get_global_id(1);
   if(x >= w || y >= h) return;
-  float4 px = readpixel(in, x, y);
+  float4 px = Areadpixel(in, x, y);
   float3 xyz = sf_mat3(mats + SF_M_IN, (float3)(px.x, px.y, px.z));
   const float b = xyz.x + xyz.y + xyz.z;
-  const float inv = 1.0f / fmax(b, 1e-10f);
+  const float inv = fp32_div(1.0f, fmax(b, 1e-10f));
   const float xx = xyz.x * inv, yy = xyz.y * inv;
   /* [su] tri2quad */
   const float tcx = grain_clampf((1.0f - xx) * (1.0f - xx), 0.0f, 1.0f);
   /* careful: tri2quad computes from CIE xy, matching spektra_sim tri2quad() */
-  const float tcy = grain_clampf(yy / fmax(1.0f - xx, 1e-10f), 0.0f, 1.0f);
+  const float tcy = grain_clampf(fp32_div(yy, fmax(1.0f - xx, 1e-10f)), 0.0f, 1.0f);
   const float scale = (float)(tc_n - 1);
   float3 raw = sf_cubic2d(tc_lut, tc_n, tcx * scale, tcy * scale);
   const float bb = isfinite(b) ? b : 0.0f;
@@ -445,7 +430,7 @@ __kernel void spektrafilm_develop_corr(__global const float4 *lograw, __global f
     if(donor_lm)
     {
       const float K = mats[SF_M_LM_DONOR + c], Dref = mats[SF_M_LM_DONOR + 3 + c];
-      silver[c] = silver[c] * (K + Dref) / (K + silver[c]);
+      silver[c] = fp32_div(silver[c] * (K + Dref), K + silver[c]);
     }
   }
   __constant const float *M = mats + SF_M_COUPLERS; /* row donor -> col receiver */
@@ -484,7 +469,7 @@ __kernel void spektrafilm_develop(__global const float4 *lograw, __global const 
     for(int c = 0; c < 3; c++)
     {
       const float Kr = mats[SF_M_LM_RECV + c], cref = mats[SF_M_LM_RECV + 3 + c];
-      crv[c] = crv[c] * (Kr + cref) / (Kr + crv[c]);
+      crv[c] = fp32_div(crv[c] * (Kr + cref), Kr + crv[c]);
     }
   const float lgv[3] = { lg.x - crv[0], lg.y - crv[1], lg.z - crv[2] };
   float out[3];
@@ -512,7 +497,7 @@ static float sf_cl_grain_curve_inverse(__global const float *arr, int n, int str
   }
   const float v0 = arr[lo * stride], v1 = arr[hi * stride];
   const float denom = v1 - v0;
-  float frac = (fabs(denom) > 1e-9f) ? (target - v0) / denom : 0.0f;
+  float frac = (fabs(denom) > 1e-9f) ? fp32_div(target - v0, denom) : 0.0f;
   frac = clamp(frac, 0.0f, 1.0f);
   return (float)lo + frac;
 }
@@ -587,7 +572,7 @@ __kernel void spektrafilm_grain_gen_raw_sl(__global const float4 *dens, __global
   const int gx = x + roi_x, gy = y + roi_y;
   float4 r = (float4)(0.f, 0.f, 0.f, 0.f);
   if(mono)
-    r.x = sf_cl_grain_sample((d4.x + d4.y + d4.z) / 3.0f, gx, gy, 1, 0, sl_idx, nle, max_sub,
+    r.x = sf_cl_grain_sample((d4.x + d4.y + d4.z) * DT_ONE_THIRD, gx, gy, 1, 0, sl_idx, nle, max_sub,
                              unif1, npart_scale, salt, layer_dmax, layer_npart, layer_dmin,
                              layer_curve_total, layer_curve);
   else
@@ -634,7 +619,7 @@ __kernel void spektrafilm_grain_finalize(__global float4 *grain,
   const float4 a = grain[k];
   if(mono)
   {
-    const float density = (d4.x + d4.y + d4.z) / 3.0f;
+    const float density = (d4.x + d4.y + d4.z) * DT_ONE_THIRD;
     const float g = a.x - dmin1;
     const float delta = (g - density) * amount;
     grain[k] = (float4)(delta, delta, delta, 0.f);
@@ -915,7 +900,7 @@ __kernel void spektrafilm_crop_out(__global const float4 *rgb, __read_only image
   const int x = get_global_id(0), y = get_global_id(1);
   if(x >= ow || y >= oh) return;
   const float4 v = rgb[(size_t)(y + oy) * w + (x + ox)];
-  const float4 px = readpixel(in, x + ix, y + iy);
+  const float4 px = Areadpixel(in, x + ix, y + iy);
   write_ipixel(out, (int2)(x, y), (float4)(v.x, v.y, v.z, px.w));
 }
 
@@ -946,15 +931,6 @@ __kernel void spektrafilm_glare_gen(__global float4 *field, const int w, const i
   const uint seed = grain_pixel_seed((uint)(x + roi_x), (uint)(y + roi_y), 0x5eedu, salt);
   const float g = mean * exp(fma(s, grain_normal(seed), bias));
   field[(size_t)y * w + x] = (float4)(g, g, g, 0.0f);
-}
-
-/* passthrough crop when no sim is available */
-__kernel void spektrafilm_passthrough(__read_only image2d_t in, __write_only image2d_t out,
-                                      const int ow, const int oh, const int ox, const int oy)
-{
-  const int x = get_global_id(0), y = get_global_id(1);
-  if(x >= ow || y >= oh) return;
-  write_ipixel(out, (int2)(x, y), readpixel(in, x + ox, y + oy));
 }
 
 /* ======================================================================== */
@@ -1299,9 +1275,9 @@ __kernel void spektrafilm_halation_apply(__global float4 *raw, __global const fl
   if(x >= w || y >= h) return;
   size_t k = (size_t)y * w + x;
   float4 r = raw[k], b = blur[k];
-  r.x = fma(a_r, b.x, r.x) / (1.f + a_r);
-  r.y = fma(a_g, b.y, r.y) / (1.f + a_g);
-  r.z = fma(a_b, b.z, r.z) / (1.f + a_b);
+  r.x = fp32_div(fma(a_r, b.x, r.x), 1.f + a_r);
+  r.y = fp32_div(fma(a_g, b.y, r.y), 1.f + a_g);
+  r.z = fp32_div(fma(a_b, b.z, r.z), 1.f + a_b);
   raw[k] = r;
 }
 

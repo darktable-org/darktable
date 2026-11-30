@@ -138,6 +138,17 @@ changes (where available).
   data. Existing edits are left unchanged; new edits get it by
   default.
 
+- The pixelpipe processing got a load of improvements under the hood:
+  For a better darkroom user responsiveness, a running pipe can be
+  safely interrupted and will restart from cached data, this includes
+  new caches for raster and details masks.
+  As many modules got OpenCL implementations and we have improved OpenCL
+  tiling, the pixelpipe performance has been improved.
+  The internal color math and many module algorithms - both for OpenCL
+  and CPU - have been under review and got significant improvements
+  leading to far less differences between OpenCL and CPU processing
+  and generally to more precise results.
+
 ## UI/UX Improvements
 
 - Added back and forward navigation in collections, with user-assignable
@@ -305,6 +316,13 @@ changes (where available).
   moved into that section, and the headroom fields are grayed out while
   it is off or only one device is in use.
 
+- The temperature sliders of the white balance and color calibration
+  modules now change by 1 mired per scroll step or key press instead
+  of 1 K, so that a step makes a similar visible change at any
+  temperature: about 4 K at 2000 K, 25 K at 5000 K and 100 K at
+  10000 K. As with other sliders, the steps get finer when the slider
+  is zoomed in.
+
 ## Performance Improvements
 
 - New edits convert the input color profile directly to the working RGB
@@ -378,6 +396,9 @@ changes (where available).
 - If you find room for improvement on the manual, you are welcome to open an [issue](https://github.com/darktable-org/dtdocs/issues), post to [pixls.us](https://discuss.pixls.us/c/software/darktable/19), or submit a [PR](https://github.com/darktable-org/dtdocs/pulls) yourself.
 - Translations of the docs are maintained through [weblate](https://hosted.weblate.org/projects/darktable-documentation/). Lots of work has been done, among others Ukranian and French translations have now hit 100%.
 
+
+## Other Changes
+
 - The raw denoise module can now run on the OpenCL device for Bayer
   sensors.
 
@@ -439,8 +460,6 @@ changes (where available).
   only platform still allowed to run OpenCL on the CPU. Other CPU
   OpenCL devices, like the one macOS provides, are no longer used:
   macOS' one produced wrong exports.
-
-## Other Changes
 
 - AgX and sigmoid now adapt to HDR output, so one edit exports to
   SDR, HLG and PQ alike. HLG output peaks at 1000 nits, and PQ output
@@ -676,6 +695,9 @@ changes (where available).
 
 ## Bug Fixes
 
+- Fixed lighttable previews appearing soft at 100% when an image was
+  positioned at a fractional offset.
+
 - Fixed bands of slightly wrong colors in images demosaiced with AMaZE
   whose height or width is 1 to 15 pixels more than a multiple of 128.
 
@@ -743,6 +765,18 @@ changes (where available).
 - Fixed color harmonizer's auto-detect harmony applying the hue
   histogram of the previously viewed image after switching images in the
   darkroom.
+
+- Color harmonizer no longer tears hue gradients apart where they cross
+  the boundary between two harmony nodes. Colors there now blend smoothly
+  between the two pulls, and CPU and OpenCL processing agree on them.
+  Edits made with earlier versions change slightly near these
+  boundaries.
+
+- Color harmonizer no longer pushes saturated colors out of the working
+  gamut. Dark, saturated colors moved to a new hue could turn into
+  isolated bright specks, which CPU and OpenCL processing also rendered
+  differently. Edits made with earlier versions lose a little saturation
+  where colors were pushed past the gamut boundary.
 
 - Entering the darkroom no longer expands one instance of a module
   while a different instance of it holds the focus. The instance that
@@ -1257,6 +1291,15 @@ changes (where available).
   editor (Xmp.darktable.version_name, Xmp.xmpMM.PreservedFileName) could
   not be restored.
 
+- Fixed white balance's "user modified" setting showing the minimum
+  temperature and tint when chosen before any white balance edit. The
+  next temperature or tint change then gave a strong color cast.
+  After an undo in any module, or a click on any history item, "user
+  modified" also forgot its earlier values and gave the as-shot white
+  balance.
+
+- Fixed AI raw denoise making Bayer images brighter than the original.
+
 ## Lua
 
 ### API Version
@@ -1281,6 +1324,12 @@ changes (where available).
 - Fixed a crash when a script took more snapshots than the snapshots
   module has slots. Once all slots are in use, `take_snapshot()` now
   takes none and says so, as the take snapshot button already refused.
+
+- Fixed darktable growing sluggish when moving quickly between images
+  in the darkroom with a script that handles `darkroom-image-loaded`.
+  The event no longer fires with `clean` set to false over and over
+  while the previous image is still processing, only once the new
+  image has loaded.
 
 ### New Scripts
 

@@ -133,7 +133,7 @@ float *dt_masks_calc_scharr_mask(dt_dev_pixelpipe_t *pipe,
                     + fmaxf(0.0f, src[4 * idx + 1] * wb[1])
                     + fmaxf(0.0f, src[4 * idx + 2] * wb[2]);
     // add a gamma. sqrtf should make noise variance the same for all image
-    tmp[idx] = sqrtf(val / 3.0f);
+    tmp[idx] = sqrtf(DT_ONE_THIRD *val);
   }
 
   DT_OMP_FOR()
