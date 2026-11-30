@@ -2654,7 +2654,7 @@ msgstr ""
 
 #: ../build/bin/preferences_gen.h:4900
 msgid "convert to the display profile in darktable"
-msgstr "konverter til skjermprofilen i datktable"
+msgstr "konverter til skjermprofilen i darktable"
 
 #: ../build/bin/preferences_gen.h:4908
 msgid ""
