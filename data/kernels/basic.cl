@@ -3292,7 +3292,7 @@ kernel void md_vignette(read_only image2d_t in,
 
   const float cx = ((float)(roix + x) - w2);
   const float cy = ((float)(roiy + y) - h2);
-  const float4 spline = _linear_spline(knots_vig, vig, knots, r * _radius_hypotf(cx, cy));
+  const float4 spline = _linear_spline(knots_vig, vig, knots, r * hypot_refined(cx, cy));
 
   float4 pixel  = Areadpixel(in, x, y);
   float mask = pixel.w;
@@ -3323,7 +3323,7 @@ kernel void lens_man_vignette(read_only image2d_t in,
 
   const float dx = ((float)(roix + x) - w2);
   const float dy = ((float)(roiy + y) - h2);
-  const float radius = _radius_hypotf(dx, dy) * inv_maxr;
+  const float radius = hypot_refined(dx, dy) * inv_maxr;
   const float4 val = fmax(0.0f, intensity * _calc_vignette_spline(radius, spline, splinesize));
 
   float4 pixel  = Areadpixel(in, x, y);
@@ -3387,7 +3387,7 @@ kernel void md_lens_correction(read_only image2d_t in,
   const float iscale = fp32_div(1.0f, scale);
   const float cx = ((float)(roox + x) - w2) * iscale;
   const float cy = ((float)(rooy + y) - h2) * iscale;
-  const float radius = r * _radius_hypotf(cx, cy);
+  const float radius = r * hypot_refined(cx, cy);
   const float limw = (float)iwidth - 1.0f;
   const float limh = (float)iheight - 1.0f;
   float output[4];
