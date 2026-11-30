@@ -148,6 +148,7 @@ typedef struct dt_iop_satcurve_gui_data_t
 
   float histogram[DT_IOP_SATCURVE_HIST_RES];
   float histogram_max;
+  gboolean histogram_valid;
   dt_pthread_mutex_t histogram_lock;
 
   gboolean picker_valid;
@@ -450,7 +451,9 @@ static inline float protection_weight(const float s_raw,
 // Apply log1p compression to the histogram bins to compress the dynamic
 // range for better visual representation in the GUI. Shared tail for both
 // the CPU path (_update_sat_histogram) and the GPU path (process_cl).
-static void _commit_sat_histogram(dt_iop_module_t *self, const int *const bins)
+static void _commit_sat_histogram(dt_iop_module_t *self,
+                                 const int *const bins,
+                                 const dt_imgid_t imgid)
 {
   dt_iop_satcurve_gui_data_t *g = self->gui_data;
   if(!g)
@@ -465,18 +468,42 @@ static void _commit_sat_histogram(dt_iop_module_t *self, const int *const bins)
   }
 
   dt_pthread_mutex_lock(&g->histogram_lock);
+  if(imgid != self->dev->image_storage.id)
+  {
+    dt_pthread_mutex_unlock(&g->histogram_lock);
+    return;
+  }
+
   memcpy(g->histogram, local_hist, sizeof(local_hist));
   g->histogram_max = MAX(max_val, 1e-6f);
+  g->histogram_valid = TRUE;
   dt_pthread_mutex_unlock(&g->histogram_lock);
 
   dt_control_queue_redraw_widget(GTK_WIDGET(g->area));
+}
+
+static void _clear_sat_histogram(dt_iop_module_t *self)
+{
+  dt_iop_satcurve_gui_data_t *g = self->gui_data;
+  if(!g)
+    return;
+
+  dt_pthread_mutex_lock(&g->histogram_lock);
+  memset(g->histogram, 0, sizeof(g->histogram));
+  g->histogram_max = 1e-6f;
+  g->histogram_valid = FALSE;
+  dt_pthread_mutex_unlock(&g->histogram_lock);
+
+  if(g->area)
+    dt_control_queue_redraw_widget(GTK_WIDGET(g->area));
 }
 
 static void _update_sat_histogram(dt_iop_module_t *self,
                                   const dt_iop_satcurve_data_t *d,
                                   const dt_colormatrix_t inputmatrix_trans,
                                   const float *const restrict in,
-                                  const size_t npixels)
+                                  const size_t npixels,
+                                  const dt_imgid_t imgid)
 {
   dt_iop_satcurve_gui_data_t *g = self->gui_data;
   if(!g)
@@ -494,7 +521,7 @@ static void _update_sat_histogram(dt_iop_module_t *self,
     local_hist[bin]++;
   }
 
-  _commit_sat_histogram(self, local_hist);
+  _commit_sat_histogram(self, local_hist, imgid);
 }
 
 static inline void apply_sat_and_brilliance_ucs(const dt_iop_satcurve_data_t *d,
@@ -792,7 +819,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece,
   const float L_white = Y_to_dt_UCS_L_star(1.f);
 
   if(self->dev->gui_attached && piece->pipe == self->dev->preview_pipe)
-    _update_sat_histogram(self, d, inputmatrix_trans, in, npixels);
+    _update_sat_histogram(self, d, inputmatrix_trans, in, npixels, piece->pipe->image.id);
 
   // Display a grayscale preview of the normalized saturation mask.
   gboolean mask_display = FALSE;
@@ -1137,7 +1164,7 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece,
 
       if(hist_err == CL_SUCCESS && dt_opencl_read_buffer_from_device(devid, hist_bins_host, hist_bins_cl, 0,
                                                                       hist_bins_size, TRUE) == CL_SUCCESS)
-        _commit_sat_histogram(self, hist_bins_host);
+        _commit_sat_histogram(self, hist_bins_host, piece->pipe->image.id);
     }
 
     dt_opencl_release_mem_object(hist_bins_cl);
@@ -1523,6 +1550,12 @@ static void _get_graph_geometry(const GtkAllocation *a, float *x0, float *y0, fl
 static void _draw_sat_histogram(cairo_t *cr, dt_iop_satcurve_gui_data_t *g, const int w, const int h)
 {
   dt_pthread_mutex_lock(&g->histogram_lock);
+
+  if(!g->histogram_valid)
+  {
+    dt_pthread_mutex_unlock(&g->histogram_lock);
+    return;
+  }
 
   const float hist_max = g->histogram_max;
   cairo_save(cr);
@@ -2085,6 +2118,11 @@ void gui_cleanup(dt_iop_module_t *self)
   dt_pthread_mutex_destroy(&g->histogram_lock);
 }
 
+void change_image(dt_iop_module_t *self)
+{
+  _clear_sat_histogram(self);
+}
+
 void gui_init(dt_iop_module_t *self)
 {
   dt_iop_satcurve_gui_data_t *g = IOP_GUI_ALLOC(satcurve);
@@ -2109,6 +2147,7 @@ void gui_init(dt_iop_module_t *self)
 
   memset(g->histogram, 0, sizeof(g->histogram));
   g->histogram_max = 1e-6f;
+  g->histogram_valid = FALSE;
   dt_pthread_mutex_init(&g->histogram_lock);
 
   g->picker_valid = FALSE;
