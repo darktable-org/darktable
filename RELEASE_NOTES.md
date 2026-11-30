@@ -151,6 +151,9 @@ changes (where available).
 
 ## UI/UX Improvements
 
+- Added assignable darkroom shortcuts to cycle through composition guides
+  and to cycle through the flip options of guides that support them.
+
 - Added back and forward navigation in collections, with user-assignable
   shortcuts. Navigation remembers collection rules and thumbnail scroll
   positions for up to 32 visits during the current session.
