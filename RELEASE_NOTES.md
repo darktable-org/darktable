@@ -225,9 +225,10 @@ changes (where available).
 - In the borders (framing) module, disable frame line controls when
   the border settings would prevent the frame line from being visible.
 
-- Added an interactive editing mode allowing users to correct a color
-  by selecting it directly on the photo with the mouse wheel, just as
-  was already possible with the "tone equalizer" module.
+- Added an interactive editing mode to the color equalizer module,
+  allowing users to adjust color by selecting it directly on the
+  image with the mouse wheel, just as was already possible with
+  the tone equalizer module.
 
 - Gray theme: The filmstrip is now slightly darker to improve visual
   distinction between unselected/selected images.
