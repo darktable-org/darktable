@@ -68,9 +68,51 @@ typedef struct dt_imageio_heif_gui_t
 
 void init(dt_imageio_module_format_t *self)
 {
-  // We could add check if libheif we link against supports encoding and if not
-  // heif export can be disabled with "self->ready = FALSE". See avif exporter
-  // for example.
+  // Let's check if we can get the job done. First, we check whether
+  // libheif supports any encoding, and if it does, whether the HEVC
+  // is supported. While the latter check alone would suffice, we do
+  // both to indicate the exact cause of the failure in the log.
+  // If libheif doesn't give us the support we need, we will disable
+  // the export module for this format, rather than lazily handling
+  // errors during the actual export process.
+
+  // The user might not have intended to export to HEIF at all, so let's
+  // avoid spamming the log every time the export module is initialized;
+  // we should only report the issue when debugging information is
+  // requested via the DT_DEBUG_IMAGEIO channel.
+
+  int num_encoders = heif_get_encoder_descriptors(heif_compression_undefined,
+                                                  NULL,
+                                                  NULL,
+                                                  0);
+  if(num_encoders == 0)
+  {
+    dt_print(DT_DEBUG_IMAGEIO,
+             "[heif_export] libheif doesn't support encoding. "
+             "You might need to install separate codec packages for libheif.");
+    self->ready = FALSE;
+    return;
+  }
+
+  // If we add support for the AV1 codec (thereby enabling export to the AVIF
+  // format via libheif), we can relax the strict requirement for the HEVC.
+  // If only AV1 is available, we could simply change the label in the export
+  // module's format field to, for example, "AVIF via libheif".
+  num_encoders = heif_get_encoder_descriptors(heif_compression_HEVC,
+                                              NULL,
+                                              NULL,
+                                              0);
+  if(num_encoders == 0)
+  {
+    dt_print(DT_DEBUG_IMAGEIO,
+             "[heif_export] libheif doesn't support H.265/HEVC encoding. "
+             "You might need to install additional package with this codec "
+             "or enable third-party repository if your distro refuses to "
+             "support this encoding.");
+    self->ready = FALSE;
+    return;
+  }
+
 #ifdef USE_LUA
   luaA_struct(darktable.lua_state.state, dt_imageio_heif_t);
 
@@ -136,14 +178,13 @@ int write_image(dt_imageio_module_data_t *data,
   const size_t width = d->global.width;
   const size_t height = d->global.height;
   const int bit_depth = d->bit_depth;
+  const int subsample = d->subsample;
+
+  char* subsample_string = "";
 
   struct heif_image* image = NULL;
   struct heif_error err;
   uint8_t *icc_profile_data = NULL;
-
-  const int subsample = dt_conf_get_int("plugins/imageio/format/heif/subsample");
-  char* subsample_string = "";
-
 
 
   switch(bit_depth)

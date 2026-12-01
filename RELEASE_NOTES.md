@@ -481,6 +481,10 @@ changes (where available).
   get one. It follows the image when it is moved, renamed, duplicated
   or deleted.
 
+- Exporting to the HEIF format is now not offered if the installed
+  libheif lacks the necessary support, rather than lazily handling
+  failures during the export process as was done previously.
+
 - HEIF exports using a PQ output color profile now include HDR10
   content light level metadata (MaxCLL and MaxFALL) when built with
   libheif 1.15.0 or newer.
@@ -749,6 +753,9 @@ changes (where available).
 - Fixed color reconstruction giving different colors with OpenCL than
   without it: the OpenCL grid only counted one pixel of each run of
   neighbors, and zooming in past 100% changed its spatial extent.
+
+- Fixed ignoring the subsampling parameter set by scripts or in presets
+  when exporting to HEIF.
 
 - Fixed HEIF export compilation with libheif versions older than 1.15.0,
   and with versions older than 1.16.0 when libsharpyuv is available.
