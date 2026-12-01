@@ -8592,14 +8592,12 @@ static GMenuItem *_flexi_op_gmenu_item(const int i, const char *action, const in
   return it;
 }
 
-// a menu of every group operator but `skip` (-1 for none), each item's
-// target its operator's bit
-static GMenu *_flexi_op_menu_model(const char *action, const int skip)
+// a menu of every group operator, each item's target its operator's bit
+static GMenu *_flexi_op_menu_model(const char *action)
 {
   GMenu *menu = g_menu_new();
   for(int i = 0; i < DT_MASKS_FLEXI_OPS_COUNT; i++)
   {
-    if((int)dt_masks_flexi_ops[i].bit == skip) continue;
     GMenuItem *it = _flexi_op_gmenu_item(i, action, dt_masks_flexi_ops[i].bit);
     g_menu_append_item(menu, it);
     g_object_unref(it);
@@ -10544,7 +10542,7 @@ static void _multi_act_group(GSimpleAction *action, GVariant *param, gpointer an
 static void _multi_group_clicked(GtkButton *button, dt_iop_module_t *module)
 {
   if(dt_develop_blend_mask_locked(module->blend_params)) return;
-  GMenu *ops = _flexi_op_menu_model("masks_multi_act.group", -1);
+  GMenu *ops = _flexi_op_menu_model("masks_multi_act.group");
   GMenu *menu = g_menu_new();
   dt_iop_gui_blend_data_t *bd = module->blend_data;
   GList *pts = dt_masks_model_picked_points(dt_masks_gui_module_mask_group(module), bd->masks_picked);
@@ -11986,7 +11984,7 @@ static void _build_new_group_op_menu(GtkWidget *anchor, dt_iop_module_t *module)
     g_object_unref(action_group);
   }
 
-  GMenu *menu = _flexi_op_menu_model("masks_new_op.add", -1);
+  GMenu *menu = _flexi_op_menu_model("masks_new_op.add");
   darktable.gui->active_popover_menu = dt_gui_popover_menu_from_model(anchor, menu);
   gtk_popover_popup(GTK_POPOVER(darktable.gui->active_popover_menu));
   g_object_unref(menu);
@@ -12475,7 +12473,7 @@ static void _build_flexi_op_menu(GtkWidget *anchor, dt_iop_module_t *module, con
                             g_variant_new_int32(head ? (head->state & DT_MASKS_STATE_FLEXI_OP) : 0));
 
   // under a caption, since the icon opening it does not say what it chooses
-  GMenu *ops = _flexi_op_menu_model("masks_flexi_op.set", -1);
+  GMenu *ops = _flexi_op_menu_model("masks_flexi_op.set");
   GMenu *menu = g_menu_new();
   g_menu_append_section(menu, _("select group operator"), G_MENU_MODEL(ops));
   g_object_unref(ops);
@@ -18415,32 +18413,16 @@ static const dt_masks_point_group_t *_selection_point(dt_iop_module_t *module,
 }
 
 // can the selection `pt` (an element, or a group by its marker) be wrapped or
-// composed, and if so which operator `*skip` its new group must not have: the
-// one a group composing would only add one more member to (or -1 for none).
-// A member past the base of a group folding in order is offered all, as
-// `a - (b - c)` is no `a - b - c`
-static gboolean _restructure_skip(dt_iop_module_t *module,
-                                  const dt_masks_point_group_t *pt,
-                                  const dt_mask_id_t id,
-                                  const gboolean group,
-                                  int *skip)
+// composed
+static gboolean _restructurable(dt_iop_module_t *module,
+                                const dt_masks_point_group_t *pt,
+                                const dt_mask_id_t id,
+                                const gboolean group)
 {
-  dt_masks_form_t *grp = dt_masks_gui_module_mask_group(module);
-  if(group)
-  {
-    *skip = pt ? (int)(pt->state & DT_MASKS_STATE_FLEXI_OP) : 0;
-    return _restructurable_group(module, id) != NULL;
-  }
+  if(group) return _restructurable_group(module, id) != NULL;
   dt_masks_form_t *owner = NULL;
-  GList *node = pt ? _point_node_at(grp, pt, &owner) : NULL;
-  if(!node || !(owner->type & DT_MASKS_GROUP)) return FALSE;
-  const int flexi_op = ((dt_masks_point_group_t *)owner->points->data)->state & DT_MASKS_STATE_FLEXI_OP;
-  // composing the base with its group's operator adds a member, as it does
-  // anywhere in a group whose members fold in any order
-  const gboolean ordered =
-    flexi_op & (DT_MASKS_STATE_FLEXI_DIFFERENCE | DT_MASKS_STATE_FLEXI_EXCLUSION);
-  *skip = ordered && owner->points->next != node ? -1 : flexi_op;
-  return TRUE;
+  GList *node = pt ? _point_node_at(dt_masks_gui_module_mask_group(module), pt, &owner) : NULL;
+  return node && (owner->type & DT_MASKS_GROUP);
 }
 
 // the selection and its module, as the menu of the wand button left them for
@@ -18497,10 +18479,9 @@ static void _selection_menu_ops(GMenu *menu,
                                 const char *label,
                                 const char *tooltip,
                                 const char *caption,
-                                const char *action,
-                                const int skip)
+                                const char *action)
 {
-  GMenu *ops = _flexi_op_menu_model(action, skip);
+  GMenu *ops = _flexi_op_menu_model(action);
   GMenu *sub = g_menu_new();
   g_menu_append_section(sub, caption, G_MENU_MODEL(ops));
   GMenuItem *it = g_menu_item_new_submenu(label, G_MENU_MODEL(sub));
@@ -18515,20 +18496,20 @@ static void _selection_menu_ops(GMenu *menu,
 // group, compose it (into a new group, under an empty one to fill) or, for a
 // group, simplify it. The mask's own group is wrapped by no one, as nothing
 // holds it
-static GMenu *_selection_menu(const gboolean wrappable, const gboolean group, const int skip)
+static GMenu *_selection_menu(const gboolean wrappable, const gboolean group)
 {
   GMenu *items = g_menu_new();
   if(wrappable)
     _selection_menu_ops(items, _("wrap in group"),
                         _("put the selection in a new group of the chosen operator,\n"
                           "where it is, to combine it with what you add to that group"),
-                        _("wrap in a new group of"), "masks_selection_act.wrap", skip);
+                        _("wrap in a new group of"), "masks_selection_act.wrap");
   _selection_menu_ops(items, _("compose"),
                       _("use the selection as a building block for a larger mask, for\n"
                         "example to subtract from it or to intersect it with something\n"
                         "else: it goes into a new group of the chosen operator, with an\n"
                         "empty group on top to draw into"),
-                      _("compose in a new group of"), "masks_selection_act.compose", skip);
+                      _("compose in a new group of"), "masks_selection_act.compose");
   GMenuItem *simplify = g_menu_item_new(_("simplify"), "masks_selection_act.simplify");
   g_menu_item_set_attribute(simplify, "tooltip", "s",
                             group ? _("remove the groups inside this one that change nothing;\n"
@@ -18549,8 +18530,7 @@ static void _selection_compose_clicked(GtkButton *button, dt_iop_module_t *modul
   gboolean group;
   if(!_selection_target(module, &id, &group)) return;
   const dt_masks_point_group_t *pt = _selection_point(module, id, group);
-  int skip = -1;
-  if(!_restructure_skip(module, pt, id, group, &skip)) return;
+  if(!_restructurable(module, pt, id, group)) return;
   const gboolean whole = group && id == _mask_group_cid(module);
 
   GtkWidget *anchor = GTK_WIDGET(button);
@@ -18570,7 +18550,7 @@ static void _selection_compose_clicked(GtkButton *button, dt_iop_module_t *modul
   gtk_widget_insert_action_group(anchor, "masks_selection_act", G_ACTION_GROUP(sag));
   g_object_unref(sag);
 
-  GMenu *menu = _selection_menu(!whole, group, skip);
+  GMenu *menu = _selection_menu(!whole, group);
   darktable.gui->active_popover_menu = dt_gui_popover_menu_from_model(anchor, menu);
   g_object_unref(menu);
   gtk_popover_popup(GTK_POPOVER(darktable.gui->active_popover_menu));
@@ -18677,8 +18657,7 @@ static void _selection_actions_sync(dt_iop_module_t *module)
                          : dt_develop_blend_mask_locked(module->blend_params)
                            ? _("the mask is locked")
                            : NULL;
-  int skip = -1;
-  const gboolean composable = any && _restructure_skip(module, pt, id, group, &skip);
+  const gboolean composable = any && _restructurable(module, pt, id, group);
   const char *compose_tip = NULL, *delete_tip = NULL;
   if(!any)
     compose_tip = delete_tip = inactive;
