@@ -3035,18 +3035,99 @@ int dt_opencl_read_host_from_image_raw(const int devid,
   if(!_cldev_running(devid))
     return DT_OPENCL_NODEVICE;
 
+  cl_int err = CL_SUCCESS;
+  void *staging = NULL;
+  size_t staging_pitch = 0;
+  size_t host_pitch = 0;
+  size_t row_bytes = 0;
+  size_t element_size = 0;
+  size_t width = 0, height = 0;
   const size_t org[3] = { origin ? origin[0] : 0, origin ? origin[1] : 0, 0 };
+  if(!host || !region || rowpitch < 0)
+  {
+    err = CL_INVALID_VALUE;
+    goto end;
+  }
   const size_t reg[3] = { region[0], region[1], 1 };
 
+  // staging must complete before its storage is freed; retain the asynchronous path
+  if(blocking)
+  {
+    err = (darktable.opencl->dlocl->symbols->dt_clGetImageInfo)
+      (image, CL_IMAGE_WIDTH, sizeof(width), &width, NULL);
+    if(err != CL_SUCCESS) goto end;
+    err = (darktable.opencl->dlocl->symbols->dt_clGetImageInfo)
+      (image, CL_IMAGE_HEIGHT, sizeof(height), &height, NULL);
+    if(err != CL_SUCCESS) goto end;
+    err = (darktable.opencl->dlocl->symbols->dt_clGetImageInfo)
+      (image, CL_IMAGE_ELEMENT_SIZE, sizeof(element_size), &element_size, NULL);
+    if(err != CL_SUCCESS) goto end;
+
+    if(!width || !height || !element_size || !reg[0] || !reg[1]
+       || org[0] >= width || org[1] >= height
+       || reg[0] > width - org[0] || reg[1] > height - org[1]
+       || width > SIZE_MAX / element_size)
+    {
+      err = CL_INVALID_VALUE;
+      goto end;
+    }
+
+    staging_pitch = width * element_size;
+    row_bytes = reg[0] * element_size;
+    host_pitch = rowpitch ? (size_t)rowpitch : row_bytes;
+    if(host_pitch < row_bytes
+       || reg[1] - 1 > (SIZE_MAX - row_bytes) / host_pitch)
+    {
+      err = CL_INVALID_VALUE;
+      goto end;
+    }
+
+    /* rocm/gfx1151 returned corrupt subregion data despite successful blocking reads;
+       a contiguous full-image read followed by a host copy produced correct output
+       opencl permits pixel-aligned host pointers and a row pitch >= the region row size;
+       no documented extra alignment restriction explains this failure
+       rocm's FindPinSize/readImage/pinHostMemory path in rocclr/device/rocm/rocblit.cpp
+       pins row_pitch * height and rounds to 4 KiB, potentially beyond an offset host
+       destination's allocation; whether this path caused the corruption is unconfirmed
+       retain this workaround until origin, pitch and host alignment are independently
+       tested in a standalone reproducer against the affected runtime */
+    if(org[0] || org[1] || reg[0] != width || reg[1] != height || host_pitch != staging_pitch)
+    {
+      if(height > (SIZE_MAX - (DT_CACHELINE_BYTES - 1)) / staging_pitch)
+      {
+        err = CL_INVALID_VALUE;
+        goto end;
+      }
+      staging = dt_alloc_aligned(staging_pitch * height);
+      if(!staging)
+      {
+        err = DT_OPENCL_SYSMEM_ALLOCATION;
+        goto end;
+      }
+    }
+  }
+
+  const size_t full_origin[3] = { 0, 0, 0 };
+  const size_t full_region[3] = { width, height, 1 };
   cl_event *eventp = _opencl_events_get_slot(devid, "[Read Image (from device to host)]");
 
-  const cl_int err = (darktable.opencl->dlocl->symbols->dt_clEnqueueReadImage)
+  err = (darktable.opencl->dlocl->symbols->dt_clEnqueueReadImage)
     (darktable.opencl->dev[devid].cmd_queue,
      image,
      blocking ? CL_TRUE : CL_FALSE,
-     org, reg, rowpitch,
-     0, host, 0, NULL, eventp);
+     staging ? full_origin : org, staging ? full_region : reg,
+     staging ? staging_pitch : (size_t)rowpitch,
+     0, staging ? staging : host, 0, NULL, eventp);
 
+  if(err == CL_SUCCESS && staging)
+  {
+    const char *src = (const char *)staging + org[1] * staging_pitch + org[0] * element_size;
+    for(size_t y = 0; y < reg[1]; y++)
+      memcpy((char *)host + y * host_pitch, src + y * staging_pitch, row_bytes);
+  }
+
+end:
+  dt_free_align(staging);
   if(err != CL_SUCCESS)
     dt_print(DT_DEBUG_OPENCL,
              "[dt_opencl_read_host_from_image_raw] could not read image from device '%s' id=%d: %s",

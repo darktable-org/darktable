@@ -457,6 +457,8 @@ int dt_opencl_copy_image_to_host(const int devid,
                                   const int height,
                                   const int bpp);
 
+/** read a 2D image; blocking partial/strided reads stage the full image before copying rows
+ * nonblocking reads remain direct and require the host buffer to live until completion */
 int dt_opencl_read_host_from_image_raw(const int devid,
                                         void *host,
                                         cl_mem image,
