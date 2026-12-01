@@ -185,7 +185,7 @@ changes (where available).
   by the snapshots and history modules.
 
 - The code has received a large set of changes in preparation of the
-  Gtk4 migration.
+  GTK4 migration.
   - The code for handling popover menus has been changed.
 
 - Checkboxes are now Bauhaus widgets and are reset to default values
@@ -220,7 +220,7 @@ changes (where available).
 
 - Lighttable footer star ratings are now individual CSS-targetable
   buttons (instead of a single drawing area), so spacing and sizing
-  can be themed. The rating filter reuses the same star paoint helper.
+  can be themed. The rating filter reuses the same star paint helper.
 
 - In the borders (framing) module, disable frame line controls when
   the border settings would prevent the frame line from being visible.
@@ -229,7 +229,7 @@ changes (where available).
   by selecting it directly on the photo with the mouse wheel, just as
   was already possible with the "tone equalizer" module.
 
-- Grey theme: The filmstrip is now slightly darker to improve visual
+- Gray theme: The filmstrip is now slightly darker to improve visual
   distinction between unselected/selected images.
 
 - Neural restore now takes a full output path per task instead of an
@@ -343,7 +343,7 @@ changes (where available).
 - Don't invalidate the pixelpipe cache on every commit
   when a raster mask is used.
 
-- Don't calculate unused rastermasks while exporting.
+- Don't calculate unused raster masks while exporting.
 
 - Speed up editing an image that uses a detail mask. Every history
   change used to discard the cached output of every module from
@@ -355,7 +355,7 @@ changes (where available).
 - Separated the demosaicer's crop-and-scale step into a new hidden
   module to improve cache efficiency and UI responsiveness.
 
-- Add a OpenCL code path to tone equalizer which gives around 6-20x
+- Add an OpenCL code path to tone equalizer which gives around 6-20x
   faster processing times in comparison to CPU code path, depending on
   CPU & GPU.
 
@@ -388,7 +388,7 @@ changes (where available).
   combines a full-size buffer just to copy in its first shape, and
   folds each shape only over the part of the image it covers.
 
-- Lens correction with lensfun is faster on the OpenCL path: lensfun
+- Lens correction with Lensfun is faster on the OpenCL path: Lensfun
   is now asked for its corrections on a coarse grid instead of for
   every pixel, so the CPU no longer computes and uploads hundreds of
   megabytes on each run. The correction is also more precise on x86,
@@ -530,7 +530,7 @@ changes (where available).
 - Added a preference to disable automatic AI model update checks,
   with a manual check button for when it is off.
 
-- Added css classes for individual processing and utility modules to
+- Added CSS classes for individual processing and utility modules to
   enable styling of individual modules (e.g. coloring the header of
   just the export module to make navigation of the panels easier).
 
@@ -590,7 +590,7 @@ changes (where available).
   and the opposed algorithm did not find clipped photosites.
 
 - Panasonic RW2 files now offer embedded lens distortion correction,
-  covering built-in and Lumix-branded lenses that lensfun has no
+  covering built-in and Lumix-branded lenses that Lensfun has no
   profile for.
 
 - Printer (paper) profiled print jobs will remain 16 bit through
@@ -604,8 +604,8 @@ changes (where available).
 - Added a control in the bottom panel of the lighttable to reset the
   star rating of images.
 
-- The pixelpipe dump files requested via cli switches are now written
-  in ppm or pgm format.
+- The pixelpipe dump files requested via CLI switches are now written
+  in PPM or PGM format.
 
 - The OpenCL configs had a bump to v7 and were simplified for user edits.
   For a device "XXXX" we now have 3 configs:
@@ -650,7 +650,7 @@ changes (where available).
   of the deprecated crop and rotate module.
 
 - Lightroom import now sets the working profile to linear ProPhoto
-  RGB, the space Lightroom works in, instead of linear Rec709 RGB.
+  RGB, the space Lightroom works in, instead of linear Rec.709 RGB.
 
 - In the darkroom in the left panel the navigation can now be toggled
   through the panel's right click menu in addition to the strg+shift+n
@@ -678,7 +678,7 @@ changes (where available).
 
 - Raw files that RawSpeed can't decode are now loaded with LibRaw if
   LibRaw supports their compression mode: Fujifilm lossy compressed
-  RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon high
+  RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon High
   efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9 and Z f and Sony
   ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs RawSpeed can't
   decode are loaded with LibRaw as well, e.g. lossless JPEG with
@@ -842,8 +842,8 @@ changes (where available).
 - Fixed refinements to forwarded raster masks being ignored along
   the OpenCL path.
 
-- Windows installer: Added an option to enable/disable including
-  darktable in the explorers context menu.
+- Windows installer: Added an option to enable or disable adding
+  darktable to the File Explorer context menu.
 
 - Compute JzAzBz's Az and Bz without cancellation so that results
   computed by the CPU and OpenCL paths do not diverge.
@@ -855,8 +855,7 @@ changes (where available).
 
 - A path that grows past the border of the image is no longer clipped.
 
-- Fixed broken dragging in sliders' precise-entry mode
-  in GTK3.
+- Fixed broken dragging in sliders' precise-entry mode in GTK3.
 
 - Fixed the feather of a drawn path being lost when the shape was
   resized with the scroll wheel.
@@ -1003,7 +1002,7 @@ changes (where available).
 - Copying a whole history stack no longer carries over the module order
   that was selected in an earlier "copy parts of the history" dialog.
 
-- Fixed lens correction with lensfun on the OpenCL path producing
+- Fixed lens correction with Lensfun on the OpenCL path producing
   different pixels from the CPU path along the image border.
 
 - Fixed the lens correction module reporting distortion correction as
