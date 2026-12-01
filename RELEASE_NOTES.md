@@ -1302,6 +1302,10 @@ changes (where available).
 
 - Fixed AI raw denoise making Bayer images brighter than the original.
 
+- Fixed the "update preset" entry in the presets menu showing "&amp;"
+  instead of "&" for presets with an ampersand in their name, such as
+  "B&W".
+
 ## Lua
 
 ### API Version
