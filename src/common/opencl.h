@@ -99,6 +99,7 @@ typedef enum dt_opencl_tilemode_t
   DT_OPENCL_NO_TILING,
   DT_OPENCL_FAST_TILING,
   DT_OPENCL_TILING,
+  DT_OPENCL_FALLBACK,
 } dt_opencl_tilemode_t;
 
 /**
@@ -589,6 +590,7 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
                                                  const int32_t ibpp,
                                                  const int32_t obpp,
                                                  const float factor,
+                                                 const float cpu_factor,
                                                  const size_t overhead,
                                                  const int overlap);
 /** get available memory for the device */

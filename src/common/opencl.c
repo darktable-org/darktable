@@ -3849,13 +3849,15 @@ cl_ulong dt_opencl_get_device_available(const int devid)
     DT_OPENCL_NO_TILING: image data can be fully processed in available cl_mem
     DT_OPENCL_FAST_TILING: image data vs available cl_mem ratio is not bad so we
         can do pixelpipe internal tiling keep in&out cl_mem and just copy cl_mem parts.
-    DT_OPENCL_TILING: We must do classical tiling going the hard & slow way
+    DT_OPENCL_TILING: We must do classical OpenCL tiling going the hard & slow way
         via host <-> device transfers either because
       - the device supported image dimension is smaller than
         the processed image
       - the maximum supported size of an image/buffer is smaller
         than the processed image
       - the "not bad ratio" test for DT_OPENCL_FAST_TILING failed.
+    DT_OPENCL_FALLBACK: We can't - or don't want - to process this
+        via OpenCL tiling requesting a fallback to CPU.
 */
 dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
                                                  const int width,
@@ -3863,6 +3865,7 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
                                                  const int32_t ibpp,
                                                  const int32_t obpp,
                                                  const float factor,
+                                                 const float cpu_factor,
                                                  const size_t overhead,
                                                  const int overlap)
 {
@@ -3876,10 +3879,7 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
   // total amount of used cl_mem as requested by module tiling code
   const int64_t tiling_total = sizeof(float) * 4 * width * height * factor + overhead;
 
-  const gboolean miss_minimal =
-         cl->dev[devid].max_image_width < width
-      || cl->dev[devid].max_image_height < height
-      || avail < (iplane + oplane);
+  const gboolean miss_minimal = avail < (iplane + oplane);
   const gboolean total_fit = avail > tiling_total;
 
   // how much is available for each fast tile
@@ -3887,6 +3887,21 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
   const int64_t perline = (ibpp + obpp) * width * factor;
   const int64_t tlines = tilemem / perline;
   const int64_t vlines = tlines - 2*overlap;
+
+  /** Avoid OpenCL overtiling and possibly do a fallback to CPU.
+        - For now we only look at the ratio of lines on the OpenCL device
+          and ignore a possible payload compared with CPU.
+          That would be very tricky as performance ratio depends on the
+          device data transfer speed, it's number crunching performance
+          and module specifics.
+          If we do so, we can expect a performance gain of at least 4-fold
+          for GPU bound processing.
+  */
+  const int64_t N_tlines = (avail - overhead) / perline;
+  const int64_t N_vlines = N_tlines - 2*overlap;
+  const gboolean bad_bet = N_vlines < (N_tlines / 20);
+  if(bad_bet)
+    return DT_OPENCL_FALLBACK;
 
   dt_print(DT_DEBUG_TILING | DT_DEBUG_VERBOSE,
     "test cl tiling: dim=%dx%d, avail=%dMB overhead=%zuMB factor=%.3f tmem=%dMB perline=%dkB tlines=%d vlines=%d",
