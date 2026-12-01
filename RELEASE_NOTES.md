@@ -481,6 +481,10 @@ changes (where available).
   get one. It follows the image when it is moved, renamed, duplicated
   or deleted.
 
+- Exporting to the HEIF format is now not offered if the installed
+  libheif lacks the necessary support, rather than lazily handling
+  failures during the export process as was done previously.
+
 - HEIF exports using a PQ output color profile now include HDR10
   content light level metadata (MaxCLL and MaxFALL) when built with
   libheif 1.15.0 or newer.
@@ -749,6 +753,9 @@ changes (where available).
 - Fixed color reconstruction giving different colors with OpenCL than
   without it: the OpenCL grid only counted one pixel of each run of
   neighbors, and zooming in past 100% changed its spatial extent.
+
+- Fixed ignoring the subsampling parameter set by scripts or in presets
+  when exporting to HEIF.
 
 - Fixed HEIF export compilation with libheif versions older than 1.15.0,
   and with versions older than 1.16.0 when libsharpyuv is available.
@@ -1163,6 +1170,8 @@ changes (where available).
 
 - Fixed tethered bracket capture progress using the wrong image total.
 
+- Fixed possible lock while starting after a workspace switch.
+
 - The non-local means modes of denoise (profiled) and astrophoto
   denoise now treat the image edges the same way on the CPU and with
   OpenCL, by mirroring the image. Before, the two gave different
@@ -1299,6 +1308,10 @@ changes (where available).
   balance.
 
 - Fixed AI raw denoise making Bayer images brighter than the original.
+
+- Fixed the "update preset" entry in the presets menu showing "&amp;"
+  instead of "&" for presets with an ampersand in their name, such as
+  "B&W".
 
 - Fixed "select only new" in the copy & import dialog selecting every
   image on a memory card on Windows after daylight saving time started

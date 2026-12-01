@@ -207,6 +207,9 @@ void dt_gui_presets_apply_blend_params(dt_iop_module_t *module,
                                        const int blendop_version,
                                        const int bl_length);
 
+/** menu label of the "update preset <name>" entry; free with g_free() **/
+gchar *dt_gui_presets_update_label(const char *preset_name);
+
 /** apply next or previous preset to the current module **/
 void dt_gui_presets_apply_adjacent_preset(dt_iop_module_t *module, const int direction);
 

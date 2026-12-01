@@ -1419,6 +1419,16 @@ void dt_gui_favorite_presets_menu_show(GtkWidget *favorite_presets_button)
   gtk_popover_popup(GTK_POPOVER(popover_menu));
 }
 
+// GMenu labels are plain text read with mnemonics, so markup escaping would
+// show a literal &amp; and only underscores need protecting
+gchar *dt_gui_presets_update_label(const char *preset_name)
+{
+  gchar *name_unm = dt_str_unmnemonic(preset_name);
+  gchar *label = g_strdup_printf("%s %s", _("update preset"), name_unm);
+  g_free(name_unm);
+  return label;
+}
+
 /* shared preset popup menu: the query walk, writeprotect separators,
  * hierarchy insertion, active highlight and the manage/edit/delete/
  * store/update/prefs tail are identical for the darkroom iop and lib
@@ -1559,16 +1569,14 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
     {
       char *local_last_name = dt_util_localize_segmented_name(darktable.gui->last_preset,
                                                               TRUE);
-      gchar *markup = g_markup_printf_escaped("%s %s",
-                                              _("update preset"),
-                                              local_last_name);
-      
-      gchar *action = g_strdup_printf("presets.update::%s", local_last_name);  
-      g_menu_append(mainmenu, markup, action);
+      gchar *label = dt_gui_presets_update_label(local_last_name);
+
+      gchar *action = g_strdup_printf("presets.update::%s", local_last_name);
+      g_menu_append(mainmenu, label, action);
       g_free(action);
 
       g_free(local_last_name);
-      g_free(markup);
+      g_free(label);
     }
   }
 

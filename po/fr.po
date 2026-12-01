@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 3.9\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-18 22:34+0100\n"
-"PO-Revision-Date: 2026-11-26 16:06+0100\n"
+"PO-Revision-Date: 2026-12-01 10:58+0100\n"
 "Last-Translator: Jean-Pierrre Verrue <contact@jpverrue.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -26028,7 +26028,7 @@ msgstr ""
 
 #: ../src/iop/colorbalancergb.c:2035
 msgid "position of the middle-gray reference for masking"
-msgstr "Position du gris moyen de référence pour le masque"
+msgstr "Position du gris moyen de référence pour le masquage"
 
 #: ../src/iop/colorbalancergb.c:2041
 msgid ""
@@ -33490,7 +33490,7 @@ msgstr "Ajustement automatique le contraste"
 #. Masking options
 #: ../src/iop/toneequal.c:3890 ../src/libs/masks_flexi_host.c:68
 msgid "masking"
-msgstr "Masque"
+msgstr "Masquage"
 
 #: ../src/iop/toneequal.c:3895
 msgid ""

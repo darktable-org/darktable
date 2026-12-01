@@ -100,3 +100,7 @@ add_cmocka_test(test_collection_navigation
 if(WIN32)
     _copy_required_library(test_collection_navigation lib_darktable)
 endif(WIN32)
+
+add_cmocka_test(test_presets_menu
+                SOURCES test_presets_menu.c
+                LINK_LIBRARIES lib_darktable cmocka)
