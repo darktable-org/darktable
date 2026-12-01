@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: darktable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 22:48-0300\n"
-"PO-Revision-Date: 2026-11-28 09:10-0300\n"
+"PO-Revision-Date: 2026-12-01 14:53-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@gmail.com>\n"
 "Language-Team: Portuguese <darktable-dev@lists.darktable.org>\n"
 "Language: pt_BR\n"
@@ -911,6 +911,9 @@ msgid ""
 "product (smooth intersection), combined by product (smooth\n"
 "intersection), as a classic drawn + parametric mask did"
 msgstr ""
+"um grupo \"desenhado\", máximo (união), e um grupo \"Paramétrico\",\n"
+"produto (interseção suave), combinados por produto (interseção\n"
+"suave), como a máscara clássica desenada + paramétrica fazia"
 
 #: ../build/bin/masks_group_presets_strings.h:8
 msgid ""
@@ -1032,25 +1035,25 @@ msgstr ""
 msgid ""
 "use the <b>difference</b> operator to exclude the area masked by the "
 "<b>drawn</b> group instead"
-msgstr ""
+msgstr "use o operador <b>diferença</b> para exluir a área mascarada pelo grupo <b>desenhado</b> ao invés disso"
 
 #: ../build/bin/masks_group_presets_strings.h:28
 msgid ""
 "with <b>union</b> operators, the pixels covered by <b>any</b> of the shapes "
 "are masked"
-msgstr ""
+msgstr "com operadores <b>união<b>, os pixels cobertos por <b>qualquer</b> das formas são mascarados"
 
 #: ../build/bin/masks_group_presets_strings.h:29
 msgid ""
 "with the <b>intersection</b> operators, only the area where the two groups "
 "overlap is masked"
-msgstr ""
+msgstr "com operadores <b>interseção</b>, apenas a área onde os dois grupos se sobrepôem são mascaradas"
 
 #: ../build/bin/masks_group_presets_strings.h:30
 msgid ""
 "with the <b>intersection</b> operators, only the pixels selected by <b>all</"
 "b> channels are masked"
-msgstr ""
+msgstr "com operadores <b>interseção</b>, somente os pixels selecionados por <b>todos</b> os canais são mascarados"
 
 #: ../build/bin/preferences_gen.h:80 ../build/bin/preferences_gen.h:120
 #: ../src/gui/preferences_ai.c:47 ../src/gui/preferences_ai.c:61
@@ -2113,14 +2116,14 @@ msgstr "Apple OpenCL (vendor provided)"
 
 #: ../build/bin/preferences_gen.h:4118
 msgid "PoCL"
-msgstr ""
+msgstr "PoCL"
 
 #: ../build/bin/preferences_gen.h:4126
 msgid ""
 "portable computing language, runs OpenCL on the CPU. usually slower than "
 "darktable's own CPU code, mostly useful for testing. the only platform "
 "allowed to use CPU devices"
-msgstr ""
+msgstr "portable computing language, roda OpenCL na CPU usualmente mais lento que o própio código em CPU do darktable, útil principalmente para testes. a única plataforma a quem é permitodo usar dispositivos da CPU"
 
 #: ../build/bin/preferences_gen.h:4135
 msgid "Microsoft OpenCLOn12"
@@ -4817,7 +4820,7 @@ msgstr "mistura de moiré"
 #: ../build/lib/darktable/plugins/introspection_demosaic.c:227
 #: ../build/lib/darktable/plugins/introspection_demosaic.c:326
 msgid "DNG GainMap"
-msgstr ""
+msgstr "GainMap DNG"
 
 #: ../build/lib/darktable/plugins/introspection_demosaic.c:340
 #: ../build/lib/darktable/plugins/introspection_demosaic.c:347
@@ -5871,11 +5874,11 @@ msgstr "linear"
 
 #: ../build/lib/darktable/plugins/introspection_liquify.c:477
 msgid "radial grow"
-msgstr ""
+msgstr "crescimento radial"
 
 #: ../build/lib/darktable/plugins/introspection_liquify.c:478
 msgid "radial shrink"
-msgstr ""
+msgstr "encolhimento radial"
 
 #: ../build/lib/darktable/plugins/introspection_liquify.c:484
 #: ../src/develop/imageop.c:4826 ../src/libs/modulegroups.c:3886
@@ -10928,12 +10931,12 @@ msgstr "entrada"
 #: ../src/develop/blend_gui.c:2166
 #, c-format
 msgid "%s slider: %s scale"
-msgstr ""
+msgstr "deslizador %s: escala %s"
 
 #: ../src/develop/blend_gui.c:2168
 #, c-format
 msgid "%s slider: linear scale"
-msgstr ""
+msgstr "deslizador %s: escala linear"
 
 #: ../src/develop/blend_gui.c:2187
 msgid "log"
@@ -11034,7 +11037,7 @@ msgstr "como se comporta o painel de máscara de mesclagem"
 
 #: ../src/develop/blend_gui.c:3019
 msgid "show preset help notes (beginners)"
-msgstr ""
+msgstr "mostrar notas de predefinições (iniciantes)"
 
 #: ../src/develop/blend_gui.c:3020
 msgid ""
@@ -11411,9 +11414,8 @@ msgid ""
 msgstr ""
 
 #: ../src/develop/blend_gui.c:5640
-#, fuzzy
 msgid "fade-out border"
-msgstr "borda do módulo expandido"
+msgstr "borda de esvanecimento"
 
 #: ../src/develop/blend_gui.c:5641
 msgid ""
@@ -11556,7 +11558,7 @@ msgstr "mesclar"
 
 #: ../src/develop/blend_gui.c:6308
 msgid "double-click to undo the edits made since the controls were shown"
-msgstr ""
+msgstr "clique-duplo para desfazer as edições feitas desde que os controles foram mostrados"
 
 #: ../src/develop/blend_gui.c:6309
 msgid "double-click to reset to 100%"
@@ -11609,6 +11611,8 @@ msgid ""
 "click to disable: add nothing to the mask\n"
 "shift+click to solo: use only this"
 msgstr ""
+"clique para desabilitar: adiciona nada a máscara<\n"
+"shift+clique para solo: use somente esta"
 
 #: ../src/develop/blend_gui.c:7629
 msgid "opacity 0%: this module has no effect on the image"
@@ -11663,12 +11667,12 @@ msgstr ""
 msgid ""
 "opacity 0%: this element is fully transparent and\n"
 "contributes nothing to the mask"
-msgstr ""
+msgstr "opacodade 0%: este elemento é completamente transparente e nada contribui para a máscara"
 
 #: ../src/develop/blend_gui.c:7810
 #, c-format
 msgid "opacity %.0f%%: this element has very little effect on the mask"
-msgstr ""
+msgstr "opacidade %.0f%%: este elemento tem muito pouco efenti na máscara"
 
 #: ../src/develop/blend_gui.c:8483
 msgid "maximum (union)"
@@ -11684,9 +11688,8 @@ msgid ""
 msgstr ""
 
 #: ../src/develop/blend_gui.c:8487
-#, fuzzy
 msgid "screen (smooth union)"
-msgstr "suavização de curva"
+msgstr "tela (união suave)"
 
 #: ../src/develop/blend_gui.c:8487
 msgid "screen"
@@ -11770,7 +11773,7 @@ msgstr ""
 #: ../src/develop/blend_gui.c:8958
 #, c-format
 msgid "a group cannot go inside itself, and groups nest at most %d deep"
-msgstr ""
+msgstr "um grupo não pode entrar nele mesmo, e grupos podem ser aninhados com profundidade máxima %d"
 
 #: ../src/develop/blend_gui.c:9595
 #, c-format
