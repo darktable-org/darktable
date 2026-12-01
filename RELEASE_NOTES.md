@@ -1366,11 +1366,11 @@ changes (where available).
   darktable with their masks intact. Take a backup before opening
   edits you may still want to use with an older version.
 
-- When exporting to AVIF, EXR, JPEG XL, or XCF, selecting specific
+- When exporting to AVIF, EXR, HEIF, JPEG XL, or XCF, selecting specific
   metadata (e.g. geo-tag or creator) is not currently possible. For
-  AVIF, EXR, JPEG XL, and XCF formats, darktable will not include any
-  metadata fields unless the user selects all of the checkboxes in the
-  export module's preference options.
+  AVIF, EXR, HEIF, JPEG XL, and XCF formats, darktable will not include
+  any metadata fields unless the user selects all of the checkboxes in
+  the export module's preference options.
 
 - Starting with release 5.6, macOS versions older than 15.0 are no
   longer supported on Apple Silicon Macs. Intel Macs are no longer supported.
