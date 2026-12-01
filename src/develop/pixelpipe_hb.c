@@ -2739,6 +2739,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
     (input_format->cst != IOP_CS_RAW)
     ? dt_ioppr_get_pipe_work_profile_info(pipe)
     : NULL;
+  const dt_opencl_t *cl = darktable.opencl;
 
   /* do we have opencl at all? did user tell us to use it? did we get a resource? */
   if(_opencl_pipe_isok(pipe))
@@ -2767,6 +2768,21 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
         && !(dt_pipe_is_preview(pipe) && (module->flags() & IOP_FLAGS_PREVIEW_NON_OPENCL))
         && !_avoid_cl_module(piece);
 
+    const gboolean out_fits = roi_out->width <= cl->dev[pipe->devid].max_image_width
+                           && roi_out->height <= cl->dev[pipe->devid].max_image_height
+                           && out_bpp * roi_out->width * roi_out->height <= cl->dev[pipe->devid].used_available;
+    const gboolean in_fits = roi_in.width <= cl->dev[pipe->devid].max_image_width
+                           && roi_in.height <= cl->dev[pipe->devid].max_image_height
+                           && in_bpp * roi_in.width * roi_in.height <= cl->dev[pipe->devid].used_available;
+
+    /** OpenCL can't work if any of the out- or input cl_images doesn't fit.
+        This early check avoids late kernel processing errors due to impossible allocation
+        of cl_mem buffers/images.
+        Note: OpenCL does "lazy" allocation if not used with migrate option so a check for != NULL
+        while allocating is not safe.
+    */
+    possible_cl = possible_cl && in_fits && out_fits;
+
     /* At 100% zoom and above demosaicscale only cuts the visible window out of the
        full demosaiced image. If that image comes from the host cache, the device
        path would upload all of it for a crop, which costs far more than cropping
@@ -2777,35 +2793,59 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
        && dt_iop_module_is(module, "demosaicscale"))
       possible_cl = FALSE;
 
-    /* A colorspace conversion of the input is done before the module runs, into a second
-       image that replaces the original, so one extra full-size buffer is live while it
-       happens. Reserve it in the untiled decision only: if the module has to tile, the
-       conversion is done on the host instead and no device buffer is needed. */
+    /* A colorspace conversion of the input is done before the module runs into a second
+       image that replaces the original.
+       So one extra full-size buffer is live while it happens.
+       Reserve it in the untiled decision only: if the module has to tile, the conversion
+       is done on the host instead and no device buffer is needed.
+    */
     const gboolean converting_cl = input_cst_cl != module->input_colorspace(module, pipe, piece);
+
+    // respect extra live image when checking for OpenCL tiled fitting
     const float untiled_factor_cl = tiling.factor_cl + (converting_cl ? 1.0f : 0.0f);
 
     const dt_opencl_tilemode_t fitter =
       dt_opencl_image_fits_device(pipe->devid, roi_in.width, roi_in.height,
                                   in_bpp, bpp, untiled_factor_cl, tiling.overhead, tiling.overlap);
-
-    // the fitter only sees roi_in; an upscaled roi_out can exceed the device's
-    // maximum image size although its input fits
-    const gboolean out_fits =
-         roi_out->width <= darktable.opencl->dev[pipe->devid].max_image_width
-      && roi_out->height <= darktable.opencl->dev[pipe->devid].max_image_height;
-
     const gboolean may_tile = _piece_may_tile(piece);
-    const gboolean no_tiling = fitter == DT_OPENCL_NO_TILING && out_fits;
+    const gboolean no_tiling = fitter == DT_OPENCL_NO_TILING;
+
+    /** The possible_cl flag is keeping track if this module can be processed on the
+        OpenCL device or if a fallback to CPU is necessary.
+        'fitter' tested if all can be done on the device.
+        If we can't do it without tiling we must do a fallback to CPU and hope it
+        works there.
+    */
+    if(!no_tiling && !may_tile)
+    {
+      dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_OPENCL,
+        "No CL tiling", pipe, module, pipe->devid, &roi_in, roi_out, "%sfitting, may %stile",
+        no_tiling ? "" : "NOT ",
+        may_tile ? "" : "NOT ");
+      possible_cl = FALSE;
+    }
+
     const gboolean fast_tiling = fitter == DT_OPENCL_FAST_TILING
         && !memcmp(&roi_in, roi_out, sizeof(roi_in))
-        && !(module->flags() & (IOP_FLAGS_WRITE_RASTER | IOP_FLAGS_WRITE_DETAILS))
+        && !(module->flags() & (IOP_FLAGS_WRITE_RASTER | IOP_FLAGS_WRITE_DETAILS | IOP_FLAGS_TILING_FULL_ROI))
         && may_tile; // fast tiling is not allowed if the piece doesn't support tiling
     const gboolean fits_on_device = no_tiling || fast_tiling;
 
     if(possible_cl && !fits_on_device && !may_tile)
+    {
+      dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_OPENCL,
+        "No CL fast tiling", pipe, module, pipe->devid, &roi_in, roi_out);
       possible_cl = FALSE;
+    }
 
-    if(possible_cl) // either direct or via tiling
+    /** possible_cl is TRUE either for direct or tiled OpenCL processing as the fitter result
+        can be one of the tile modes DT_OPENCL_FAST_TILING or DT_OPENCL_TILING.
+        FIXME: check for OpenCL overtiling via
+          - CPU vs OpenCL payload?
+          - OpenCL tile ratio?
+        and do an early fallback to CPU processing via possible_cl = FALSE ?
+    */
+    if(possible_cl)
     {
       dt_develop_blend_params_t *const bd = piece->blendop_data;
       if(bd)
@@ -3376,7 +3416,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
       else
       {
         /* Bad luck, opencl failed. Let's clean up and fall back to cpu process module */
-        dt_print_pipe(DT_DEBUG_OPENCL,
+        dt_print_pipe(DT_DEBUG_OPENCL | DT_DEBUG_PIPE,
            "process failure", pipe, module, pipe->devid, &roi_in, roi_out, "%s",
                 "couldn't run module on GPU, falling back to CPU");
 
