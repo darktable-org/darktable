@@ -1313,6 +1313,10 @@ changes (where available).
   instead of "&" for presets with an ampersand in their name, such as
   "B&W".
 
+- Fixed a bug in the collections module where the entered search string
+  to narrow down the collection was not handled correctly when returning
+  from darkroom.
+
 ## Lua
 
 ### API Version
