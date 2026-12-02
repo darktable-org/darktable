@@ -57,7 +57,7 @@ typedef struct dt_printer_info_t
 {
   char name[MAX_NAME];
   int resolution;         // print resolution used for the export, in ppi
-  int hw_xdpi, hw_ydpi;   // raster resolution of the driver, 0 if unknown
+  int hw_dpi;             // raster resolution (square pixels), 0 if unknown
   double hw_margin_top, hw_margin_bottom, hw_margin_left, hw_margin_right;
   dt_iop_color_intent_t intent;
   char profile[256];

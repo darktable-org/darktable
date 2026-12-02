@@ -209,8 +209,7 @@ void dt_printing_setup_page(dt_images_box *imgs,
 
 int dt_printing_default_resolution(const dt_printer_info_t *printer)
 {
-  // use smaller axis of reported resolutions such as 2880x1440
-  int res = MIN(printer->hw_xdpi, printer->hw_ydpi);
+  int res = printer->hw_dpi;
   if(res <= 0)
     res = 300;  // default if unknown
   // halving keeps an integer fraction of the raster resolution, as print

@@ -75,33 +75,29 @@ void dt_init_print_info(dt_print_info_t *pinfo)
   pinfo->num_printers = 0;
 }
 
-static gboolean _parse_resolution(const char *str,
-                                  const char *format,
-                                  const gboolean allow_single,
-                                  int *x,
-                                  int *y)
+static int _parse_resolution(const char *str,
+                             const char *format,
+                             const gboolean allow_single)
 {
   int rx = 0, ry = 0;
   const int n = sscanf(str, format, &rx, &ry);
   if(n == 2 && rx > 0 && ry > 0)
-  {
-    *x = rx;
-    *y = ry;
-    return TRUE;
-  }
+    // if TurboPrint or Gutenprint bumps up an axis ("721x720dpi"),
+    // use the real resolution. if the print quality has finer detail
+    // on one axis (e.g. "1440x720dpi"), go with the smaller axis as
+    // we export with square pixels
+    return MIN(rx, ry);
   else if(allow_single && n == 1 && rx > 0)
-  {
-    *x = *y = rx;
-    return TRUE;
-  }
-  return FALSE;
+    return rx;
+  else
+    return 0;
 }
 
 void dt_get_printer_info(const char *printer_name,
                          dt_printer_info_t *pinfo)
 {
   pinfo->is_standard_media_type = TRUE;
-  pinfo->hw_xdpi = pinfo->hw_ydpi = 0;
+  pinfo->hw_dpi = 0;
   cups_dest_t *dests;
   const int num_dests = cupsGetDests(&dests);
   cups_dest_t *dest = cupsGetDest(printer_name, NULL, num_dests, dests);
@@ -152,7 +148,6 @@ void dt_get_printer_info(const char *printer_name,
 
       // raster resolution
 
-      int *xdpi = &pinfo->hw_xdpi, *ydpi = &pinfo->hw_ydpi;
       // scan in order cupsRasterInterpretPPD() runs sections to set
       // up raster for gstoraster, last HWResolution takes precedence
       const ppd_section_t sections[] = { PPD_ORDER_DOCUMENT, PPD_ORDER_ANY,
@@ -161,35 +156,37 @@ void dt_get_printer_info(const char *printer_name,
       {
         char *code = ppdEmitString(ppd, sections[k], 0.0);
         for(const char *p = code; p && (p = strstr(p, "HWResolution")); p++)
-          _parse_resolution(p + strlen("HWResolution"),
-                            " [%d%d", FALSE, xdpi, ydpi);
+        {
+          const int dpi =
+            _parse_resolution(p + strlen("HWResolution"), " [%d%d", FALSE);
+          if(dpi)
+            pinfo->hw_dpi = dpi;
+        }
         free(code);
       }
 
-      // DefaultResolution is a last resort, as Gutenprint sets it low on
-      // purpose (see write_ppd() in src/cups/genppd.c), for example the
-      // PPD for a printer rasterizing at 1440x720 might be "361x360dpi"
-      if(*xdpi == 0)
+      if(!pinfo->hw_dpi)
       {
         // TurboPrint uses the Resolution option
         const ppd_choice_t *choice = ppdFindMarkedChoice(ppd, "Resolution");
-        if(!choice ||
-           !_parse_resolution(choice->choice, "%dx%ddpi", TRUE, xdpi, ydpi))
-        {
-          attr = ppdFindAttr(ppd, "DefaultResolution", NULL);
-          if(attr)
-            _parse_resolution(attr->value, "%dx%ddpi", TRUE, xdpi, ydpi);
-        }
-        // TurboPrint or Gutenprint may bump up one axis
-        // (e.g. "721x720dpi"), so keep only the smaller axis
-        *xdpi = *ydpi = MIN(*xdpi, *ydpi);
+        if(choice)
+          pinfo->hw_dpi = _parse_resolution(choice->choice, "%dx%ddpi", TRUE);
+      }
+
+      if(!pinfo->hw_dpi)
+      {
+        // DefaultResolution is a last resort, as Gutenprint sets it
+        // low on purpose (see write_ppd() in src/cups/genppd.c)
+        attr = ppdFindAttr(ppd, "DefaultResolution", NULL);
+        if(attr)
+          pinfo->hw_dpi = _parse_resolution(attr->value, "%dx%ddpi", TRUE);
       }
 
       // the default until the print settings apply a stored choice
       pinfo->resolution = dt_printing_default_resolution(pinfo);
       dt_print(DT_DEBUG_PRINT,
-               "[print] %s: raster resolution %dx%d dpi, default print resolution %d ppi",
-               printer_name, *xdpi, *ydpi, pinfo->resolution);
+               "[print] %s: raster resolution %d dpi, default print resolution %d ppi",
+               printer_name, pinfo->hw_dpi, pinfo->resolution);
 
       ppdClose(ppd);
       g_unlink(PPDFile);

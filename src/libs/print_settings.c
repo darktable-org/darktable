@@ -1107,7 +1107,7 @@ static void _apply_resolution(dt_lib_print_settings_t *ps)
   // list up to the raster resolution (above which the driver's
   // rasterizer would only drop pixels), always offer default resolution
   const int base = dt_printing_default_resolution(printer);
-  const int top = MAX(base, MIN(printer->hw_xdpi, printer->hw_ydpi));
+  const int top = MAX(base, printer->hw_dpi);
   if(base != ps->resolution_base || top != ps->resolution_top)
   {
     dt_bauhaus_combobox_clear(ps->resolution);
@@ -1129,26 +1129,13 @@ static void _apply_resolution(dt_lib_print_settings_t *ps)
   g_free(key);
 
   // fall back to the default if the stored choice is no longer listed
-  // (limit was lowered or the driver changed) but keep the stored conf
+  // (the driver's settings changed) but keep the stored conf
   const int pos = dt_bauhaus_combobox_get_from_value(ps->resolution, stored);
   printer->resolution = pos >= 0 ? stored : base;
 
   DT_ENTER_GUI_UPDATE();
   dt_bauhaus_combobox_set(ps->resolution, MAX(pos, 0));
   DT_LEAVE_GUI_UPDATE();
-
-  if(printer->hw_xdpi > 0)
-  {
-    gchar *tooltip =
-      g_strdup_printf(_("resolution of the image sent to the printer driver\n"
-                        "the driver rasterizes at %d x %d dpi"),
-                      printer->hw_xdpi, printer->hw_ydpi);
-    gtk_widget_set_tooltip_text(ps->resolution, tooltip);
-    g_free(tooltip);
-  }
-  else
-    gtk_widget_set_tooltip_text(ps->resolution,
-                                _("resolution of the image sent to the printer driver"));
 
   float width, height;
   _get_page_dimension(&ps->prt, &width, &height);
@@ -3552,6 +3539,8 @@ void gui_init(dt_lib_module_t *self)
 
   d->resolution = dt_bauhaus_combobox_new_action(DT_ACTION(self));
   dt_bauhaus_widget_set_label(d->resolution, NULL, N_("resolution"));
+  gtk_widget_set_tooltip_text(d->resolution,
+                              _("resolution of the exported image sent to the printer driver"));
   gtk_box_pack_start(GTK_BOX(self->widget), GTK_WIDGET(d->resolution), TRUE, TRUE, 0);
   g_signal_connect(G_OBJECT(d->resolution), "value-changed",
                    G_CALLBACK(_resolution_changed), self);
