@@ -32,7 +32,7 @@ rgbcurve(read_only image2d_t in, write_only image2d_t out, const int width, cons
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = read_imagef(in, sampleri, (int2)(x, y));
+  float4 pixel = Areadpixel(in, x, y);
 
   if(autoscale == 1) // DT_S_SCALE_MANUAL_RGB
   {
@@ -55,7 +55,7 @@ rgbcurve(read_only image2d_t in, write_only image2d_t out, const int width, cons
       if(lum > 0.f)
       {
         const float curve_lum = lookup_unbounded_last_node(table_r, lum, coeffs_r);
-        ratio = curve_lum / lum;
+        ratio = fp32_div(curve_lum, lum);
       }
       pixel.xyz *= ratio;
     }
