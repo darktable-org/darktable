@@ -58,7 +58,7 @@ static unsigned _lcm(const unsigned a, const unsigned b)
 
 static inline int _align_up(const int n, const int a)
 {
-  return n + a - (n % a);
+  return n % a != 0 ? (n / a + 1) * a : n;
 }
 static inline int _align_down(const int n, const int a)
 {
