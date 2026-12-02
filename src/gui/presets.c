@@ -1448,7 +1448,8 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
       { "delete",   ops->del_cb,      NULL, NULL },
       { "new",      ops->store_cb,    NULL, NULL },
       { "update",   ops->update_cb,   "s",  NULL },
-      { "manage",   ops->manage_cb,   NULL, NULL }
+      { "manage",   ops->manage_cb,   NULL, NULL },
+      { "disabled", NULL,             "s",  NULL }
     };
 
     action_group = G_ACTION_GROUP(g_simple_action_group_new());
@@ -1456,6 +1457,11 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
                                     action_entries,
                                     G_N_ELEMENTS(action_entries),
                                     ops->data);
+    // all items share "activate", so enabling it per row would let the last
+    // row decide for the whole menu; stale presets point here instead
+    g_simple_action_set_enabled
+      (G_SIMPLE_ACTION(g_action_map_lookup_action(G_ACTION_MAP(action_group),
+                                                  "disabled")), FALSE);
     gtk_widget_insert_action_group(button, 
                                    "presets",
                                    G_ACTION_GROUP(action_group));
@@ -1507,7 +1513,9 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
     if(darktable.gui->last_preset && strcmp(darktable.gui->last_preset, name) == 0)
       found = TRUE;
 
-    gchar *action = g_strdup_printf("presets.activate::%s", name);
+    const gboolean disabled = ops->is_disabled && ops->is_disabled(row, ops->data);
+    gchar *action = g_strdup_printf(disabled ? "presets.disabled::%s"
+                                             : "presets.activate::%s", name);
     dt_insert_preset_in_menu_hierarchy(name,
                                        action,
                                        &menu_path,
@@ -1525,17 +1533,6 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
     {
       active_preset_name = g_strdup(name);
       selected_writeprotect = wp;
-    }
-
-    item_action = g_action_map_lookup_action(G_ACTION_MAP(action_group), "activate");
-
-    if(ops->is_disabled && ops->is_disabled(row, ops->data))
-    {
-      g_simple_action_set_enabled(G_SIMPLE_ACTION(item_action), FALSE);
-    }
-    else
-    {
-      g_simple_action_set_enabled(G_SIMPLE_ACTION(item_action), TRUE);
     }
 
     cnt++;
