@@ -2693,18 +2693,17 @@ static void _list_view(dt_lib_collect_rule_t *dr)
   }
 
   // if needed, we restrict the tree to matching entries
-  if(dr->typing
-     && (property == DT_COLLECTION_PROP_CAMERA
-         || property == DT_COLLECTION_PROP_FILENAME
-         || property == DT_COLLECTION_PROP_FILMROLL
-         || property == DT_COLLECTION_PROP_LENS
-         || property == DT_COLLECTION_PROP_APERTURE
-         || property == DT_COLLECTION_PROP_FOCAL_LENGTH
-         || property == DT_COLLECTION_PROP_ISO
-         || property == DT_COLLECTION_PROP_MODULE
-         || property == DT_COLLECTION_PROP_ORDER
-         || property == DT_COLLECTION_PROP_RATING
-         || property >= DT_COLLECTION_PROP_METADATA_OFFSET))
+  if(property == DT_COLLECTION_PROP_CAMERA
+     || property == DT_COLLECTION_PROP_FILENAME
+     || property == DT_COLLECTION_PROP_FILMROLL
+     || property == DT_COLLECTION_PROP_LENS
+     || property == DT_COLLECTION_PROP_APERTURE
+     || property == DT_COLLECTION_PROP_FOCAL_LENGTH
+     || property == DT_COLLECTION_PROP_ISO
+     || property == DT_COLLECTION_PROP_MODULE
+     || property == DT_COLLECTION_PROP_ORDER
+     || property == DT_COLLECTION_PROP_RATING
+     || property >= DT_COLLECTION_PROP_METADATA_OFFSET)
   {
     gchar *needle = g_utf8_strdown(gtk_entry_get_text(GTK_ENTRY(dr->text)), -1);
     if(g_str_has_suffix(needle, "%"))
