@@ -1132,6 +1132,9 @@ static void _apply_resolution(dt_lib_print_settings_t *ps)
   // (the driver's settings changed) but keep the stored conf
   const int pos = dt_bauhaus_combobox_get_from_value(ps->resolution, stored);
   printer->resolution = pos >= 0 ? stored : base;
+  dt_print(DT_DEBUG_PRINT,
+           "[print] %s: raster resolution %d dpi, print resolution %d ppi (default %d)",
+           printer->name, printer->hw_dpi, printer->resolution, base);
 
   DT_ENTER_GUI_UPDATE();
   dt_bauhaus_combobox_set(ps->resolution, MAX(pos, 0));

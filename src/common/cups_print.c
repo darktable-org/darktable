@@ -75,22 +75,15 @@ void dt_init_print_info(dt_print_info_t *pinfo)
   pinfo->num_printers = 0;
 }
 
-static int _parse_resolution(const char *str,
-                             const char *format,
-                             const gboolean allow_single)
+static int _parse_resolution(const char *str, const char *format)
 {
-  int rx = 0, ry = 0;
-  const int n = sscanf(str, format, &rx, &ry);
-  if(n == 2 && rx > 0 && ry > 0)
-    // if TurboPrint or Gutenprint bumps up an axis ("721x720dpi"),
-    // use the real resolution. if the print quality has finer detail
-    // on one axis (e.g. "1440x720dpi"), go with the smaller axis as
-    // we export with square pixels
-    return MIN(rx, ry);
-  else if(allow_single && n == 1 && rx > 0)
-    return rx;
-  else
-    return 0;
+  // a single value ("300dpi") leaves y at G_MAXINT
+  int x = 0, y = G_MAXINT;
+  sscanf(str, format, &x, &y);
+  // of two axes take the smaller: TurboPrint or Gutenprint may bump
+  // one ("721x720dpi"), a quality setting may have finer detail on
+  // one (e.g. "1440x720dpi") but we export square pixels
+  return (x > 0 && y > 0) ? MIN(x, y) : 0;
 }
 
 void dt_get_printer_info(const char *printer_name,
@@ -158,7 +151,7 @@ void dt_get_printer_info(const char *printer_name,
         for(const char *p = code; p && (p = strstr(p, "HWResolution")); p++)
         {
           const int dpi =
-            _parse_resolution(p + strlen("HWResolution"), " [%d%d", FALSE);
+            _parse_resolution(p + strlen("HWResolution"), " [%d%d");
           if(dpi)
             pinfo->hw_dpi = dpi;
         }
@@ -170,7 +163,7 @@ void dt_get_printer_info(const char *printer_name,
         // TurboPrint uses the Resolution option
         const ppd_choice_t *choice = ppdFindMarkedChoice(ppd, "Resolution");
         if(choice)
-          pinfo->hw_dpi = _parse_resolution(choice->choice, "%dx%ddpi", TRUE);
+          pinfo->hw_dpi = _parse_resolution(choice->choice, "%dx%ddpi");
       }
 
       if(!pinfo->hw_dpi)
@@ -179,14 +172,11 @@ void dt_get_printer_info(const char *printer_name,
         // low on purpose (see write_ppd() in src/cups/genppd.c)
         attr = ppdFindAttr(ppd, "DefaultResolution", NULL);
         if(attr)
-          pinfo->hw_dpi = _parse_resolution(attr->value, "%dx%ddpi", TRUE);
+          pinfo->hw_dpi = _parse_resolution(attr->value, "%dx%ddpi");
       }
 
-      // the default until the print settings apply a stored choice
+      // default until print settings applies a stored choice
       pinfo->resolution = dt_printing_default_resolution(pinfo);
-      dt_print(DT_DEBUG_PRINT,
-               "[print] %s: raster resolution %d dpi, default print resolution %d ppi",
-               printer_name, pinfo->hw_dpi, pinfo->resolution);
 
       ppdClose(ppd);
       g_unlink(PPDFile);

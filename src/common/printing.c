@@ -209,9 +209,7 @@ void dt_printing_setup_page(dt_images_box *imgs,
 
 int dt_printing_default_resolution(const dt_printer_info_t *printer)
 {
-  int res = printer->hw_dpi;
-  if(res <= 0)
-    res = 300;  // default if unknown
+  int res = printer->hw_dpi > 0 ? printer->hw_dpi : 300;
   // halving keeps an integer fraction of the raster resolution, as print
   // driver rasterizers may scale images up by replicating pixels
   while(res > 360)
