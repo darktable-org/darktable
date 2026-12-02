@@ -1249,6 +1249,9 @@ set_property(SOURCE "common/interpolation.c" APPEND PROPERTY
 set_property(SOURCE "common/iop_profile.c" APPEND PROPERTY
   COMPILE_OPTIONS -fno-fast-math -ffp-contract=off)
 
+set_property(SOURCE "develop/masks/detail.c" APPEND PROPERTY
+  COMPILE_OPTIONS -fno-fast-math -ffp-contract=off)
+
 # cmake implicitly sets GENERATED on the source file in the directory of the custom command
 # since this isn't the same directory we do have to manually set it
 set_source_files_properties(${DARKTABLE_BINDIR}/version_gen.c PROPERTIES GENERATED TRUE)

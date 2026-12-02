@@ -553,7 +553,7 @@ kernel void highlights_opposed_linear(read_only image2d_t in,
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
 
-  const float4 pixel = readpixel(in, x, y);
+  const float4 pixel = Areadpixel(in, x, y);
   const float clip[3] = { clips.x, clips.y, clips.z };
   const float chr[3] = { chroma.x, chroma.y, chroma.z };
   const float inval[3] = { fmax(0.0f, pixel.x), fmax(0.0f, pixel.y), fmax(0.0f, pixel.z) };
@@ -1694,15 +1694,15 @@ tonecurve (read_only image2d_t in, write_only image2d_t out, const int width, co
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = readpixel(in, x, y);
-  const float L_in = pixel.x/100.0f;
+  float4 pixel = Areadpixel(in, x, y);
+  const float L_in = fp32_div(pixel.x, 100.0f);
   // use lut or extrapolation:
   const float L = lookup_unbounded_last_node(table_L, L_in, coeffs_L);
 
   if (autoscale_ab == 0)
   {
-    const float a_in = (pixel.y + 128.0f) / 256.0f;
-    const float b_in = (pixel.z + 128.0f) / 256.0f;
+    const float a_in = fp32_div(pixel.y + 128.0f, 256.0f);
+    const float b_in = fp32_div(pixel.z + 128.0f, 256.0f);
 
     if (unbound_ab == 0)
     {
@@ -1721,8 +1721,8 @@ tonecurve (read_only image2d_t in, write_only image2d_t out, const int width, co
   {
     if(L_in > 0.01f)
     {
-      pixel.y *= L/pixel.x;
-      pixel.z *= L/pixel.x;
+      pixel.y *= fp32_div(L, pixel.x);
+      pixel.z *= fp32_div(L, pixel.x);
     }
     else
     {
@@ -1756,7 +1756,7 @@ tonecurve (read_only image2d_t in, write_only image2d_t out, const int width, co
       if(lum > 0.f)
       {
         const float curve_lum = lookup_unbounded_last_node(table_L, lum, coeffs_L);
-        ratio = curve_lum / lum;
+        ratio = fp32_div(curve_lum, lum);
       }
       rgb.xyz *= ratio;
     }
@@ -1853,7 +1853,7 @@ float
 sinf_fast(float t)
 {
   /***** if you change this function, you must also change the copy in src/common/math.h *****/
-  const float a = 4.0f/(M_PI_F*M_PI_F);
+  const float a = 0x1.9f02f4p-2f; // 4.0f/(M_PI_F*M_PI_F);
   const float p = 0.225f;
 
   t = a*t*(M_PI_F - fabs(t));
@@ -1873,7 +1873,7 @@ interpolation_func_lanczos(float width, float t)
   union { float f; unsigned int i; } sign;
   sign.i = ((a&1)<<31) | 0x3f800000;
 
-  return (DT_LANCZOS_EPSILON + width*sign.f*sinf_fast(M_PI_F*r)*sinf_fast(M_PI_F*t/width))/(DT_LANCZOS_EPSILON + M_PI_F*M_PI_F*t*t);
+  return fp32_div(DT_LANCZOS_EPSILON + width*sign.f*sinf_fast(M_PI_F*r)*sinf_fast(fp32_div(M_PI_F*t,width)), DT_LANCZOS_EPSILON + M_PI_F*M_PI_F*t*t);
 }
 #endif
 
@@ -4145,7 +4145,7 @@ profilegamma (read_only image2d_t in,
 
   if(x >= width || y >= height) return;
 
-  float4 i = readpixel(in, x, y);
+  float4 i = Areadpixel(in, x, y);
   float4 o;
 
   o.x = lookup_unbounded(table, i.x, ta);
