@@ -106,6 +106,8 @@ typedef enum
   DT_IMAGE_AI_DENOISED = 1 << 21,
   // set when Lr import has been applied to this image.
   DT_IMAGE_FOREIGN_XMP_APPLIED = 1 << 22,
+  // set when the image is locked against edits and removal
+  DT_IMAGE_EDIT_LOCKED = 1 << 23,
 } dt_image_flags_t;
 
 typedef enum dt_image_colorspace_t
@@ -436,6 +438,10 @@ gboolean dt_image_is_rawprepare_supported(const dt_image_t *img);
 /** returns TRUE if the image is the output of AI raw denoise, so
  * denoising it again would be a second pass over denoised data */
 gboolean dt_image_is_ai_denoised(const dt_image_t *img);
+/** returns TRUE if the image is locked against edits and removal */
+gboolean dt_image_is_edit_locked(const dt_image_t *img);
+/** set the edit lock flag if locked is TRUE and clear it otherwise */
+void dt_image_set_edit_locked(const dt_imgid_t imgid, const gboolean locked);
 
 /** returns the bitmask containing info about monochrome images */
 int dt_image_monochrome_flags(const dt_image_t *img);

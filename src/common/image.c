@@ -67,6 +67,13 @@ typedef struct dt_undo_monochrome_t
   gboolean after;
 } dt_undo_monochrome_t;
 
+typedef struct dt_undo_edit_locked_t
+{
+  dt_imgid_t imgid;
+  gboolean before;
+  gboolean after;
+} dt_undo_edit_locked_t;
+
 typedef struct dt_undo_datetime_t
 {
   dt_imgid_t imgid;
@@ -157,6 +164,11 @@ gboolean dt_image_is_ldr(const dt_image_t *img)
 gboolean dt_image_is_ai_denoised(const dt_image_t *img)
 {
   return img && (img->flags & DT_IMAGE_AI_DENOISED);
+}
+
+gboolean dt_image_is_edit_locked(const dt_image_t *img)
+{
+  return img && (img->flags & DT_IMAGE_EDIT_LOCKED);
 }
 
 gboolean dt_image_is_hdr(const dt_image_t *img)
@@ -256,6 +268,52 @@ static void _pop_undo_execute(const dt_imgid_t imgid,
                               const gboolean after)
 {
   _image_set_monochrome_flag(imgid, after, FALSE);
+}
+
+static void _image_set_edit_locked(const dt_imgid_t imgid,
+                                   const gboolean locked,
+                                   const gboolean undo_on)
+{
+  dt_image_t *img = dt_image_cache_get(imgid, 'r');
+  if(img)
+  {
+    const gboolean before = (img->flags & DT_IMAGE_EDIT_LOCKED) ? TRUE : FALSE;
+    dt_image_cache_read_release(img);
+
+    if(before != locked)
+    {
+      img = dt_image_cache_get(imgid, 'w');
+      if(locked)
+        img->flags |= DT_IMAGE_EDIT_LOCKED;
+      else
+        img->flags &= ~DT_IMAGE_EDIT_LOCKED;
+      dt_image_cache_write_release_info(img, DT_IMAGE_CACHE_RELAXED, "edit locked flag");
+
+      if(undo_on)
+      {
+        dt_undo_edit_locked_t *undolock = malloc(sizeof(dt_undo_edit_locked_t));
+        undolock->imgid = imgid;
+        undolock->before = before;
+        undolock->after = locked;
+        dt_undo_record(darktable.undo, NULL, DT_UNDO_EDIT_LOCKED, undolock, _pop_undo, g_free);
+      }
+    }
+  }
+  else
+    dt_print(DT_DEBUG_ALWAYS,
+             "[image_set_edit_locked] could not get imgid=%i from cache", imgid);
+}
+
+void dt_image_set_edit_locked(const dt_imgid_t imgid, const gboolean locked)
+{
+  _image_set_edit_locked(imgid, locked, TRUE);
+}
+
+static void _pop_edit_locked_undo_execute(const dt_imgid_t imgid,
+                                          const gboolean before,
+                                          const gboolean after)
+{
+  _image_set_edit_locked(imgid, after, FALSE);
 }
 
 gboolean dt_image_is_matrix_correction_supported(const dt_image_t *img)
@@ -1128,6 +1186,21 @@ static void _pop_undo(gpointer user_data,
 
     _pop_undo_execute(undomono->imgid, before, after);
     *imgs = g_list_prepend(*imgs, GINT_TO_POINTER(undomono->imgid));
+  }
+  else if(type == DT_UNDO_EDIT_LOCKED)
+  {
+    dt_undo_edit_locked_t *undolock = (dt_undo_edit_locked_t *)data;
+
+    const gboolean before = (action == DT_ACTION_UNDO)
+      ? undolock->after
+      : undolock->before;
+
+    const gboolean after  = (action == DT_ACTION_UNDO)
+      ? undolock->before
+      : undolock->after;
+
+    _pop_edit_locked_undo_execute(undolock->imgid, before, after);
+    *imgs = g_list_prepend(*imgs, GINT_TO_POINTER(undolock->imgid));
   }
 }
 
