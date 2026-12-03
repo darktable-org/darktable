@@ -772,6 +772,10 @@ changes (where available).
 - Fixed an OpenCL bug causing Lab colorspace overlays showing as solid
   colors.
 
+- Fixed memory transfer problems on "AMD Accelerated Parallel Processing"
+  OpenCL platforms (AMD ROCm) resulting in visible artifacts.
+  This was mostly observed on small systems with OpenCL tiling.
+
 - Fixed a trashing error dialog when deleting a virgin duplicate of an
   image while sidecar creation is set to "after edit".
 
