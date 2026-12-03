@@ -6215,6 +6215,18 @@ static void _exif_xmp_read_data_export(Exiv2::XmpData &xmpData,
     // The original file name
     if(filename) xmpData["Xmp.xmpMM.DerivedFrom"] = filename;
   }
+  else
+  {
+    // metadata export disabled: drop these, they may come from the source file
+    // or the sidecar
+    static const char *keys[] =
+    {
+      "Xmp.xmp.Rating",
+      "Xmp.xmpMM.DerivedFrom"
+    };
+    static const guint n_keys = G_N_ELEMENTS(keys);
+    _remove_xmp_keys(xmpData, keys, n_keys);
+  }
 
   // GPS data
   if(metadata->flags & DT_META_GEOTAG)
@@ -6646,24 +6658,30 @@ gboolean dt_exif_xmp_attach_export(const dt_imgid_t imgid,
     // slower, oh well.  img->clearXmpPacket();
     read_metadata_threadsafe(img);
 
-    try
+    if(!m || (m->flags & (DT_META_EXIF | DT_META_METADATA)))
     {
-      // Initialize XMP and IPTC data with the one from the original file.
-      std::unique_ptr<Exiv2::Image> input_image
-        (Exiv2::ImageFactory::open(WIDEN(input_filename)));
-      if(input_image.get() != 0)
+      try
       {
-        read_metadata_threadsafe(input_image);
-        img->setIptcData(input_image->iptcData());
-        img->setXmpData(input_image->xmpData());
+        // copy the original file's IPTC (descriptive) and XMP (camera and vendor
+        // data, which may hold GPS in namespaces like DJI's) only when asked for
+        std::unique_ptr<Exiv2::Image> input_image
+          (Exiv2::ImageFactory::open(WIDEN(input_filename)));
+        if(input_image.get() != 0)
+        {
+          read_metadata_threadsafe(input_image);
+          if(!m || (m->flags & DT_META_METADATA))
+            img->setIptcData(input_image->iptcData());
+          if(!m || (m->flags & DT_META_EXIF))
+            img->setXmpData(input_image->xmpData());
+        }
       }
-    }
-    catch(const Exiv2::AnyError &e)
-    {
-      dt_print(DT_DEBUG_IMAGEIO,
-               "[xmp_attach] %s: caught exiv2 exception '%s'",
-               input_filename,
-               e.what());
+      catch(const Exiv2::AnyError &e)
+      {
+        dt_print(DT_DEBUG_IMAGEIO,
+                 "[xmp_attach] %s: caught exiv2 exception '%s'",
+                 input_filename,
+                 e.what());
+      }
     }
 
     Exiv2::XmpData &xmpData = img->xmpData();
@@ -6672,7 +6690,9 @@ gboolean dt_exif_xmp_attach_export(const dt_imgid_t imgid,
     // stuff from the source image.
     dt_image_path_append_version(imgid, input_filename, sizeof(input_filename));
     g_strlcat(input_filename, ".xmp", sizeof(input_filename));
-    if(g_file_test(input_filename, G_FILE_TEST_EXISTS))
+    // darktable's own keys are re-added from the database below
+    if((!m || (m->flags & (DT_META_EXIF | DT_META_METADATA)))
+       && g_file_test(input_filename, G_FILE_TEST_EXISTS))
     {
       Lock lock;
       Exiv2::XmpData sidecarXmpData;
