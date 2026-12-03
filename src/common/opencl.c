@@ -3036,6 +3036,7 @@ int dt_opencl_read_host_from_image_raw(const int devid,
     return DT_OPENCL_NODEVICE;
 
   cl_int err = CL_SUCCESS;
+  gboolean workaround = FALSE;
   void *staging = NULL;
   size_t staging_pitch = 0;
   size_t host_pitch = 0;
@@ -3043,15 +3044,34 @@ int dt_opencl_read_host_from_image_raw(const int devid,
   size_t element_size = 0;
   size_t width = 0, height = 0;
   const size_t org[3] = { origin ? origin[0] : 0, origin ? origin[1] : 0, 0 };
+  const size_t reg[3] = { region ? region[0] : 0, region ? region[1] : 0, 1 };
+
   if(!host || !region || rowpitch < 0)
   {
     err = CL_INVALID_VALUE;
     goto end;
   }
-  const size_t reg[3] = { region[0], region[1], 1 };
 
-  // staging must complete before its storage is freed; retain the asynchronous path
-  if(blocking)
+  /** We want to avoid the costly workaround - we allocate/free a temporary host buffer
+      and copy data per line - if not "required".
+      So we guard this
+      - for the "AMD Accelerated Parallel Processing" platform used by ROCm and old drivers by AMD.
+      - and for reading from origin != 0/0
+        Please note this is not matched by any reference/specs but something found from tests here
+        and from old darktable issues.
+  */
+  const dt_opencl_device_t *dev = &darktable.opencl->dev[devid];
+  const gboolean amd_runtime_guard = dev->vendor_id == DT_OPENCL_VENDOR_AMD
+                                   && dev->platform
+                                   && !strcmp(dev->platform, "AMD Accelerated Parallel Processing");
+  const gboolean copy_guard = org[0] || org[1];
+  /** Guard the safety workaround:
+      - blocking mode: staging must complete before its storage is freed; retain the asynchronous path
+      - the problematic vendor and platform
+      - some copy guard
+  */
+  workaround = blocking && amd_runtime_guard && copy_guard;
+  if(workaround)
   {
     err = (darktable.opencl->dlocl->symbols->dt_clGetImageInfo)
       (image, CL_IMAGE_WIDTH, sizeof(width), &width, NULL);
@@ -3130,11 +3150,17 @@ end:
   dt_free_align(staging);
   if(err != CL_SUCCESS)
     dt_print(DT_DEBUG_OPENCL,
-             "[dt_opencl_read_host_from_image_raw] could not read image from device '%s' id=%d: %s",
+             "[%sdt_opencl_read_host_from_image_raw] could not %sread cl_image org=%dx%d pitch=%d reg=%d/%d from device '%s' id=%d: %s",
+             workaround ? "workaround " : "",
+             blocking ? "blocking " : "",
+             (int)org[0], (int)org[1], rowpitch, (int)reg[0], (int)reg[1],
              darktable.opencl->dev[devid].fullname, devid, cl_errstr(err));
   else
     dt_print(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
-             "[dt_opencl_read_host_from_image_raw] read image from device '%s' id=%d",
+             "[%sdt_opencl_read_host_from_image_raw] %sread cl_image org=%dx%d pitch=%d reg=%d/%d from device '%s' id=%d",
+             workaround ? "workaround " : "",
+             blocking ? "blocking " : "",
+             (int)org[0], (int)org[1], rowpitch, (int)reg[0], (int)reg[1],
              darktable.opencl->dev[devid].fullname, devid);
 
   return err;
