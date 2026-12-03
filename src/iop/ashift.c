@@ -770,10 +770,6 @@ static inline void _swap_shadow_crop_box(dt_iop_ashift_params_t *p,
 typedef struct dt_iop_ashift_bufgeom_t
 {
   gboolean valid;   // g->buf was allocated when the snapshot was taken
-  int width;
-  int height;
-  int x_off;
-  int y_off;
   int input_width;
   int input_height;
 } dt_iop_ashift_bufgeom_t;
@@ -785,10 +781,6 @@ static dt_iop_ashift_bufgeom_t _get_buf_geometry(dt_iop_module_t *self)
 
   dt_iop_gui_enter_critical_section(self);
   b.valid = g->buf != NULL;
-  b.width = g->buf_width;
-  b.height = g->buf_height;
-  b.x_off = g->buf_x_off;
-  b.y_off = g->buf_y_off;
   b.input_width = g->input_width;
   b.input_height = g->input_height;
   dt_iop_gui_leave_critical_section(self);
@@ -1038,22 +1030,34 @@ static void _homography(float *homograph,
 #undef MAT3SWAP
 
 
+// values within this tolerance have no visible effect
+static const float _neutral_epsilon = 1.0e-4f;
+
+static inline gboolean _is_neutral_transform(const float rotation,
+                                             const float lensshift_v,
+                                             const float lensshift_h,
+                                             const float shear,
+                                             const float aspect)
+{
+  const float eps = _neutral_epsilon;
+  return feqf(rotation, 0.0f, eps)
+         && feqf(lensshift_v, 0.0f, eps)
+         && feqf(lensshift_h, 0.0f, eps)
+         && feqf(shear, 0.0f, eps)
+         && feqf(aspect, 1.0f, eps);
+}
+
 // check if module parameters are set to all neutral values in which case the module's
 // output is identical to its input
 static inline gboolean _isneutral(const dt_iop_ashift_data_t *data)
 {
-  // values lower than this have no visible effect
-  const float eps = 1.0e-4f;
-
-  return(feqf(data->rotation, 0.0f, eps) &&
-         feqf(data->lensshift_v, 0.0f, eps) &&
-         feqf(data->lensshift_h, 0.0f, eps) &&
-         feqf(data->shear, 0, eps) &&
-         feqf(data->aspect, 1.0f, eps) &&
-         feqf(data->cl, 0.0f, eps) &&
-         feqf(data->cr, 1.0f, eps) &&
-         feqf(data->ct, 0.0f, eps) &&
-         feqf(data->cb, 1.0f, eps));
+  const float eps = _neutral_epsilon;
+  return _is_neutral_transform(data->rotation, data->lensshift_v, data->lensshift_h,
+                               data->shear, data->aspect)
+         && feqf(data->cl, 0.0f, eps)
+         && feqf(data->cr, 1.0f, eps)
+         && feqf(data->ct, 0.0f, eps)
+         && feqf(data->cb, 1.0f, eps);
 }
 
 
@@ -2626,8 +2630,8 @@ static double crop_fitness(double *params, void *data)
   const float y = dt_isnan(cropfit->y) ? params[1] : cropfit->y;
   const float alpha = dt_isnan(cropfit->alpha) ? params[2] : cropfit->alpha;
 
-  // the center of the rectangle in input image coordinates
-  const float DT_ALIGNED_PIXEL Pc[3] = { x * wd, y * ht, 1.0f };
+  // map 0.5 to the center of the quad defined by the corner pixel centers
+  const float DT_ALIGNED_PIXEL Pc[3] = { x * (wd - 1.0f), y * (ht - 1.0f), 1.0f };
 
   // convert to the output image coordinates and normalize
   float DT_ALIGNED_PIXEL P[3];
@@ -2720,11 +2724,6 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     return;
   }
 
-  g->fitting = 1;
-
-  double params[3];
-  int pcount;
-
   // get parameters for the homograph
   const float f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
     ? DEFAULT_F_LENGTH
@@ -2737,6 +2736,19 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const float lensshift_h = p->lensshift_h;
   const float shear = p->shear;
 
+  // fitting the pixel-center outline would shrink the full frame and prevent a plain copy
+  if(_is_neutral_transform(rotation, lensshift_v, lensshift_h, shear, aspect))
+  {
+    _clear_shadow_crop_box(g);
+    _commit_crop_box(p, g);
+    return;
+  }
+
+  g->fitting = 1;
+
+  double params[3];
+  int pcount;
+
   // fit against the full input because the saved crop can narrow the preview ROI
   dt_iop_ashift_cropfit_params_t DT_ALIGNED_ARRAY cropfit;
   cropfit.width = b.input_width;
@@ -2748,11 +2760,15 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const float wd = cropfit.width;
   const float ht = cropfit.height;
 
-  // the four vertices of the image in input image coordinates
-  const float Vc[4][3] = { { 0.0f, 0.0f, 1.0f },
-                           { 0.0f,   ht, 1.0f },
-                           {   wd,   ht, 1.0f },
-                           {   wd, 0.0f, 1.0f } };
+  // the centers of the four corner pixels in input image coordinates:
+  // _homography() puts the output origin at these points and
+  // modify_roi_out() sizes the output from them, so process() applies
+  // the margins to this box. the pixel edges (0..wd) map up to tens of
+  // output pixels further out under strong lens shift and shear
+  const float Vc[4][3] = { { 0.0f,      0.0f,      1.0f },
+                           { 0.0f,      ht - 1.0f, 1.0f },
+                           { wd - 1.0f, ht - 1.0f, 1.0f },
+                           { wd - 1.0f, 0.0f,      1.0f } };
 
   // convert the vertices to output image coordinates
   float V[4][3];
@@ -2772,8 +2788,9 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     ymin = MIN(ymin, V[n][1]);
     ymax = MAX(ymax, V[n][1]);
   }
-  const float owd = xmax - xmin;
-  const float oht = ymax - ymin;
+  // the same "+ 1" as modify_roi_out(): the box spans whole pixels
+  const float owd = xmax - xmin + 1.0f;
+  const float oht = ymax - ymin + 1.0f;
 
   // calculate the lines defining the four edges of the image area: E = V[n] x V[n+1]
   for(int n = 0; n < 4; n++)
@@ -2803,10 +2820,13 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     pcount = 2;
   }
 
-  // start the simplex fit
-  const int iter = simplex(crop_fitness, params, pcount,
-                           NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
-                           crop_constraint, (void*)&cropfit);
+  // without lens shift the outline is centrally symmetric, so a centered
+  // crop attains the largest area for the fixed aspect ratio
+  const gboolean centered = p->cropmode == ASHIFT_CROP_ASPECT
+                            && p->lensshift_v == 0.0f && p->lensshift_h == 0.0f;
+  const int iter = centered ? 0 : simplex(crop_fitness, params, pcount,
+                                          NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
+                                          crop_constraint, (void*)&cropfit);
   // in case the fit did not converge -> failed
   if(iter >= NMS_CROP_ITERATIONS) goto failed;
 
@@ -2827,7 +2847,7 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const float d = sqrtf(A / (2.0f * sinf(2.0f * cropfit.alpha)));
 
   // the rectangle's center in input image (homogeneous) coordinates
-  const float Pc[3] = { cropfit.x * wd, cropfit.y * ht, 1.0f };
+  const float Pc[3] = { cropfit.x * (wd - 1.0f), cropfit.y * (ht - 1.0f), 1.0f };
 
   // convert rectangle center to output image coordinates and normalize
   float DT_ALIGNED_PIXEL P[3];
@@ -2898,11 +2918,11 @@ static void crop_adjust(dt_iop_module_t *self,
   _homography((float *)homograph, rotation, lensshift_v, lensshift_h, shear, f_length_kb,
               orthocorr, aspect, wd, ht, ASHIFT_HOMOGRAPH_FORWARD);
 
-  // the four vertices of the image in input image coordinates
-  const float Vc[4][3] = { { 0.0f, 0.0f, 1.0f },
-                           { 0.0f,   ht, 1.0f },
-                           {   wd,   ht, 1.0f },
-                           {   wd, 0.0f, 1.0f } };
+  // the same box as do_crop(): the corner pixel centers, as process() uses
+  const float Vc[4][3] = { { 0.0f,      0.0f,      1.0f },
+                           { 0.0f,      ht - 1.0f, 1.0f },
+                           { wd - 1.0f, ht - 1.0f, 1.0f },
+                           { wd - 1.0f, 0.0f,      1.0f } };
 
   // convert the vertices to output image coordinates
   float V[4][3];
@@ -2922,8 +2942,8 @@ static void crop_adjust(dt_iop_module_t *self,
     ymin = MIN(ymin, V[n][1]);
     ymax = MAX(ymax, V[n][1]);
   }
-  const float owd = xmax - xmin;
-  const float oht = ymax - ymin;
+  const float owd = xmax - xmin + 1.0f;
+  const float oht = ymax - ymin + 1.0f;
 
   // calculate the lines defining the four edges of the image area: E = V[n] x V[n+1]
   float E[4][3];
@@ -4182,7 +4202,7 @@ void gui_post_expose(dt_iop_module_t *self,
   const double lwidth = (dimmed ? 0.5 : 1.0) / zoom_scale;
   const double fillc = dimmed ? 0.9 : 0.2;
 
-  // we draw the cropping area; we need x_off/y_off/width/height which is only available
+  // we draw the cropping area; we need the input size which is only available
   // after g->buf has been processed. take the lock only once the cheap tests
   // say the outline will actually be drawn
   dt_iop_ashift_bufgeom_t b = { .valid = FALSE };
@@ -4191,18 +4211,16 @@ void gui_post_expose(dt_iop_module_t *self,
 
   if(b.valid)
   {
-    // roi data of the preview pipe input buffer
+    // the box do_crop() fits the margins to and process() applies them to:
+    // the corner pixel centers of this module's full input. the preview
+    // ROI can be narrower than the input under strong lens shift
+    const float iwd = b.input_width;
+    const float iht = b.input_height;
 
-    const float iwd = b.width;
-    const float iht = b.height;
-    const float ixo = b.x_off;
-    const float iyo = b.y_off;
-
-    // the four corners of the input buffer of this module
-    const float V[4][2] = { { ixo,        iyo       },
-                      { ixo,        iyo + iht },
-                      { ixo + iwd,  iyo + iht },
-                      { ixo + iwd,  iyo       } };
+    const float V[4][2] = { { 0.0f,       0.0f       },
+                      { 0.0f,       iht - 1.0f },
+                      { iwd - 1.0f, iht - 1.0f },
+                      { iwd - 1.0f, 0.0f       } };
 
     // convert coordinates of corners to coordinates of this module's output
     if(!call_distort_transform(self->dev, self->dev->preview_pipe, self, (float *)V, 4))
@@ -4217,8 +4235,8 @@ void gui_post_expose(dt_iop_module_t *self,
       ymin = MIN(ymin, V[n][1]);
       ymax = MAX(ymax, V[n][1]);
     }
-    const float owd = xmax - xmin;
-    const float oht = ymax - ymin;
+    const float owd = xmax - xmin + 1.0f;
+    const float oht = ymax - ymin + 1.0f;
 
     // the four clipping corners
     const float C[4][2] = { { xmin + g->cl * owd, ymin + g->ct * oht },
