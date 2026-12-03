@@ -1180,52 +1180,45 @@ static gboolean tree_match_string(GtkTreeModel *model,
 {
   dt_lib_collect_rule_t *dr = (dt_lib_collect_rule_t *)data;
   gchar *str = NULL;
-  gboolean cur_state, visible;
+  gboolean visible;
 
-  gtk_tree_model_get(model, iter,
-                     DT_LIB_COLLECT_COL_PATH, &str,
-                     DT_LIB_COLLECT_COL_VISIBLE, &cur_state, -1);
+  gtk_tree_model_get(model, iter, DT_LIB_COLLECT_COL_PATH, &str, -1);
 
-  if(dr->typing == FALSE && !cur_state)
+  // the entry holds a typed search string or a selected node; both filter the
+  // display, so a plain refresh must not restore previously hidden rows
+  gchar *haystack = dr->sensitive ? g_strdup(str) : g_utf8_strdown(str, -1);
+  const int property = _combo_get_active_collection(dr->combo);
+  if(_is_time_property(property) || property == DT_COLLECTION_PROP_DAY)
   {
+    // handle of numeric value, which can have some operator before the text
     visible = TRUE;
-  }
-  else
-  {
-    gchar *haystack = dr->sensitive ? g_strdup(str) : g_utf8_strdown(str, -1);
-    const int property = _combo_get_active_collection(dr->combo);
-    if(_is_time_property(property) || property == DT_COLLECTION_PROP_DAY)
+    if(dr->datetime_range.nb1)
     {
-      // handle of numeric value, which can have some operator before the text
-      visible = TRUE;
-      if(dr->datetime_range.nb1)
-      {
-        const GTimeSpan nb = dt_datetime_exif_to_gtimespan(haystack);
+      const GTimeSpan nb = dt_datetime_exif_to_gtimespan(haystack);
 
-        if(!dr->datetime_range.operator)
-          visible = (nb >= dr->datetime_range.nb1 && nb <= dr->datetime_range.nb2);
-        else if(strcmp(dr->datetime_range.operator, ">") == 0)
-          visible = (nb > dr->datetime_range.nb1);
-        else if(strcmp(dr->datetime_range.operator, ">=") == 0)
-          visible = (nb >= dr->datetime_range.nb1);
-        else if(strcmp(dr->datetime_range.operator, "<") == 0)
-          visible = (nb < dr->datetime_range.nb1);
-        else if(strcmp(dr->datetime_range.operator, "<=") == 0)
-          visible = (nb <= dr->datetime_range.nb1);
-        else if(strcmp(dr->datetime_range.operator, "<>") == 0)
-          visible = (nb != dr->datetime_range.nb1);
-        else if(dr->datetime_range.nb2)
-          visible = (nb >= dr->datetime_range.nb1 && nb <= dr->datetime_range.nb2);
-      }
+      if(!dr->datetime_range.operator)
+        visible = (nb >= dr->datetime_range.nb1 && nb <= dr->datetime_range.nb2);
+      else if(strcmp(dr->datetime_range.operator, ">") == 0)
+        visible = (nb > dr->datetime_range.nb1);
+      else if(strcmp(dr->datetime_range.operator, ">=") == 0)
+        visible = (nb >= dr->datetime_range.nb1);
+      else if(strcmp(dr->datetime_range.operator, "<") == 0)
+        visible = (nb < dr->datetime_range.nb1);
+      else if(strcmp(dr->datetime_range.operator, "<=") == 0)
+        visible = (nb <= dr->datetime_range.nb1);
+      else if(strcmp(dr->datetime_range.operator, "<>") == 0)
+        visible = (nb != dr->datetime_range.nb1);
+      else if(dr->datetime_range.nb2)
+        visible = (nb >= dr->datetime_range.nb1 && nb <= dr->datetime_range.nb2);
     }
-    else if(!dr->searchstring || !dr->searchstring[0])
-      visible = TRUE;
-    else if(dr->startwildcard)
-      visible = g_strrstr(haystack, dr->searchstring) != NULL;
-    else
-      visible = g_str_has_prefix(haystack, dr->searchstring);
-    g_free(haystack);
   }
+  else if(!dr->searchstring || !dr->searchstring[0])
+    visible = TRUE;
+  else if(dr->startwildcard)
+    visible = g_strrstr(haystack, dr->searchstring) != NULL;
+  else
+    visible = g_str_has_prefix(haystack, dr->searchstring);
+  g_free(haystack);
 
   g_free(str);
 
@@ -2027,15 +2020,19 @@ static void _tree_view(dt_lib_collect_rule_t *dr)
     ? g_strdup(gtk_entry_get_text(GTK_ENTRY(dr->text)))
     : g_utf8_strdown(gtk_entry_get_text(GTK_ENTRY(dr->text)), -1);
 
-  if(g_str_has_suffix(needle, "%"))
+  // selected nodes carry sub-hierarchy suffixes (`*`, `|%`) which the query
+  // expands; strip them for display matching, which uses prefix/substring
+  if(g_str_has_suffix(needle, "|%"))
+    needle[strlen(needle) - 2] = '\0';
+  else if(g_str_has_suffix(needle, "*") || g_str_has_suffix(needle, "%"))
     needle[strlen(needle) - 1] = '\0';
   dr->startwildcard = needle[0] == '%';
   dr->searchstring =  needle[0] == '%' ? &needle[1] : needle;
   dr->expanded_path = NULL;
 
-  // if needed, we restrict the tree to matching entries
-  if(dr->typing)
-    tree_set_visibility(model, dr);
+  // restrict the tree to matching entries; the entry text filters the display
+  // whether we are typing or merely refreshing
+  tree_set_visibility(model, dr);
 
   if(!needle[0]) {} // do nothing
   // select/expand items corresponding to entry
@@ -3049,7 +3046,8 @@ static gchar *_folder_plain_path(const char *text)
 // When a filesystem operation (move/delete/erase) removes the film roll or
 // folder the active rule points at, repoint it at the closest still existing
 // entry instead of letting the collection module collapse back to the tree
-// root. The selection is left untouched while its target still exists.
+// root. Selections whose target still exists, and free-form search strings
+// that are no path at all, are left untouched.
 // Returns TRUE if the rule's stored value was changed.
 static gboolean _fixup_stale_selection(dt_lib_collect_t *d)
 {
@@ -3080,6 +3078,16 @@ static gboolean _fixup_stale_selection(dt_lib_collect_t *d)
   }
 
   gchar *folder = _folder_plain_path(text);
+
+  // a free-form search string with a wildcard (e.g. "%007") is no path; only
+  // selections from the tree store absolute paths
+  if(!g_path_is_absolute(folder))
+  {
+    g_free(folder);
+    g_free(text);
+    return FALSE;
+  }
+
   gboolean changed = FALSE;
 
   // a folder node survives as long as a film roll lives at or under it, so we
