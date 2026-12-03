@@ -339,7 +339,7 @@ static gboolean _picks_toggle_flag(dt_iop_module_t *module,
                                    const dt_mask_id_t row_id,
                                    const dt_masks_pick_flag_t flag);
 static gboolean _picks_set_op(dt_iop_module_t *module, const dt_mask_id_t cid, const dt_masks_state_t flexi_op);
-static gboolean _nested_as_group(const dt_masks_point_group_t *pt, const dt_masks_form_t *form);
+static gboolean _nested_as_group(const dt_masks_form_t *form);
 static void _resume_pending_rename(dt_iop_module_t *module);
 static void _queue_link_peers_rebuild(const dt_iop_module_t *module);
 
@@ -4638,20 +4638,15 @@ GList *dt_masks_model_move_targets(dt_masks_form_t *grp, const GList *pts)
   return g_list_reverse(targets);
 }
 
-// the point whose flags the buttons of the row or header of pick `id` act on:
-// a group's marker, or the reference of a group shown as a row (see
-// _nested_as_group), as for a single click there. *as_group says which
+// the point whose flags the buttons of the row or header of pick `id` act on,
+// as for a single click there: an element's own, or a group's marker, never
+// the point holding a nested group. *as_group says which
 static dt_masks_point_group_t *_pick_flags_point(dt_masks_form_t *grp,
                                                  const dt_mask_id_t id,
                                                  gboolean *as_group)
 {
   dt_masks_point_group_t *pt = dt_masks_gui_group_point(grp, id);
-  *as_group = FALSE;
-  if(!pt || !dt_masks_point_is_marker(pt)) return pt;
-  const dt_masks_form_t *sub = dt_masks_model_nested_group_of(grp, id);
-  dt_masks_point_group_t *ref = _group_reference(grp, id);
-  if(ref && !_nested_as_group(ref, sub)) return ref;
-  *as_group = TRUE;
+  *as_group = pt && dt_masks_point_is_marker(pt);
   return pt;
 }
 
@@ -7290,19 +7285,43 @@ static void _apply_group_visibility(GtkWidget *w, const guint solo_key)
 // hides members (DT_MASKS_STATE_HIDDEN), and it keeps visible the soloed group,
 // the element soloed and every group holding it, at any depth. An empty group
 // never holds what is soloed, so it dims while any solo is on. The one rule for
-// a header built with the list and one refreshed in place
-static gboolean _group_solo_suppressed(const dt_iop_gui_blend_data_t *bd, GList *first)
+// a header built with the list and one refreshed in place.
+// Solo hides a nested group by its members, never by the point holding it
+// (dt_masks_group_isolate_state), so a nested group is unused when it reads
+// as suppressed itself
+static gboolean _group_solo_suppressed_at(const dt_iop_gui_blend_data_t *bd,
+                                          const GList *first,
+                                          const int depth)
 {
   gboolean empty = TRUE;
-  for(GList *m = first; m; m = g_list_next(m))
+  for(const GList *m = first; m; m = g_list_next(m))
   {
     const dt_masks_point_group_t *pm = m->data;
+    if(dt_masks_point_is_marker(pm)) continue;
     // a member the list drops (see _pack_group) does not count either
-    if(!dt_masks_get_from_id(darktable.develop, pm->formid)) continue;
-    if(!(pm->state & DT_MASKS_STATE_HIDDEN)) return FALSE;
+    const dt_masks_form_t *f = dt_masks_get_from_id(darktable.develop, pm->formid);
+    if(!f) continue;
     empty = FALSE;
+    if(pm->state & DT_MASKS_STATE_HIDDEN) continue;
+    const dt_masks_point_group_t *mk =
+      (f->type & DT_MASKS_GROUP) && !(f->type & DT_MASKS_CLONE) ? dt_masks_group_marker(f)
+                                                                 : NULL;
+    if(!mk || depth >= DT_MASKS_NESTING_MAX || (guint)mk->formid == bd->solo_group_key
+       || !_group_solo_suppressed_at(bd, f->points, depth + 1))
+      return FALSE;
   }
   return !empty || dt_is_valid_maskid(bd->solo_formid) || bd->solo_group_key != 0;
+}
+
+static gboolean _group_solo_suppressed(const dt_iop_gui_blend_data_t *bd, GList *first)
+{
+  return _group_solo_suppressed_at(bd, first, 0);
+}
+
+gboolean dt_masks_model_group_solo_suppressed(const dt_iop_gui_blend_data_t *bd,
+                                              const dt_masks_form_t *g)
+{
+  return g && _group_solo_suppressed(bd, g->points);
 }
 
 // dim a group header while solo leaves nothing in its group in use
@@ -13964,7 +13983,7 @@ static void _pack_group_members(dt_iop_module_t *module,
                                 const dt_mask_id_t cid,
                                 GList *fids);
 static void _pack_subgroup(dt_iop_module_t *module, dt_masks_form_t *sub, GtkWidget *box);
-static gboolean _nested_as_group(const dt_masks_point_group_t *pt, const dt_masks_form_t *form);
+static gboolean _nested_as_group(const dt_masks_form_t *form);
 
 // --- drag handle ----------------------------------------------------------
 // the grip that reorders a row: a windowed event box that is the drag source
@@ -16861,12 +16880,11 @@ static void _pack_group(dt_iop_module_t *module,
   // a group nested in another is one member of its holder, which the holder's
   // operator combines with the others (dev-doc/masks_data_model.md)
   const gboolean nested = grp && grp != dt_masks_gui_module_mask_group(module);
-  // a nested group shown in place of its member row (see _nested_as_group):
-  // its header moves the nested group. One whose member row shows moves by
-  // that row
+  // a nested group's header moves it: it is drawn in place of the point
+  // holding it (see _nested_as_group)
   const dt_masks_point_group_t *nested_ref =
     nested ? dt_masks_gui_group_point(dt_masks_gui_module_mask_group(module), grp->formid) : NULL;
-  const gboolean movable = nested_ref && _nested_as_group(nested_ref, grp);
+  const gboolean movable = nested_ref && _nested_as_group(grp);
 
   // the title's tooltip, a line for each thing this header offers, joined:
   // the mask's own group is neither renamed nor moved, and deleting it resets
@@ -17804,25 +17822,24 @@ void dt_masks_gui_build_list(dt_iop_module_t *module)
   // DT_MASKS_PANEL_DUMP=1 prints the finished list as a tree: widget type, CSS
   // node name, style classes, visibility and allocated size. The panel's look
   // is decided by CSS over a tree this file builds through several different
-  // paths (a group via _pack_group, a nested one as an element row
-  // via _make_shape_row), and working out from the source which rule reaches
-  // which widget is unreliable. Deferred to an idle so the sizes printed are
+  // paths (a group via _pack_group, a nested one via _pack_subgroup), and
+  // working out from the source which rule reaches which widget is
+  // unreliable. Deferred to an idle so the sizes printed are
   // the ones after layout, not the stale ones from before it.
   if(g_getenv("DT_MASKS_PANEL_DUMP"))
     g_idle_add(_dump_masks_panel_tree_idle, module);
 }
 
-// a member that is a nested group, shown as a group of its own like a
-// top-level one: it holds one group, and its reference carries nothing the
-// group's header cannot show (migration moves a reference's opacity and
-// inversion onto the group's marker where that is exact, masks.c
-// _fold_nested_refs). Anything else keeps the element row that shows it
-static gboolean _nested_as_group(const dt_masks_point_group_t *pt, const dt_masks_form_t *form)
+// a member that is a nested group, drawn as a group of its own like a
+// top-level one, by its header. Whatever the point holding it carries is not
+// looked at: it carries nothing (dev-doc/masks_data_model.md), since
+// migration moves a classic reference's settings onto the group's marker
+// (masks.c _fold_nested_refs) and the panel never writes there. Only a
+// malformed group, without exactly one marker, has no header to draw and
+// keeps an element row
+static gboolean _nested_as_group(const dt_masks_form_t *form)
 {
   if(!(form->type & DT_MASKS_GROUP) || (form->type & DT_MASKS_CLONE))
-    return FALSE;
-  if(pt->opacity != 1.0f || pt->refinement.enabled != DT_MASKS_REFINE_OFF
-     || (pt->state & (DT_MASKS_STATE_INVERSE | DT_MASKS_STATE_HIDDEN | DT_MASKS_STATE_DISABLE)))
     return FALSE;
   if(!dt_masks_group_marker(form)) return FALSE;
   for(const GList *l = g_list_next(form->points); l; l = g_list_next(l))
@@ -17927,7 +17944,7 @@ static void _pack_group_members(dt_iop_module_t *module,
       continue;
     }
     GtkWidget *row;
-    if(_nested_as_group(fpt, form))
+    if(_nested_as_group(form))
     {
       // packed as its own group, header and all, in this element's place
       row = dt_gui_vbox();

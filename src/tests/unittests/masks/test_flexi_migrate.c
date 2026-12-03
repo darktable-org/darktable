@@ -488,6 +488,114 @@ static void test_a_group_another_module_renders_keeps_its_settings(void **state)
   free(other);
 }
 
+// group 3000 holding the fixture's mask, the group form another module renders,
+// by a member with `state` at `opacity`; group 3000 is classic unless `op`
+// gives it a marker with that flexi operator
+static dt_masks_form_t *_nesting_mask(const dt_masks_form_t *shared,
+                                      const int state,
+                                      const float opacity,
+                                      const int op)
+{
+  dt_masks_form_t *other = calloc(1, sizeof(dt_masks_form_t));
+  other->formid = 3000;
+  other->type = DT_MASKS_GROUP;
+  if(op) other->points = g_list_append(NULL, dt_masks_marker_new(flexi_dev.forms, other, op));
+  dt_masks_point_group_t *pt = calloc(1, sizeof(dt_masks_point_group_t));
+  pt->formid = shared->formid;
+  pt->parentid = other->formid;
+  pt->state = DT_MASKS_STATE_SHOW | DT_MASKS_STATE_USE | state;
+  pt->opacity = opacity;
+  pt->group_opacity = 1.0f;
+  other->points = g_list_append(other->points, pt);
+  flexi_dev.forms = g_list_append(flexi_dev.forms, other);
+  return other;
+}
+
+// both masks converted, the one that renders `shared` first, as a history
+// with that module before the nesting one does
+static void _convert_shared_first(dt_masks_form_t *shared, dt_masks_form_t *other)
+{
+  GHashTable *roots = g_hash_table_new(NULL, NULL);
+  g_hash_table_add(roots, GINT_TO_POINTER(shared->formid));
+  g_hash_table_add(roots, GINT_TO_POINTER(other->formid));
+  dt_masks_group_mark_classic_runs(&flexi_dev.forms, shared, roots);
+  dt_masks_group_mark_classic_runs(&flexi_dev.forms, other, roots);
+  g_hash_table_destroy(roots);
+}
+
+static void _assert_only_groups_and_elements(const dt_masks_form_t *grp, const int depth);
+
+static void _free_nesting_mask(dt_masks_form_t *other)
+{
+  flexi_dev.forms = g_list_remove(flexi_dev.forms, other);
+  g_list_free_full(other->points, free);
+  free(other);
+}
+
+// the group forms reachable from `g`, `g` included
+static void _group_ids(const dt_masks_form_t *g, GHashTable *out, const int depth)
+{
+  if(!g || depth > 6 || !g_hash_table_add(out, GINT_TO_POINTER(g->formid))) return;
+  for(const GList *l = g->points; l; l = g_list_next(l))
+  {
+    const dt_masks_point_group_t *pt = l->data;
+    if(dt_masks_point_is_marker(pt)) continue;
+    const dt_masks_form_t *ch = dt_masks_get_from_id_ext(flexi_dev.forms, pt->formid);
+    if(ch && (ch->type & DT_MASKS_GROUP)) _group_ids(ch, out, depth + 1);
+  }
+}
+
+// only shapes link between masks: editing a group in one must not edit the other
+static void _assert_no_group_in_common(const dt_masks_form_t *a, const dt_masks_form_t *b)
+{
+  GHashTable *in_a = g_hash_table_new(NULL, NULL);
+  GHashTable *in_b = g_hash_table_new(NULL, NULL);
+  _group_ids(a, in_a, 0);
+  _group_ids(b, in_b, 0);
+  GHashTableIter it;
+  gpointer id;
+  g_hash_table_iter_init(&it, in_b);
+  while(g_hash_table_iter_next(&it, &id, NULL))
+    if(g_hash_table_contains(in_a, id)) fail_msg("group %d is in both masks", GPOINTER_TO_INT(id));
+  g_hash_table_destroy(in_b);
+  g_hash_table_destroy(in_a);
+}
+
+// the same as integration test 0081, with the group's own module converted
+// first: the group is no longer classic when the mask nesting it is converted,
+// and the 35% stayed on the point holding it, which the panel does not show.
+// The group splits into nested ones on conversion, and the copy holds copies
+// of those too
+static void test_a_group_converted_first_still_gets_a_copy(void **state)
+{
+  dt_masks_form_t *shared = flexi_build_classic("1,d2,3");
+  dt_masks_form_t *other = _nesting_mask(shared, 0, 0.35f, 0);
+  _convert_shared_first(shared, other);
+
+  assert_tree(shared, "u{d{1,2},3}");
+  assert_tree(other, "u{u@0.35{d{1,2},3}}");
+  _assert_only_groups_and_elements(other, 0);
+  _assert_no_group_in_common(shared, other);
+  _free_nesting_mask(other);
+}
+
+// a drawn group one history item renders alone, and a later one inverted under
+// its blendif channels (migrate_legacy.c, the drawn and parametric product)
+static void test_an_inverted_group_converted_first_still_gets_a_copy(void **state)
+{
+  dt_masks_form_t *shared = flexi_build_classic("1,d2,3");
+  dt_masks_form_t *other =
+    _nesting_mask(shared, DT_MASKS_STATE_UNION | DT_MASKS_STATE_INVERSE, 1.0f,
+                  DT_MASKS_STATE_FLEXI_PRODUCT);
+  _convert_shared_first(shared, other);
+
+  assert_tree(shared, "u{d{1,2},3}");
+  assert_tree(other, "m{u~{d{1,2},3}}");
+  _assert_only_groups_and_elements(other, 0);
+  _assert_no_group_in_common(shared, other);
+  _free_nesting_mask(other);
+}
+
 // the mask group holds only an empty group: nothing to draw
 static void _mask_of_an_empty_group(void)
 {
@@ -1721,7 +1829,8 @@ static void _assert_only_groups_and_elements(const dt_masks_form_t *grp, const i
        || (ch->type & DT_MASKS_CLONE))
       continue;
     assert_float_equal(pt->opacity, 1.0f, 1e-6);
-    assert_false(pt->state & DT_MASKS_STATE_INVERSE);
+    assert_false(pt->state & (DT_MASKS_STATE_INVERSE | DT_MASKS_STATE_HIDDEN
+                              | DT_MASKS_STATE_DISABLE));
     assert_int_equal(pt->refinement.enabled, DT_MASKS_REFINE_OFF);
     int groups = 0;
     for(const GList *m = ch->points; m; m = g_list_next(m))
@@ -1808,6 +1917,25 @@ static void test_nested_settings_become_their_groups(void **state)
   assert_float_equal(i->group_opacity, 0.3f, 1e-6);
   _free_nested(inner);
   _free_nested(outer);
+}
+
+/* classic "1 u 2 u o * (1 - ())": an inverted, faded reference to a group
+   with no members. It renders nothing either way, since its holder leaves a
+   group with nothing to fold out whatever its settings, so they move onto
+   the group's marker like any other's. Left on the reference, the panel had
+   to draw it as an element row */
+static void test_settings_on_an_empty_group_become_its_own(void **state)
+{
+  _classic(DEVELOP_MASK_ENABLED | DEVELOP_MASK_MASK);
+  dt_masks_form_t *g =
+    _nest(2000, DT_MASKS_STATE_UNION | DT_MASKS_STATE_INVERSE, FALSE, NULL, NULL, 0);
+  ((dt_masks_point_group_t *)g_list_last(flexi_group()->points)->data)->opacity = 0.5f;
+
+  _migrate();
+
+  const dt_masks_form_t *root = dt_masks_get_from_id_ext(flexi_dev.forms, flexi_bp.mask_id);
+  _assert_only_groups_and_elements(root, 0);
+  _free_nested(g);
 }
 
 // a nested exclusion is an exclusion group: classic's own combiner, member by
@@ -2166,6 +2294,9 @@ int main(void)
     cmocka_unit_test_teardown(test_a_run_keeps_its_group_refinement, _teardown),
     cmocka_unit_test_teardown(test_a_group_another_module_renders_keeps_its_settings,
                               _teardown),
+    cmocka_unit_test_teardown(test_a_group_converted_first_still_gets_a_copy, _teardown),
+    cmocka_unit_test_teardown(test_an_inverted_group_converted_first_still_gets_a_copy,
+                              _teardown),
     cmocka_unit_test_teardown(test_every_history_snapshot_is_normalized, _teardown),
     cmocka_unit_test_teardown(test_an_empty_base_member_becomes_a_zero_union, _teardown),
     cmocka_unit_test_teardown(test_a_group_of_empty_base_members_keeps_them, _teardown),
@@ -2216,6 +2347,7 @@ int main(void)
                               _teardown),
     cmocka_unit_test_teardown(test_inverted_bottom_group_is_the_base, _teardown),
     cmocka_unit_test_teardown(test_nested_settings_become_their_groups, _teardown),
+    cmocka_unit_test_teardown(test_settings_on_an_empty_group_become_its_own, _teardown),
     cmocka_unit_test_teardown(test_a_nested_exclusion_is_an_exclusion_group, _teardown),
     cmocka_unit_test_teardown(test_a_nested_sum_group_becomes_one_flexi_sum_group,
                               _teardown),
