@@ -1326,6 +1326,11 @@ changes (where available).
   to narrow down the collection was not handled correctly when returning
   from darkroom.
 
+- Fixed denoise (profiled) barely denoising luma in its default Y0U0V0
+  color mode, where the luma channel was normalized several times too
+  large. New edits get the fix; existing edits render as before and
+  show a "fix Y0U0V0 luma normalization" option to switch to it.
+
 ## Lua
 
 ### API Version
