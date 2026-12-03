@@ -80,7 +80,7 @@
 #define NMS_ITERATIONS 400                  // number of iterations for Nelder-Mead simplex
 #define NMS_CROP_EPSILON 100.0              // break criterion for Nelder-Mead simplex on crop fitting
 #define NMS_CROP_SCALE 0.5                  // scaling factor for Nelder-Mead simplex on crop fitting
-#define NMS_CROP_ITERATIONS 200             // number of iterations for Nelder-Mead simplex on crop fitting
+#define NMS_CROP_ITERATIONS 250             // full-resolution fits can take more than 200 iterations
 #define NMS_ALPHA 1.0                       // reflection coefficient for Nelder-Mead simplex
 #define NMS_BETA 0.5                        // contraction coefficient for Nelder-Mead simplex
 #define NMS_GAMMA 2.0                       // expansion coefficient for Nelder-Mead simplex
@@ -265,8 +265,7 @@ typedef enum dt_iop_ashift_jobcode_t
   ASHIFT_JOBCODE_GET_STRUCTURE = 1,
   ASHIFT_JOBCODE_FIT = 2,
   ASHIFT_JOBCODE_GET_STRUCTURE_LINES = 3,
-  ASHIFT_JOBCODE_GET_STRUCTURE_QUAD = 4,
-  ASHIFT_JOBCODE_DO_CROP = 5
+  ASHIFT_JOBCODE_GET_STRUCTURE_QUAD = 4
 } dt_iop_ashift_jobcode_t;
 
 typedef struct dt_iop_ashift_params_t
@@ -404,6 +403,8 @@ typedef struct dt_iop_ashift_gui_data_t
   float buf_scale;
   int input_width;
   int input_height;
+  int crop_width;
+  int crop_height;
   dt_hash_t lines_hash;
   dt_hash_t grid_hash;
   dt_hash_t buf_hash;
@@ -414,6 +415,7 @@ typedef struct dt_iop_ashift_gui_data_t
   float crop_cy;
   dt_iop_ashift_jobcode_t jobcode;
   int jobparams;
+  gboolean crop_pending;
   gboolean adjust_crop;
   float cl;	// shadow copy of dt_iop_ashift_data_t.cl
   float cr;	// shadow copy of dt_iop_ashift_data_t.cr
@@ -786,6 +788,18 @@ static dt_iop_ashift_bufgeom_t _get_buf_geometry(dt_iop_module_t *self)
   dt_iop_gui_leave_critical_section(self);
 
   return b;
+}
+
+static gboolean _get_crop_size(dt_iop_module_t *self, int *width, int *height)
+{
+  const dt_iop_ashift_gui_data_t *g = self->gui_data;
+
+  dt_iop_gui_enter_critical_section(self);
+  *width = g->crop_width;
+  *height = g->crop_height;
+  dt_iop_gui_leave_critical_section(self);
+
+  return *width > 0 && *height > 0;
 }
 
 // isflipped is published by the same two writers, and stays -1 until the
@@ -1208,6 +1222,16 @@ void modify_roi_out(dt_iop_module_t *self,
 {
   const dt_iop_ashift_data_t *data = piece->data;
   *roi_out = *roi_in;
+
+  // the dimensions pass runs even if processing reuses cached pixels
+  dt_iop_ashift_gui_data_t *g = self->gui_data;
+  if(g && self->dev->gui_attached && dt_pipe_is_full(piece->pipe))
+  {
+    dt_iop_gui_enter_critical_section(self);
+    g->crop_width = piece->buf_in.width;
+    g->crop_height = piece->buf_in.height;
+    dt_iop_gui_leave_critical_section(self);
+  }
 
   // nothing more to be done if parameters are set to neutral values
   if(_isneutral(data)) return;
@@ -2708,13 +2732,10 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
 {
   dt_iop_ashift_gui_data_t *g = self->gui_data;
 
-  const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-
-  // if sizes are not ready (module disabled), just ignore this
-  if(b.input_width == 0 || b.input_height == 0) return;
-
   // skip if fitting is still running
   if(g->fitting) return;
+
+  g->crop_pending = FALSE;
 
   // reset fit margins if auto-cropping is off
   if(p->cropmode == ASHIFT_CROP_OFF)
@@ -2744,15 +2765,20 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     return;
   }
 
+  dt_iop_ashift_cropfit_params_t DT_ALIGNED_ARRAY cropfit;
+  // the pixel-center output box depends on the input size, so use the
+  // full-resolution dimensions that the saved margins will be applied to
+  if(!_get_crop_size(self, &cropfit.width, &cropfit.height))
+  {
+    g->crop_pending = TRUE;
+    return;
+  }
+
   g->fitting = 1;
 
   double params[3];
   int pcount;
 
-  // fit against the full input because the saved crop can narrow the preview ROI
-  dt_iop_ashift_cropfit_params_t DT_ALIGNED_ARRAY cropfit;
-  cropfit.width = b.input_width;
-  cropfit.height = b.input_height;
   _homography((float *)cropfit.homograph, rotation, lensshift_v, lensshift_h,
               shear, f_length_kb,
               orthocorr, aspect, cropfit.width, cropfit.height, ASHIFT_HOMOGRAPH_FORWARD);
@@ -2928,9 +2954,8 @@ static void crop_adjust(dt_iop_module_t *self,
   const float lensshift_v = p->lensshift_v;
   const float lensshift_h = p->lensshift_h;
   const float shear = p->shear;
-  const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-  const float wd = b.input_width;
-  const float ht = b.input_height;
+  int wd, ht;
+  if(!_get_crop_size(self, &wd, &ht)) return;
 
   const float alpha = atan2f(ht, wd);
 
@@ -4231,9 +4256,8 @@ void gui_post_expose(dt_iop_module_t *self,
 
   if(b.valid)
   {
-    // the box do_crop() fits the margins to and process() applies them to:
-    // the corner pixel centers of this module's full input. the preview
-    // ROI can be narrower than the input under strong lens shift
+    // the overlay follows the preview transform, whose input dimensions
+    // can differ from the ones used to fit the saved margins
     const float iwd = b.input_width;
     const float iht = b.input_height;
 
@@ -5378,17 +5402,23 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
   model_probe(self, p, g->lastfit);
 #endif
 
-  if(w != g->cropmode) dt_dev_invalidate_all(self->dev);
-  const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-  if(b.input_width > 0 && b.input_height > 0)
+  // the full pipe skips this module while disabled, so the saved dimensions
+  // can predate changes to upstream geometry
+  if(!self->enabled)
   {
-    do_crop(self, p);
-    _commit_crop_box(p, g);
+    dt_iop_gui_enter_critical_section(self);
+    g->crop_width = 0;
+    g->crop_height = 0;
+    dt_iop_gui_leave_critical_section(self);
   }
-  else
-  {
-    g->jobcode = ASHIFT_JOBCODE_DO_CROP;
-  }
+
+  // the focused module shows its input uncropped, so a crop mode change
+  // only moves the overlay. enabling the module needs a pipe run to show it
+  // and to give a pending fit the full pipe's dimensions, and
+  // dt_dev_add_history_item_target() does not invalidate for the focused module
+  if(w != g->cropmode || !self->enabled) dt_dev_invalidate_all(self->dev);
+  do_crop(self, p);
+  if(!g->crop_pending) _commit_crop_box(p, g);
 
   if(w == g->mode)
   {
@@ -5642,6 +5672,26 @@ static void _event_structure_auto_clicked(GtkGestureSingle *gesture,
   }
 }
 
+static void _event_fit_pending_crop(gpointer instance, dt_iop_module_t *self)
+{
+  DT_GUARD_GUI_UPDATE();
+  dt_iop_ashift_gui_data_t *g = self->gui_data;
+  if(!g->crop_pending) return;
+  if(!self->enabled)
+  {
+    g->crop_pending = FALSE;
+    return;
+  }
+
+  dt_iop_ashift_params_t *p = self->params;
+  do_crop(self, p);
+  if(g->crop_pending) return;
+
+  _commit_crop_box(p, g);
+  dt_dev_add_history_item(self->dev, self, TRUE);
+  dt_dev_invalidate_all(self->dev);
+}
+
 // routine that is called after preview image has been processed. we
 // use it to perform structure collection or fitting in case those
 // have been triggered while the module had not yet been enabled
@@ -5661,27 +5711,6 @@ static void _event_process_after_preview_callback(gpointer instance, dt_iop_modu
 
   switch(jobcode)
   {
-    case ASHIFT_JOBCODE_DO_CROP:
-    {
-      // the signal can come from a preview run that started before the
-      // module was enabled and so never filled g->buf; do_crop() would
-      // return without cropping, so keep the request for the next run
-      const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-      if(b.input_width == 0 || b.input_height == 0)
-      {
-        g->jobcode = ASHIFT_JOBCODE_DO_CROP;
-        break;
-      }
-      do_crop(self, p);
-      _commit_crop_box(p, g);
-      // save all that
-      _swap_shadow_crop_box(p, g); // temporarily update real crop box
-      dt_dev_add_history_item(darktable.develop, self, TRUE);
-      _swap_shadow_crop_box(p, g);
-      dt_dev_invalidate_all(darktable.develop);
-      break;
-    }
-
     case ASHIFT_JOBCODE_GET_STRUCTURE_QUAD:
       _do_get_structure_quad(self);
       break;
@@ -5768,6 +5797,15 @@ void gui_update(dt_iop_module_t *self)
   dt_iop_ashift_gui_data_t *g = self->gui_data;
   const dt_iop_ashift_params_t *p = self->params;
 
+  // history, presets and reset replace the parameters that requested a
+  // pending fit; the synch after loading the image only shows them. that
+  // synch runs once the full pipe has finished loading (expose() in
+  // darkroom.c), while gui_synch is set for the whole load
+  if(!self->dev->gui_synch
+     || self->dev->full.pipe->loading
+     || self->dev->history_updating)
+    g->crop_pending = FALSE;
+
   gtk_widget_set_visible(g->specifics, p->mode == ASHIFT_MODE_SPECIFIC);
 
   // copy crop box into shadow variables
@@ -5840,12 +5878,15 @@ void reload_defaults(dt_iop_module_t *self)
     g->buf_scale = 1.0f;
     g->input_width = 0;
     g->input_height = 0;
+    g->crop_width = 0;
+    g->crop_height = 0;
     g->buf_hash = DT_INVALID_HASH;
     g->isflipped = -1;
     g->lastfit = ASHIFT_FIT_NONE;
     dt_iop_gui_leave_critical_section(self);
 
     g->fitting = 0;
+    g->crop_pending = FALSE;
     free(g->lines);
     g->lines = NULL;
     g->lines_count =0;
@@ -6064,6 +6105,8 @@ void gui_init(dt_iop_module_t *self)
   g->buf_scale = 1.0f;
   g->input_width = 0;
   g->input_height = 0;
+  g->crop_width = 0;
+  g->crop_height = 0;
   g->buf_hash = DT_INVALID_HASH;
   g->isflipped = -1;
   g->lastfit = ASHIFT_FIT_NONE;
@@ -6280,6 +6323,7 @@ void gui_init(dt_iop_module_t *self)
 
   /* add signal handler for preview pipe finish to redraw the overlay */
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_PREVIEW_PIPE_FINISHED, _event_process_after_preview_callback);
+  DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_UI_PIPE_FINISHED, _event_fit_pending_crop);
 
   darktable.develop->proxy.rotate = self;
 }
