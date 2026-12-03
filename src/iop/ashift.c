@@ -2722,6 +2722,53 @@ static double crop_fitness(double *params, void *data)
   return -A;
 }
 
+static void _get_crop_geometry(const dt_iop_ashift_params_t *p,
+                               const int width,
+                               const int height,
+                               float *homograph,
+                               float edges[4][3],
+                               float *output_width,
+                               float *output_height)
+{
+  const float f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
+    ? DEFAULT_F_LENGTH
+    : p->f_length * p->crop_factor;
+  const float orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
+  const float aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  _homography(homograph, p->rotation, p->lensshift_v, p->lensshift_h, p->shear,
+              f_length_kb, orthocorr, aspect, width, height, ASHIFT_HOMOGRAPH_FORWARD);
+
+  // use corner pixel centers to match the origin in _homography() and the
+  // output box in modify_roi_out(). under strong perspective correction,
+  // projecting the outer pixel edges can put the crop outside the image
+  const float right = (float)width - 1.0f;
+  const float bottom = (float)height - 1.0f;
+  const float input[4][3] = { { 0.0f,  0.0f,   1.0f },
+                              { 0.0f,  bottom, 1.0f },
+                              { right, bottom, 1.0f },
+                              { right, 0.0f,   1.0f } };
+  float vertices[4][3];
+  float xmin = FLT_MAX, ymin = FLT_MAX, xmax = FLT_MIN, ymax = FLT_MIN;
+  for(int n = 0; n < 4; n++)
+  {
+    float *vertex = vertices[n];
+    mat3mulv(vertex, homograph, input[n]);
+    vertex[0] /= vertex[2];
+    vertex[1] /= vertex[2];
+    vertex[2] = 1.0f;
+    xmin = MIN(xmin, vertex[0]);
+    xmax = MAX(xmax, vertex[0]);
+    ymin = MIN(ymin, vertex[1]);
+    ymax = MAX(ymax, vertex[1]);
+  }
+  // the same "+ 1" as modify_roi_out(): the box spans whole pixels
+  *output_width = xmax - xmin + 1.0f;
+  *output_height = ymax - ymin + 1.0f;
+
+  for(int n = 0; n < 4; n++)
+    vec3prodn(edges[n], vertices[n], vertices[(n + 1) % 4]);
+}
+
 // strategy: for a given center of the crop area and a specific aspect
 // angle we calculate the largest crop area that still lies within the
 // output image; now we allow a Nelder-Mead simplex to search for the
@@ -2745,20 +2792,9 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     return;
   }
 
-  // get parameters for the homograph
-  const float f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-
-  const float orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
   const float aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
-  const float rotation = p->rotation;
-  const float lensshift_v = p->lensshift_v;
-  const float lensshift_h = p->lensshift_h;
-  const float shear = p->shear;
-
   // fitting the pixel-center outline would shrink the full frame and prevent a plain copy
-  if(_is_neutral_transform(rotation, lensshift_v, lensshift_h, shear, aspect))
+  if(_is_neutral_transform(p->rotation, p->lensshift_v, p->lensshift_h, p->shear, aspect))
   {
     _clear_shadow_crop_box(g);
     _commit_crop_box(p, g);
@@ -2779,48 +2815,12 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   double params[3];
   int pcount;
 
-  _homography((float *)cropfit.homograph, rotation, lensshift_v, lensshift_h,
-              shear, f_length_kb,
-              orthocorr, aspect, cropfit.width, cropfit.height, ASHIFT_HOMOGRAPH_FORWARD);
+  float owd, oht;
+  _get_crop_geometry(p, cropfit.width, cropfit.height, (float *)cropfit.homograph,
+                     cropfit.edges, &owd, &oht);
 
   const float wd = cropfit.width;
   const float ht = cropfit.height;
-
-  // the centers of the four corner pixels in input image coordinates:
-  // _homography() puts the output origin at these points and
-  // modify_roi_out() sizes the output from them, so process() applies
-  // the margins to this box. the pixel edges (0..wd) map up to tens of
-  // output pixels further out under strong lens shift and shear
-  const float Vc[4][3] = { { 0.0f,      0.0f,      1.0f },
-                           { 0.0f,      ht - 1.0f, 1.0f },
-                           { wd - 1.0f, ht - 1.0f, 1.0f },
-                           { wd - 1.0f, 0.0f,      1.0f } };
-
-  // convert the vertices to output image coordinates
-  float V[4][3];
-  for(int n = 0; n < 4; n++)
-    mat3mulv(V[n], (float *)cropfit.homograph, Vc[n]);
-
-  // get width and height of output image for later use
-  float xmin = FLT_MAX, ymin = FLT_MAX, xmax = FLT_MIN, ymax = FLT_MIN;
-  for(int n = 0; n < 4; n++)
-  {
-    // normalize V
-    V[n][0] /= V[n][2];
-    V[n][1] /= V[n][2];
-    V[n][2] = 1.0f;
-    xmin = MIN(xmin, V[n][0]);
-    xmax = MAX(xmax, V[n][0]);
-    ymin = MIN(ymin, V[n][1]);
-    ymax = MAX(ymax, V[n][1]);
-  }
-  // the same "+ 1" as modify_roi_out(): the box spans whole pixels
-  const float owd = xmax - xmin + 1.0f;
-  const float oht = ymax - ymin + 1.0f;
-
-  // calculate the lines defining the four edges of the image area: E = V[n] x V[n+1]
-  for(int n = 0; n < 4; n++)
-    vec3prodn(cropfit.edges[n], V[n], V[(n + 1) % 4]);
 
   // initial fit parameters: crop area is centered and aspect angle is
   // that of the original image number of parameters: fit only crop
@@ -2943,57 +2943,15 @@ static void crop_adjust(dt_iop_module_t *self,
   // skip if fitting is still running
   if(g->fitting) return;
 
-  // get parameters for the homograph
-  const float f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-
-  const float orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  const float aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
-  const float rotation = p->rotation;
-  const float lensshift_v = p->lensshift_v;
-  const float lensshift_h = p->lensshift_h;
-  const float shear = p->shear;
   int wd, ht;
   if(!_get_crop_size(self, &wd, &ht)) return;
 
   const float alpha = atan2f(ht, wd);
 
   float DT_ALIGNED_ARRAY homograph[3][3];
-  _homography((float *)homograph, rotation, lensshift_v, lensshift_h, shear, f_length_kb,
-              orthocorr, aspect, wd, ht, ASHIFT_HOMOGRAPH_FORWARD);
-
-  // the same box as do_crop(): the corner pixel centers, as process() uses
-  const float Vc[4][3] = { { 0.0f,      0.0f,      1.0f },
-                           { 0.0f,      ht - 1.0f, 1.0f },
-                           { wd - 1.0f, ht - 1.0f, 1.0f },
-                           { wd - 1.0f, 0.0f,      1.0f } };
-
-  // convert the vertices to output image coordinates
-  float V[4][3];
-  for(int n = 0; n < 4; n++)
-    mat3mulv(V[n], (float *)homograph, Vc[n]);
-
-  // get width and height of output image
-  float xmin = FLT_MAX, ymin = FLT_MAX, xmax = FLT_MIN, ymax = FLT_MIN;
-  for(int n = 0; n < 4; n++)
-  {
-    // normalize V
-    V[n][0] /= V[n][2];
-    V[n][1] /= V[n][2];
-    V[n][2] = 1.0f;
-    xmin = MIN(xmin, V[n][0]);
-    xmax = MAX(xmax, V[n][0]);
-    ymin = MIN(ymin, V[n][1]);
-    ymax = MAX(ymax, V[n][1]);
-  }
-  const float owd = xmax - xmin + 1.0f;
-  const float oht = ymax - ymin + 1.0f;
-
-  // calculate the lines defining the four edges of the image area: E = V[n] x V[n+1]
   float E[4][3];
-  for(int n = 0; n < 4; n++)
-    vec3prodn(E[n], V[n], V[(n + 1) % 4]);
+  float owd, oht;
+  _get_crop_geometry(p, wd, ht, (float *)homograph, E, &owd, &oht);
 
   // the center of the rectangle in output image coordinates
   const float DT_ALIGNED_PIXEL P[3] = { newx * owd, newy * oht, 1.0f };
