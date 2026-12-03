@@ -402,6 +402,8 @@ typedef struct dt_iop_ashift_gui_data_t
   int buf_x_off;
   int buf_y_off;
   float buf_scale;
+  int input_width;
+  int input_height;
   dt_hash_t lines_hash;
   dt_hash_t grid_hash;
   dt_hash_t buf_hash;
@@ -772,6 +774,8 @@ typedef struct dt_iop_ashift_bufgeom_t
   int height;
   int x_off;
   int y_off;
+  int input_width;
+  int input_height;
 } dt_iop_ashift_bufgeom_t;
 
 static dt_iop_ashift_bufgeom_t _get_buf_geometry(dt_iop_module_t *self)
@@ -785,6 +789,8 @@ static dt_iop_ashift_bufgeom_t _get_buf_geometry(dt_iop_module_t *self)
   b.height = g->buf_height;
   b.x_off = g->buf_x_off;
   b.y_off = g->buf_y_off;
+  b.input_width = g->input_width;
+  b.input_height = g->input_height;
   dt_iop_gui_leave_critical_section(self);
 
   return b;
@@ -2701,7 +2707,7 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
 
   // if sizes are not ready (module disabled), just ignore this
-  if(b.width == 0 || b.height == 0) return;
+  if(b.input_width == 0 || b.input_height == 0) return;
 
   // skip if fitting is still running
   if(g->fitting) return;
@@ -2731,10 +2737,10 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const float lensshift_h = p->lensshift_h;
   const float shear = p->shear;
 
-  // prepare structure of constant parameters
+  // fit against the full input because the saved crop can narrow the preview ROI
   dt_iop_ashift_cropfit_params_t DT_ALIGNED_ARRAY cropfit;
-  cropfit.width = b.width;
-  cropfit.height = b.height;
+  cropfit.width = b.input_width;
+  cropfit.height = b.input_height;
   _homography((float *)cropfit.homograph, rotation, lensshift_v, lensshift_h,
               shear, f_length_kb,
               orthocorr, aspect, cropfit.width, cropfit.height, ASHIFT_HOMOGRAPH_FORWARD);
@@ -2883,8 +2889,8 @@ static void crop_adjust(dt_iop_module_t *self,
   const float lensshift_h = p->lensshift_h;
   const float shear = p->shear;
   const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-  const float wd = b.width;
-  const float ht = b.height;
+  const float wd = b.input_width;
+  const float ht = b.input_height;
 
   const float alpha = atan2f(ht, wd);
 
@@ -3560,6 +3566,8 @@ void process(dt_iop_module_t *self,
       g->buf_x_off = roi_in->x;
       g->buf_y_off = roi_in->y;
       g->buf_scale = roi_in->scale;
+      g->input_width = piece->buf_in.width;
+      g->input_height = piece->buf_in.height;
       g->buf_hash = hash;
     }
 
@@ -3698,6 +3706,8 @@ int process_cl(dt_iop_module_t *self,
       g->buf_x_off = roi_in->x;
       g->buf_y_off = roi_in->y;
       g->buf_scale = roi_in->scale;
+      g->input_width = piece->buf_in.width;
+      g->input_height = piece->buf_in.height;
       g->buf_hash = hash;
     }
     dt_iop_gui_leave_critical_section(self);
@@ -5332,7 +5342,7 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
 
   if(w != g->cropmode) dt_dev_invalidate_all(self->dev);
   const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-  if(b.height > 0 && b.width > 0)
+  if(b.input_width > 0 && b.input_height > 0)
   {
     do_crop(self, p);
     _commit_crop_box(p, g);
@@ -5619,7 +5629,7 @@ static void _event_process_after_preview_callback(gpointer instance, dt_iop_modu
       // module was enabled and so never filled g->buf; do_crop() would
       // return without cropping, so keep the request for the next run
       const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-      if(b.width == 0 || b.height == 0)
+      if(b.input_width == 0 || b.input_height == 0)
       {
         g->jobcode = ASHIFT_JOBCODE_DO_CROP;
         break;
@@ -5790,6 +5800,8 @@ void reload_defaults(dt_iop_module_t *self)
     g->buf_x_off = 0;
     g->buf_y_off = 0;
     g->buf_scale = 1.0f;
+    g->input_width = 0;
+    g->input_height = 0;
     g->buf_hash = DT_INVALID_HASH;
     g->isflipped = -1;
     g->lastfit = ASHIFT_FIT_NONE;
@@ -6012,6 +6024,8 @@ void gui_init(dt_iop_module_t *self)
   g->buf_x_off = 0;
   g->buf_y_off = 0;
   g->buf_scale = 1.0f;
+  g->input_width = 0;
+  g->input_height = 0;
   g->buf_hash = DT_INVALID_HASH;
   g->isflipped = -1;
   g->lastfit = ASHIFT_FIT_NONE;
