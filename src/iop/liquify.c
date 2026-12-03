@@ -3203,6 +3203,7 @@ static void _start_new_shape(dt_iop_module_t *self)
   get_stamp_params(self, &radius, &r, &phi);
   //  start a new path
   g->temp = alloc_move_to(self, pt);
+  if(!g->temp) return; // all MAX_NODES nodes are in use
   g->temp->warp.radius = pt + radius;
   g->temp->warp.strength = pt + r * cexpf(phi * I);
   g->status |= DT_LIQUIFY_STATUS_PREVIEW;
