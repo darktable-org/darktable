@@ -104,6 +104,12 @@
   hanno@schwalm-bremen.de 21/04/29
 */
 
+#include "common/darktable.h"
+#include "common/gaussian.h"
+#include "common/imagebuf.h"
+#include "common/math.h"
+#include "develop/masks.h"
+
 float *dt_masks_calc_scharr_mask(dt_dev_pixelpipe_t *pipe,
                                  float *const restrict src,
                                  const int width,
