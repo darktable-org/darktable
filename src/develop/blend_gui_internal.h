@@ -243,6 +243,10 @@ GList *dt_masks_model_empty_group(dt_masks_form_t *grp, const dt_mask_id_t cid);
 /** does `list`, a group form, hold an element at any depth, rather than only
     groups? A member naming no form counts too */
 gboolean dt_masks_model_group_has_elements(dt_masks_form_t *list);
+/** does group form `g` read as suppressed by the solo on, nothing in it in
+    use, so its header dims? */
+gboolean dt_masks_model_group_solo_suppressed(const dt_iop_gui_blend_data_t *bd,
+                                              const dt_masks_form_t *g);
 
 /** one group of a group layout, as the layout presets store it (see
     masks_gui_presets.c). Written to the database verbatim, as one blob of
