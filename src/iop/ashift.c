@@ -2824,9 +2824,29 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   // crop attains the largest area for the fixed aspect ratio
   const gboolean centered = p->cropmode == ASHIFT_CROP_ASPECT
                             && p->lensshift_v == 0.0f && p->lensshift_h == 0.0f;
-  const int iter = centered ? 0 : simplex(crop_fitness, params, pcount,
-                                          NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
-                                          crop_constraint, (void*)&cropfit);
+  int iter = centered ? 0 : simplex(crop_fitness, params, pcount,
+                                    NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
+                                    crop_constraint, (void*)&cropfit);
+
+  // the area has local maxima in the aspect angle, and a fit started from
+  // the image's own angle often stops at a much smaller crop. a second fit
+  // started from a square crop finds the larger one in most of those cases,
+  // so keep the larger of the converged results
+  if(p->cropmode == ASHIFT_CROP_LARGEST)
+  {
+    double params2[3] = { 0.5, 0.5, M_PI_4 };
+    const int iter2 = simplex(crop_fitness, params2, pcount,
+                              NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
+                              crop_constraint, (void*)&cropfit);
+    if(iter2 <= NMS_CROP_ITERATIONS
+       && (iter > NMS_CROP_ITERATIONS
+           || crop_fitness(params2, (void*)&cropfit) < crop_fitness(params, (void*)&cropfit)))
+    {
+      memcpy(params, params2, sizeof(params));
+      iter = iter2;
+    }
+  }
+
   // simplex() returns NMS_CROP_ITERATIONS + 1 if the fit did not converge
   if(iter > NMS_CROP_ITERATIONS) goto failed;
 
