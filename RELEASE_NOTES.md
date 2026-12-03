@@ -329,6 +329,11 @@ changes (where available).
   10000 K. As with other sliders, the steps get finer when the slider
   is zoomed in.
 
+- Images can now be locked from the actions on selection module. Locked
+  images are kept when removing or deleting a selection, including when
+  removing a whole film roll, and can be picked out with the new
+  "select locked" button in the selection module.
+
 ## Performance Improvements
 
 - New edits convert the input color profile directly to the working RGB
@@ -1340,6 +1345,9 @@ changes (where available).
   and `image:set_metadata(script, key, value)` read and write it. Values are kept in the
   library database, removed together with the image, and left out of exported files
   unless the script asks otherwise.
+
+- Added `image.edit_locked` to read and set the edit lock flag of an
+  image.
 
 ### Bug Fixes
 
