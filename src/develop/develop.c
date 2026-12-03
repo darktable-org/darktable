@@ -1763,7 +1763,7 @@ void dt_dev_reload_history_items(dt_develop_t *dev)
 
         /* add module to right panel */
         dt_iop_gui_set_expander(module);
-        dt_iop_gui_set_expanded(module, TRUE, FALSE);
+        dt_iop_gui_update_expanded(module);
 
         dt_iop_reload_defaults(module);
         dt_iop_gui_update_blending(module);
