@@ -815,6 +815,21 @@ static int _get_isflipped(dt_iop_module_t *self)
   return isflipped;
 }
 
+// the generic lens model replaces focal length, crop factor, lens dependence
+// and aspect adjust with fixed values. commit_params() and the GUI's line and
+// crop fits must map them the same way, or a fit works on a geometry that
+// process() does not render
+static void _get_lens_model_params(const dt_iop_ashift_params_t *p,
+                                   float *f_length_kb,
+                                   float *orthocorr,
+                                   float *aspect)
+{
+  const gboolean generic = p->mode == ASHIFT_MODE_GENERIC;
+  *f_length_kb = generic ? DEFAULT_F_LENGTH : p->f_length * p->crop_factor;
+  *orthocorr = generic ? 0.0f : p->orthocorr;
+  *aspect = generic ? 1.0f : p->aspect;
+}
+
 #define MAT3SWAP(a, b) { float (*tmp)[3] = (a); (a) = (b); (b) = tmp; }
 
 static void _homography(float *homograph,
@@ -2357,11 +2372,7 @@ static dt_iop_ashift_nmsresult_t nmsfit(dt_iop_module_t *self,
   fit.lines_count = g->lines_count;
   fit.width = g->lines_in_width;
   fit.height = g->lines_in_height;
-  fit.f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-  fit.orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  fit.aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  _get_lens_model_params(p, &fit.f_length_kb, &fit.orthocorr, &fit.aspect);
   fit.rotation = p->rotation;
   fit.lensshift_v = p->lensshift_v;
   fit.lensshift_h = p->lensshift_h;
@@ -2566,11 +2577,7 @@ static void model_probe(dt_iop_module_t *self,
   fit.lines_count = g->lines_count;
   fit.width = g->lines_in_width;
   fit.height = g->lines_in_height;
-  fit.f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-  fit.orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  fit.aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  _get_lens_model_params(p, &fit.f_length_kb, &fit.orthocorr, &fit.aspect);
   fit.rotation = p->rotation;
   fit.lensshift_v = p->lensshift_v;
   fit.lensshift_h = p->lensshift_h;
@@ -2730,11 +2737,8 @@ static void _get_crop_geometry(const dt_iop_ashift_params_t *p,
                                float *output_width,
                                float *output_height)
 {
-  const float f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-  const float orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  const float aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  float f_length_kb, orthocorr, aspect;
+  _get_lens_model_params(p, &f_length_kb, &orthocorr, &aspect);
   _homography(homograph, p->rotation, p->lensshift_v, p->lensshift_h, p->shear,
               f_length_kb, orthocorr, aspect, width, height, ASHIFT_HOMOGRAPH_FORWARD);
 
@@ -2792,7 +2796,8 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     return;
   }
 
-  const float aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  float f_length_kb, orthocorr, aspect;
+  _get_lens_model_params(p, &f_length_kb, &orthocorr, &aspect);
   // fitting the pixel-center outline would shrink the full frame and prevent a plain copy
   if(_is_neutral_transform(p->rotation, p->lensshift_v, p->lensshift_h, p->shear, aspect))
   {
@@ -5706,12 +5711,7 @@ void commit_params(dt_iop_module_t *self,
   d->lensshift_v = p->lensshift_v;
   d->lensshift_h = p->lensshift_h;
   d->shear = p->shear;
-  d->f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-
-  d->orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  d->aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  _get_lens_model_params(p, &d->f_length_kb, &d->orthocorr, &d->aspect);
 
   if(dt_iop_has_focus(self)
      || dt_isnan(p->cl)
