@@ -80,7 +80,7 @@
 #define NMS_ITERATIONS 400                  // number of iterations for Nelder-Mead simplex
 #define NMS_CROP_EPSILON 100.0              // break criterion for Nelder-Mead simplex on crop fitting
 #define NMS_CROP_SCALE 0.5                  // scaling factor for Nelder-Mead simplex on crop fitting
-#define NMS_CROP_ITERATIONS 100             // number of iterations for Nelder-Mead simplex on crop fitting
+#define NMS_CROP_ITERATIONS 200             // number of iterations for Nelder-Mead simplex on crop fitting
 #define NMS_ALPHA 1.0                       // reflection coefficient for Nelder-Mead simplex
 #define NMS_BETA 0.5                        // contraction coefficient for Nelder-Mead simplex
 #define NMS_GAMMA 2.0                       // expansion coefficient for Nelder-Mead simplex
@@ -2827,8 +2827,8 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const int iter = centered ? 0 : simplex(crop_fitness, params, pcount,
                                           NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
                                           crop_constraint, (void*)&cropfit);
-  // in case the fit did not converge -> failed
-  if(iter >= NMS_CROP_ITERATIONS) goto failed;
+  // simplex() returns NMS_CROP_ITERATIONS + 1 if the fit did not converge
+  if(iter > NMS_CROP_ITERATIONS) goto failed;
 
   // the fit did converge -> get clipping margins out of params:
   cropfit.x = dt_isnan(cropfit.x) ? params[0] : cropfit.x;
