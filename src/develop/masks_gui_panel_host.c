@@ -1083,13 +1083,14 @@ static void _masks_flexi_release_full(dt_iop_module_t *module, const gboolean ha
       {
         const gboolean next_mask_active =
           next->blend_params && next->blend_params->mask_mode != DEVELOP_MASK_DISABLED;
+        const gboolean next_mask_live = next_mask_active && next->enabled;
         // the fold relocate is about to give `next`, so the panel does not
         // open for it in between
         const gboolean always_on = dt_masks_gui_panel_always_on();
         const dt_masks_panel_state_t state =
           dt_masks_model_panel_state(pos, TRUE, TRUE, next->expanded, next_mask_active,
                                      _masks_panel_collapsed_pref()
-                                       || (!always_on && !next_mask_active),
+                                       || (!always_on && !next_mask_live),
                                      always_on);
         dt_ui_flexi_panel_set_icon(darktable.gui->ui, state.corner_icon_active,
                                    _mask_mode_label(next->blend_params ? next->blend_params->mask_mode : 0));
@@ -1180,16 +1181,22 @@ void dt_iop_gui_blend_masks_panel_relocate(dt_iop_module_t *module)
   const gboolean is_focused = darktable.develop->gui_module == module;
   const gboolean has_masking = bd->masks_support;
   const gboolean mask_active = mask_mode != DEVELOP_MASK_DISABLED;
+  const gboolean mask_live = mask_active && module->enabled;
   dt_iop_module_t *prev = darktable.develop->proxy.masks_flexi_host.hosted_module;
   const gboolean focus_changed = (prev != module);
 
-  // a module without a mask does not show the panel the user had open for the
-  // previous one. Decided when the module takes focus and not after: the panel
-  // must not fold away from under the user switching the mask off
+  // a module without an active mask, or a disabled module, does not show the
+  // panel the user had open for the previous one. Decided when the module takes
+  // focus and not after: the panel must not fold away from under the user
+  // switching the module or mask off
+  gboolean cleared_no_mask = FALSE;
   if(is_focused && focus_changed)
-    _no_mask_fold = (mask_active || module == _open_on_focus) ? NULL : module;
-  else if(mask_active && _no_mask_fold == module)
+    _no_mask_fold = (mask_live || module == _open_on_focus) ? NULL : module;
+  else if(mask_live && _no_mask_fold == module)
+  {
     _no_mask_fold = NULL;
+    cleared_no_mask = TRUE;
+  }
 
   const dt_masks_panel_state_t state =
     dt_masks_model_panel_state(pos, is_focused, has_masking, module->expanded,
@@ -1237,7 +1244,7 @@ void dt_iop_gui_blend_masks_panel_relocate(dt_iop_module_t *module)
       }
 
       _masks_header_apply_side(bd, FALSE, FALSE);
-      if(focus_changed)
+      if(focus_changed || cleared_no_mask)
         _masks_embedded_apply_collapsed(module, _masks_panel_collapsed_for(module));
       dt_gui_add_class(bd->masks_blend_header, "dt_masks_embedded");
       dt_masks_gui_build_list(module);
@@ -1326,7 +1333,7 @@ void dt_iop_gui_blend_masks_panel_relocate(dt_iop_module_t *module)
     // mask_mode would make a relocate (a focus change, a mode change)
     // re-expand a lib the user had just folded -- and, since
     // dt_lib_gui_set_expanded persists, overwrite the folded state.
-    if(host && focus_changed)
+    if(host && (focus_changed || cleared_no_mask))
       _masks_utility_apply_collapsed(host, state.panel_collapsed);
   }
   else

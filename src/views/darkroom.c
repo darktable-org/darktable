@@ -117,6 +117,39 @@ static gboolean _darkroom_iop_expanded(const char *op)
   const gboolean expanded = dt_conf_get_bool(option);
   return expanded;
 }
+// "plugins/darkroom/active" stores only the operation name, not which
+// instance was focused. When several instances exist, walking dev->iop and
+// focusing each in turn lets the last one in iop order win, even if it is
+// disabled while another instance is active. Pick one instance up front:
+// prefer enabled instances, breaking ties by lowest multi_priority (so the
+// base instance wins when enabled), and fall back to a disabled instance only
+// if none is enabled.
+static dt_iop_module_t *_find_focus_instance(const dt_develop_t *dev,
+                                             const char *op,
+                                             gboolean *found_any)
+{
+  dt_iop_module_t *best = NULL;
+  if(found_any) *found_any = FALSE;
+  if(!op) return NULL;
+
+  for(const GList *modules = dev->iop; modules; modules = g_list_next(modules))
+  {
+    dt_iop_module_t *module = modules->data;
+    if(!dt_iop_module_is(module, op)) continue;
+    if(found_any) *found_any = TRUE;
+    if(dt_iop_is_hidden(module)) continue;
+
+    if(!best
+       || (module->enabled && !best->enabled)
+       || (module->enabled == best->enabled
+           && module->multi_priority < best->multi_priority))
+    {
+      best = module;
+    }
+  }
+  return best;
+}
+
 // "plugins/darkroom/<op>/expanded" is per-operation, while focus is restored
 // onto a single instance of that operation. The expansion state was applied to
 // instance 0 regardless, so with several instances one of them came back
@@ -146,6 +179,8 @@ static void _expand_focused_instance(dt_develop_t *dev)
     {
       module->expanded = want;
       dt_iop_gui_update_expanded(module);
+      if(module == focused)
+        dt_iop_gui_blend_masks_panel_relocate(module);
     }
   }
 }
@@ -1720,15 +1755,9 @@ static gboolean _dev_load_requested_image(gpointer user_data)
   if(active_plugin)
   {
     gboolean valid = FALSE;
-    for(const GList *modules = dev->iop; modules; modules = g_list_next(modules))
-    {
-      dt_iop_module_t *module = modules->data;
-      if(dt_iop_module_is(module, active_plugin))
-      {
-        valid = TRUE;
-        dt_iop_request_focus(expanded ? module : NULL);
-      }
-    }
+    dt_iop_module_t *target = _find_focus_instance(dev, active_plugin, &valid);
+    if(target)
+      dt_iop_request_focus(expanded ? target : NULL);
     if(!valid)
     {
       dt_conf_set_string("plugins/darkroom/active", "");
@@ -4056,12 +4085,9 @@ void enter(dt_view_t *self)
   if(active_plugin)
   {
     const gboolean expanded = _darkroom_iop_expanded(active_plugin);
-    for(const GList *modules = dev->iop; modules; modules = g_list_next(modules))
-    {
-      dt_iop_module_t *module = modules->data;
-      if(dt_iop_module_is(module, active_plugin))
-        dt_iop_request_focus(expanded ? module : NULL);
-    }
+    dt_iop_module_t *target = _find_focus_instance(dev, active_plugin, NULL);
+    if(target)
+      dt_iop_request_focus(expanded ? target : NULL);
   }
   _expand_focused_instance(dev);
   // an always-on mask panel is up from the start, even with no module focused

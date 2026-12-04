@@ -1375,6 +1375,12 @@ static void _gui_off_callback(GtkToggleButton *togglebutton,
 
   // rebuild the accelerators
   dt_iop_connect_accels_multi(module->so);
+
+  // sync the focused module's masks panel with the new power state (header
+  // button sensitivity, and unfolding when a disabled masked module is turned
+  // on) without relying on _dev_auto_module_label() refreshing the header
+  if(darktable.develop && darktable.develop->gui_module == module)
+    dt_iop_gui_blend_masks_panel_relocate(module);
 }
 
 gboolean dt_iop_so_is_hidden(const dt_iop_module_so_t *module)
