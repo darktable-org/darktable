@@ -2636,16 +2636,6 @@ static void _blendop_masks_add_shape(GtkGestureSingle *gesture,
 
   if(this < 0) return;
 
-#ifdef HAVE_AI
-  if(bd->masks_type[this] == DT_MASKS_OBJECT && !dt_masks_object_available())
-  {
-    dt_control_log(_("AI model is not available. Check preferences > AI"));
-    return;
-  }
-#endif
-
-  _blendop_mask_enable(self);
-
   // if the clicked shape is already armed, clicking it again disarms it
   if(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget))
      && darktable.develop->form_gui
@@ -2659,6 +2649,19 @@ static void _blendop_masks_add_shape(GtkGestureSingle *gesture,
     dt_control_queue_redraw_center();
     return;
   }
+
+#ifdef HAVE_AI
+  if(bd->masks_type[this] == DT_MASKS_OBJECT && !dt_masks_object_available())
+  {
+    dt_control_log(_("AI model is not available. Check preferences > AI"));
+    return;
+  }
+#endif
+
+  _blendop_mask_enable(self);
+  // the canvas draws no shapes for an off module (darkroom.c:1163), and
+  // _blendop_mask_enable() switches it on only with an off mask
+  if(!_module_switch_on(self)) return;
 
   _masks_shapes_set_inactive(bd);
 
