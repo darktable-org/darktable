@@ -1326,6 +1326,9 @@ changes (where available).
   to narrow down the collection was not handled correctly when returning
   from darkroom.
 
+- Fixed a crash in liquify when starting a new point, line or curve
+  once the module instance already held its maximum of 100 nodes.
+
 ## Lua
 
 ### API Version
