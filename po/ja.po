@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: DarkTable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-18 22:34+0100\n"
-"PO-Revision-Date: 2026-11-28 16:17+0900\n"
+"PO-Revision-Date: 2026-12-04 09:59+0900\n"
 "Last-Translator: Ryo Shinozaki\n"
 "Language-Team: \n"
 "Language: ja\n"
@@ -1383,8 +1383,8 @@ msgid ""
 msgstr ""
 "サムネイルのサイズがこの値より大きい場合、埋め込みプレビューJPEGではなくRAW"
 "ファイルを使用して処理します（高クオリティですが低速です）\n"
-"全てのサムネイルとプリレンダ画像を最高のクオリティにしたい場合は、'常に'選択し"
-"てください\n"
+"全てのサムネイルとプリレンダ画像を最高のクオリティにしたい場合は、'常に'を選択"
+"してください\n"
 "表示速度を最速にしたい場合、'なし'を選択してください\n"
 "'自動'を選択すると、サムネイルのサイズが埋め込みJPEGの解像度を超えない限り、埋"
 "め込みJPEGを優先して使用します\n"
@@ -1508,7 +1508,7 @@ msgid ""
 msgstr ""
 "サイズカテゴリは、|で区切られたサムネイルのサイズに応じて、異なるオーバーレイ"
 "やCSS値を設定出来るようにするために使用されます\n"
-"例えば、120 | 400は、サムネイルの3つのカテゴリ（120px未満, 120~400px, 400px"
+"例えば、120 | 400は、サムネイルの3つのカテゴリ（120px以下, 120~400px, 400px"
 "超）を意味します"
 
 #: ../build/bin/preferences_gen.h:3174
@@ -2867,7 +2867,8 @@ msgid ""
 "only for the 26 latin letters"
 msgstr ""
 "タグにおいて大文字と小文字を区別するか否か\n"
-"拡張機能Sqlite ICUがない場合、区別が無効になるのは26個のラテン文字のみです"
+"拡張機能Sqlite ICUがない場合、大文字と小文字を区別しない検索が機能するのは26個"
+"のラテン文字のみです"
 
 #: ../build/bin/preferences_gen.h:5207 ../build/bin/preferences_gen.h:5298
 msgid "number of collections to be stored"
@@ -2981,7 +2982,7 @@ msgid ""
 "borderless on 8.5x11 paper"
 msgstr ""
 "4枚の画像と一つのキャプションから成る1枚の画像を構成し、\n"
-"8.5x11サイズの印刷上に縁なしで印刷することが出来ます"
+"8.5x11サイズの用紙に縁なしで印刷することが出来ます"
 
 #: ../build/bin/styles_string.h:12
 msgid "contrast and sharpness"
@@ -3063,7 +3064,7 @@ msgstr "霧"
 #: ../build/lib/darktable/plugins/introspection_ashift.c:361
 #: ../build/lib/darktable/plugins/introspection_highlights.c:281
 msgid "generic"
-msgstr "一般"
+msgstr "汎用"
 
 #: ../build/bin/styles_string.h:27
 #: ../build/lib/darktable/plugins/introspection_cacorrectrgb.c:159
@@ -5407,7 +5408,7 @@ msgstr "バージョン5（2021年）"
 
 #: ../build/lib/darktable/plugins/introspection_filmicrgb.c:562
 msgid "v6 (2022)"
-msgstr "バージョン6 (2022年)"
+msgstr "バージョン6（2022年）"
 
 #: ../build/lib/darktable/plugins/introspection_filmicrgb.c:563
 msgid "v7 (2023)"
@@ -5553,7 +5554,7 @@ msgstr "再構成"
 #: ../build/lib/darktable/plugins/introspection_highlights.c:163
 #: ../build/lib/darktable/plugins/introspection_highlights.c:242
 msgid "inpaint a flat color"
-msgstr "色の一様な部分を修復"
+msgstr "一様な色で修復"
 
 #: ../build/lib/darktable/plugins/introspection_highlights.c:256
 msgid "inpaint opposed"
@@ -6917,7 +6918,7 @@ msgstr "デジタルカメラで撮影した画像を整理し現像します"
 #: ../build/share/darktable/org.darktable.darktable.desktop.in.h:4
 #: ../data/org.darktable.darktable.desktop.in.h:4
 msgid "graphics;photography;raw;"
-msgstr "グラフィックス、写真、RAW"
+msgstr "グラフィックス;写真;RAW;"
 
 # darktableはデータベースにデジタルネガを管理し、ライトテーブルモードでそれらを閲覧することができます。またダークルームモードでRAW画像を現像し、より良い画像にすることができます
 #: ../data/org.darktable.darktable.appdata.xml.in.h:2
@@ -7033,7 +7034,7 @@ msgstr "ボタン"
 
 #: ../src/bauhaus/bauhaus.c:4620
 msgid "force"
-msgstr "強さ"
+msgstr "強制"
 
 #: ../src/bauhaus/bauhaus.c:4621 ../src/develop/blend_gui.c:2179
 #: ../src/libs/navigation.c:261 ../src/libs/navigation.c:278
@@ -7136,7 +7137,7 @@ msgstr "--apply-custom-presetsの不明なオプション"
 
 #: ../src/cli/main.c:377
 msgid "too long ext for --out-ext"
-msgstr "--out-extの長すぎるext拡張子"
+msgstr "--out-extの拡張子が長すぎます"
 
 #: ../src/cli/main.c:394
 #, c-format
@@ -7204,7 +7205,8 @@ msgstr "エラー：位置引数が多すぎます\n"
 #, c-format
 msgid "error: input file and import opts specified! that's not supported!\n"
 msgstr ""
-"エラー：入力ファイルとインポートオプションが指定されましたが、無効です！\n"
+"エラー：入力ファイルとインポートオプションが指定されましたが、サポートされてい"
+"ません！\n"
 
 #: ../src/cli/main.c:589
 msgid ""
@@ -7522,8 +7524,8 @@ msgid ""
 "make sure it allows access and is not mounted otherwise"
 msgstr ""
 "カメラ`%s'（ポート`%s'）は再マウントする必要があります\n"
-"アクセスが許可されていること、非許可設定でマウントされていないことを確認してく"
-"ださい"
+"アクセスが許可されていること、および他の方法でマウントされていないことを確認し"
+"てください"
 
 #: ../src/common/collection.c:592
 msgid "too much time to update aspect ratio for the collection"
@@ -8430,7 +8432,8 @@ msgid ""
 "some global config parameters relevant for OpenCL performance are not used "
 "any longer."
 msgstr ""
-"OpenCLのパフォーマンスに関する全般的な設定の値のいくつかは使用されなくなります"
+"OpenCLのパフォーマンスに関する全般的な設定の値のいくつかは使用されなくなりまし"
+"た"
 
 #: ../src/common/darktable.c:3179
 msgid ""
@@ -8721,7 +8724,7 @@ msgstr "データベースロックファイルは空のようです"
 #, c-format
 msgid "error opening the database lock file for reading: %s"
 msgstr ""
-"%sを読み込むためにデータベースロックファイルを開く際にエラーが発生しました"
+"データベースロックファイルを読み込み用に開く際にエラーが発生しました：%s"
 
 #: ../src/common/database.c:4135
 #, c-format
@@ -9570,11 +9573,11 @@ msgstr "蛍光灯 高出力"
 
 #: ../src/common/wb_presets.c:69
 msgid "cool white fluorescent"
-msgstr "冷白色蛍光灯"
+msgstr "白色蛍光灯"
 
 #: ../src/common/wb_presets.c:70
 msgid "warm white fluorescent"
-msgstr "温白色蛍光灯"
+msgstr "電球色蛍光灯"
 
 #: ../src/common/wb_presets.c:71
 msgid "daylight fluorescent"
@@ -9586,7 +9589,7 @@ msgstr "中性蛍光灯"
 
 #: ../src/common/wb_presets.c:73
 msgid "white fluorescent"
-msgstr "白色蛍光灯"
+msgstr "温白色蛍光灯"
 
 #. In some newer Nikon cameras:
 #: ../src/common/wb_presets.c:75
@@ -9697,7 +9700,7 @@ msgstr "処理モジュール"
 #: ../src/control/control.c:172
 msgctxt "accel"
 msgid "<blending>"
-msgstr "ブレンド"
+msgstr "<ブレンド>"
 
 #: ../src/control/control.c:179
 msgctxt "accel"
@@ -9712,7 +9715,7 @@ msgstr "フォールバック"
 #: ../src/control/control.c:195
 msgctxt "accel"
 msgid "<focused>"
-msgstr "フォーカス中"
+msgstr "<フォーカス中>"
 
 #: ../src/control/control.c:217
 msgid "show accels window"
@@ -9745,7 +9748,7 @@ msgstr "更新されたサイドカーファイルを確認しています"
 #: ../src/control/crawler.c:1195
 #, c-format
 msgid "ERROR: %s NOT synced XMP → DB"
-msgstr "エラー：%s XMP → DB同期していません"
+msgstr "エラー：%s：XMPの内容をDBに反映することが出来ませんでした"
 
 #: ../src/control/crawler.c:1196 ../src/control/crawler.c:1262
 #: ../src/control/crawler.c:1331
@@ -9759,12 +9762,12 @@ msgstr ""
 #: ../src/control/crawler.c:1203
 #, c-format
 msgid "SUCCESS: %s synced XMP → DB"
-msgstr "成功：%s XMP → DB同期しました"
+msgstr "成功：%s：XMPの内容をDBに反映しました"
 
 #: ../src/control/crawler.c:1225
 #, c-format
 msgid "ERROR: %s NOT synced DB → XMP"
-msgstr "エラー：%s DB → XMP同期していません"
+msgstr "エラー：%s：DBの内容をXMPに書き出することが出来ませんでした"
 
 #: ../src/control/crawler.c:1227 ../src/control/crawler.c:1286
 #: ../src/control/crawler.c:1352
@@ -9780,27 +9783,31 @@ msgstr ""
 #: ../src/control/crawler.c:1233
 #, c-format
 msgid "SUCCESS: %s synced DB → XMP"
-msgstr "成功：%s DB → XMP同期しました"
+msgstr "成功：%s：DBの内容をXMPに書き出しました"
 
 #: ../src/control/crawler.c:1259
 #, c-format
 msgid "ERROR: %s NOT synced new (XMP) → old (DB)"
-msgstr "エラー：%s 新（XMP）→旧（DB）同期していません"
+msgstr ""
+"エラー：%s：新しい方（XMP）の内容を古い方（DB）に上書きすることが出来ませんで"
+"した"
 
 #: ../src/control/crawler.c:1269
 #, c-format
 msgid "SUCCESS: %s synced new (XMP) → old (DB)"
-msgstr "成功：%s 新（XMP）→旧（DB）同期しました"
+msgstr "成功：%s：新しい方（XMP）の内容を古い方（DB）に上書きしました"
 
 #: ../src/control/crawler.c:1283
 #, c-format
 msgid "ERROR: %s NOT synced new (DB) → old (XMP)"
-msgstr "エラー：%s 新（DB）→旧（XMP）同期していません"
+msgstr ""
+"エラー：%s：新しい方（DB）の内容を古い方（XMP）に上書きすることが出来ませんで"
+"した"
 
 #: ../src/control/crawler.c:1291
 #, c-format
 msgid "SUCCESS: %s synced new (DB) → old (XMP)"
-msgstr "成功：%s 新（DB）→旧（XMP）同期しました"
+msgstr "成功：%s：新しい方（DB）の内容を古い方（XMP）に上書きしました"
 
 #: ../src/control/crawler.c:1300 ../src/control/crawler.c:1368
 #, c-format
@@ -9810,22 +9817,26 @@ msgstr "例外：%sのタイムスタンプが不整合です"
 #: ../src/control/crawler.c:1328
 #, c-format
 msgid "ERROR: %s NOT synced old (XMP) → new (DB)"
-msgstr "エラー：%s 旧（XMP）→新（DB）同期していません"
+msgstr ""
+"エラー：%s：古い方（XMP）の内容を新しい方（DB）に上書きすることが出来ませんで"
+"した"
 
 #: ../src/control/crawler.c:1337
 #, c-format
 msgid "SUCCESS: %s synced old (XMP) → new (DB)"
-msgstr "成功：%s 旧（XMP）→新（DB）同期しました"
+msgstr "成功：%s：古い方（XMP）の内容を新しい方（DB）に上書きしました"
 
 #: ../src/control/crawler.c:1349
 #, c-format
 msgid "ERROR: %s NOT synced old (DB) → new (XMP)"
-msgstr "エラー：%s 旧（DB）→新（XMP）同期していません"
+msgstr ""
+"エラー：%s：古い方（DB）の内容を新しい方（XMP）に上書きすることが出来ませんで"
+"した"
 
 #: ../src/control/crawler.c:1358
 #, c-format
 msgid "SUCCESS: %s synced old (DB) → new (XMP)"
-msgstr "成功：%s 旧（DB）→新（XMP）同期しました"
+msgstr "成功：%s：古い方（DB）の内容を新しい方（XMP）に上書きしました"
 
 #: ../src/control/crawler.c:1440
 #, c-format
@@ -9893,7 +9904,7 @@ msgstr "XMP編集を維持します"
 
 #: ../src/control/crawler.c:1561
 msgid "keep the database edit"
-msgstr "database編集を維持します"
+msgstr "データベースの編集を維持します"
 
 #: ../src/control/crawler.c:1562
 msgid "keep the newest edit"
@@ -12389,7 +12400,7 @@ msgstr " EV"
 
 #: ../src/develop/blend_gui.c:15693 ../src/develop/blend_gui.c:18972
 msgid "boost factor"
-msgstr "ブースト率"
+msgstr "ブースト係数"
 
 #: ../src/develop/blend_gui.c:15700
 msgid ""
@@ -13774,7 +13785,7 @@ msgstr "%sのコピー"
 #: ../src/develop/masks/masks.c:2483
 #, c-format
 msgid "Image ID=%d has insane circle mask: radius=%.3f border=%.3f"
-msgstr "画像ID=%dに無効な円マスクがあります：半径=%.3f境界=%.3f"
+msgstr "画像ID=%dに無効な円マスクがあります：半径=%.3f 境界=%.3f"
 
 #: ../src/develop/masks/masks.c:2500
 #, c-format
@@ -14774,7 +14785,7 @@ msgstr "モジュールのメニューでモジュールごとの設定をする
 
 #: ../src/dtgtk/thumbtable.c:1416
 msgid "hover over an image and use keyboard shortcuts"
-msgstr "画像の上にカーソルを置いてキーボードショートカットを使用してください"
+msgstr "画像の上にカーソルを置いて、キーボードショートカットで"
 
 #: ../src/dtgtk/thumbtable.c:1417
 msgid "to apply ratings, colors, styles, etc."
@@ -15346,7 +15357,7 @@ msgstr "$(EXIF.MONTH) - EXIF 月"
 #: ../src/gui/gtkentry.c:74
 msgid ""
 "$(EXIF.MONTH.LONG) - full EXIF month name according to the current locale"
-msgstr "$(EXIF.MONTH.LONG) - 現在のロケールにもとづくEXIF月"
+msgstr "$(EXIF.MONTH.LONG) - 現在のロケールにもとづくEXIF月（フル表記）"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:970
 #: ../src/gui/gtkentry.c:73
@@ -19317,7 +19328,7 @@ msgstr "読み取られた時のID"
 
 #: ../src/gui/accelerators.c:2995
 msgid "clear device first"
-msgstr "読み込み前にデバイスを消去"
+msgstr "先にこのデバイスを削除"
 
 #: ../src/gui/accelerators.c:3020
 msgid "select file to import"
@@ -19557,7 +19568,7 @@ msgstr "GIMPにエクスポートしています"
 
 #: ../src/gui/gtk.c:1904
 msgid "URL opened in web browser"
-msgstr "ウェブブラウザで開いているURL"
+msgstr "URLをウェブブラウザで開きました"
 
 #: ../src/gui/gtk.c:1908
 msgid "error while opening URL in web browser"
@@ -19994,7 +20005,7 @@ msgstr "グリッドの矩形ごとの細分割の数"
 #. title
 #: ../src/gui/guides.c:825
 msgid "global guide overlay settings"
-msgstr "画像全体のガイド線のオーバーレイの設定"
+msgstr "全体共通のガイド線のオーバーレイの設定"
 
 #: ../src/gui/guides.c:834 ../src/gui/guides.c:843 ../src/gui/guides.c:850
 #: ../src/gui/guides.c:865 ../src/views/darkroom.c:3651
@@ -20054,9 +20065,9 @@ msgid ""
 "note that these settings are applied globally and will impact any module that "
 "shows guide overlays"
 msgstr ""
-"画像全体のガイド線設定の変更\n"
-"この設定は画像全体に適用され、ガイド線のオーバーレイを表示する全てのモジュール"
-"に影響します"
+"全体共通のガイド線設定\n"
+"全てのモジュールに共通して適用され、ガイド線のオーバーレイを表示する全てのモ"
+"ジュールに影響します"
 
 #: ../src/gui/hist_dialog.c:216
 msgid "select parts to copy"
@@ -20126,8 +20137,8 @@ msgid ""
 "CAUTION: not selected metadata are cleaned up when XMP file is updated."
 msgstr ""
 "選択されたメタデータが画像からインポートされ、デフォルトの値を上書きします\n"
-"これによって、【更新されたXMPファイルを探す】と【サイドカーファイル読み込み】"
-"も実行されます\n"
+"この設定は、【更新されたXMPファイルを探す】と【サイドカーファイル読み込み】の"
+"動作にも適用されます\n"
 "注意：XMPファイルが更新される際、選択されていないメタデータが除去されます"
 
 #. tags
@@ -22101,7 +22112,7 @@ msgid ""
 "type '$(' to activate the completion and see the list of variables"
 msgstr ""
 "エクスポートされた画像を置く場所のパスを入力してください\n"
-"変数は文字列操作のようなbashをサポートしています\n"
+"変数はbash風の文字列操作をサポートしています\n"
 "'$('とタイプすると、入力補完を有効にし、変数のリストを見ることが出来ます"
 
 #: ../src/imageio/storage/disk.c:293 ../src/imageio/storage/piwigo.c:1175
@@ -22146,8 +22157,8 @@ msgstr[1] "%d／%d枚  `%s'をスキップ"
 #, c-format
 msgid "%d/%d skipping (not modified since export) `%s'"
 msgid_plural "%d/%d skipping (not modified since export) `%s'"
-msgstr[0] "%d/%d スキップ（エクスポートから更新無し） `%s'"
-msgstr[1] "%d/%d スキップ（エクスポートから更新無し） `%s'"
+msgstr[0] "%d／%d スキップ（エクスポートから更新無し） `%s'"
+msgstr[1] "%d／%d スキップ（エクスポートから更新無し） `%s'"
 
 #: ../src/imageio/storage/disk.c:587 ../src/imageio/storage/email.c:197
 #: ../src/imageio/storage/gallery.c:477 ../src/imageio/storage/latex.c:383
@@ -23009,7 +23020,7 @@ msgid ""
 "the image"
 msgstr ""
 "画像を回転します\n"
-"右クリックとドラッグで、画像に線を引き水平線と垂直線を定義します"
+"右クリックとドラッグで、画像に線を引き水平線または垂直線を定義します"
 
 #: ../src/iop/ashift.c:6163 ../src/iop/ashift.c:6165
 msgid "apply lens shift correction in one direction"
@@ -23335,72 +23346,72 @@ msgstr "ニュートラル"
 # Canon EOS 調 1
 #: ../src/iop/basecurve.c:307
 msgid "canon eos like"
-msgstr "キヤノンEOS 1"
+msgstr "キヤノンEOS風 1"
 
 # Canon EOS 調 2
 #: ../src/iop/basecurve.c:308
 msgid "canon eos like alternate"
-msgstr "キヤノンEOS 2"
+msgstr "キヤノンEOS風 2"
 
 # Nikon 調 1
 #: ../src/iop/basecurve.c:309
 msgid "nikon like"
-msgstr "ニコン 1"
+msgstr "ニコン風 1"
 
 # Nikon 調 2
 #: ../src/iop/basecurve.c:310
 msgid "nikon like alternate"
-msgstr "ニコン 2"
+msgstr "ニコン風 2"
 
 #: ../src/iop/basecurve.c:311
 msgid "sony alpha like"
-msgstr "ソニーα"
+msgstr "ソニーα風"
 
 #: ../src/iop/basecurve.c:312
 msgid "pentax like"
-msgstr "ペンタックス"
+msgstr "ペンタックス風"
 
 #: ../src/iop/basecurve.c:313
 msgid "ricoh like"
-msgstr "リコー"
+msgstr "リコー風"
 
 # OLYMPUS 調 1
 #: ../src/iop/basecurve.c:314
 msgid "olympus like"
-msgstr "オリンパス 1"
+msgstr "オリンパス風 1"
 
 # OLYMPUS 調 2
 #: ../src/iop/basecurve.c:315
 msgid "olympus like alternate"
-msgstr "オリンパス 2"
+msgstr "オリンパス風 2"
 
 #: ../src/iop/basecurve.c:316
 msgid "panasonic like"
-msgstr "パナソニック"
+msgstr "パナソニック風"
 
 #: ../src/iop/basecurve.c:317
 msgid "leica like"
-msgstr "ライカ"
+msgstr "ライカ風"
 
 #: ../src/iop/basecurve.c:318
 msgid "kodak easyshare like"
-msgstr "Kodak EasyShare"
+msgstr "Kodak EasyShare風"
 
 #: ../src/iop/basecurve.c:319
 msgid "konica minolta like"
-msgstr "コニカミノルタ"
+msgstr "コニカミノルタ風"
 
 #: ../src/iop/basecurve.c:320
 msgid "samsung like"
-msgstr "サムスン"
+msgstr "サムスン風"
 
 #: ../src/iop/basecurve.c:321
 msgid "fujifilm like"
-msgstr "富士フイルム"
+msgstr "富士フイルム風"
 
 #: ../src/iop/basecurve.c:322
 msgid "nokia like"
-msgstr "ノキア"
+msgstr "ノキア風"
 
 #: ../src/iop/basecurve.c:363
 msgid "base curve"
@@ -23466,7 +23477,7 @@ msgid ""
 "high dynamic range. expose for the highlights before use."
 msgstr ""
 "元画像と異なる露出補正値と合成し、ハイダイナミックレンジを圧縮します\n"
-"使用前のハイライトにもとづいて露出を決定します"
+"使用前に、ハイライトに合わせて露出を調整してください"
 
 #: ../src/iop/basecurve.c:2118
 msgid "how many stops to shift the individual exposures apart"
@@ -24173,9 +24184,9 @@ msgid ""
 "such as white balance, channels mixing\n"
 "and conversions to monochrome emulating film"
 msgstr ""
-"色空間の補正を行います\n"
-"ホワイトバランスと同様に、チャンネルミックスや\n"
-"フィルムを模倣したモノクロームへの変換を行います"
+"ホワイトバランス、チャンネルミックス、フィルムを模したモノクロームへの変換など"
+"の\n"
+"色空間補正を行います"
 
 #: ../src/iop/channelmixer.c:605
 msgid "destination"
@@ -24375,7 +24386,7 @@ msgstr "良い"
 
 #: ../src/iop/channelmixerrgb.c:2074 ../src/iop/channelmixerrgb.c:2134
 msgid "passable"
-msgstr "悪くない"
+msgstr "まずまず"
 
 #: ../src/iop/channelmixerrgb.c:2076 ../src/iop/channelmixerrgb.c:2136
 msgid "bad"
@@ -24622,8 +24633,8 @@ msgstr ""
 "相関色温度の概算値\n"
 "このイルミナントは太陽光スペクトルをモデルとしても黒体スペクトルをモデルとして"
 "も正確に計算されません\n"
-"それゆえこの温度は関連するものがなく意味がありません。カスタム設定のイルミナン"
-"トを使用する必要があります"
+"それゆえこの色温度は適切なものでなく無意味なものであるため、カスタム設定のイル"
+"ミナントを使用する必要があります"
 
 #: ../src/iop/channelmixerrgb.c:4029
 #, c-format
@@ -25628,7 +25639,7 @@ msgid ""
 "ctrl+click to pick selected color"
 msgstr ""
 "画像から反対の色を抽出\n"
-"Ctrl+クリックまたは右クリックすると、選択する色を抽出します"
+"Ctrl+クリックすると、選択する色を抽出します"
 
 #: ../src/iop/colorbalancergb.c:1918
 msgctxt "section"
@@ -25927,7 +25938,7 @@ msgid ""
 "saturation"
 msgstr ""
 "ターゲットの色の彩度を調整します\n"
-"Lab空間におけるターゲットの色のaチャンネとbチャンネルを同時に調整します\n"
+"Lab空間におけるターゲットの色のaチャンネルとbチャンネルを同時に調整します\n"
 "値を下げると、彩度を下げます\n"
 "値を上げると、彩度を上げます"
 
@@ -26074,7 +26085,7 @@ msgid ""
 "ctrl+click to select an area"
 msgstr ""
 "画像から色相を抽出して表示します\n"
-"Ctrl+クリックまたは右クリックすると、領域を選択します"
+"Ctrl+クリックすると、領域を選択します"
 
 #: ../src/iop/colorequal.c:3839
 msgid "control sliders"
@@ -26575,7 +26586,7 @@ msgstr "作業ICCプロファイル"
 
 #: ../src/iop/colorin.c:2604
 msgid "confine Lab values to gamut of RGB color space"
-msgstr "Lab値をRGB色空間の色域に閉じ込めます"
+msgstr "Lab値をRGB色空間の色域内に収めます"
 
 #: ../src/iop/colorize.c:71
 msgid "colorize"
@@ -26783,7 +26794,7 @@ msgstr "モノクロ画像でハイライトの再構成を行うことは出来
 
 #: ../src/iop/colortransfer.c:100
 msgid "color transfer"
-msgstr "色の変換"
+msgstr "色の転写"
 
 #: ../src/iop/colortransfer.c:115
 msgid "this module is deprecated. better use color mapping module instead."
@@ -26798,8 +26809,8 @@ msgid ""
 "and move to the new color mapping module."
 msgstr ""
 "このモジュールは将来削除されます\n"
-"現在利用可能なのは、ユーザーが設定をオフにするため、\n"
-"また、新しいカラーマッピングモジュールへ移行出来るようにするためです"
+"ユーザーが設定をオフにして、\n"
+"新しいカラーマッピングモジュールへ移行出来るようにするためだけに残されています"
 
 #: ../src/iop/colorzones.c:144 ../src/iop/colorzones.c:2581
 msgid "color zones"
@@ -26807,7 +26818,7 @@ msgstr "カラーゾーン"
 
 #: ../src/iop/colorzones.c:150
 msgid "selectively shift hues, chroma and lightness of pixels"
-msgstr "ピクセルの色相、彩度、明るさ（ブライトネス）を部分的に変更します"
+msgstr "ピクセルの色相、彩度（クロマ）、明度を部分的に変更します"
 
 #: ../src/iop/colorzones.c:682
 msgid "B&W: with red"
@@ -26949,8 +26960,8 @@ msgstr ""
 msgid ""
 "preview the low pass filter result used for shadows(blue)/highlights(yellow)."
 msgstr ""
-"シャドウ（青）／ハイライト（黄）に使用されるローパスフフィルタの結果をプレ"
-"ビューします"
+"シャドウ（青）／ハイライト（黄）に使用されるローパスフィルタの結果をプレビュー"
+"します"
 
 #. Details boost sliders
 #: ../src/iop/contrastntexture.c:1164
@@ -27227,8 +27238,8 @@ msgid ""
 msgstr ""
 "キャプチャシャープ化は、カメラ内で生じたぼかしによって失われた細部を回復しま"
 "す\n"
-"このぼかしは回折やアンチエイリアシングフィルタ、またはその他のガウス型ぼかしが"
-"原因で発生することがあります"
+"このぼかしは回折やローパスフィルタ、またはその他のガウス型ぼかしが原因で発生す"
+"ることがあります"
 
 #: ../src/iop/demosaic.c:2193
 msgid "set effect strength by iterations"
@@ -27617,7 +27628,7 @@ msgstr "芸術的エフェクト | ブルーム"
 
 #: ../src/iop/diffuse.c:493
 msgid "sharpen demosaicing | no AA filter"
-msgstr "シャープ化 デモザイク | アンチエイリアスフィルタレス"
+msgstr "シャープ化 デモザイク | ローパスフィルタレス"
 
 #: ../src/iop/diffuse.c:519
 msgid "sharpen demosaicing | AA filter"
@@ -27634,7 +27645,7 @@ msgstr "芸術的エフェクト | 線画シミュレーション"
 #. local contrast
 #: ../src/iop/diffuse.c:598
 msgid "local contrast | normal"
-msgstr "ローカルコントラスト | ノーマル"
+msgstr "ローカルコントラスト | 標準"
 
 #: ../src/iop/diffuse.c:623
 msgid "local contrast | fine"
@@ -27811,7 +27822,7 @@ msgstr ""
 "2次の速さ（上の項目）の方向\n"
 "\n"
 "負の値にすると、より勾配に沿います\n"
-"正の値にすると、エッジにならないようにします（等輝度線）\n"
+"正の値にすると、エッジを避けて拡散します（等輝度線）\n"
 "0は両者に等しく作用します（等方的）"
 
 #: ../src/iop/diffuse.c:1903
@@ -27825,7 +27836,7 @@ msgstr ""
 "3次の速さ（上の項目）の方向\n"
 "\n"
 "負の値にすると、より勾配に沿います\n"
-"正の値にすると、エッジにならないようにします（等輝度線）\n"
+"正の値にすると、エッジを避けて拡散します（等輝度線）\n"
 "0は両者に等しく作用します（等方的）"
 
 #: ../src/iop/diffuse.c:1912
@@ -27839,7 +27850,7 @@ msgstr ""
 "4次の速さ（上の項目）の方向\n"
 "\n"
 "負の値にすると、より勾配に沿います\n"
-"正の値にすると、エッジにならないようにします（等輝度線）\n"
+"正の値にすると、エッジを避けて拡散します（等輝度線）\n"
 "0は両者に等しく作用します（等方的）"
 
 #: ../src/iop/diffuse.c:1917
@@ -27986,8 +27997,8 @@ msgid ""
 "and move to the new equalizer."
 msgstr ""
 "このモジュールは将来削除されます\n"
-"現在利用可能なのは、ユーザーが設定をオフにするため、\n"
-"また、新しいイコライザーへ移行出来るようにするためです"
+"ユーザーが設定をオフにして、\n"
+"新しいイコライザーへ移行出来るようにするためだけに残されています"
 
 #: ../src/iop/exposure.c:129
 msgid ""
@@ -28678,7 +28689,7 @@ msgid ""
 "may reinforce chromatic aberrations and chroma noise,\n"
 "so ensure they are properly corrected elsewhere."
 msgstr ""
-"元の色が保持されていることを確認してください\n"
+"元の色が保持されるようにします\n"
 "色収差とクロマノイズを強める可能性があります\n"
 "両者が他所で適切に補正されていることを確認してください"
 
@@ -28724,7 +28735,7 @@ msgid ""
 msgstr ""
 "有効にすると、シーンのホワイトポイントとブラックポイントに応じて、ルックの硬さ"
 "を自動的に設定します\n"
-"これにより、ミドルグレーが均等線上に維持され、より素早く調整出来ます\n"
+"これにより、ミドルグレーが恒等線上に維持され、より素早く調整出来ます\n"
 "手動でコントロールしたい場合、無効にしてください"
 
 #: ../src/iop/filmicrgb.c:4613
@@ -28748,7 +28759,7 @@ msgid ""
 msgstr ""
 "再構成されたハイライトに統計的ノイズを加えます\n"
 "ハイライトが滑らかになりすぎるのを防ぎます\n"
-"画像が全体的にノイズが多いと、他の部分とうまく混ざり合います"
+"画像全体にノイズが多い場合でも、他の部分と馴染みます"
 
 #: ../src/iop/filmicrgb.c:4629
 msgid ""
@@ -29024,7 +29035,8 @@ msgstr "かすみの除去を特定の奥行きに制限します"
 
 #: ../src/iop/hazeremoval.c:678 ../src/iop/hazeremoval.c:1128
 msgid "haze removal could not calculate ambient light due to image content"
-msgstr "かすみの除去が環境光を計算することが出来ません"
+msgstr ""
+"画像の内容が原因で、かすみの除去が環境光を計算することが出来ませんでした"
 
 #: ../src/iop/highlights.c:170
 msgid "highlight reconstruction"
@@ -29406,7 +29418,7 @@ msgstr "焦点距離 （mm）"
 
 #: ../src/iop/lens.cc:4912
 msgid "f-number (aperture)"
-msgstr "f-値（絞り）"
+msgstr "F値（絞り）"
 
 #: ../src/iop/lens.cc:4919
 msgid "distance to subject"
@@ -29992,7 +30004,7 @@ msgstr "LUT名を入力してください"
 
 #: ../src/iop/lut3d.c:1837
 msgid "select the LUT"
-msgstr "lutを選択してください"
+msgstr "LUTを選択してください"
 
 #: ../src/iop/lut3d.c:1856
 msgid "select the color space in which the LUT has to be applied"
@@ -30119,7 +30131,7 @@ msgid ""
 "before the inversion, so blacks are neither clipped or too pale."
 msgstr ""
 "RGBチャンネル全てに対して、スキャナーの露出を補正します\n"
-"反転前であるため、黒はクリップしておらず、また淡すぎでもありません"
+"反転前に補正し、黒がクリップも淡すぎもしないようにします"
 
 #: ../src/iop/negadoctor.c:909
 msgid "select color of shadows from a swatch"
@@ -32504,7 +32516,7 @@ msgid ""
 "brightness of the lightest tone (1 = full white). lowering it also\n"
 "darkens the shadows a little, since mid-gray is held."
 msgstr ""
-"最も明るいトーンの輝度（1＝完全な白）\n"
+"最も明るいトーンの明るさ（1＝完全な白）\n"
 "ミドルグレーが固定されているため、下げるとシャドウもわずかに暗くなります"
 
 #: ../src/iop/splittoning.c:79
@@ -32791,7 +32803,7 @@ msgstr "複数"
 
 #: ../src/iop/temperature.c:2345
 msgid "white balance disabled for camera"
-msgstr "カメラによるホワイトバランス設定を無効にします"
+msgstr "このカメラではホワイトバランスは無効です"
 
 #: ../src/iop/tonecurve.c:162
 msgid "tone curve"
@@ -33709,7 +33721,7 @@ msgstr "次に変更します：または"
 
 #: ../src/libs/collect.c:3892
 msgid "change to: except"
-msgstr "次に変更します：例外は"
+msgstr "次に変更します：除く"
 
 #: ../src/libs/collect.c:3919 ../src/libs/filtering.c:929
 #: ../src/libs/filtering.c:1003 ../src/libs/filtering.c:1693
@@ -34501,10 +34513,10 @@ msgstr ""
 "算出されたメタデータのリスト\n"
 "+ボタン上でクリックすると、新しいメタデータを選択し、追加します\n"
 "式が空欄の場合、対応するメタデータがエクスポートファイルから削除されます\n"
-"式が=の場合、EXIFデータが無効であっても、EXIFメタデータがエクスポートされてい"
-"ます\n"
-"それ以外の場合、対応するメタデータが算出され、エクスポートファイルに追加されて"
-"います\n"
+"式が=の場合、EXIFデータが無効であっても、EXIFメタデータがエクスポートされま"
+"す\n"
+"それ以外の場合、対応するメタデータが算出され、エクスポートファイルに追加されま"
+"す\n"
 "式セル上でクリックして編集します\n"
 "$(とタイプすると、入力補完を有効にし、変数のリストを見ることが出来ます"
 
@@ -34644,7 +34656,7 @@ msgstr "または"
 
 #: ../src/libs/filtering.c:1311
 msgid "and not"
-msgstr "および以下を除く"
+msgstr "かつ以下を除く"
 
 #: ../src/libs/filtering.c:1313
 msgid "define how this rule should interact with the previous one"
@@ -35059,7 +35071,7 @@ msgstr "評価フィルタ"
 
 #: ../src/libs/filters/ratio.c:72 ../src/libs/filters/ratio.c:84
 msgid "portrait images"
-msgstr "縦長写真"
+msgstr "縦長画像"
 
 #: ../src/libs/filters/ratio.c:73 ../src/libs/filters/ratio.c:85
 msgid "square images"
@@ -35385,7 +35397,7 @@ msgstr "現在の編集内容を、この段階での画像と比較します"
 
 #: ../src/libs/history.c:395 ../src/libs/history.c:1045
 msgid "always-on module"
-msgstr "モジュールを常に表示する"
+msgstr "常にオンのモジュール"
 
 #: ../src/libs/history.c:397 ../src/libs/history.c:1051
 msgid "deprecated module"
@@ -35591,7 +35603,7 @@ msgstr "ジオタグのメタデータを選択します"
 
 #: ../src/libs/image.c:613
 msgid "select darktable metadata (from metadata editor module)"
-msgstr "dtメタデータを選択します（メタデータエディタモジュールから）"
+msgstr "darktableメタデータを選択します（メタデータエディタモジュールから）"
 
 #: ../src/libs/image.c:618
 msgid "set the selected image as source of metadata"
@@ -35656,7 +35668,7 @@ msgstr "デバイス\"%s\"をポート\"%s\"に接続しました"
 
 #: ../src/libs/import.c:315 ../src/libs/import.c:2428
 msgid "unmount camera"
-msgstr "カメラを取り外す"
+msgstr "カメラのマウントを解除"
 
 #: ../src/libs/import.c:334
 msgid ""
@@ -35670,7 +35682,7 @@ msgstr ""
 
 #: ../src/libs/import.c:339
 msgid "tethering and importing is disabled for this camera"
-msgstr "このカメラでのテザー撮影とインポートが無効になりました"
+msgstr "このカメラでのテザー撮影とインポートは無効です"
 
 #: ../src/libs/import.c:341 ../src/libs/import.c:2427
 msgid "mount camera"
@@ -35857,11 +35869,11 @@ msgstr "ライブビューを水平に反転します"
 
 #: ../src/libs/live_view.c:348
 msgid "move focus point in (big steps)"
-msgstr "フォーカスポイントを内側に移動します（ステップ大）"
+msgstr "フォーカスポイントを近距離側に移動します（ステップ大）"
 
 #: ../src/libs/live_view.c:352
 msgid "move focus point in (small steps)"
-msgstr "フォーカスポイントを内側に移動します（ステップ小）"
+msgstr "フォーカスポイントを近距離側に移動します（ステップ小）"
 
 #: ../src/libs/live_view.c:355
 msgid "run autofocus"
@@ -35869,11 +35881,11 @@ msgstr "オートフォーカスを実行します"
 
 #: ../src/libs/live_view.c:359
 msgid "move focus point out (small steps)"
-msgstr "フォーカスポイントを外側に移動します（ステップ小）"
+msgstr "フォーカスポイントを遠距離側に移動します（ステップ小）"
 
 #: ../src/libs/live_view.c:364
 msgid "move focus point out (big steps)"
-msgstr "フォーカスポイントを外側に移動します（ステップ大）"
+msgstr "フォーカスポイントを遠距離側に移動します（ステップ大）"
 
 #: ../src/libs/live_view.c:369
 msgid "overlay"
@@ -35903,12 +35915,12 @@ msgstr "排他的論理和"
 #: ../src/libs/live_view.c:399
 msgctxt "blendmode"
 msgid "add"
-msgstr "追加"
+msgstr "加算"
 
 #: ../src/libs/live_view.c:400
 msgctxt "blendmode"
 msgid "saturate"
-msgstr "彩度を上げる"
+msgstr "サチュレート"
 
 #: ../src/libs/live_view.c:406
 msgctxt "blendmode"
@@ -36303,11 +36315,11 @@ msgstr "LDR"
 
 #: ../src/libs/metadata_view.c:381
 msgid "marked for deletion"
-msgstr "削除マークをつけました"
+msgstr "削除マーク済み"
 
 #: ../src/libs/metadata_view.c:382
 msgid "auto-applying presets applied"
-msgstr "自動適用プリセットが適用されました"
+msgstr "自動適用プリセット適用済み"
 
 #: ../src/libs/metadata_view.c:384
 msgid "has .txt"
@@ -36577,7 +36589,7 @@ msgid ""
 msgstr ""
 "これらのモジュールは、解決出来ない設計上の問題があり、\n"
 "かつ、それを解決する代替モジュールがあるため、非推奨です\n"
-"新しい編集方法に移行するために、次のリリースで削除されます"
+"次のリリースでは、新規の編集で使用することが出来なくなります"
 
 #: ../src/libs/modulegroups.c:3170 ../src/libs/modulegroups.c:3718
 msgid "quick access"
@@ -37305,8 +37317,8 @@ msgid ""
 "in the printer driver because the selected margins are\n"
 "below the printer hardware margins"
 msgstr ""
-"選択した余白がプリンターの余白未満であり、\n"
-"プリンタードライバで縁なしモードを有効にする必要がある場合、指摘します"
+"選択した余白がプリンターのハードウェア余白より小さいため、\n"
+"プリンタードライバで縁なしモードを有効にする必要があることを示します"
 
 #. pack image dimension hbox here
 #: ../src/libs/print_settings.c:3286
@@ -37642,8 +37654,8 @@ msgstr[1] "スタイルを削除しますか？"
 #, c-format
 msgid "do you really want to remove %d style?"
 msgid_plural "do you really want to remove %d styles?"
-msgstr[0] "`%d'個のスタイルを本当に削除しますか？"
-msgstr[1] "`%d'個のスタイルを本当に削除しますか？"
+msgstr[0] "%d個のスタイルを本当に削除しますか？"
+msgstr[1] "%d個のスタイルを本当に削除しますか？"
 
 #. contents for dialog
 #: ../src/libs/styles.c:512 ../src/libs/styles.c:664
@@ -38310,7 +38322,7 @@ msgid ""
 "image\n"
 "set -1 to never hide the overlay"
 msgstr ""
-"画像上でマウスを動した後にブロックオーバーレイが非表示になるまでの時間\n"
+"画像上でマウスを動かした後にブロックオーバーレイが非表示になるまでの時間\n"
 "-1に設定すると、オーバーレイを非表示にしません"
 
 #: ../src/libs/tools/global_toolbox.c:257 ../src/libs/tools/global_toolbox.c:321
@@ -38811,7 +38823,7 @@ msgstr "I/Oエラー"
 
 #: ../src/views/darkroom.c:1377
 msgid "cache full"
-msgstr "キャッシュ フル"
+msgstr "キャッシュがいっぱいです"
 
 #: ../src/views/darkroom.c:1380
 #, c-format
