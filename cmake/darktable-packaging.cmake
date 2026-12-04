@@ -55,7 +55,7 @@ if(WIN32)
   # add darktable association with all supported image file types for Inno Setup
   foreach(EXTENSION ${DT_SUPPORTED_EXTENSIONS})
     SET(CMAKE_ADD_DARKTABLE_TO_OPENWITHLIST "${CMAKE_ADD_DARKTABLE_TO_OPENWITHLIST}
-      Root:HKA; Subkey: \"Software\\Classes\\.${EXTENSION}\\OpenWithList\\darktable.exe\"; Flags: uninsdeletekey
+      Root:HKA; Subkey: \"Software\\Classes\\.${EXTENSION}\\OpenWithList\\darktable.exe\"; Flags: uninsdeletekey noerror
     ")
   endforeach(EXTENSION)
 
