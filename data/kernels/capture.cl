@@ -262,9 +262,9 @@ __kernel void modify_blend(global float *blend,
     sum += delta;
     sum_sq += delta*delta;
   }
-  const float mean_delta = fp32_div(sum, 21.0f);
+  const float mean_delta = sum * 0x1.861862p-5f; // / 21.0f and below
   const float mean = fmax(NORM_MIN, reference + mean_delta);
-  const float variance = fmax(0.0f, fp32_div(sum_sq, 21.0f) - mean_delta * mean_delta);
+  const float variance = fmax(0.0f, sum_sq * 0x1.861862p-5f - mean_delta * mean_delta);
   const float modified_coef_variation = sqrt_refined(fp32_div(variance, mean));
 
   const float t = log(1.0f + modified_coef_variation);

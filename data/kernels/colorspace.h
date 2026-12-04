@@ -241,9 +241,9 @@ static inline float4 HSL_2_RGB(const float4 HSL)
 
     var_1 = 2.0f * L - var_2;
 
-    R = Hue_2_RGB(var_1, var_2, H + (1.0f / 3.0f));
+    R = Hue_2_RGB(var_1, var_2, H + DT_ONE_THIRD);
     G = Hue_2_RGB(var_1, var_2, H);
-    B = Hue_2_RGB(var_1, var_2, H - (1.0f / 3.0f));
+    B = Hue_2_RGB(var_1, var_2, H - DT_ONE_THIRD);
   }
 
   // returns RGB scaled to [0; 1] for each channel
@@ -687,7 +687,8 @@ static inline float4 dt_D65_XYZ_to_xyY(const float4 sXYZ)
   const float sum = XYZ.x + XYZ.y + XYZ.z;
   if(sum > 0.0f)
   {
-    xyY.xy = XYZ.xy / sum;
+    xyY.x = fp32_div(XYZ.x, sum);
+    xyY.y = fp32_div(XYZ.y, sum);
   }
   else
   {
@@ -855,12 +856,12 @@ static inline float4 gamut_check_Yrg(float4 Ych)
 static inline float Y_to_dt_UCS_L_star(const float Y)
 {
   const float Y_hat = pow(Y, 0.631651345306265f);
-  return DT_UCS_L_STAR_RANGE * Y_hat / (Y_hat + 1.12426773749357f);
+  return fp32_div(DT_UCS_L_STAR_RANGE * Y_hat, Y_hat + 1.12426773749357f);
 }
 
 static inline float dt_UCS_L_star_to_Y(const float L_star)
 {
-  return pow((1.12426773749357f * L_star / (DT_UCS_L_STAR_RANGE - L_star)), 1.5831518565279648f);
+  return pow(fp32_div(1.12426773749357f * L_star, DT_UCS_L_STAR_RANGE - L_star), 1.5831518565279648f);
 }
 
 static inline float2 xyY_to_dt_UCS_UV(const float4 xyY)
@@ -901,7 +902,7 @@ static inline float4 xyY_to_dt_UCS_JCH(const float4 xyY, const float L_white)
 
   // should be JCH[0] = powf(L_star / L_white), cz) but we treat only the case where cz = 1
   return (float4)(L_star / L_white,
-                  15.932993652962535f * pow(L_star, 0.6523997524738018f) * pow(M2, 0.6007557017508491f) / L_white,
+                  fp32_div((15.932993652962535f * pow(L_star, 0.6523997524738018f)) * pow(M2, 0.6007557017508491f), L_white),
                   atan2(UV_star_prime.y, UV_star_prime.x),
                   0.0f);
 }
@@ -925,7 +926,7 @@ static inline float4 dt_UCS_JCH_to_xyY(const float4 JCH, const float L_white)
   // this leads to more stability for extremely bright parts as we avoid single float precision overflows
   const float L_star = clamp(JCH.x * L_white, 0.f, DT_UCS_L_STAR_UPPER_LIMIT);
   const float M = L_star != 0.f
-    ? pow(JCH.y * L_white / (15.932993652962535f * dtcl_pow(L_star, 0.6523997524738018f)), 0.8322850678616855f)
+    ? pow(fp32_div(JCH.y * L_white, 15.932993652962535f * dtcl_pow(L_star, 0.6523997524738018f)), 0.8322850678616855f)
     : 0.f;
 
   const float U_star_prime = M * cos(JCH.z);
@@ -1001,7 +1002,7 @@ static inline float4 dt_UCS_LUV_to_JCH(const float L_star, const float L_white, 
 {
   const float M2 = UV_star_prime.x * UV_star_prime.x + UV_star_prime.y * UV_star_prime.y; // square of colorfulness M
   return (float4)(L_star / L_white,
-                  15.932993652962535f * pow(L_star, 0.6523997524738018f) * pow(M2, 0.6007557017508491f) / L_white,
+                  fp32_div((15.932993652962535f * pow(L_star, 0.6523997524738018f)) * pow(M2, 0.6007557017508491f), L_white),
                   atan2(UV_star_prime.y, UV_star_prime.x),
                   0.0f);
 }
@@ -1011,7 +1012,7 @@ static inline float soft_clip(const float x, const float soft_threshold, const f
   // use an exponential soft clipping above soft_threshold
   // hard threshold must be > soft threshold
   const float norm = hard_threshold - soft_threshold;
-  return (x > soft_threshold) ? soft_threshold + (1.f - exp(-(x - soft_threshold) / norm)) * norm : x;
+  return (x > soft_threshold) ? soft_threshold + (1.f - exp(-fp32_div(x - soft_threshold, norm))) * norm : x;
 }
 
 static inline float lookup_gamut(global const float *gamut_lut, const float x)

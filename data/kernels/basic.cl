@@ -1856,9 +1856,8 @@ sinf_fast(float t)
   const float a = 0x1.9f02f4p-2f; // 4.0f/(M_PI_F*M_PI_F);
   const float p = 0.225f;
 
-  t = a*t*(M_PI_F - fabs(t));
-
-  return p*(t*fabs(t) - t) + t;
+  const float s = (a*t)*(M_PI_F - fabs(t));
+  return s * (p * (fabs(s) - 1.0f) + 1.0f);
 }
 
 float
@@ -2317,7 +2316,7 @@ float maketaps_bicubic(float *taps,
 
 void vector_sin(const float *arg, float *sine)
 {
-  const float a = 4.0f / (M_PI_F * M_PI_F);
+  const float a = 0x1.9f02f4p-2f; //4.0f / (M_PI_F * M_PI_F);
   float abs_arg[4];
   for(int c = 0; c < 4; c++)
     abs_arg[c] = (arg[c] < 0.0f) ? -arg[c] : arg[c];

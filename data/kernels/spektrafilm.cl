@@ -299,7 +299,7 @@ static float sf_cmax_lookup(__global const float *table, const int nl, const int
 {
   const float L_lo_v = 0.02f, L_hi_v = 1.0f;
   L = grain_clampf(L, L_lo_v, L_hi_v);
-  const float h_step = 2.0f * M_PI_F / nh;
+  const float h_step = DT_2PI_F / nh;
   const float h_idx = (h + M_PI_F) / h_step;
   const float h_floor = floor(h_idx);
   int h_lo = ((int)h_floor) % nh;

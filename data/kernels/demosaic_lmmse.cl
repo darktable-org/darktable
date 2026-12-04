@@ -179,7 +179,7 @@ void _estimate(global float *diff, global float *lp, int i, int d, float *x, flo
     p[k] = lp[i + (k - 4) * d];
     mu += p[k];
   }
-  mu = fp32_div(mu, 9.0f);
+  mu = mu * 0x1.c71c72p-4f; // / 9.0f);
   float vx = 1e-7f;
   for(int k = 0; k < 9; k++) vx += fsquare(p[k] - mu);
   float vn = 1e-7f;
