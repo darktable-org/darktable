@@ -83,6 +83,7 @@ typedef struct dt_iop_vignette_gui_data_t
   GtkWidget *whratio;
   GtkWidget *shape;
   GtkWidget *dithering;
+  int grab;
 } dt_iop_vignette_gui_data_t;
 
 typedef struct dt_iop_vignette_data_t
@@ -379,7 +380,8 @@ static void draw_overlay(cairo_t *cr,
 // coordinates in mouse_moved seem to be ok though.
 gboolean canvas_overlay_active(dt_iop_module_t *self)
 {
-  return TRUE;
+  const dt_iop_vignette_gui_data_t *g = self->gui_data;
+  return g && g->grab != 0;
 }
 
 void gui_post_expose(dt_iop_module_t *self,
@@ -492,7 +494,7 @@ int mouse_moved(dt_iop_module_t *self,
     bigger_side = ht;
     smaller_side = wd;
   }
-  static int old_grab = -1;
+  const int old_grab = g->grab;
   int grab = old_grab;
 
   float vignette_x = (p->center.x + 1.0) * 0.5 * wd;
@@ -549,6 +551,7 @@ int mouse_moved(dt_iop_module_t *self,
                      vignette_w, -vignette_h, vignette_fx,
                     -vignette_fy, zoom_scale);
   }
+  g->grab = grab;
 
   if(darktable.control->button_down && darktable.control->button_down_which == GDK_BUTTON_PRIMARY)
   {
@@ -666,7 +669,6 @@ int mouse_moved(dt_iop_module_t *self,
   {
     if(old_grab != grab) dt_control_change_cursor("default");
   }
-  old_grab = grab;
   dt_control_queue_redraw_center();
   return 0;
 }
