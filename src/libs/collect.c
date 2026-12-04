@@ -75,6 +75,7 @@ typedef struct dt_lib_collect_rule_t
   GtkWidget *text;
   GtkWidget *button;
   gboolean typing;
+  gboolean skip_display_filter;
   gchar *searchstring;
   gboolean startwildcard;
   gboolean sensitive;
@@ -2031,8 +2032,10 @@ static void _tree_view(dt_lib_collect_rule_t *dr)
   dr->expanded_path = NULL;
 
   // restrict the tree to matching entries; the entry text filters the display
-  // whether we are typing or merely refreshing
-  tree_set_visibility(model, dr);
+  // whether we are typing or merely refreshing, but a row selection fills the
+  // entry with its own name and must not collapse the tree to a single entry
+  if(dr->typing || !dr->skip_display_filter)
+    tree_set_visibility(model, dr);
 
   if(!needle[0]) {} // do nothing
   // select/expand items corresponding to entry
@@ -2707,7 +2710,11 @@ static void _list_view(dt_lib_collect_rule_t *dr)
       needle[strlen(needle) - 1] = '\0';
 
     dr->searchstring = needle;
-    gtk_tree_model_foreach(model, (GtkTreeModelForeachFunc)list_match_string, dr);
+    // a row selection fills the entry with its name; filtering on that would
+    // collapse the list to a single row, so only filter while typing or on a
+    // plain refresh
+    if(dr->typing || !dr->skip_display_filter)
+      gtk_tree_model_foreach(model, (GtkTreeModelForeachFunc)list_match_string, dr);
     dr->searchstring = NULL;
     g_free(needle);
   }
@@ -3318,6 +3325,9 @@ static void row_activated_with_event(GtkTreeView *view,
                                     G_SIGNAL_MATCH_FUNC, 0, 0, NULL, entry_changed, NULL);
   g_free(text);
 
+  // the entry was just filled from the selected row; the resulting refresh
+  // must not filter the display on it, or the list collapses to one row
+  d->rule[active].skip_display_filter = TRUE;
   if(item == DT_COLLECTION_PROP_TAG
      || (item == DT_COLLECTION_PROP_FOLDERS && !force_update_view)
      || item == DT_COLLECTION_PROP_DAY
@@ -3331,6 +3341,7 @@ static void row_activated_with_event(GtkTreeView *view,
   }
   else
     update_view(d->rule + active); // we have to update visible items too
+  d->rule[active].skip_display_filter = FALSE;
 
   dt_control_signal_block_by_func(darktable.signals, G_CALLBACK(collection_updated),
                                   darktable.view_manager->proxy.module_collect.module);
