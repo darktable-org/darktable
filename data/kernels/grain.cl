@@ -95,7 +95,7 @@ static float _simplex_noise(const int xi, const float xf,
     else              { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
   }
 
-  const float G3 = 1.0f / 6.0f;
+  const float G3 = dtcl_recip(6.0f);
   const float x1 = x0 - i1 + G3;
   const float y1 = y0 - j1 + G3;
   const float z1 = z0 - k1 + G3;
@@ -179,7 +179,7 @@ grain(read_only image2d_t in,
 
   // weights of the three octaves, matched to scans of real grain
   const float a[3] = { 0.2340f, 0.7850f, 1.2150f };
-  const float wsample = samples > 1 ? 1.0f / samples : 1.0f;
+  const float wsample = samples > 1 ? dtcl_recip((float)samples) : 1.0f;
 
   float noise = 0.0f;
   for(int l = 0; l < samples; l++)

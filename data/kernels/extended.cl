@@ -116,7 +116,7 @@ relight (read_only image2d_t in, write_only image2d_t out, const int width, cons
   if(isnan(gauss) || isinf(gauss))
     gauss = 0.0f;
 
-  float relight = 1.0f / exp2(-ev * clipf(gauss));
+  float relight = dtcl_recip(exp2(-ev * clipf(gauss)));
 
   if(isnan(relight) || isinf(relight))
     relight = 1.0f;

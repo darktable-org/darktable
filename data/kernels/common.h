@@ -82,6 +82,14 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
   #define dtcl_exp(A) native_exp(A)
   #define dtcl_exp10(A) native_exp10(A)
   #define dtcl_log10(A) native_log10(A)
+  static inline float dtcl_recip(const float b)
+  {
+    return 1.0f / b;
+  }
+  static inline float4 dtcl_recip_4(const float4 b)
+  {
+    return 1.0f / b;
+  }
   static inline float fp32_div(const float a, const float b)
   {
     return a / b;
@@ -173,6 +181,43 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
   instead of the precise replacements.
   We suggest to use the fast variant only on slow/old hardware.
 */
+
+  static inline float dtcl_recip(const float b)
+  {
+    const float lo = 0x1p-64f, hi = 0x1p64f;
+    if(!(fabs(b) >= lo && fabs(b) <= hi))
+      return 1.0f / b;
+
+    float y = native_recip(b);
+    const float e = fma(-b, y, 1.0f);
+    y = fma(y, e, y);
+
+    if(!(fabs(e) <= 0x1p-10f && fabs(y) >= lo && fabs(y) <= hi))
+      return 1.0f / b;
+
+    const float r = fma(-b, y, 1.0f);
+    return fma(r, y, y);
+  }
+
+  static inline float4 dtcl_recip_4(const float4 b)
+  {
+    const float lo = 0x1p-64f, hi = 0x1p64f;
+    const float4 ab = fabs(b);
+
+    if(all((ab >= lo) & (ab <= hi)))
+    {
+      float4 y = native_recip(b);
+      const float4 e = fma(-b, y, 1.0f);
+      y = fma(y, e, y);
+
+      if(all(!(fabs(e) <= 0x1p-10f && fabs(y) >= lo && fabs(y) <= hi)))
+        return (float4)1.0f / b;
+
+      const float4 r = fma(-b, y, 1.0f);
+      return fma(r, y, y);
+    }
+    return (float4)(dtcl_recip(b.x), dtcl_recip(b.y), dtcl_recip(b.z), dtcl_recip(b.w));
+  }
 
   static inline float fp32_div(const float a, const float b)
   {

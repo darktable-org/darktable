@@ -457,8 +457,8 @@ static inline float4 JzAzBz_2_XYZ(const float4 JzAzBz)
   const float c1 = 0.8359375f; // 3424 / 2^12
   const float c2 = 18.8515625f; // 2413 / 2^7
   const float c3 = 18.6875f; // 2392 / 2^7
-  const float n_inv = 1.0f / 0.159301758f; // 2610 / 2^14
-  const float p_inv = 1.0f / 134.034375f; // 1.7 x 2523 / 2^5
+  const float n_inv = dtcl_recip(0.159301758f); // 2610 / 2^14
+  const float p_inv = dtcl_recip(134.034375f); // 1.7 x 2523 / 2^5
   const float d = -0.56f;
   const float d0 = 1.6295499532821566e-11f;
   const float4 MI[3] = { {  1.9242264357876067f, -1.0047923125953657f,  0.0376514040306180f, 0.0f },
