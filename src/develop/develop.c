@@ -663,6 +663,23 @@ void dt_dev_pixelpipe_unlock_all(dt_develop_t *dev)
   dt_pthread_mutex_unlock(&dev->preview_pipe->mutex);
 }
 
+static gboolean _dev_distort_transform_locked(dt_develop_t *dev,
+                                              dt_dev_pixelpipe_t *pipe,
+                                              const gboolean back,
+                                              const double iop_order,
+                                              const dt_dev_transform_direction_t transf_direction,
+                                              float *points,
+                                              const size_t points_count);
+
+static void _dev_clamp_zoom_occlusion(const dt_develop_t *dev,
+                                      dt_dev_viewport_t *port,
+                                      const int procw,
+                                      const int proch,
+                                      const float scale,
+                                      float *zoom_x,
+                                      float *zoom_y,
+                                      const gboolean use_mask_overlay);
+
 static void _dev_zoom_move(dt_dev_viewport_t *port,
                            dt_dev_zoom_t zoom,
                            float scale,
@@ -851,6 +868,10 @@ restart:
         dt_dev_zoom_move() possibly leaves port->pipe->changed DT_DEV_PIPE_ZOOMED;
         and might redraw the widgets as a side effect
     */
+    dt_dev_zoom_t cur_zoom = DT_ZOOM_FIT;
+    if(port_loading)
+      dt_dev_get_viewport_params(port, &cur_zoom, NULL, NULL, NULL);
+
     if(port->restore_zoom && port_loading && pipe->processed_width && pipe->processed_height)
     {
       /* An image switch just happened. port->zoom_x/zoom_y are in input pixel
@@ -874,6 +895,12 @@ restart:
                     ry);
       // Worker validation must not traverse GUI-owned mask overlay arrays.
       _dev_zoom_move(port, DT_ZOOM_POSITION, 0.0f, 0, rx, ry, TRUE, FALSE);
+    }
+    else if(port_loading && cur_zoom == DT_ZOOM_FIT)
+    {
+      dt_print_pipe(DT_DEBUG_PIPE, "dt_dev_zoom_move", pipe, NULL, DT_DEVICE_NONE, NULL, NULL,
+                    "port_loading fit");
+      _dev_zoom_move(port, DT_ZOOM_FIT, 0.0f, 0, -1.0f, -1.0f, TRUE, FALSE);
     }
     else if(port_loading || (require_zoom_test && !mask_overlay_shown))
     {
@@ -1190,12 +1217,45 @@ void dt_dev_set_occlusion(dt_dev_viewport_t *port,
 {
   if(!port) return;
 
+  dt_develop_t *dev = port->dev ? port->dev : darktable.develop;
+
+  dt_pthread_mutex_lock(&darktable.control->global_mutex);
+
+  const gboolean unchanged = port->occlusion_left == left && port->occlusion_right == right;
   port->occlusion_left = left;
   port->occlusion_right = right;
   // the allowance grows at once, as the covered strip must be reachable now;
   // the clamp shrinks it (see occlusion_hold_left). The layout stays as it is
   port->occlusion_hold_left = MAX(port->occlusion_hold_left, left);
   port->occlusion_hold_right = MAX(port->occlusion_hold_right, right);
+
+  // if the overlay shrank or hid, drop any excess allowance the current
+  // viewport position is not actually using
+  if(!unchanged && (port->occlusion_hold_left > left || port->occlusion_hold_right > right))
+  {
+    if(dev && port->pipe && port->pipe->processed_width && port->pipe->processed_height)
+    {
+      dt_pthread_mutex_lock(&dev->history_mutex);
+      const int procw = port->pipe->processed_width;
+      const int proch = port->pipe->processed_height;
+      float pts[2] = { port->zoom_x, port->zoom_y };
+      _dev_distort_transform_locked(dev, port->pipe, FALSE, 0.0f,
+                                    DT_DEV_TRANSFORM_DIR_ALL_GEOMETRY, pts, 1);
+      float zoom_x = pts[0] / (float)procw - 0.5f;
+      float zoom_y = pts[1] / (float)proch - 0.5f;
+      const float scale = dt_dev_get_zoom_scale(port, port->zoom, 1 << port->closeup, FALSE);
+      _dev_clamp_zoom_occlusion(dev, port, procw, proch, scale,
+                                &zoom_x, &zoom_y, TRUE);
+      dt_pthread_mutex_unlock(&dev->history_mutex);
+    }
+    else
+    {
+      port->occlusion_hold_left = left;
+      port->occlusion_hold_right = right;
+    }
+  }
+
+  dt_pthread_mutex_unlock(&darktable.control->global_mutex);
 }
 
 // helper used to synch a single history item with db
@@ -3374,6 +3434,38 @@ static void _clamp_zoom_to_mask(const dt_develop_t *dev,
   *used1 = fmaxf(0.0f, *zoom_x - basex1);
 }
 
+// clamp (zoom_x, zoom_y) to the editable canvas (mask overlay and held
+// occlusion allowance) and shrink occlusion_hold_left/right to what the
+// settled position still leans on. Caller holds global_mutex and history_mutex
+static void _dev_clamp_zoom_occlusion(const dt_develop_t *dev,
+                                      dt_dev_viewport_t *port,
+                                      const int procw,
+                                      const int proch,
+                                      const float scale,
+                                      float *zoom_x,
+                                      float *zoom_y,
+                                      const gboolean use_mask_overlay)
+{
+  const float pw = (float)procw * scale;
+  const float ph = (float)proch * scale;
+  if(pw <= 0.0f || ph <= 0.0f) return;
+
+  const float boxw = port->width / pw;
+  const float boxh = port->height / ph;
+  const float occl0 = port->occlusion_hold_left / pw;
+  const float occl1 = port->occlusion_hold_right / pw;
+  float used0 = 0.0f, used1 = 0.0f;
+  _clamp_zoom_to_mask(dev, boxw, boxh, occl0, occl1, &used0, &used1,
+                      zoom_x, zoom_y, use_mask_overlay);
+
+  // give back whatever the settled position no longer leans on, but never
+  // below what is covered right now
+  port->occlusion_hold_left =
+    MAX(port->occlusion_left, MIN(port->occlusion_hold_left, (int32_t)ceilf(used0 * pw)));
+  port->occlusion_hold_right =
+    MAX(port->occlusion_right, MIN(port->occlusion_hold_right, (int32_t)ceilf(used1 * pw)));
+}
+
 static void _dev_zoom_move(dt_dev_viewport_t *port,
                            dt_dev_zoom_t zoom,
                            float scale,
@@ -3523,13 +3615,14 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
   }
 
   if(zoom == DT_ZOOM_FIT || !procw || !proch)
+  {
     zoom_x = zoom_y = 0.0f;
+    port->occlusion_hold_left = port->occlusion_left;
+    port->occlusion_hold_right = port->occlusion_right;
+  }
   else
   {
     const float new_scale = dt_dev_get_zoom_scale(port, port->zoom, 1<<port->closeup, FALSE);
-
-    const float boxw = port->width / (procw * new_scale);
-    const float boxh = port->height / (proch * new_scale);
 
     if(x >= 0.0f && y >= 0.0f)
     {
@@ -3540,23 +3633,8 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
       zoom_y += mouse_off_y / cur_scale - mouse_off_y / new_scale;
     }
 
-    // While editing a mask, allow panning beyond the canvas to reach
-    // handles that lie outside the image (see helper for the details).
-    // the held allowance, not the raw occlusion: an overlay that has just been
-    // hidden still has its allowance until the view stops needing it
-    const float pw = procw * new_scale;
-    const float occl0 = pw > 0.0f ? port->occlusion_hold_left / pw : 0.0f;
-    const float occl1 = pw > 0.0f ? port->occlusion_hold_right / pw : 0.0f;
-    float used0 = 0.0f, used1 = 0.0f;
-    _clamp_zoom_to_mask(dev, boxw, boxh, occl0, occl1, &used0, &used1,
-                        &zoom_x, &zoom_y, use_mask_overlay);
-
-    // give back whatever the settled position no longer leans on, but never
-    // below what is covered right now
-    port->occlusion_hold_left =
-      MAX(port->occlusion_left, MIN(port->occlusion_hold_left, (int32_t)ceilf(used0 * pw)));
-    port->occlusion_hold_right =
-      MAX(port->occlusion_right, MIN(port->occlusion_hold_right, (int32_t)ceilf(used1 * pw)));
+    _dev_clamp_zoom_occlusion(dev, port, procw, proch, new_scale,
+                              &zoom_x, &zoom_y, use_mask_overlay);
   }
 
   pts[0] = (zoom_x + 0.5f) * procw;
