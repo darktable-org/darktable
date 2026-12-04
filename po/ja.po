@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: DarkTable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-18 22:34+0100\n"
-"PO-Revision-Date: 2026-12-04 09:59+0900\n"
+"PO-Revision-Date: 2026-12-04 14:05+0900\n"
 "Last-Translator: Ryo Shinozaki\n"
 "Language-Team: \n"
 "Language: ja\n"
@@ -3419,47 +3419,47 @@ msgstr "青 回転"
 #: ../build/lib/darktable/plugins/introspection_agx.c:418
 #: ../build/lib/darktable/plugins/introspection_agx.c:629
 msgid "master purity boost"
-msgstr "マスター純度ブースト"
+msgstr "マスター 純度ブースト"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:424
 #: ../build/lib/darktable/plugins/introspection_agx.c:633
 msgid "master rotation reversal"
-msgstr "マスター 回転 反転"
+msgstr "マスター 逆回転"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:430
 #: ../build/lib/darktable/plugins/introspection_agx.c:637
 msgid "red purity boost"
-msgstr "赤純度ブースト"
+msgstr "赤 純度ブースト"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:436
 #: ../build/lib/darktable/plugins/introspection_agx.c:641
 msgid "red reverse rotation"
-msgstr "赤 反転 回転"
+msgstr "赤 逆回転"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:442
 #: ../build/lib/darktable/plugins/introspection_agx.c:645
 msgid "green purity boost"
-msgstr "緑純度ブースト"
+msgstr "緑 純度ブースト"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:448
 #: ../build/lib/darktable/plugins/introspection_agx.c:649
 msgid "green reverse rotation"
-msgstr "緑 反転 回転"
+msgstr "緑 逆回転"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:454
 #: ../build/lib/darktable/plugins/introspection_agx.c:653
 msgid "blue purity boost"
-msgstr "青純度ブースト"
+msgstr "青 純度ブースト"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:460
 #: ../build/lib/darktable/plugins/introspection_agx.c:657
 msgid "blue reverse rotation"
-msgstr "青 反転 回転"
+msgstr "青 逆回転"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:466
 #: ../build/lib/darktable/plugins/introspection_agx.c:661
 msgid "reverse all"
-msgstr "全て反転"
+msgstr "全て逆回転"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:472
 #: ../build/lib/darktable/plugins/introspection_agx.c:665
@@ -5554,7 +5554,7 @@ msgstr "再構成"
 #: ../build/lib/darktable/plugins/introspection_highlights.c:163
 #: ../build/lib/darktable/plugins/introspection_highlights.c:242
 msgid "inpaint a flat color"
-msgstr "一様な色で修復"
+msgstr "単色で修復"
 
 #: ../build/lib/darktable/plugins/introspection_highlights.c:256
 msgid "inpaint opposed"
@@ -5656,7 +5656,7 @@ msgstr "コントラストブースト"
 #: ../build/lib/darktable/plugins/introspection_hotpixels.c:59
 #: ../build/lib/darktable/plugins/introspection_hotpixels.c:116
 msgid "mark fixed pixels"
-msgstr "処理したピクセルを表示"
+msgstr "補正したピクセルに印を付ける"
 
 #: ../build/lib/darktable/plugins/introspection_hotpixels.c:65
 #: ../build/lib/darktable/plugins/introspection_hotpixels.c:120
@@ -5937,7 +5937,7 @@ msgstr "バイラテラルフィルタ"
 #: ../build/lib/darktable/plugins/introspection_lut3d.c:77
 #: ../build/lib/darktable/plugins/introspection_lut3d.c:164
 msgid "application color space"
-msgstr "色空間"
+msgstr "適用する色空間"
 
 #: ../build/lib/darktable/plugins/introspection_lut3d.c:203
 msgid "Adobe RGB"
@@ -23044,7 +23044,7 @@ msgstr "パースペクティブ補正をするレンズのモデル：汎用ま
 msgid "focal length of the lens, default value set from EXIF data if available"
 msgstr ""
 "レンズの焦点距離\n"
-"EXIFデータに記録されている値をデフォルトで設定します"
+"EXIFデータがあれば、その値がデフォルトとして設定されます"
 
 #: ../src/iop/ashift.c:6175
 msgid ""
@@ -28758,8 +28758,9 @@ msgid ""
 "so they blend with the rest of the image."
 msgstr ""
 "再構成されたハイライトに統計的ノイズを加えます\n"
-"ハイライトが滑らかになりすぎるのを防ぎます\n"
-"画像全体にノイズが多い場合でも、他の部分と馴染みます"
+"画像全体にノイズが多い場合に、\n"
+"ハイライトだけが滑らかになりすぎるのを防ぎ、\n"
+"他の部分と馴染ませます"
 
 #: ../src/iop/filmicrgb.c:4629
 msgid ""
