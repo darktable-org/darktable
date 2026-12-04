@@ -137,6 +137,7 @@ FILE(GLOB SOURCE_FILES
   "develop/masks/brush.c"
   "develop/masks/check.c"
   "develop/masks/circle.c"
+  "develop/masks/detail.c"
   "develop/masks/ellipse.c"
   "develop/masks/gradient.c"
   "develop/masks/object.c"

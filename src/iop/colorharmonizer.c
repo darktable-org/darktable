@@ -1362,7 +1362,7 @@ static void _auto_detect_harmony(const float *histo,
     {
       const int prev = (b - 1 + num_bins) % num_bins;
       const int next = (b + 1) % num_bins;
-      tmp[b] = (smooth[prev] + smooth[b] + smooth[next]) * (1.0f / 3.0f);
+      tmp[b] = (smooth[prev] + smooth[b] + smooth[next]) * DT_ONE_THIRD;
     }
     memcpy(smooth, tmp, num_bins * sizeof(float));
   }

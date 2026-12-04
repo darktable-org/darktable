@@ -386,7 +386,7 @@ markesteijn_recalculate_green(global float *rgb_0, global float *rgb_1, global f
                        - 2.0f * (rfx + hexidx4(hex[d], width))[f]
                        + 3.0f * (rfx)[f];
 
-    rfx[1] = clamp(fp32_div(val, 3.0f), gmin, gmax);
+    rfx[1] = clamp(DT_ONE_THIRD * val, gmin, gmax);
   }
 }
 

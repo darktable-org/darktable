@@ -288,7 +288,7 @@ static void lmmse_demosaic(float *const restrict out,
             p7 = vlp[ w2];
             p8 = vlp[ w3];
             p9 = vlp[ w4];
-            mu = (p1 + p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9) / 9.0f;
+            mu = (p1 + p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9) * 0x1.c71c72p-4f; // / 9.0f;
             vx = 1e-7f + sqrf(p1 - mu) + sqrf(p2 - mu) + sqrf(p3 - mu) + sqrf(p4 - mu) + sqrf(p5 - mu) + sqrf(p6 - mu) + sqrf(p7 - mu) + sqrf(p8 - mu) + sqrf(p9 - mu);
             p1 -= vdiff[-w4];
             p2 -= vdiff[-w3];

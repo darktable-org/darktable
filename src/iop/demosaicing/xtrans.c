@@ -291,7 +291,7 @@ static void xtrans_markesteijn_interpolate(float *out,
                 const float val = rfx[-2 * hex[d]][1]
                             + 2 * rfx[hex[d]][1] - rfx[-2 * hex[d]][f]
                             - 2 * rfx[hex[d]][f] + 3 * rfx[0][f];
-                rfx[0][1] = CLAMPS(val / 3.0f, gmin[row - top][col - left], gmax[row - top][col - left]);
+                rfx[0][1] = CLAMPS(val * DT_ONE_THIRD, gmin[row - top][col - left], gmax[row - top][col - left]);
               }
             }
         }
@@ -387,7 +387,7 @@ static void xtrans_markesteijn_interpolate(float *out,
                           lead to flipping the solitary-green and homogeneity decisions leading to
                           incorrect output / OpenCL vs CPU differences.
                       */
-                      rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * (1.0f / 3.0f);
+                      rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * DT_ONE_THIRD;
                   }
                   else
                   {
@@ -1374,7 +1374,7 @@ static void xtrans_fdc_interpolate(float *out,
                   float g = 3.f * rfx[0][1] - 2.f * rfx[hex[d]][1] - rfx[hex[d + 1]][1];
                   for(int c = 0; c < 4; c += 2)
                   {
-                    rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * (1.0f / 3.0f);
+                    rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * DT_ONE_THIRD;
                     redblue[d][c] = rfx[0][c];
                   }
                 }

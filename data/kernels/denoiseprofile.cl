@@ -317,7 +317,7 @@ denoiseprofile_finish_v2(read_only image2d_t in, global float4* U2, write_only i
   float4 delta = px * px + (float4)bias;
   float4 denominator = 4.0f / (sqrt(a) * (2.0f - p));
   float4 z1 = (px + dtcl_sqrt(fmax((float4)0.0f, delta))) / denominator;
-  px = fmax(dtcl_pow(z1, 1.0f / (1.0f - p / 2.0f)) - b, 0.f);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
   px = px * wb;
   px.w = alpha;
 
@@ -366,7 +366,7 @@ denoiseprofile_backtransform_v2(read_only image2d_t in, write_only image2d_t out
   const float4 delta = px * px + (float4)bias;
   const float4 denominator = 4.0f / (sqrt(a) * (2.0f - p));
   const float4 z1 = (px + sqrt(fmax((float4)0.0f, delta))) / denominator;
-  px = fmax(dtcl_pow(z1, 1.0f / (1.0f - p / 2.0f)) - b, 0.f);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
   px = px * wb;
   px.w = alpha;
 
@@ -401,7 +401,7 @@ denoiseprofile_backtransform_Y0U0V0(read_only image2d_t in, write_only image2d_t
   const float4 delta = px * px + (float4)bias * wb;
   const float4 denominator = 4.0f / (sqrt(a) * (2.0f - p));
   const float4 z1 = (px + sqrt(fmax((float4)0.0f, delta))) / denominator;
-  px = fmax(dtcl_pow(z1, 1.0f / (1.0f - p / 2.0f)) - b, 0.f);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
   px.w = alpha;
 
   write_imagef (out, (int2)(x, y), px);

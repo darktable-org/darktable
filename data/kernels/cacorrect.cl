@@ -133,16 +133,16 @@ cacorrect_green(global const float *raw,
   const int v1 = ewidth;
   const int v2 = 2 * ewidth;
   const int v3 = 3 * ewidth;
-  const float wtu = fp32_div(1.0f, fsquare(CA_EPS + fabs(raw[i + v1] - raw[i - v1])
+  const float wtu = dtcl_recip(fsquare(CA_EPS + fabs(raw[i + v1] - raw[i - v1])
                                             + fabs(raw[i] - raw[i - v2])
                                             + fabs(raw[i - v1] - raw[i - v3])));
-  const float wtd = fp32_div(1.0f, fsquare(CA_EPS + fabs(raw[i - v1] - raw[i + v1])
+  const float wtd = dtcl_recip(fsquare(CA_EPS + fabs(raw[i - v1] - raw[i + v1])
                                             + fabs(raw[i] - raw[i + v2])
                                             + fabs(raw[i + v1] - raw[i + v3])));
-  const float wtl = fp32_div(1.0f, fsquare(CA_EPS + fabs(raw[i + 1] - raw[i - 1])
+  const float wtl = dtcl_recip(fsquare(CA_EPS + fabs(raw[i + 1] - raw[i - 1])
                                             + fabs(raw[i] - raw[i - 2])
                                             + fabs(raw[i - 1] - raw[i - 3])));
-  const float wtr = fp32_div(1.0f, fsquare(CA_EPS + fabs(raw[i - 1] - raw[i + 1])
+  const float wtr = dtcl_recip(fsquare(CA_EPS + fabs(raw[i - 1] - raw[i + 1])
                                             + fabs(raw[i] - raw[i + 2])
                                             + fabs(raw[i + 1] - raw[i + 3])));
   green[i] = fp32_div(wtu * raw[i - v1] + wtd * raw[i + v1] + wtl * raw[i - 1] + wtr * raw[i + 1],
@@ -358,10 +358,10 @@ cacorrect_correct(global const float *raw,
   }
   else
   {
-    const float p0 = fp32_div(1.0f, CA_EPS + fabs(g - gshift[0]));
-    const float p1 = fp32_div(1.0f, CA_EPS + fabs(g - gshift[1]));
-    const float p2 = fp32_div(1.0f, CA_EPS + fabs(g - gshift[2]));
-    const float p3 = fp32_div(1.0f, CA_EPS + fabs(g - gshift[3]));
+    const float p0 = dtcl_recip(CA_EPS + fabs(g - gshift[0]));
+    const float p1 = dtcl_recip(CA_EPS + fabs(g - gshift[1]));
+    const float p2 = dtcl_recip(CA_EPS + fabs(g - gshift[2]));
+    const float p3 = dtcl_recip(CA_EPS + fabs(g - gshift[3]));
     grbdiffint = fp32_div(p0 * grbdiff[0] + p1 * grbdiff[1] + p2 * grbdiff[2] + p3 * grbdiff[3],
                           p0 + p1 + p2 + p3);
     if(fabs(grbdiffold) > fabs(grbdiffint)) o = g - grbdiffint;

@@ -4909,8 +4909,6 @@ void dt_masks_stroke_polyline(cairo_t *cr,
   dt_masks_line_stroke(cr, border, source, selected, zoom_scale);
 }
 
-#include "detail.c"
-
 // clang-format off
 // modelines: These editor modelines have been set for all relevant files by tools/update_modelines.py
 // vim: shiftwidth=2 expandtab tabstop=2 cindent

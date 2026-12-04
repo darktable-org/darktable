@@ -101,7 +101,7 @@ static inline float lookup_unbounded_last_node(read_only image2d_t lut, const fl
 {
   if(a[0] >= 0.0f)
   {
-    if(x < 1.0f / a[0])
+    if(x < dtcl_recip(a[0]))
     {
       const int xi = clamp((int)(x * 0x10000ul), 0, 0xffff);
       const int2 p = (int2)((xi & 0xff), (xi >> 8));

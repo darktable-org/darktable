@@ -174,7 +174,7 @@ cacorrectrgb_refine(read_only image2d_t in,
     const float dist_to_good = near_low ? dist_to_ll : dist_to_hh;
     const float dist_to_bad = near_low ? dist_to_hl : dist_to_lh;
 
-    w *= 1.0f * (0.2f + 1.0f / fmax(dist_to_good, 0.1f)) / (0.2f + 1.0f / fmax(dist_to_bad, 0.1f));
+    w *= 1.0f * (0.2f + dtcl_recip(fmax(dist_to_good, 0.1f))) / (0.2f + dtcl_recip(fmax(dist_to_bad, 0.1f)));
   }
 
   float logdiffs[2];

@@ -276,7 +276,7 @@ static inline float sf_knee(float d, float threshold, float limit, float power)
   if(d <= threshold) return d;
   const float scale = limit - threshold;
   const float x = (d - threshold) / scale;
-  const float y = x / pow(1.0f + pow(x, power), 1.0f / power);
+  const float y = x / pow(1.0f + pow(x, power), dtcl_recip(power));
   return fma(scale, y, threshold); /* matching reinhard_knee_f() */
 }
 
@@ -299,7 +299,7 @@ static float sf_cmax_lookup(__global const float *table, const int nl, const int
 {
   const float L_lo_v = 0.02f, L_hi_v = 1.0f;
   L = grain_clampf(L, L_lo_v, L_hi_v);
-  const float h_step = 2.0f * M_PI_F / nh;
+  const float h_step = DT_2PI_F / nh;
   const float h_idx = (h + M_PI_F) / h_step;
   const float h_floor = floor(h_idx);
   int h_lo = ((int)h_floor) % nh;
@@ -362,7 +362,7 @@ __kernel void spektrafilm_expose(__read_only image2d_t in, __global float4 *plan
   float4 px = Areadpixel(in, x, y);
   float3 xyz = sf_mat3(mats + SF_M_IN, (float3)(px.x, px.y, px.z));
   const float b = xyz.x + xyz.y + xyz.z;
-  const float inv = fp32_div(1.0f, fmax(b, 1e-10f));
+  const float inv = dtcl_recip(fmax(b, 1e-10f));
   const float xx = xyz.x * inv, yy = xyz.y * inv;
   /* [su] tri2quad */
   const float tcx = grain_clampf((1.0f - xx) * (1.0f - xx), 0.0f, 1.0f);
@@ -680,7 +680,7 @@ __kernel void spektrafilm_grain_usm(__global float4 *cmy, __global const float4 
   const float4 D = fmax(cmy[k] + dmin, 0.0f);
   const float4 blur = blurred[k] + dmin;
   const float eps = 1e-6f;
-  const float ratmax = 4.0f, ratmin = 1.0f / ratmax;
+  const float ratmax = 4.0f, ratmin = dtcl_recip(ratmax);
   /* NOTE: pow() below is only spec'd to 16 ULP in OpenCL, against a host
      powf() that is typically correctly rounded. That gap survives this
      patch; if a residue remains and is localised to grained pixels, this is

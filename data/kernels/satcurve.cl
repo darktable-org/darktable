@@ -22,7 +22,7 @@
 // periodic lookup in the hue-indexed gamut LUT; mirrors satcurve_lookup_gamut() on CPU
 static inline float satcurve_lookup_gamut_cl(global const float *const gamut_lut, const float h)
 {
-  const float position = (h + M_PI_F) * (float)LUT_ELEM / (2.0f * M_PI_F);
+  const float position = fp32_div((h + M_PI_F) * (float)LUT_ELEM, DT_2PI_F);
   const float position_floor = floor(position);
   const int bin0 = ((int)position_floor) % LUT_ELEM;
   const int bin1 = (bin0 + 1) % LUT_ELEM;
@@ -101,7 +101,7 @@ static inline float satcurve_ucs_gamut_saturation_cl(const float J, const float 
                                                      global const float *const gamut_lut)
 {
   const float max_colorfulness = fmax(satcurve_lookup_gamut_cl(gamut_lut, h), FLT_MIN);
-  const float max_chroma = 15.932993652962535f * dtcl_pow(J / L_white, 0.6523997524738018f) * dtcl_pow(max_colorfulness, 0.6007557017508491f) / L_white;
+  const float max_chroma = fp32_div((15.932993652962535f * dtcl_pow(J / L_white, 0.6523997524738018f)) * dtcl_pow(max_colorfulness, 0.6007557017508491f), L_white);
 
   const float4 JCH_gamut_boundary = {J, max_chroma, h, 0.f};
   const float4 HSB_gamut_boundary = dt_UCS_JCH_to_HSB(JCH_gamut_boundary);

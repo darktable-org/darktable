@@ -1043,7 +1043,7 @@ guide_laplacians(read_only image2d_t HF,
     // that is the chromaticity filter guided by the norm
 
     // Get the local average per channel
-    const float ninth = 1.0f / 9.0f;
+    const float ninth = dtcl_recip(9.0f);
     float4 means_HF = 0.f;
     for(int k = 0; k < 9; k++)
     {
@@ -1280,8 +1280,8 @@ lookup_unbounded_twosided(read_only image2d_t lut, const float x, constant float
   // path to linear unbounded (does not clip x at 1)
   if(a[0] >= 0.0f)
   {
-    const float ar = fp32_div(1.0f, a[0]);
-    const float al = 1.0f - fp32_div(1.0f, a[3]);
+    const float ar = dtcl_recip(a[0]);
+    const float al = 1.0f - dtcl_recip(a[3]);
     if(x < ar && x >= al)
     {
       // lut lookup
@@ -1856,9 +1856,8 @@ sinf_fast(float t)
   const float a = 0x1.9f02f4p-2f; // 4.0f/(M_PI_F*M_PI_F);
   const float p = 0.225f;
 
-  t = a*t*(M_PI_F - fabs(t));
-
-  return p*(t*fabs(t) - t) + t;
+  const float s = (a*t)*(M_PI_F - fabs(t));
+  return s * (p * (fabs(s) - 1.0f) + 1.0f);
 }
 
 float
@@ -1935,7 +1934,7 @@ static inline float4 _interpolation_pixel4(read_only image2d_t in,
     pixel += kv[i] * h;
   }
 
-  return pixel * fp32_div(1.0f, normh * normv);
+  return pixel * dtcl_recip(normh * normv);
 }
 
 // rotate pixels: one output pixel at the back transformed position
@@ -2317,7 +2316,7 @@ float maketaps_bicubic(float *taps,
 
 void vector_sin(const float *arg, float *sine)
 {
-  const float a = 4.0f / (M_PI_F * M_PI_F);
+  const float a = 0x1.9f02f4p-2f; //4.0f / (M_PI_F * M_PI_F);
   float abs_arg[4];
   for(int c = 0; c < 4; c++)
     abs_arg[c] = (arg[c] < 0.0f) ? -arg[c] : arg[c];
@@ -2452,7 +2451,7 @@ static float _compute_single(read_only image2d_t in,
     // Compute both horizontal and vertical kernels
     float normh = compute_upsampling_taps(itor_mode, itor_width, kernelh, x);
     float normv = compute_upsampling_taps(itor_mode, itor_width, kernelv, y);
-    float oonorm = fp32_div(1.0f, normh * normv);
+    float oonorm = dtcl_recip(normh * normv);
     iy -= itor_width - 1;
     ix -= itor_width - 1;
 
@@ -2784,7 +2783,7 @@ lens_distort_lanczos2 (read_only image2d_t in,
     weight += w;
   }
   // we also do so in CPU code - multiply by 1/norm - let's agree on one way
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel.x = sum * weight;
 
 
@@ -2808,7 +2807,7 @@ lens_distort_lanczos2 (read_only image2d_t in,
     sum2 += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).yw * w;
     weight += w;
   }
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel.yw = sum2 * weight;
 
   rx = _lens_coord(ppi[4], roi_in_x, iwidth);
@@ -2831,7 +2830,7 @@ lens_distort_lanczos2 (read_only image2d_t in,
     sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).z * w;
     weight += w;
   }
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel.z = sum * weight;
 
   pixel = all(isfinite(pixel.xyz)) ? pixel : (float4)0.0f;
@@ -2895,7 +2894,7 @@ lens_distort_lanczos3 (read_only image2d_t in, write_only image2d_t out, const i
     sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).x * w;
     weight += w;
   }
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel.x = sum * weight;
 
   rx = _lens_coord(ppi[2], roi_in_x, iwidth);
@@ -2941,7 +2940,7 @@ lens_distort_lanczos3 (read_only image2d_t in, write_only image2d_t out, const i
     sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).z * w;
     weight += w;
   }
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel.z = sum * weight;
 
   pixel = all(isfinite(pixel.xyz)) ? pixel : (float4)0.0f;
@@ -3152,7 +3151,7 @@ ashift_lanczos2(read_only image2d_t in,
     weight += w;
   }
 
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel = (tx >= -1 && ty >= -1 && tx < iwidth && ty < iheight)
         ? pixel * weight
         : (float4)0.0f;
@@ -3231,7 +3230,7 @@ ashift_lanczos3(read_only image2d_t in,
     }
   }
 
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel = (tx >= -1 && ty >= -1 && tx < iwidth && ty < iheight)
           ? pixel * weight
           : (float4)0.0f;
@@ -3384,7 +3383,7 @@ kernel void md_lens_correction(read_only image2d_t in,
   const int y = get_global_id(1);
   if(x >= owidth || y >= oheight) return;
 
-  const float iscale = fp32_div(1.0f, scale);
+  const float iscale = dtcl_recip(scale);
   const float cx = ((float)(roox + x) - w2) * iscale;
   const float cy = ((float)(rooy + y) - h2) * iscale;
   const float radius = r * hypot_refined(cx, cy);
