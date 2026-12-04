@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: DarkTable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-18 22:34+0100\n"
-"PO-Revision-Date: 2026-12-04 14:05+0900\n"
+"PO-Revision-Date: 2026-12-04 14:14+0900\n"
 "Last-Translator: Ryo Shinozaki\n"
 "Language-Team: \n"
 "Language: ja\n"
@@ -3459,7 +3459,7 @@ msgstr "青 逆回転"
 #: ../build/lib/darktable/plugins/introspection_agx.c:466
 #: ../build/lib/darktable/plugins/introspection_agx.c:661
 msgid "reverse all"
-msgstr "全て逆回転"
+msgstr "全て元に戻す"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:472
 #: ../build/lib/darktable/plugins/introspection_agx.c:665
@@ -9767,7 +9767,7 @@ msgstr "成功：%s：XMPの内容をDBに反映しました"
 #: ../src/control/crawler.c:1225
 #, c-format
 msgid "ERROR: %s NOT synced DB → XMP"
-msgstr "エラー：%s：DBの内容をXMPに書き出することが出来ませんでした"
+msgstr "エラー：%s：DBの内容をXMPに書き出すことが出来ませんでした"
 
 #: ../src/control/crawler.c:1227 ../src/control/crawler.c:1286
 #: ../src/control/crawler.c:1352
@@ -20065,9 +20065,9 @@ msgid ""
 "note that these settings are applied globally and will impact any module that "
 "shows guide overlays"
 msgstr ""
-"全体共通のガイド線設定\n"
-"全てのモジュールに共通して適用され、ガイド線のオーバーレイを表示する全てのモ"
-"ジュールに影響します"
+"ガイド線の共通設定を変更します\n"
+"この設定は全体に適用され、ガイド線のオーバーレイを表示する全てのモジュールに影"
+"響します"
 
 #: ../src/gui/hist_dialog.c:216
 msgid "select parts to copy"
@@ -24633,8 +24633,8 @@ msgstr ""
 "相関色温度の概算値\n"
 "このイルミナントは太陽光スペクトルをモデルとしても黒体スペクトルをモデルとして"
 "も正確に計算されません\n"
-"それゆえこの色温度は適切なものでなく無意味なものであるため、カスタム設定のイル"
-"ミナントを使用する必要があります"
+"それゆえこの色温度は当てはまらず、無意味なものであるため、カスタム設定のイルミ"
+"ナントを使用する必要があります"
 
 #: ../src/iop/channelmixerrgb.c:4029
 #, c-format
