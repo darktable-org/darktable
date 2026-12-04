@@ -485,7 +485,8 @@ void gui_reset(dt_iop_module_t *self)
 
 gboolean canvas_overlay_active(dt_iop_module_t *self)
 {
-  return TRUE;
+  const dt_iop_graduatednd_gui_data_t *g = self->gui_data;
+  return g && (g->selected > 0 || g->dragging > 0);
 }
 
 void gui_post_expose(dt_iop_module_t *self,
