@@ -590,7 +590,7 @@ static gboolean _opencl_device_init(dt_opencl_t *cl,
   char *confentry = calloc(PATH_MAX, sizeof(char));
   char *binname = calloc(PATH_MAX, sizeof(char));
 
-  dt_pthread_mutex_init(&cl->dev[dev].lock);
+  cl->dev[dev].busy = FALSE;
 
   // test GPU availability, vendor, memory, image support etc:
   (cl->dlocl->symbols->dt_clGetDeviceInfo)(devid, CL_DEVICE_AVAILABLE,
@@ -1193,9 +1193,6 @@ end:
     cl->found = g_list_append(cl->found, found);
   }
 
-  if(res)
-    dt_pthread_mutex_destroy(&cl->dev[dev].lock);
-
   free(device_name);
   free(device_name_cleaned);
   free(fullname);
@@ -1222,8 +1219,6 @@ end:
 
 static void _cleanup_cl_device_context(dt_opencl_t *cl, const int i)
 {
-  dt_pthread_mutex_destroy(&cl->dev[i].lock);
-
   for(int k = 0; k < DT_OPENCL_MAX_KERNELS; k++)
   {
     if(cl->dev[i].kernel_used[k])
@@ -1266,6 +1261,8 @@ void dt_opencl_init(dt_opencl_t *cl,
   g_list_free_full(cl->found, _opencl_found_free);
   cl->found = NULL;
   dt_pthread_mutex_init(&cl->lock);
+  g_mutex_init(&cl->device_lock);
+  g_cond_init(&cl->device_cond);
   cl->inited = FALSE;
   cl->enabled = FALSE;
   cl->stopped = FALSE;
@@ -1693,11 +1690,15 @@ finally:
     if(newcheck && !manually)
     {
       dt_conf_set_string("opencl_checksum", checksum);
-      // set scheduling profile to "default"
-      dt_conf_set_string("opencl_scheduling_profile", "default");
-      dt_print_nts(DT_DEBUG_OPENCL,
-               "[opencl_init] set scheduling profile to default, setup has changed\n");
-      dt_control_log(_("OpenCL scheduling profile set to default, setup has changed"));
+      // only reset "multiple GPUs" when the system no longer has multiple devices
+      if(_opencl_get_scheduling_profile() == OPENCL_PROFILE_MULTIPLE_GPUS
+         && cl->num_devs <= 1)
+      {
+        dt_conf_set_string("opencl_scheduling_profile", "default");
+        dt_print_nts(DT_DEBUG_OPENCL,
+                 "[opencl_init] set scheduling profile to default, setup has changed\n");
+        dt_control_log(_("OpenCL scheduling profile set to default, setup has changed"));
+      }
     }
     // apply config settings for scheduling profile: sets device
     // priorities and pixelpipe synchronization timeout
@@ -1792,6 +1793,8 @@ void dt_opencl_cleanup(dt_opencl_t *cl)
   free(cl->dev);
   g_list_free_full(cl->found, _opencl_found_free);
   cl->found = NULL;
+  g_cond_clear(&cl->device_cond);
+  g_mutex_clear(&cl->device_lock);
   dt_pthread_mutex_destroy(&cl->lock);
 }
 
@@ -2123,6 +2126,10 @@ static void _opencl_update_priorities(const char *configstr)
                STR_YESNO(cl->mandatory[4]));
 }
 
+// wait briefly on the full darkroom pipe before falling back to CPU,
+// so transient thumbnail or preview2 GPU locks do not trigger a 2-3x CPU slowdown
+#define DT_OPENCL_FULL_WAIT_US (200 * 1000)
+
 int dt_opencl_lock_device(const int pipetype)
 {
   dt_opencl_t *cl = darktable.opencl;
@@ -2134,6 +2141,7 @@ int dt_opencl_lock_device(const int pipetype)
   int *priority = malloc(prio_size);
   gboolean mandatory;
   gboolean heavy = FALSE;
+  const gboolean full_pipe = (pipetype & DT_DEV_PIXELPIPE_ANY) == DT_DEV_PIXELPIPE_FULL;
 
   switch(pipetype & DT_DEV_PIXELPIPE_ANY)
   {
@@ -2170,47 +2178,65 @@ int dt_opencl_lock_device(const int pipetype)
 
   if(priority)
   {
-    const int usec = 5000;
-    const int nloop = (heavy ? 10 : 1) * MAX(0, dt_conf_get_int("opencl_mandatory_timeout"));
-
-    // check for free opencl device repeatedly if mandatory is TRUE,
-    // else give up after first try
-    for(int n = 0; n < nloop; n++)
+    if(priority[0] == DT_DEVICE_CPU)
     {
-      const int *prio = priority;
+      free(priority);
+      return DT_DEVICE_CPU;
+    }
 
-      while(*prio != DT_DEVICE_CPU)
+    const gint64 wait_us = mandatory
+      ? (gint64)((heavy ? 10 : 1) * MAX(0, dt_conf_get_int("opencl_mandatory_timeout"))) * 5000
+      : (full_pipe ? DT_OPENCL_FULL_WAIT_US : 0);
+    const gint64 end_time = wait_us > 0 ? g_get_monotonic_time() + wait_us : 0;
+
+    gboolean timed_out = FALSE;
+    g_mutex_lock(&cl->device_lock);
+    for(;;)
+    {
+      for(const int *prio = priority; *prio != DT_DEVICE_CPU; prio++)
       {
-        if(!dt_pthread_mutex_BAD_trylock(&cl->dev[*prio].lock))
+        if(!cl->dev[*prio].busy)
         {
           const int devid = *prio;
+          cl->dev[devid].busy = TRUE;
+          g_mutex_unlock(&cl->device_lock);
           free(priority);
           return devid;
         }
-        prio++;
       }
 
-      if(!mandatory)
-      {
-        free(priority);
-        return DT_DEVICE_CPU;
-      }
+      if(wait_us <= 0 || timed_out)
+        break;
 
-      dt_iop_nap(usec);
+      timed_out = !g_cond_wait_until(&cl->device_cond, &cl->device_lock, end_time);
     }
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl_lock_device] reached opencl_mandatory_timeout trying"
-             " to lock mandatory device, fallback to CPU");
+    g_mutex_unlock(&cl->device_lock);
+
+    if(mandatory)
+      dt_print(DT_DEBUG_OPENCL,
+               "[opencl_lock_device] reached opencl_mandatory_timeout trying"
+               " to lock mandatory device, fallback to CPU");
+    else if(full_pipe)
+      dt_print(DT_DEBUG_OPENCL,
+               "[opencl_lock_device] timed out waiting for GPU on full pipe,"
+               " fallback to CPU");
   }
   else
   {
     // only a fallback if a new pipe type would be added and we forget
     // to take care of it in opencl.c
+    g_mutex_lock(&cl->device_lock);
     for(int try_dev = 0; try_dev < cl->num_devs; try_dev++)
     {
       // get first currently unused processor
-      if(!dt_pthread_mutex_BAD_trylock(&cl->dev[try_dev].lock)) return try_dev;
+      if(!cl->dev[try_dev].busy)
+      {
+        cl->dev[try_dev].busy = TRUE;
+        g_mutex_unlock(&cl->device_lock);
+        return try_dev;
+      }
     }
+    g_mutex_unlock(&cl->device_lock);
   }
 
   free(priority);
@@ -2224,7 +2250,12 @@ void dt_opencl_unlock_device(const int devid)
   dt_opencl_t *cl = darktable.opencl;
   if(!cl->inited) return;
   if(devid > DT_DEVICE_CPU && devid < cl->num_devs)
-    dt_pthread_mutex_BAD_unlock(&cl->dev[devid].lock);
+  {
+    g_mutex_lock(&cl->device_lock);
+    cl->dev[devid].busy = FALSE;
+    g_cond_broadcast(&cl->device_cond);
+    g_mutex_unlock(&cl->device_lock);
+  }
 }
 
 static FILE *_fopen_stat(const char *filename, struct stat *st)
