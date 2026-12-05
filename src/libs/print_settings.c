@@ -98,7 +98,7 @@ static const gchar *_unit_names[] = { N_("mm"), N_("cm"), N_("inch"), NULL };
 typedef struct dt_lib_print_settings_t
 {
   GtkWidget *profile, *intent, *style, *style_mode, *papers, *media;
-  GtkWidget *printers, *orientation, *pprofile, *pintent;
+  GtkWidget *printers, *orientation, *pprofile, *pintent, *resolution;
   GtkWidget *width, *height, *black_point_compensation;
   GtkWidget *info;
   GtkWidget *b_x, *b_y;
@@ -120,6 +120,7 @@ typedef struct dt_lib_print_settings_t
   int v_icctype, v_picctype;
   char *v_iccprofile, *v_piccprofile, *v_style;
   gboolean v_style_append, v_black_point_compensation;
+  int resolution_base, resolution_top; // range listed in d->resolution
   gboolean busy;
 
   // for adding new area
@@ -177,6 +178,7 @@ typedef struct _dialog_description
 } dialog_description_t;
 
 static void _update_slider(dt_lib_print_settings_t *ps);
+static void _apply_resolution(dt_lib_print_settings_t *ps);
 static void _width_changed(GtkWidget *widget, gpointer user_data);
 static void _height_changed(GtkWidget *widget, gpointer user_data);
 static void _x_changed(GtkWidget *widget, gpointer user_data);
@@ -859,6 +861,7 @@ _print_settings_button_clicked(GtkWidget *widget, dt_lib_module_t *self)
     dt_win_open_printer_settings(ps->settings_ctx, hwnd_owner);
     dt_win_sync_cached_dm_to_pinfo(ps->settings_ctx);
     _sync_print_widgets_from_pinfo(ps);
+    _apply_resolution(ps);
   }
   else 
   {
@@ -1003,6 +1006,7 @@ static void _print_button_clicked(GtkWidget *widget, dt_lib_module_t *self)
     {
       dt_win_sync_cached_dm_to_pinfo(ps->settings_ctx); 
       _sync_print_widgets_from_pinfo(ps);
+      _apply_resolution(ps);
     }
     ps->settings_ctx->settings_opened = TRUE;
 
@@ -1090,6 +1094,72 @@ static void _print_button_clicked(GtkWidget *widget, dt_lib_module_t *self)
   dt_control_add_job(DT_JOB_QUEUE_USER_EXPORT, job);
 }
 
+// set the print resolution from the user's choice for the printer, or
+// its default, and update the GUI to match
+static void _apply_resolution(dt_lib_print_settings_t *ps)
+{
+  dt_printer_info_t *printer = &ps->prt.printer;
+
+  // no printer, or its driver gave no details
+  if(strlen(printer->name) == 0 || printer->resolution == 0)
+    return;
+
+  // list up to the raster resolution (above which the driver's
+  // rasterizer would only drop pixels), always offer default resolution
+  const int base = dt_printing_default_resolution(printer);
+  const int top = MAX(base, printer->hw_dpi);
+  if(base != ps->resolution_base || top != ps->resolution_top)
+  {
+    dt_bauhaus_combobox_clear(ps->resolution);
+    for(int res = base; res <= top; res *= 2)
+    {
+      gchar *res_label = g_strdup_printf(_("%d ppi"), res);
+      dt_bauhaus_combobox_add_full(ps->resolution, res_label,
+                                   DT_BAUHAUS_COMBOBOX_ALIGN_RIGHT,
+                                   GINT_TO_POINTER(res), NULL, TRUE);
+      g_free(res_label);
+    }
+    dt_bauhaus_combobox_set_default(ps->resolution, base);
+    ps->resolution_base = base;
+    ps->resolution_top = top;
+  }
+
+  gchar *key = g_strconcat(PRINT_CONFIG_PREFIX "resolution/", printer->name, NULL);
+  const int stored = dt_conf_key_exists(key) ? dt_conf_get_int(key) : 0;
+  g_free(key);
+
+  // fall back to the default if the stored choice is no longer listed
+  // (the driver's settings changed) but keep the stored conf
+  const int pos = dt_bauhaus_combobox_get_from_value(ps->resolution, stored);
+  printer->resolution = pos >= 0 ? stored : base;
+  dt_print(DT_DEBUG_PRINT,
+           "[print] %s: raster resolution %d dpi, print resolution %d ppi (default %d)",
+           printer->name, printer->hw_dpi, printer->resolution, base);
+
+  DT_ENTER_GUI_UPDATE();
+  dt_bauhaus_combobox_set(ps->resolution, MAX(pos, 0));
+  DT_LEAVE_GUI_UPDATE();
+
+  float width, height;
+  _get_page_dimension(&ps->prt, &width, &height);
+  dt_printing_setup_page(&ps->imgs, width, height, printer->resolution);
+
+  _update_slider(ps);
+}
+
+static void _resolution_changed(GtkWidget *combo,
+                                const dt_lib_module_t *self)
+{
+  dt_lib_print_settings_t *ps = self->data;
+  if(strlen(ps->prt.printer.name) == 0) return;
+
+  gchar *key = g_strconcat(PRINT_CONFIG_PREFIX "resolution/", ps->prt.printer.name, NULL);
+  dt_conf_set_int(key, GPOINTER_TO_INT(dt_bauhaus_combobox_get_data(combo)));
+  g_free(key);
+
+  _apply_resolution(ps);
+}
+
 static void _set_printer(const dt_lib_module_t *self,
                          const char *printer_name)
 {
@@ -1168,6 +1238,8 @@ static void _set_printer(const dt_lib_module_t *self,
     _sync_print_widgets_from_pinfo(ps);
   }
 #endif
+
+  _apply_resolution(ps);
 }
 //Callback when printer details are ready (Windows only)
 #ifdef _WIN32
@@ -2936,6 +3008,7 @@ void gui_init(dt_lib_module_t *self)
   d->v_piccprofile = NULL;
   d->v_iccprofile = NULL;
   d->v_style = NULL;
+  d->resolution_base = d->resolution_top = 0;
   d->creation = d->dragging = FALSE;
   d->selected = -1;
   d->last_selected = -1;
@@ -3463,6 +3536,17 @@ void gui_init(dt_lib_module_t *self)
                                NC_("rendering intent", "saturation"),
                                N_("absolute colorimetric"));
   gtk_box_pack_start(GTK_BOX(self->widget), GTK_WIDGET(d->intent), TRUE, TRUE, 0);
+
+  //  Add export resolution combo, set per printer, but in this
+  //  section as it controls the export, not the printer
+
+  d->resolution = dt_bauhaus_combobox_new_action(DT_ACTION(self));
+  dt_bauhaus_widget_set_label(d->resolution, NULL, N_("resolution"));
+  gtk_widget_set_tooltip_text(d->resolution,
+                              _("resolution of the exported image sent to the printer driver"));
+  gtk_box_pack_start(GTK_BOX(self->widget), GTK_WIDGET(d->resolution), TRUE, TRUE, 0);
+  g_signal_connect(G_OBJECT(d->resolution), "value-changed",
+                   G_CALLBACK(_resolution_changed), self);
 
   //  Add export style combo
 
