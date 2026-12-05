@@ -2094,6 +2094,12 @@ static void _opencl_priorities_parse(dt_opencl_t *cl,
 
   prio = _strsep(&str, "/");
   _opencl_priority_parse(cl, prio, cl->dev_priority_preview2, &cl->mandatory[4]);
+
+  // preview2 is a reference view, never interactive: it must never block
+  // the full darkroom pipe. Force non-mandatory even under profiles that
+  // mark it mandatory (very fast GPU, multiple GPUs), so a busy device
+  // yields it to CPU rather than making the full pipe wait its timeout.
+  cl->mandatory[4] = FALSE;
 }
 
 // set device priorities according to config string
