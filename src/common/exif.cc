@@ -3539,6 +3539,36 @@ static void _remove_exif_geotag(Exiv2::ExifData &exifData)
   _remove_exif_keys(exifData, keys, n_keys);
 }
 
+// true for keys that hold a location, whatever the namespace: GPS,
+// latitude, longitude, altitude, or DJI's LRFTargetLat/Lon/Alt
+static bool _is_location_key(const std::string &key)
+{
+  std::string lower(key);
+  for(char &c : lower) c = g_ascii_tolower(c);
+  // exposure data, not a location
+  if(lower.find("isospeedlatitude") != std::string::npos) return false;
+  return lower.find("gps") != std::string::npos
+         || lower.find("latitude") != std::string::npos
+         || lower.find("longitude") != std::string::npos
+         || lower.find("altitude") != std::string::npos
+         || g_str_has_suffix(key.c_str(), "Lat")
+         || g_str_has_suffix(key.c_str(), "Lon")
+         || g_str_has_suffix(key.c_str(), "Alt");
+}
+
+// for Exiv2::ExifData and Exiv2::XmpData
+template <typename T>
+static void _remove_location(T &data)
+{
+  for(auto it = data.begin(); it != data.end();)
+  {
+    if(_is_location_key(it->key()))
+      it = data.erase(it);
+    else
+      ++it;
+  }
+}
+
 int dt_exif_read_blob(uint8_t **buf,
                       const char *path,
                       const dt_imgid_t imgid,
@@ -6220,7 +6250,7 @@ static void _exif_xmp_read_data_export(Exiv2::XmpData &xmpData,
   if(metadata->flags & DT_META_GEOTAG)
     _set_xmp_exif_geotag(xmpData, longitude, latitude, altitude);
   else
-    _remove_xmp_exif_geotag(xmpData);
+    _remove_location(xmpData);
 
 
   // The metadata
@@ -6759,7 +6789,7 @@ gboolean dt_exif_xmp_attach_export(const dt_imgid_t imgid,
       sqlite3_finalize(stmt);
 
       if(!(m->flags & DT_META_GEOTAG))
-        _remove_exif_geotag(exifData);
+        _remove_location(exifData);
 
       // Calculated metadata
       dt_variables_params_t *params;
