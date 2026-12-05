@@ -3577,7 +3577,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
       && darktable.develop->gui_attached
       && module->enabled
       && module->expanded
-      && dt_pipe_is_basic(pipe)
+      && dt_pipe_is_preview(pipe)
       && (module->request_histogram & DT_REQUEST_EXPANDED))
   {
     pipe->nocache = TRUE;
