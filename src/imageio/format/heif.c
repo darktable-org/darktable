@@ -81,10 +81,20 @@ void init(dt_imageio_module_format_t *self)
   // we should only report the issue when debugging information is
   // requested via the DT_DEBUG_IMAGEIO channel.
 
-  int num_encoders = heif_get_encoder_descriptors(heif_compression_undefined,
-                                                  NULL,
-                                                  NULL,
-                                                  0);
+#if LIBHEIF_HAVE_VERSION(1, 15, 0)
+  int num_encoders =
+    heif_get_encoder_descriptors(heif_compression_undefined,
+                                 NULL,
+                                 NULL,
+                                 0);
+#else
+  int num_encoders =
+    heif_context_get_encoder_descriptors(NULL,
+                                         heif_compression_undefined,
+                                         NULL,
+                                         NULL,
+                                         0);
+#endif
   if(num_encoders == 0)
   {
     dt_print(DT_DEBUG_IMAGEIO,
@@ -98,10 +108,20 @@ void init(dt_imageio_module_format_t *self)
   // format via libheif), we can relax the strict requirement for the HEVC.
   // If only AV1 is available, we could simply change the label in the export
   // module's format field to, for example, "AVIF via libheif".
-  num_encoders = heif_get_encoder_descriptors(heif_compression_HEVC,
-                                              NULL,
-                                              NULL,
-                                              0);
+#if LIBHEIF_HAVE_VERSION(1, 15, 0)
+  num_encoders =
+    heif_get_encoder_descriptors(heif_compression_HEVC,
+                                 NULL,
+                                 NULL,
+                                 0);
+#else
+  num_encoders =
+    heif_context_get_encoder_descriptors(NULL,
+                                         heif_compression_HEVC,
+                                         NULL,
+                                         NULL,
+                                         0);
+#endif
   if(num_encoders == 0)
   {
     dt_print(DT_DEBUG_IMAGEIO,
