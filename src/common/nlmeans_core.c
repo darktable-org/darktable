@@ -21,6 +21,7 @@
 #include "control/control.h"
 #include "develop/imageop.h"
 #include "develop/imageop_math.h"
+#include "develop/pixelpipe_hb.h"
 #include "develop/tiling.h"
 #include "iop/iop_api.h"
 #include "common/nlmeans_core.h"
@@ -322,7 +323,7 @@ static int compute_slice_width(const int width)
 }
 
 __DT_CLONE_TARGETS__
-static void _nlmeans_denoise(
+static gboolean _nlmeans_denoise(
         const float *const inbuf,
         float *const outbuf,
         const dt_iop_roi_t *const roi_in,
@@ -355,11 +356,22 @@ static void _nlmeans_denoise(
   float *const restrict scratch_buf = dt_alloc_perthread_float(scratch_size, &padded_scratch_size);
   const int chk_height = compute_slice_height(roi_out->height);
   const int chk_width = compute_slice_width(roi_out->width);
+  const int num_rows = (roi_out->height + chk_height - 1) / chk_height;
+  const int num_cols = (roi_out->width + chk_width - 1) / chk_width;
+  const int total_chunks = num_rows * num_cols;
+  dt_atomic_int chunks_done = 0;
+  dt_atomic_int any_aborted = 0;
   DT_OMP_FOR(collapse(2))
   for(int chunk_top = 0 ; chunk_top < roi_out->height; chunk_top += chk_height)
   {
     for(int chunk_left = 0; chunk_left < roi_out->width; chunk_left += chk_width)
     {
+      const int remaining_chunks = total_chunks - (dt_atomic_add_int(&chunks_done, 1) + 1);
+      if(params->piece && dt_dev_piece_shutdown(params->piece, remaining_chunks > 2))
+      {
+        dt_atomic_set_int(&any_aborted, 1);
+        continue;
+      }
       // locate our scratch space within the big buffer allocated above
       // we'll offset by chunk_left so that we don't have to subtract on every access
       float *const restrict tmpbuf = dt_get_perthread(scratch_buf, padded_scratch_size);
@@ -374,8 +386,15 @@ static void _nlmeans_denoise(
         memset(outbuf + 4*(i*roi_out->width+chunk_left), '\0', sizeof(float) * 4 * (chunk_right-chunk_left));
       }
       // cycle through all of the patches over our slice of the image
+      gboolean aborted = FALSE;
       for(int p = 0; p < num_patches; p++)
       {
+        if(params->piece && dt_dev_piece_shutdown(params->piece, (num_patches - p) > 5))
+        {
+          aborted = TRUE;
+          dt_atomic_set_int(&any_aborted, 1);
+          break;
+        }
         // retrieve info about the current patch
         const patch_t *patch = &patches[p];
         // skip any rows where the patch center would be above top of RoI or below bottom of RoI
@@ -502,6 +521,7 @@ static void _nlmeans_denoise(
           }
         }
       }
+      if(aborted) continue;
       if(skip_blend)
       {
         // normalize the pixels
@@ -539,7 +559,7 @@ static void _nlmeans_denoise(
   // clean up: free the work space
   dt_free_align(patches);
   dt_free_align(scratch_buf);
-  return;
+  return dt_atomic_get_int(&any_aborted) == 0;
 }
 
 // reflect i into 0..max without repeating the edge pixel (edcb|abcdefg|fedc), folding
@@ -562,7 +582,7 @@ int nlmeans_border(const dt_nlmeans_param_t *const params)
   return max_shift + params->patch_radius;
 }
 
-void nlmeans_denoise(
+gboolean nlmeans_denoise(
         const float *const inbuf,
         float *const outbuf,
         const dt_iop_roi_t *const roi_in,
@@ -582,8 +602,7 @@ void nlmeans_denoise(
   {
     dt_free_align(padded_in);
     dt_free_align(padded_out);
-    _nlmeans_denoise(inbuf, outbuf, roi_in, roi_out, params);
-    return;
+    return _nlmeans_denoise(inbuf, outbuf, roi_in, roi_out, params);
   }
 
   DT_OMP_FOR()
@@ -601,16 +620,20 @@ void nlmeans_denoise(
   dt_iop_roi_t padded_roi = *roi_in;
   padded_roi.width = pwidth;
   padded_roi.height = pheight;
-  _nlmeans_denoise(padded_in, padded_out, &padded_roi, &padded_roi, params);
+  const gboolean completed = _nlmeans_denoise(padded_in, padded_out, &padded_roi, &padded_roi, params);
 
-  DT_OMP_FOR()
-  for(int row = 0; row < roi_out->height; row++)
-    memcpy(outbuf + (size_t)4 * roi_out->width * row,
-           padded_out + (size_t)4 * (pwidth * (row + border) + border),
-           sizeof(float) * 4 * roi_out->width);
+  if(completed)
+  {
+    DT_OMP_FOR()
+    for(int row = 0; row < roi_out->height; row++)
+      memcpy(outbuf + (size_t)4 * roi_out->width * row,
+             padded_out + (size_t)4 * (pwidth * (row + border) + border),
+             sizeof(float) * 4 * roi_out->width);
+  }
 
   dt_free_align(padded_in);
   dt_free_align(padded_out);
+  return completed;
 }
 
 /**************************************************************/
@@ -696,8 +719,10 @@ int nlmeans_denoise_cl(
         const int devid,
         cl_mem dev_in,
         cl_mem dev_out,
-        const dt_iop_roi_t *const roi_in)
+        const dt_iop_roi_t *const roi_in,
+        gboolean *const aborted)
 {
+  if(aborted) *aborted = FALSE;
   const int width = roi_in->width;
   const int height = roi_in->height;
   const int P = params->patch_radius;
@@ -736,6 +761,11 @@ int nlmeans_denoise_cl(
 
   for(int p = 0; p < num_patches; p++)
   {
+    if(params->piece && dt_dev_piece_shutdown(params->piece, (num_patches - p) > 5))
+    {
+      if(aborted) *aborted = TRUE;
+      break;
+    }
     const patch_t *patch = &patches[p];
     int q[2] = { patch->rows, patch->cols };
 
@@ -783,8 +813,10 @@ int nlmeans_denoiseprofile_cl(
         const int devid,
         cl_mem dev_in,
         cl_mem dev_out,
-        const dt_iop_roi_t *const roi_in)
+        const dt_iop_roi_t *const roi_in,
+        gboolean *const aborted)
 {
+  if(aborted) *aborted = FALSE;
   const int width = roi_in->width;
   const int height = roi_in->height;
   const int P = params->patch_radius;
@@ -822,6 +854,11 @@ int nlmeans_denoiseprofile_cl(
 
   for(int p = 0; p < num_patches; p++)
   {
+    if(params->piece && dt_dev_piece_shutdown(params->piece, (num_patches - p) > 5))
+    {
+      if(aborted) *aborted = TRUE;
+      break;
+    }
     const patch_t *patch = &patches[p];
     const int q[2] = { patch->rows, patch->cols };
 
