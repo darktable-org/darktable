@@ -374,6 +374,9 @@ void dt_dev_invalidate(dt_develop_t *dev)
     dev->preview2.pipe->input_timestamp = dev->timestamp;
 }
 
+// forward-declared from bauhaus/bauhaus.h to avoid pulling GTK into develop.c
+gboolean dt_bauhaus_is_dragging(void);
+
 void dt_dev_invalidate_all(dt_develop_t *dev)
 {
   if(dev->full.pipe)
@@ -381,8 +384,25 @@ void dt_dev_invalidate_all(dt_develop_t *dev)
   if(dev->preview_pipe)
     dev->preview_pipe->status = DT_DEV_PIXELPIPE_DIRTY;
   if(dev->preview2.pipe)
-    dev->preview2.pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+  {
+    // defer preview2 restart while a slider is being dragged: the reference
+    // view does not need to redraw on every tick and stealing GPU from the
+    // live full-pipe render visibly hurts responsiveness. Flushed on release.
+    if(dt_bauhaus_is_dragging())
+      dev->preview2.pipe->deferred_dirty = TRUE;
+    else
+      dev->preview2.pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+  }
   dev->timestamp++;
+}
+
+void dt_dev_flush_pending_preview2(dt_develop_t *dev)
+{
+  if(!dev || !dev->preview2.pipe) return;
+  if(!dev->preview2.pipe->deferred_dirty) return;
+  dev->preview2.pipe->deferred_dirty = FALSE;
+  dev->preview2.pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+  dt_dev_process_preview2(dev);
 }
 
 // Helper to find the cloned module in pinned_dev that corresponds to a module in src_dev

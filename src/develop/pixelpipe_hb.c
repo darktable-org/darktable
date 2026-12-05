@@ -282,6 +282,7 @@ static gboolean _dev_pixelpipe_init_cached(dt_dev_pixelpipe_t *pipe,
   pipe->devid = DT_DEVICE_CPU;
   pipe->loading = FALSE;
   pipe->input_changed = FALSE;
+  pipe->deferred_dirty = FALSE;
   pipe->changed = DT_DEV_PIPE_UNCHANGED;
   pipe->status = DT_DEV_PIXELPIPE_DIRTY;
   pipe->processed_width = pipe->backbuf_width = pipe->iwidth = pipe->final_width = 0;

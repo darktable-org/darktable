@@ -1141,6 +1141,11 @@ void dt_bauhaus_cleanup()
   }
 }
 
+gboolean dt_bauhaus_is_dragging(void)
+{
+  return darktable.bauhaus && darktable.bauhaus->dragging_count > 0;
+}
+
 // end static init/cleanup
 // =================================================
 
@@ -3824,6 +3829,11 @@ void dt_bauhaus_widget_reset(GtkWidget *widget)
     case DT_BAUHAUS_SLIDER:
     {
       dt_bauhaus_slider_data_t *d = &w->slider;
+      // keep dragging_count paired: a reset while the primary button is
+      // held clears is_dragging here, so the later release skips its
+      // guarded decrement; mirror that transition here
+      if(d->is_dragging && darktable.bauhaus && darktable.bauhaus->dragging_count > 0)
+        darktable.bauhaus->dragging_count--;
       d->is_dragging = 0;
 
       d->min = d->soft_min;
@@ -4173,6 +4183,7 @@ static void _widget_button_press(GtkGestureSingle *gesture,
   {
     dt_bauhaus_slider_data_t *d = &w->slider;
     d->is_dragging = -1;
+    bh->dragging_count++;
     if(!dt_modifier_eq(gesture, 0) || passthrough_from_histogram)
       bh->mouse_x = x;
     else if(pos <= 1.0f && y > .5 * bh->line_height + w->margin.top + w->padding.top)
@@ -4199,8 +4210,14 @@ static void _widget_button_release(GtkGestureSingle *gesture,
   if(w->type != DT_BAUHAUS_SLIDER) return;
 
   dt_bauhaus_slider_data_t *d = &w->slider;
-  if(gtk_gesture_single_get_current_button(gesture) == GDK_BUTTON_PRIMARY)
+  if(gtk_gesture_single_get_current_button(gesture) == GDK_BUTTON_PRIMARY
+     && d->is_dragging)
+  {
     d->is_dragging = 0;
+    dt_bauhaus_t *bh = darktable.bauhaus;
+    if(bh->dragging_count > 0 && --bh->dragging_count == 0)
+      dt_dev_flush_pending_preview2(darktable.develop);
+  }
 }
 
 static void _widget_button_stopped(GtkGestureSingle *gesture,
