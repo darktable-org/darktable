@@ -679,14 +679,15 @@ changes (where available).
 
 - Raw files that RawSpeed can't decode are now loaded with LibRaw if
   LibRaw supports their compression mode: Fujifilm lossy compressed
-  RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon High
-  efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9 and Z f and Sony
-  ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs RawSpeed can't
-  decode are loaded with LibRaw as well, e.g. lossless JPEG with
-  unsupported predictors or uncompressed files with inconsistent strip
-  sizes as written by some DJI drones. This includes CinemaDNG lossless
-  (Blackmagic, DJI) and lossy (Blackmagic) files. All other files are
-  still loaded with RawSpeed.
+  RAFs, with LibRaw 0.22 or newer Sony ARW 4.0/5.0 downsized lossless
+  ("M" and "S") files, and with LibRaw 0.23 (snapshot 202611) or newer
+  also Nikon High efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9 and
+  Z f and Sony ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs
+  RawSpeed can't decode are loaded with LibRaw as well, e.g. lossless
+  JPEG with unsupported predictors or uncompressed files with
+  inconsistent strip sizes as written by some DJI drones. This includes
+  CinemaDNG lossless (Blackmagic, DJI) and lossy (Blackmagic) files. All
+  other files are still loaded with RawSpeed.
 
 - The LibRaw loader now supports X-Trans sensors. Previously, RAFs
   routed to LibRaw via the libraw_extensions setting came out red.
@@ -1432,6 +1433,7 @@ changes (where available).
   with LibRaw 0.23 or newer
 - Phase One other than IIQ L
 - Sony ARW 4.0/5.0 downsized lossless ("M" for full-frame, "S" for full-frame & APS-C)
+  with LibRaw older than 0.22
 - Sony ARW 6.0 compressed and compressed (HQ) with LibRaw older than 0.23
 
 ### Suspended Support
