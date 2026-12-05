@@ -75,6 +75,9 @@ typedef struct dt_lib_collect_rule_t
   GtkWidget *text;
   GtkWidget *button;
   gboolean typing;
+  // set when the entry was filled by a row selection instead of typing; keeps
+  // plain refreshes from filtering the display on that value until the user
+  // actually types
   gboolean skip_display_filter;
   gchar *searchstring;
   gboolean startwildcard;
@@ -2032,7 +2035,7 @@ static void _tree_view(dt_lib_collect_rule_t *dr)
   dr->expanded_path = NULL;
 
   // restrict the tree to matching entries; the entry text filters the display
-  // whether we are typing or merely refreshing, but a row selection fills the
+  // whether we are typing or merely refreshing; a row selection fills the
   // entry with its own name and must not collapse the tree to a single entry
   if(dr->typing || !dr->skip_display_filter)
     tree_set_visibility(model, dr);
@@ -2711,8 +2714,8 @@ static void _list_view(dt_lib_collect_rule_t *dr)
 
     dr->searchstring = needle;
     // a row selection fills the entry with its name; filtering on that would
-    // collapse the list to a single row, so only filter while typing or on a
-    // plain refresh
+    // collapse the list to a single row, so only filter while typing or when
+    // the entry was not auto-filled by a selection
     if(dr->typing || !dr->skip_display_filter)
       gtk_tree_model_foreach(model, (GtkTreeModelForeachFunc)list_match_string, dr);
     dr->searchstring = NULL;
@@ -2901,6 +2904,11 @@ static void _lib_collect_gui_update(dt_lib_module_t *self)
       g_signal_handlers_block_matched(d->rule[i].text,
                                       G_SIGNAL_MATCH_FUNC, 0, 0, NULL,
                                       entry_changed, NULL);
+      // replaced content (preset, history, load) is a fresh search choice and
+      // filters the display again; unchanged content keeps its provenance so a
+      // darkroom roundtrip does not filter on an auto-filled value
+      if(g_strcmp0(gtk_entry_get_text(GTK_ENTRY(d->rule[i].text)), text) != 0)
+        d->rule[i].skip_display_filter = FALSE;
       gtk_entry_set_text(GTK_ENTRY(d->rule[i].text), text);
       gtk_editable_set_position(GTK_EDITABLE(d->rule[i].text), -1);
       g_signal_handlers_unblock_matched(d->rule[i].text,
@@ -3325,8 +3333,9 @@ static void row_activated_with_event(GtkTreeView *view,
                                     G_SIGNAL_MATCH_FUNC, 0, 0, NULL, entry_changed, NULL);
   g_free(text);
 
-  // the entry was just filled from the selected row; the resulting refresh
-  // must not filter the display on it, or the list collapses to one row
+  // the entry was just filled from the selected row, not typed; keep the
+  // display unfiltered until the user actually types, so a later refresh
+  // (e.g. returning from darkroom) does not collapse the list to one row
   d->rule[active].skip_display_filter = TRUE;
   if(item == DT_COLLECTION_PROP_TAG
      || (item == DT_COLLECTION_PROP_FOLDERS && !force_update_view)
@@ -3341,7 +3350,6 @@ static void row_activated_with_event(GtkTreeView *view,
   }
   else
     update_view(d->rule + active); // we have to update visible items too
-  d->rule[active].skip_display_filter = FALSE;
 
   dt_control_signal_block_by_func(darktable.signals, G_CALLBACK(collection_updated),
                                   darktable.view_manager->proxy.module_collect.module);
@@ -3440,6 +3448,8 @@ static void entry_changed(GtkEntry *entry,
                           dt_lib_collect_rule_t *dr)
 {
   dr->typing = TRUE;
+  // the entry now holds user-typed text, so plain refreshes may filter on it
+  dr->skip_display_filter = FALSE;
   update_view(dr);
 }
 
@@ -3824,6 +3834,7 @@ static void _menuitem_clear(GSimpleAction *simple,
     dt_conf_set_int("plugins/lighttable/collect/item0", 0);
     dt_conf_set_string("plugins/lighttable/collect/string0", "");
     d->typing = FALSE;
+    d->skip_display_filter = FALSE;
   }
   // move up all still active rules by one.
   for(int i = d->num; i < MAX_RULES - 1; i++)
@@ -3843,9 +3854,13 @@ static void _menuitem_clear(GSimpleAction *simple,
       dt_conf_set_int(confname, item);
       snprintf(confname, sizeof(confname), "plugins/lighttable/collect/string%1d", i);
       dt_conf_set_string(confname, string);
+      // the flag travels with its content, like the conf values above
+      m->rule[i].skip_display_filter = m->rule[i + 1].skip_display_filter;
       g_free(string);
     }
   }
+  // the vacated top slot gets no content; start neutral
+  m->rule[MAX_RULES - 1].skip_display_filter = FALSE;
 
   c->view_rule = -1;
   dt_collection_update_query(darktable.collection,
