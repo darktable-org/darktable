@@ -302,6 +302,8 @@ static gboolean _dev_pixelpipe_init_cached(dt_dev_pixelpipe_t *pipe,
   pipe->mask_display_empty = FALSE;
   pipe->bypass_blendif = FALSE;
   pipe->average_delay = 1000 * delay;
+  pipe->deferred_stop = 0;
+  pipe->deferred_stop_run = 0;
   pipe->input_timestamp = 0;
   pipe->levels = IMAGEIO_RGB | IMAGEIO_INT8;
   dt_pthread_mutex_init(&pipe->mutex);
@@ -436,6 +438,11 @@ void dt_dev_pixelpipe_set_shutdown(dt_dev_pixelpipe_t *pipe,
 
 void dt_dev_pixelpipe_cleanup(dt_dev_pixelpipe_t *pipe)
 {
+  if(pipe->deferred_stop)
+  {
+    g_source_remove(pipe->deferred_stop);
+    pipe->deferred_stop = 0;
+  }
   dt_pthread_mutex_lock(&pipe->backbuf_mutex);
   // blocks while busy and sets shutdown bit:
   dt_dev_pixelpipe_cleanup_nodes(pipe);

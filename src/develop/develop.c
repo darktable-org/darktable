@@ -291,11 +291,41 @@ void dt_dev_cleanup(dt_develop_t *dev)
        pipe if the timespan from last start is less than half of averaged pipe runtime.
        This possibly avoids superfluous piperuns thus less cache pressure.
     3. Otherwise it's worth to do a shutdown to avoid further processing.
+    The window is capped at DT_DEV_UI_FRAME_MAX so a slow pipe doesn't finish a
+    stale run for seconds, and a stop that is held back is not dropped: it is sent
+    when the window ends, if the stale run is still going.
 */
-static inline gboolean _inside_pipe_ui_frame(const dt_dev_pixelpipe_t *pipe)
+#define DT_DEV_UI_FRAME_MAX 150000
+
+static gboolean _deferred_stop(gpointer data)
 {
-  const gint64 elapsed = g_get_monotonic_time() - pipe->started_time;
-  return elapsed < pipe->average_delay/2;
+  dt_dev_pixelpipe_t *pipe = data;
+  pipe->deferred_stop = 0;
+  if(pipe->started_time == pipe->deferred_stop_run && dt_pipe_processing(pipe))
+    dt_dev_pixelpipe_set_shutdown(pipe, DT_DEV_PIXELPIPE_STOP_DATA);
+  return G_SOURCE_REMOVE;
+}
+
+// called on the GTK thread only, which owns pipe->deferred_stop
+static gboolean _inside_pipe_ui_frame(dt_dev_pixelpipe_t *pipe)
+{
+  const gint64 run = pipe->started_time;
+  const gint64 left = MIN(pipe->average_delay / 2, DT_DEV_UI_FRAME_MAX)
+                      - (g_get_monotonic_time() - run);
+  if(left <= 0) return FALSE;
+
+  if(pipe->deferred_stop && pipe->deferred_stop_run != run)
+  {
+    // armed for an earlier run, which has ended: this one needs its own stop
+    g_source_remove(pipe->deferred_stop);
+    pipe->deferred_stop = 0;
+  }
+  if(!pipe->deferred_stop)
+  {
+    pipe->deferred_stop_run = run;
+    pipe->deferred_stop = g_timeout_add((left + 999) / 1000, _deferred_stop, pipe);
+  }
+  return TRUE;
 }
 
 void dt_dev_process_image(dt_develop_t *dev)

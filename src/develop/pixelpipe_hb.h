@@ -358,6 +358,9 @@ typedef struct dt_dev_pixelpipe_t
   // sum of all per-piece detail/raster mask caches currently allocated in this pipe
   size_t mask_cache_size;
   gint64 started_time; // monotonic timestamp (in microseconds) when the pipe started
+  // pending one-shot timeout that stops a stale run, and the run it was armed for
+  guint deferred_stop;
+  gint64 deferred_stop_run;
 } dt_dev_pixelpipe_t;
 
 struct dt_develop_t;
