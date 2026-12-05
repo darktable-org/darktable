@@ -31994,7 +31994,7 @@ msgstr ""
 #. ---- tab 2: print ----
 #: ../src/iop/spektrafilm.c:6407
 msgid "print"
-msgstr "skriv ut"
+msgstr "kopia"
 
 #: ../src/iop/spektrafilm.c:6417
 msgid ""
