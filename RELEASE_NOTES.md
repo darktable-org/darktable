@@ -1329,6 +1329,11 @@ changes (where available).
 - Fixed a crash in liquify when starting a new point, line or curve
   once the module instance already held its maximum of 100 nodes.
 
+- Fixed export embedding the source file's XMP (including GPS data in
+  vendor namespaces such as DJI's) when Exif data export is disabled,
+  and its IPTC plus the rating and original file name from the
+  sidecar when metadata export is disabled.
+
 ## Lua
 
 ### API Version
