@@ -53,8 +53,10 @@ the entries:
 
 - `dt_dtdata_enabled()`: FALSE when sidecar writing is "never". No new
   entry is written then and there is no database fallback; existing
-  sidecars are still read, and sweeps and merges still rewrite or delete
-  them. The rasterfile module falls back to its previous behavior in
+  sidecars are still read, and merges still add to them so a pasted
+  reference keeps its entry, but sweeps leave them alone: the xmp is no
+  longer updated and may still reference what the sweep would drop.
+  The rasterfile module falls back to its previous behavior in
   that case, a file referenced by path inside the raster mask root
   folder
 - `dt_dtdata_path()`, `dt_dtdata_path_for_image()`
@@ -91,7 +93,7 @@ written, and from the lighttable "compress history" job, which has no
 undo. "discard history" leaves the file alone, since the lighttable undo
 can bring the history back; the sweep removes the orphaned entries, and
 the file once it is empty, the next time the image is left in the darkroom
-or compressed.
+or compressed. With sidecar writing set to "never" the sweep does not run.
 
 Modules are plugins, so core code cannot read their params. A producer
 registers a scanner from `init_global()`, "given a params blob and its
