@@ -705,7 +705,7 @@ static float *_synthetic_raster_mask(const int w, const int h)
 
   const float cx = 0.5f * (float)(w - 1);
   const float cy = 0.5f * (float)(h - 1);
-  const float norm = 1.0f / sqrtf(cx * cx + cy * cy);
+  const float norm = 1.0f / dt_fast_hypotf(cx, cy);
 
   for(int y = 0; y < h; y++)
     for(int x = 0; x < w; x++)
@@ -714,7 +714,7 @@ static float *_synthetic_raster_mask(const int w, const int h)
       const float dy = ((float)y - cy) * norm;
       // a soft disc, exactly 1 near the center and 0 in the corners; the
       // diagonal term breaks the symmetry, so that a transposition shows
-      const float rad = sqrtf(dx * dx + dy * dy) * 1.6f;
+      const float rad = dt_fast_hypotf(dx, dy) * 1.6f;
       const float diag = 0.15f * (((float)x / (float)MAX(1, w - 1))
                                   - ((float)y / (float)MAX(1, h - 1)));
       const float t = CLAMPF(1.0f - rad + diag, 0.0f, 1.0f);

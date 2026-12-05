@@ -4331,7 +4331,7 @@ static inline float4 _picker_jzczhz(const float4 rgb,
                               0.0f);
   const float4 JzAzBz = XYZ_to_JzAzBz(D65);
   const float h = atan2(JzAzBz.z, JzAzBz.y) / DT_2PI_F;
-  return (float4)(JzAzBz.x, hypot(JzAzBz.y, JzAzBz.z), h >= 0.0f ? h : 1.0f + h, 0.0f);
+  return (float4)(JzAzBz.x, dt_fast_hypot(JzAzBz.y, JzAzBz.z), h >= 0.0f ? h : 1.0f + h, 0.0f);
 }
 
 kernel void

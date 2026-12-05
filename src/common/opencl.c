@@ -2241,6 +2241,7 @@ static FILE *_fopen_stat(const char *filename, struct stat *st)
   {
     dt_print_nts(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
              "[opencl_fopen_stat] could not stat file `%s'\n", filename);
+    fclose(f);
     return NULL;
   }
   return f;
@@ -3555,58 +3556,6 @@ void dt_opencl_release_mem_object(cl_mem mem)
   _opencl_release_mem_object(mem);
 }
 
-void *dt_opencl_map_buffer(const int devid,
-                           cl_mem buffer,
-                           const gboolean blocking,
-                           const int flags,
-                           const size_t offset,
-                           const size_t size)
-{
-  if(!_cldev_running(devid))
-    return NULL;
-
-  cl_int err = CL_SUCCESS;
-  void *ptr;
-  cl_event *eventp = _opencl_events_get_slot(devid, "[Map Buffer]");
-  ptr = (darktable.opencl->dlocl->symbols->dt_clEnqueueMapBuffer)
-    (darktable.opencl->dev[devid].cmd_queue, buffer,
-     blocking ? CL_TRUE : CL_FALSE,
-     flags, offset, size, 0, NULL, eventp, &err);
-
-  if(err != CL_SUCCESS)
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl map buffer] could not map buffer to device '%s' id=%d: %s",
-             darktable.opencl->dev[devid].fullname, devid, cl_errstr(err));
-  else
-    dt_print(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
-             "[opencl map buffer] mapped buffer to device '%s' id=%d",
-             darktable.opencl->dev[devid].fullname, devid);
-
-  return ptr;
-}
-
-int dt_opencl_unmap_mem_object(const int devid,
-                               cl_mem mem_object,
-                               void *mapped_ptr)
-{
-  if(!darktable.opencl->inited)
-    return DT_OPENCL_NODEVICE;
-
-  cl_event *eventp = _opencl_events_get_slot(devid, "[Unmap Mem Object]");
-  cl_int err = (darktable.opencl->dlocl->symbols->dt_clEnqueueUnmapMemObject)
-    (darktable.opencl->dev[devid].cmd_queue, mem_object, mapped_ptr, 0, NULL, eventp);
-
-  if(err != CL_SUCCESS)
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl unmap mem object] could not unmap mem object from device '%s' id=%d: %s",
-             darktable.opencl->dev[devid].fullname, devid, cl_errstr(err));
-  else
-    dt_print(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
-             "[opencl unmap mem object] unmapped mem object from device '%s' id=%d",
-             darktable.opencl->dev[devid].fullname, devid);
-  return err;
-}
-
 int dt_opencl_fill_buffer(const int devid,
                           cl_mem buffer,
                           const size_t pts,
@@ -3757,42 +3706,6 @@ void *dt_opencl_alloc_device_buffer(const int devid,
   }
   else
     _opencl_memory_statistics(devid, buf, OPENCL_MEMORY_ADD);
-  return buf;
-}
-
-void *dt_opencl_alloc_device_buffer_with_flags(const int devid,
-                                               const size_t size,
-                                               const int flags)
-{
-  if(!_cldev_running(devid))
-    return NULL;
-
-  dt_opencl_t *cl = darktable.opencl;
-  if(cl->dev[devid].used_available < size)
-  {
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl alloc_device_buffer] did not allocate cl buffer on device '%s' id=%d because of dt limits",
-             cl->dev[devid].fullname, devid);
-    return NULL;
-  }
-
-  cl_int err = CL_SUCCESS;
-
-  cl_mem buf = (cl->dlocl->symbols->dt_clCreateBuffer)(cl->dev[devid].context, flags, size, NULL, &err);
-  if(err == CL_SUCCESS && buf != NULL && cl->migrate)
-    err = _migrate_cl_mem(devid, buf, cl);
-
-  if(err != CL_SUCCESS)
-  {
-    _opencl_release_mem_object(buf);
-    buf = NULL;
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl %s_device_buffer_with_flags] could not allocate cl buffer on device '%s' id=%d: %s",
-             cl->migrate ? "migrate" : "alloc", cl->dev[devid].fullname, devid, cl_errstr(err));
-  }
-  else
-    _opencl_memory_statistics(devid, buf, OPENCL_MEMORY_ADD);
-
   return buf;
 }
 

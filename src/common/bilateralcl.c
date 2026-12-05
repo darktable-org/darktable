@@ -31,7 +31,6 @@ dt_bilateral_cl_global_t *dt_bilateral_init_cl_global()
   dt_bilateral_cl_global_t *b = malloc(sizeof(dt_bilateral_cl_global_t));
 
   const int program = 10; // bilateral.cl, from programs.conf
-  b->kernel_zero = dt_opencl_create_kernel(program, "zero");
   b->kernel_splat = dt_opencl_create_kernel(program, "splat");
   b->kernel_blur_line = dt_opencl_create_kernel(program, "blur_line");
   b->kernel_blur_line_z = dt_opencl_create_kernel(program, "blur_line_z");
@@ -118,9 +117,9 @@ dt_bilateral_cl_t *dt_bilateral_init_cl(const int devid,
   b->sigma_s = b2.sigma_s;
   b->sigma_r = b2.sigma_r;
 
+  const size_t pts = (size_t)b->size_x * b->size_y * b->size_z;
   // alloc grid buffer:
-  b->dev_grid
-      = dt_opencl_alloc_device_buffer(b->devid, sizeof(float) * b->size_x * b->size_y * b->size_z);
+  b->dev_grid = dt_opencl_alloc_device_buffer(b->devid, sizeof(float) * pts);
   if(!b->dev_grid)
   {
     dt_bilateral_free_cl(b);
@@ -137,9 +136,7 @@ dt_bilateral_cl_t *dt_bilateral_init_cl(const int devid,
   }
 
   // zero out grid
-  int wd = b->size_x, ht = b->size_y * b->size_z;
-  cl_int err = dt_opencl_enqueue_kernel_2d_args(b->devid, b->global->kernel_zero, wd, ht,
-    CLARG(b->dev_grid), CLARG(wd), CLARG(ht));
+  cl_int err = dt_opencl_fill_buffer(b->devid, b->dev_grid, pts, 1, 0.0f);
   if(err != CL_SUCCESS)
   {
     dt_bilateral_free_cl(b);
@@ -224,7 +221,6 @@ void dt_bilateral_free_cl_global(dt_bilateral_cl_global_t *b)
 {
   if(!b) return;
   // destroy kernels
-  dt_opencl_free_kernel(b->kernel_zero);
   dt_opencl_free_kernel(b->kernel_splat);
   dt_opencl_free_kernel(b->kernel_blur_line);
   dt_opencl_free_kernel(b->kernel_blur_line_z);
