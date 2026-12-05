@@ -284,6 +284,10 @@ typedef struct dt_dev_pixelpipe_t
   dt_dev_pixelpipe_status_t status;
   gboolean loading;
   gboolean input_changed;
+  // preview2 only: an invalidation that would have set status=DIRTY was
+  // deferred because a bauhaus slider was being dragged. Flushed from
+  // dt_dev_flush_pending_preview2() when the drag ends.
+  gboolean deferred_dirty;
   // output: the last frame a screen pipe published, under backbuf_mutex
   // (dt_dev_pixelpipe_frame()), which holds its geometry; the last
   // module's output for the others. the size describes either
@@ -358,6 +362,9 @@ typedef struct dt_dev_pixelpipe_t
   // sum of all per-piece detail/raster mask caches currently allocated in this pipe
   size_t mask_cache_size;
   gint64 started_time; // monotonic timestamp (in microseconds) when the pipe started
+  // pending one-shot timeout that stops a stale run, and the run it was armed for
+  guint deferred_stop;
+  gint64 deferred_stop_run;
 } dt_dev_pixelpipe_t;
 
 struct dt_develop_t;
