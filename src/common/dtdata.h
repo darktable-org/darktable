@@ -141,7 +141,8 @@ void dt_dtdata_register_scanner(const char *op,
     stored history references, deleting the file when nothing is left.
     call it only once the history is final: after the darkroom wrote it
     on leave, or from a lighttable action without undo. an unreadable
-    params blob leaves the file alone */
+    params blob leaves the file alone, as does sidecar writing set to
+    "never" */
 void dt_dtdata_sweep(const dt_imgid_t imgid);
 
 /** every sidecar of an image file and its duplicates, "<name>.<ext>.dtdata"
