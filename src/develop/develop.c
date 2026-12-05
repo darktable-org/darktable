@@ -714,6 +714,21 @@ void dt_dev_process_image_job(dt_develop_t *dev,
     return;
   }
 
+  // nothing has changed since the last run ended: this is a job queued while
+  // that run was being stopped and restarted (dt_dev_process_image()), and the
+  // restart already processed what it was queued for
+  if(pipe->status == DT_DEV_PIXELPIPE_VALID
+     && pipe->changed == DT_DEV_PIPE_UNCHANGED
+     && !pipe->loading
+     && !pipe->input_changed
+     && !dev->image_force_reload
+     && (dt_pipe_is_image(pipe)
+         || pipe->output.serial == dt_colorspaces_get_display_serial(pipe->window)))
+  {
+    dt_pthread_mutex_unlock(&pipe->mutex);
+    return;
+  }
+
   dt_control_busy_enter();
   pipe->input_timestamp = dev->timestamp;
   // let gui know to draw preview instead of us, if it's there:
@@ -800,6 +815,8 @@ void dt_dev_process_image_job(dt_develop_t *dev,
   int restarts = 0; // to check looping
 
 restart:
+  // a DIRTY status set from here on survives the run, see below
+  pipe->status = DT_DEV_PIXELPIPE_RUNNING;
   if(dev->gui_leaving)
   {
     dt_mipmap_cache_release(&buf);
@@ -1014,7 +1031,10 @@ restart:
     pipe, NULL, DT_DEVICE_NONE, &proi, NULL, "took %dms, average=%dms\n",
     (int)elapsed / 1000, (int)pipe->average_delay / 1000);
 
-  pipe->status = DT_DEV_PIXELPIPE_VALID;
+  // keep a DIRTY set during the last pass: whatever invalidated the pipe without
+  // setting pipe->changed (a color picker, for one) is not in this result
+  if(pipe->status == DT_DEV_PIXELPIPE_RUNNING)
+    pipe->status = DT_DEV_PIXELPIPE_VALID;
   pipe->loading = FALSE;
   dev->image_invalid_cnt = 0;
   dt_mipmap_cache_release(&buf);
