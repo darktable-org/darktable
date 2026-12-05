@@ -4693,8 +4693,6 @@ float *dt_dev_distort_detail_mask(dt_dev_pixelpipe_iop_t *piece,
                                   const dt_iop_module_t *target_module,
                                   const dt_hash_t src_hash)
 {
-  if(!src) return NULL;
-
   dt_dev_pixelpipe_t *pipe = piece->pipe;
   const gboolean raw_img = dt_image_is_raw(&pipe->image) || dt_image_is_mono_sraw(&pipe->image);
 
@@ -4770,9 +4768,12 @@ float *dt_dev_distort_detail_mask(dt_dev_pixelpipe_iop_t *piece,
     }
   }
 
-  // if no cache hit, start from the source (scharr data)
+  // if no cache hit, start from the source (scharr data); a NULL src is a
+  // cache-only probe so callers can skip computing lum on a hit
   if(!start_iter)
   {
+    if(!src)
+      return NULL;
     start_iter = source_iter;
     start_data = src;
     start_roi = &pipe->scharr.roi;
