@@ -350,6 +350,12 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
   }
 #endif
 
+static inline float4 dt_fast_hypot_4(const float4 a, const float4 b)
+{
+  return (float4) (dt_fast_hypot(a.x, b.x), dt_fast_hypot(a.y, b.y), dt_fast_hypot(a.z, b.z), dt_fast_hypot(a.w, b.w) );
+}
+
+
 // Kahan summation algorithm
 #define Kahan_sum(m, c, add)        \
   {                                 \

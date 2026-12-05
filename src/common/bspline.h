@@ -48,7 +48,7 @@ static inline float equivalent_sigma_at_step(const float sigma, const unsigned i
   if(s == 0)
     return sigma;
   else
-    return sqrtf(sqf(equivalent_sigma_at_step(sigma, s - 1)) + sqf(exp2f((float)s) * sigma));
+    return dt_fast_hypotf(equivalent_sigma_at_step(sigma, s - 1), exp2f((float)s) * sigma);
 }
 
 static inline unsigned int num_steps_to_reach_equivalent_sigma(const float sigma_filter, const float sigma_final)
@@ -60,7 +60,7 @@ static inline unsigned int num_steps_to_reach_equivalent_sigma(const float sigma
   while(radius < sigma_final)
   {
     ++s;
-    radius = sqrtf(sqf(radius) + sqf((float)(1 << s) * sigma_filter));
+    radius = dt_fast_hypotf(radius, (float)(1 << s) * sigma_filter);
   }
   return s + 1;
 }

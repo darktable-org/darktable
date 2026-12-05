@@ -347,7 +347,7 @@ static inline void dt_xyY_to_Luv(const dt_aligned_pixel_t xyY, dt_aligned_pixel_
 static inline void dt_Luv_to_Lch(const dt_aligned_pixel_t Luv, dt_aligned_pixel_t Lch)
 {
   Lch[0] = Luv[0];                 // L stays L
-  Lch[1] = hypotf(Luv[2], Luv[1]); // chroma radius
+  Lch[1] = dt_fast_hypotf(Luv[2], Luv[1]); // chroma radius
   Lch[2] = atan2f(Luv[2], Luv[1]); // hue angle
   Lch[2] = (Lch[2] < 0.f) ? DT_2PI_F + Lch[2] : Lch[2]; // ensure angle is positive modulo 2 pi
 }
@@ -811,7 +811,7 @@ static inline void dt_Lab_2_LCH(const dt_aligned_pixel_t Lab, dt_aligned_pixel_t
     var_H = 1.0f - fabsf(var_H) / DT_2PI_F;
 
   LCH[0] = Lab[0];
-  LCH[1] = hypotf(Lab[1], Lab[2]);
+  LCH[1] = dt_fast_hypotf(Lab[1], Lab[2]);
   LCH[2] = var_H;
 }
 
@@ -1015,7 +1015,7 @@ static inline void dt_JzAzBz_2_JzCzhz(const dt_aligned_pixel_t JzAzBz, dt_aligne
 {
   float var_H = atan2f(JzAzBz[2], JzAzBz[1]) / DT_2PI_F;
   JzCzhz[0] = JzAzBz[0];
-  JzCzhz[1] = hypotf(JzAzBz[1], JzAzBz[2]);
+  JzCzhz[1] = dt_fast_hypotf(JzAzBz[1], JzAzBz[2]);
   JzCzhz[2] = var_H >= 0.0f ? var_H : 1.0f + var_H;
 }
 
@@ -1228,7 +1228,7 @@ static inline void Yrg_to_Ych(const dt_aligned_pixel_t Yrg, dt_aligned_pixel_t Y
   // -> grading RGB conversion.
   const float r = Yrg[1] - 0.21902143f;
   const float g = Yrg[2] - 0.54371398f;
-  const float c = hypotf(g, r);
+  const float c = dt_fast_hypotf(g, r);
   const float cos_h = c != 0.f ? r / c : 1.f;
   const float sin_h = c != 0.f ? g / c : 0.f;
   Ych[0] = Y;
