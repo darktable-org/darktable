@@ -434,6 +434,26 @@ static int local_copy_member(lua_State *L)
   }
 }
 
+static int edit_locked_member(lua_State *L)
+{
+  if(lua_gettop(L) != 3)
+  {
+    const dt_image_t *my_image = checkreadimage(L, 1);
+    lua_pushboolean(L, my_image->flags & DT_IMAGE_EDIT_LOCKED);
+    releasereadimage(L, my_image);
+    return 1;
+  }
+  else
+  {
+    dt_image_t *my_image = checkwriteimage(L, 1);
+    const dt_imgid_t imgid = my_image->id;
+    luaL_checktype(L, 3, LUA_TBOOLEAN);
+    releasewriteimage(L, my_image);
+    dt_image_set_edit_locked(imgid, lua_toboolean(L, 3));
+    return 0;
+  }
+}
+
 static int colorlabel_member(lua_State *L)
 {
   dt_imgid_t imgid;
@@ -639,6 +659,8 @@ int dt_lua_init_image(lua_State *L)
   dt_lua_type_register(L, dt_lua_image_t, "rating");
   lua_pushcfunction(L, local_copy_member);
   dt_lua_type_register(L, dt_lua_image_t, "local_copy");
+  lua_pushcfunction(L, edit_locked_member);
+  dt_lua_type_register(L, dt_lua_image_t, "edit_locked");
   const char **name = dt_colorlabels_name;
   while(*name)
   {
