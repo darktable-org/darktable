@@ -201,6 +201,7 @@ static void _flexi_sync_scrollbar_side(dt_ui_t *ui);
 static void _flexi_sync_header_scrollbar_pad(dt_ui_t *ui);
 static void _flexi_apply_side_classes(dt_ui_t *ui);
 static void _flexi_report_occlusion(dt_ui_t *ui);
+static guint _flexi_occlusion_idle = 0;
 static void _flexi_overlay_size_allocate(GtkWidget *w, GdkRectangle *a, gpointer d);
 static void _flexi_content_row_size_allocate(GtkWidget *w, GdkRectangle *a, gpointer d);
 static gboolean _flexi_canvas_target_active(void);
@@ -2020,6 +2021,11 @@ void dt_gui_gtk_cleanup(dt_gui_gtk_t *gui)
       (gdk_screen_get_default(), GTK_STYLE_PROVIDER(gui->tooltip_css_provider));
 #endif
     g_clear_object(&gui->tooltip_css_provider);
+  }
+  if(_flexi_occlusion_idle)
+  {
+    g_source_remove(_flexi_occlusion_idle);
+    _flexi_occlusion_idle = 0;
   }
   g_clear_pointer(&gui->last_preset, g_free);
 }
@@ -4916,9 +4922,9 @@ static gboolean _flexi_proximity_poll(gpointer user_data)
 // without this the viewport believes it has the full width: the image stays
 // centered under the panel, and panning stops at the canvas edge with the
 // covered strip permanently out of reach.
-static void _flexi_report_occlusion(dt_ui_t *ui)
+static void _flexi_apply_occlusion(dt_ui_t *ui)
 {
-  if(!darktable.develop) return;
+  if(!ui || !darktable.develop) return;
 
   // an always-on panel has its own column: the canvas is laid out beside it and
   // nothing is hidden under it
@@ -4943,6 +4949,27 @@ static void _flexi_report_occlusion(dt_ui_t *ui)
   dt_dev_set_occlusion(&darktable.develop->full,
                        ui->flexi_panel_right ? 0 : w,
                        ui->flexi_panel_right ? w : 0);
+}
+
+static gboolean _flexi_report_occlusion_idle_cb(gpointer data)
+{
+  _flexi_occlusion_idle = 0;
+  if(darktable.gui && darktable.gui->ui)
+    _flexi_apply_occlusion(darktable.gui->ui);
+  return G_SOURCE_REMOVE;
+}
+
+static void _flexi_report_occlusion(dt_ui_t *ui)
+{
+  if(!ui || !darktable.develop) return;
+  if(!_flexi_occlusion_idle)
+    // defer to the main loop: callers include header and panel updates
+    // invoked while dev->history_mutex is held, whereas
+    // dt_dev_set_occlusion() takes global_mutex (the reverse of
+    // dt_dev_get_viewport_params() and _dev_zoom_move() on the pipe worker)
+    _flexi_occlusion_idle = g_idle_add_full(G_PRIORITY_HIGH_IDLE,
+                                            _flexi_report_occlusion_idle_cb,
+                                            NULL, NULL);
 }
 
 static void _flexi_overlay_size_allocate(GtkWidget *w, GdkRectangle *a, gpointer d)

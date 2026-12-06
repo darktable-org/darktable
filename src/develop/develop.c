@@ -1350,8 +1350,8 @@ static void _dev_auto_save(dt_develop_t *dev)
   }
 }
 
-static void _dev_auto_module_label(dt_develop_t *dev,
-                                   dt_iop_module_t *module)
+static gboolean _dev_auto_module_label_locked(dt_develop_t *dev,
+                                            dt_iop_module_t *module)
 {
   // adjust the label to match presets if possible or otherwise the default
   // multi_name for this module.
@@ -1380,9 +1380,17 @@ static void _dev_auto_module_label(dt_develop_t *dev,
 
     g_free(preset_name);
 
-    if(dev->gui_attached)
-      dt_iop_gui_update_header(module);
+    return dev->gui_attached;
   }
+
+  return FALSE;
+}
+
+static void _dev_auto_module_label(dt_develop_t *dev,
+                                   dt_iop_module_t *module)
+{
+  if(_dev_auto_module_label_locked(dev, module))
+    dt_iop_gui_update_header(module);
 }
 
 static void _dev_add_history_item_ext(dt_develop_t *dev,
@@ -1694,27 +1702,36 @@ void dt_dev_add_new_history_item(dt_develop_t *dev,
   _dev_add_history_item(dev, module, enable, TRUE, NULL);
 }
 
-void dt_dev_add_masks_history_item_ext(dt_develop_t *dev,
-                                       dt_iop_module_t *_module,
-                                       const gboolean _enable,
-                                       const gboolean no_image)
+static void _dev_add_masks_history_item_ext(dt_develop_t *dev,
+                                            dt_iop_module_t *_module,
+                                            const gboolean _enable,
+                                            const gboolean no_image,
+                                            const gboolean auto_name_module)
 {
   dt_iop_module_t *module = _module;
   gboolean enable = _enable;
 
   // no module means that is called from the mask manager, so find the iop
-  if (module == NULL)
+  if(module == NULL)
   {
     module = dt_iop_get_module("mask_manager");
     enable = FALSE;
   }
   if(module)
   {
-    _dev_add_history_item_ext(dev, module, enable, FALSE, no_image, TRUE, TRUE);
+    _dev_add_history_item_ext(dev, module, enable, FALSE, no_image, TRUE, auto_name_module);
   }
   else
     dt_print(DT_DEBUG_ALWAYS,
              "[dt_dev_add_masks_history_item_ext] can't find mask manager module");
+}
+
+void dt_dev_add_masks_history_item_ext(dt_develop_t *dev,
+                                       dt_iop_module_t *_module,
+                                       const gboolean _enable,
+                                       const gboolean no_image)
+{
+  _dev_add_masks_history_item_ext(dev, _module, _enable, no_image, TRUE);
 }
 
 void dt_dev_pipe_synch_all(dt_develop_t *dev)
@@ -1754,19 +1771,30 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   const gboolean need_end_record =
     _dev_undo_start_record_target(dev, target);
 
+  gboolean need_header_update = FALSE;
   if(dev->gui_attached)
   {
-    dt_dev_add_masks_history_item_ext(dev, module, enable, FALSE);
+    // auto-label under history_mutex so pixelpipe replay cannot overwrite
+    // module->blend_params concurrently, and refresh the GTK header after
+    // unlocking so GUI work does not run under the lock
+    if(module)
+      need_header_update = _dev_auto_module_label_locked(dev, module);
+
+    _dev_add_masks_history_item_ext(dev, module, enable, FALSE, FALSE);
   }
 
   // invalidate buffers and force redraw of darkroom
   dt_dev_pipe_synch_all(dev);
   dt_dev_invalidate_all(dev);
 
+  dt_pthread_mutex_unlock(&dev->history_mutex);
+
+  if(need_header_update)
+    dt_iop_gui_update_header(module);
+
+  // signal after releasing history_mutex, matching _dev_add_history_item
   if(need_end_record)
     dt_dev_undo_end_record(dev);
-
-  dt_pthread_mutex_unlock(&dev->history_mutex);
 
   if(dev->gui_attached)
   {
