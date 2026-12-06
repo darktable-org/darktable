@@ -939,10 +939,20 @@ void dt_image_path_append_version_no_db(const int version,
 
     char *c = pathname + strlen(pathname);
     while(*c != '.' && c > pathname) c--;
+
+    // if no dot was found while scanning back there is no extension and
+    // c is at end of filename
+    if(c <= pathname) c = pathname + strlen(pathname);
+
     snprintf(c, pathname + pathname_len - c, "_%02d", version);
     c = pathname + strlen(pathname);
     char *c2 = filename + strlen(filename);
     while(*c2 != '.' && c2 > filename) c2--;
+
+    // as above, if no dot was found while scanning back there is no extension and
+    // c2 is at end of filename
+    if(c2 <= filename) c2 = filename + strlen(filename);
+
     g_strlcpy(c, c2, pathname + pathname_len - c);
     g_free(filename);
   }
@@ -2038,8 +2048,10 @@ GList* dt_image_find_duplicates(const char* filename)
   // start by locating the extension, which we'll be referencing multiple times
   const size_t fn_len = strlen(filename);
   const char* ext = strrchr(filename,'.');  // find last dot
-  if(!ext) ext = filename;
-  const size_t ext_offset = ext - filename;
+
+  const char *separator = strrchr(filename, G_DIR_SEPARATOR);
+  if(!ext || (separator && ext < separator)) ext = filename + fn_len;
+  const size_t ext_offset = ext - filename; // safe is there was an extension or not
 
   gchar pattern[PATH_MAX] = { 0 };
   GList* files = NULL;
