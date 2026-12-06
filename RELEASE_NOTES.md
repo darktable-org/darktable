@@ -1329,6 +1329,10 @@ changes (where available).
 - Fixed a crash in liquify when starting a new point, line or curve
   once the module instance already held its maximum of 100 nodes.
 
+- Fixed brush strokes in drawn masks, retouch and spot removal being
+  drawn up to a pixel up and left of where they were painted, two
+  pixels on rotated images.
+
 ## Lua
 
 ### API Version
