@@ -1350,8 +1350,8 @@ static void _dev_auto_save(dt_develop_t *dev)
   }
 }
 
-static void _dev_auto_module_label(dt_develop_t *dev,
-                                   dt_iop_module_t *module)
+static gboolean _dev_auto_module_label_locked(dt_develop_t *dev,
+                                            dt_iop_module_t *module)
 {
   // adjust the label to match presets if possible or otherwise the default
   // multi_name for this module.
@@ -1380,9 +1380,17 @@ static void _dev_auto_module_label(dt_develop_t *dev,
 
     g_free(preset_name);
 
-    if(dev->gui_attached)
-      dt_iop_gui_update_header(module);
+    return dev->gui_attached;
   }
+
+  return FALSE;
+}
+
+static void _dev_auto_module_label(dt_develop_t *dev,
+                                   dt_iop_module_t *module)
+{
+  if(_dev_auto_module_label_locked(dev, module))
+    dt_iop_gui_update_header(module);
 }
 
 static void _dev_add_history_item_ext(dt_develop_t *dev,
@@ -1758,18 +1766,20 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   if(enable && dev->gui_attached)
     dt_iop_gui_blend_mask_enable(module ? module : dev->gui_module);
 
-  // auto-label before taking history_mutex, matching _dev_add_history_item:
-  // updating the header can trigger GUI work that must not run under the lock
-  if(dev->gui_attached && module)
-    _dev_auto_module_label(dev, module);
-
   dt_pthread_mutex_lock(&dev->history_mutex);
 
   const gboolean need_end_record =
     _dev_undo_start_record_target(dev, target);
 
+  gboolean need_header_update = FALSE;
   if(dev->gui_attached)
   {
+    // auto-label under history_mutex so pixelpipe replay cannot overwrite
+    // module->blend_params concurrently, and refresh the GTK header after
+    // unlocking so GUI work does not run under the lock
+    if(module)
+      need_header_update = _dev_auto_module_label_locked(dev, module);
+
     _dev_add_masks_history_item_ext(dev, module, enable, FALSE, FALSE);
   }
 
@@ -1778,6 +1788,9 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   dt_dev_invalidate_all(dev);
 
   dt_pthread_mutex_unlock(&dev->history_mutex);
+
+  if(need_header_update)
+    dt_iop_gui_update_header(module);
 
   // signal after releasing history_mutex, matching _dev_add_history_item
   if(need_end_record)
