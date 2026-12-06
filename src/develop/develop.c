@@ -291,11 +291,41 @@ void dt_dev_cleanup(dt_develop_t *dev)
        pipe if the timespan from last start is less than half of averaged pipe runtime.
        This possibly avoids superfluous piperuns thus less cache pressure.
     3. Otherwise it's worth to do a shutdown to avoid further processing.
+    The window is capped at DT_DEV_UI_FRAME_MAX so a slow pipe doesn't finish a
+    stale run for seconds, and a stop that is held back is not dropped: it is sent
+    when the window ends, if the stale run is still going.
 */
-static inline gboolean _inside_pipe_ui_frame(const dt_dev_pixelpipe_t *pipe)
+#define DT_DEV_UI_FRAME_MAX 150000
+
+static gboolean _deferred_stop(gpointer data)
 {
-  const gint64 elapsed = g_get_monotonic_time() - pipe->started_time;
-  return elapsed < pipe->average_delay/2;
+  dt_dev_pixelpipe_t *pipe = data;
+  pipe->deferred_stop = 0;
+  if(pipe->started_time == pipe->deferred_stop_run && dt_pipe_processing(pipe))
+    dt_dev_pixelpipe_set_shutdown(pipe, DT_DEV_PIXELPIPE_STOP_DATA);
+  return G_SOURCE_REMOVE;
+}
+
+// called on the GTK thread only, which owns pipe->deferred_stop
+static gboolean _inside_pipe_ui_frame(dt_dev_pixelpipe_t *pipe)
+{
+  const gint64 run = pipe->started_time;
+  const gint64 left = MIN(pipe->average_delay / 2, DT_DEV_UI_FRAME_MAX)
+                      - (g_get_monotonic_time() - run);
+  if(left <= 0) return FALSE;
+
+  if(pipe->deferred_stop && pipe->deferred_stop_run != run)
+  {
+    // armed for an earlier run, which has ended: this one needs its own stop
+    g_source_remove(pipe->deferred_stop);
+    pipe->deferred_stop = 0;
+  }
+  if(!pipe->deferred_stop)
+  {
+    pipe->deferred_stop_run = run;
+    pipe->deferred_stop = g_timeout_add((left + 999) / 1000, _deferred_stop, pipe);
+  }
+  return TRUE;
 }
 
 void dt_dev_process_image(dt_develop_t *dev)
@@ -344,6 +374,9 @@ void dt_dev_invalidate(dt_develop_t *dev)
     dev->preview2.pipe->input_timestamp = dev->timestamp;
 }
 
+// forward-declared from bauhaus/bauhaus.h to avoid pulling GTK into develop.c
+gboolean dt_bauhaus_is_dragging(void);
+
 void dt_dev_invalidate_all(dt_develop_t *dev)
 {
   if(dev->full.pipe)
@@ -351,8 +384,25 @@ void dt_dev_invalidate_all(dt_develop_t *dev)
   if(dev->preview_pipe)
     dev->preview_pipe->status = DT_DEV_PIXELPIPE_DIRTY;
   if(dev->preview2.pipe)
-    dev->preview2.pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+  {
+    // defer preview2 restart while a slider is being dragged: the reference
+    // view does not need to redraw on every tick and stealing GPU from the
+    // live full-pipe render visibly hurts responsiveness. Flushed on release.
+    if(dt_bauhaus_is_dragging())
+      dev->preview2.pipe->deferred_dirty = TRUE;
+    else
+      dev->preview2.pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+  }
   dev->timestamp++;
+}
+
+void dt_dev_flush_pending_preview2(dt_develop_t *dev)
+{
+  if(!dev || !dev->preview2.pipe) return;
+  if(!dev->preview2.pipe->deferred_dirty) return;
+  dev->preview2.pipe->deferred_dirty = FALSE;
+  dev->preview2.pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+  dt_dev_process_preview2(dev);
 }
 
 // Helper to find the cloned module in pinned_dev that corresponds to a module in src_dev
@@ -714,6 +764,21 @@ void dt_dev_process_image_job(dt_develop_t *dev,
     return;
   }
 
+  // nothing has changed since the last run ended: this is a job queued while
+  // that run was being stopped and restarted (dt_dev_process_image()), and the
+  // restart already processed what it was queued for
+  if(pipe->status == DT_DEV_PIXELPIPE_VALID
+     && pipe->changed == DT_DEV_PIPE_UNCHANGED
+     && !pipe->loading
+     && !pipe->input_changed
+     && !dev->image_force_reload
+     && (dt_pipe_is_image(pipe)
+         || pipe->output.serial == dt_colorspaces_get_display_serial(pipe->window)))
+  {
+    dt_pthread_mutex_unlock(&pipe->mutex);
+    return;
+  }
+
   dt_control_busy_enter();
   pipe->input_timestamp = dev->timestamp;
   // let gui know to draw preview instead of us, if it's there:
@@ -800,6 +865,8 @@ void dt_dev_process_image_job(dt_develop_t *dev,
   int restarts = 0; // to check looping
 
 restart:
+  // a DIRTY status set from here on survives the run, see below
+  pipe->status = DT_DEV_PIXELPIPE_RUNNING;
   if(dev->gui_leaving)
   {
     dt_mipmap_cache_release(&buf);
@@ -1014,7 +1081,10 @@ restart:
     pipe, NULL, DT_DEVICE_NONE, &proi, NULL, "took %dms, average=%dms\n",
     (int)elapsed / 1000, (int)pipe->average_delay / 1000);
 
-  pipe->status = DT_DEV_PIXELPIPE_VALID;
+  // keep a DIRTY set during the last pass: whatever invalidated the pipe without
+  // setting pipe->changed (a color picker, for one) is not in this result
+  if(pipe->status == DT_DEV_PIXELPIPE_RUNNING)
+    pipe->status = DT_DEV_PIXELPIPE_VALID;
   pipe->loading = FALSE;
   dev->image_invalid_cnt = 0;
   dt_mipmap_cache_release(&buf);

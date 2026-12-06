@@ -282,6 +282,7 @@ static gboolean _dev_pixelpipe_init_cached(dt_dev_pixelpipe_t *pipe,
   pipe->devid = DT_DEVICE_CPU;
   pipe->loading = FALSE;
   pipe->input_changed = FALSE;
+  pipe->deferred_dirty = FALSE;
   pipe->changed = DT_DEV_PIPE_UNCHANGED;
   pipe->status = DT_DEV_PIXELPIPE_DIRTY;
   pipe->processed_width = pipe->backbuf_width = pipe->iwidth = pipe->final_width = 0;
@@ -302,6 +303,8 @@ static gboolean _dev_pixelpipe_init_cached(dt_dev_pixelpipe_t *pipe,
   pipe->mask_display_empty = FALSE;
   pipe->bypass_blendif = FALSE;
   pipe->average_delay = 1000 * delay;
+  pipe->deferred_stop = 0;
+  pipe->deferred_stop_run = 0;
   pipe->input_timestamp = 0;
   pipe->levels = IMAGEIO_RGB | IMAGEIO_INT8;
   dt_pthread_mutex_init(&pipe->mutex);
@@ -436,6 +439,11 @@ void dt_dev_pixelpipe_set_shutdown(dt_dev_pixelpipe_t *pipe,
 
 void dt_dev_pixelpipe_cleanup(dt_dev_pixelpipe_t *pipe)
 {
+  if(pipe->deferred_stop)
+  {
+    g_source_remove(pipe->deferred_stop);
+    pipe->deferred_stop = 0;
+  }
   dt_pthread_mutex_lock(&pipe->backbuf_mutex);
   // blocks while busy and sets shutdown bit:
   dt_dev_pixelpipe_cleanup_nodes(pipe);
@@ -4686,8 +4694,6 @@ float *dt_dev_distort_detail_mask(dt_dev_pixelpipe_iop_t *piece,
                                   const dt_iop_module_t *target_module,
                                   const dt_hash_t src_hash)
 {
-  if(!src) return NULL;
-
   dt_dev_pixelpipe_t *pipe = piece->pipe;
   const gboolean raw_img = dt_image_is_raw(&pipe->image) || dt_image_is_mono_sraw(&pipe->image);
 
@@ -4763,9 +4769,12 @@ float *dt_dev_distort_detail_mask(dt_dev_pixelpipe_iop_t *piece,
     }
   }
 
-  // if no cache hit, start from the source (scharr data)
+  // if no cache hit, start from the source (scharr data); a NULL src is a
+  // cache-only probe so callers can skip computing lum on a hit
   if(!start_iter)
   {
+    if(!src)
+      return NULL;
     start_iter = source_iter;
     start_data = src;
     start_roi = &pipe->scharr.roi;
