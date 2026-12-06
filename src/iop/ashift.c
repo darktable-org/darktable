@@ -81,6 +81,7 @@
 #define NMS_CROP_EPSILON 100.0              // break criterion for Nelder-Mead simplex on crop fitting
 #define NMS_CROP_SCALE 0.5                  // scaling factor for Nelder-Mead simplex on crop fitting
 #define NMS_CROP_ITERATIONS 250             // full-resolution fits can take more than 200 iterations
+#define CROP_INSET 0.002f                   // inset of the crop outline, as a fraction of each image side
 #define NMS_ALPHA 1.0                       // reflection coefficient for Nelder-Mead simplex
 #define NMS_BETA 0.5                        // contraction coefficient for Nelder-Mead simplex
 #define NMS_GAMMA 2.0                       // expansion coefficient for Nelder-Mead simplex
@@ -2631,6 +2632,18 @@ static void model_probe(dt_iop_module_t *self,
 }
 #endif
 
+// map a crop center, given as 0..1 of the inset rectangle, to input coordinates
+static inline void _crop_center_to_input(const float x,
+                                         const float y,
+                                         const float width,
+                                         const float height,
+                                         float center[3])
+{
+  center[0] = (CROP_INSET + x * (1.0f - 2.0f * CROP_INSET)) * (width - 1.0f);
+  center[1] = (CROP_INSET + y * (1.0f - 2.0f * CROP_INSET)) * (height - 1.0f);
+  center[2] = 1.0f;
+}
+
 // function to keep crop fitting parameters within constraints
 static void crop_constraint(double *params, const int pcount)
 {
@@ -2662,7 +2675,8 @@ static double crop_fitness(double *params, void *data)
   const float alpha = dt_isnan(cropfit->alpha) ? params[2] : cropfit->alpha;
 
   // map 0.5 to the center of the quad defined by the corner pixel centers
-  const float DT_ALIGNED_PIXEL Pc[3] = { x * (wd - 1.0f), y * (ht - 1.0f), 1.0f };
+  float DT_ALIGNED_PIXEL Pc[3];
+  _crop_center_to_input(x, y, wd, ht, Pc);
 
   // convert to the output image coordinates and normalize
   float DT_ALIGNED_PIXEL P[3];
@@ -2769,6 +2783,24 @@ static void _get_crop_geometry(const dt_iop_ashift_params_t *p,
   *output_width = xmax - xmin + 1.0f;
   *output_height = ymax - ymin + 1.0f;
 
+  // fit a slightly smaller outline, as the pipes do not sample exactly this
+  // one: modify_roi_in() clamps a downscaled input to whole pixels, process()
+  // offsets the crop by the rounded output size, and the preview pipe builds
+  // the homography at its own size
+  const float il = CROP_INSET * right, ir = right - il;
+  const float it = CROP_INSET * bottom, ib = bottom - it;
+  const float inset[4][3] = { { il, it, 1.0f },
+                              { il, ib, 1.0f },
+                              { ir, ib, 1.0f },
+                              { ir, it, 1.0f } };
+  for(int n = 0; n < 4; n++)
+  {
+    float *vertex = vertices[n];
+    mat3mulv(vertex, homograph, inset[n]);
+    vertex[0] /= vertex[2];
+    vertex[1] /= vertex[2];
+    vertex[2] = 1.0f;
+  }
   for(int n = 0; n < 4; n++)
     vec3prodn(edges[n], vertices[n], vertices[(n + 1) % 4]);
 }
@@ -2898,7 +2930,8 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const float d = sqrtf(A / (2.0f * sinf(2.0f * cropfit.alpha)));
 
   // the rectangle's center in input image (homogeneous) coordinates
-  const float Pc[3] = { cropfit.x * (wd - 1.0f), cropfit.y * (ht - 1.0f), 1.0f };
+  float Pc[3];
+  _crop_center_to_input(cropfit.x, cropfit.y, wd, ht, Pc);
 
   // convert rectangle center to output image coordinates and normalize
   float DT_ALIGNED_PIXEL P[3];
