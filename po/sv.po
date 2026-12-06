@@ -1124,15 +1124,13 @@ msgid ""
 "\n"
 "<b>darker:</b> good for dimly-lit rooms"
 msgstr ""
-"färgen runt ditt foto påverkar hur du ser dess färger och toner medan du "
-"redigerar. grå rekommenderas eftersom det är mest neutralt – det knuffar inte "
-"ditt öga i någon riktning\n"
+"Färgen runt fotot påverkar hur du uppfattar färger och toner när du redigerar. Grått rekommenderas eftersom det är mest neutralt och inte drar blicken åt något håll.\n"
 "\n"
-"<b>grå:</b> för för korrekt färgarbete\n"
+"<b>Grått:</b> bäst för korrekt färgåtergivning\n"
 "\n"
-"<b>mörk:</b> mindre distraherande runt din bild\n"
+"<b>Mörkt:</b> mindre distraherande runt bilden\n"
 "\n"
-"<b>mörkare:</b> bra för svagt upplysta rum"
+"<b>Mörkare:</b> passar i svagt upplysta rum"
 
 #: ../build/bin/preferences_gen.h:2773 ../src/control/jobs/control_jobs.c:3317
 #: ../src/libs/import.c:185
@@ -1335,14 +1333,11 @@ msgid ""
 "\n"
 "<b>disabled</b> actions apply to the current selection (less error prone)"
 msgstr ""
-"I ljusbords-vyn, där urval sker, kan du utföra åtgärder (t.ex. sätta betyg) "
-"på en bilden du håller musen över eller på de markerade bilderna\n"
+"I ljusbordsvyn, där urvalet görs, kan du utföra åtgärder (till exempel ändra betyg) på bilden under pekaren eller på de markerade bilderna\n"
 "\n"
-"<p>aktiverad</b> åtgärder tillämpas på den bild du håller musen över (mindre "
-"klickande)\n"
+"<b>Aktiverat</b>: åtgärder tillämpas på bilden under pekaren (färre klick)\n"
 "\n"
-"<b>inaktiverad</p> åtgärder tillämpas på det aktuella urvalet (mindre "
-"felbenäget)"
+"<b>Inaktiverat</b>: åtgärder tillämpas på aktuellt urval (mindre risk för fel)"
 
 #: ../build/bin/preferences_gen.h:2938
 msgid "expand a single utility module at a time"
@@ -1776,7 +1771,7 @@ msgstr ""
 
 #: ../build/bin/preferences_gen.h:3606
 msgid "LUT 3D root folder"
-msgstr "rotkatalog för LUT 3D"
+msgstr "LUT 3D-rotmapp"
 
 #: ../build/bin/preferences_gen.h:3608 ../build/bin/preferences_gen.h:3632
 #: ../src/control/jobs/control_jobs.c:2386
@@ -2034,7 +2029,7 @@ msgstr ""
 
 #: ../build/bin/preferences_gen.h:3906
 msgid "CPU / memory"
-msgstr "processor / minne"
+msgstr "CPU / minne"
 
 #: ../build/bin/preferences_gen.h:3916
 msgid "darktable resources"
@@ -2105,13 +2100,10 @@ msgid ""
 "GPUs,\n"
 " - 'very fast GPU': process both pixelpipes sequentially on the GPU."
 msgstr ""
-"definierar i vilken ordning förhandsgranskning och bildbehandling behandlas "
-"på system med OpenCL påslaget:\n"
-"- 'standard' - GPU:n sköter full behandlingen och CPU sköter "
-"förhandsgranskning (går att anpassa med parametrar),\n"
-"- 'flera GPU:er': förhandsgranskningen och bildbehandlingen körs genom två "
-"olika GPU:er,\n"
-"- 'väldigt snabb GPU': GPU:en sköter alla processer sekventiellt."
+"Bestämmer hur förhandsgranskning och bildflödesjobb schemaläggs på system med OpenCL:\n"
+"- 'standard' – GPU:n behandlar hela bildflödet och CPU:n förhandsgranskningen (kan anpassas med inställningar),\n"
+"- 'flera GPU:er' – båda bildflödena behandlas parallellt på två olika GPU:er,\n"
+"- 'mycket snabb GPU' – båda bildflödena behandlas efter varandra på GPU:n."
 
 #: ../build/bin/preferences_gen.h:4003
 msgid "OpenCL drivers"
@@ -2607,7 +2599,7 @@ msgstr ""
 
 #: ../build/bin/preferences_gen.h:4784
 msgid "constrain darkroom zoom between screen fit and 100%"
-msgstr "begränsa zoom i mörkrummet till mellan anpassad till skärm och 100%"
+msgstr "begränsa zoom i mörkrummet till mellan anpassad till skärm och 100 %"
 
 #: ../build/bin/preferences_gen.h:4793
 #, no-c-format
@@ -2619,11 +2611,11 @@ msgid ""
 "additional <i>Ctrl</i> key press is not needed to zoom beyond 100%."
 msgstr ""
 "begränsar rullhjuls- och nypzoomning i mörkrummet till intervallet mellan "
-"skärmanpassad (utzoomad) och 100% (inzoomad). <b>aktiverad:</b> zoomningen är "
-"begränsad; håll in <i>Ctrl</i> medan du zoomar för att tillfälligt ta bort "
-"begränsningen och zooma mer än 100%. <b>inaktiverad:</b> zoomningen är aldrig "
-"begränsad och det krävs ingen extra tryckning på <i>Ctrl</i> för att zooma "
-"utöver 100%."
+"skärmanpassad (utzoomad) och 100 % (inzoomad). <b>aktiverad:</b> zoomningen "
+"är begränsad; håll in <i>Ctrl</i> medan du zoomar för att tillfälligt ta "
+"bort begränsningen och zooma mer än 100 %. <b>inaktiverad:</b> zoomningen är"
+" aldrig begränsad och det krävs ingen extra tryckning på <i>Ctrl</i> för att"
+" zooma utöver 100 %."
 
 #: ../build/bin/preferences_gen.h:4802
 msgid "always show panels' scrollbars"
@@ -2760,10 +2752,10 @@ msgid ""
 "when this option is checked darktable will only include their last part\n"
 "and ignore the rest. so 'foo|bar|baz' will only add 'baz'."
 msgstr ""
-"när bilder exporteras läggs även taggar för hierarki med som en enkel lista "
-"av icke-hierarkiska sådana för att göra dem synliga för andra program. när "
-"detta alternativ väljs kommer darktable bara inkludera deras sista del och "
-"ignorera resten. så 'foo|bar|baz' kommer bara lägga till 'baz'."
+"När en XMP-sidofil skapas läggs de hierarkiska taggarna även till som en enkel lista med icke-hierarkiska taggar\n"
+"Då blir de synliga i vissa andra program.\n"
+"När alternativet är markerat tar darktable bara med taggarnas sista del och ignorerar resten.\n"
+"Exempel: 'foo|bar|baz' blir bara 'baz'."
 
 #: ../build/bin/preferences_gen.h:4986
 msgid "shortcuts with multiple instances"
@@ -2781,11 +2773,9 @@ msgid ""
 "(in order) to decide which module instance shortcuts will be applied to.\n"
 "note: blending shortcuts always apply to the focused instance"
 msgstr ""
-"när det finns flera instanser av en modul, tillämpa snabbtangenter på den "
-"instans som har fokus\n"
-"om ingen har fokus bestämmer inställningarna nedan vilka regler som följs (i "
-"ordning) för att välja vilken instans snabbtangenterna tillämpas på.\n"
-"notera att blandnings-snabbtangenter alltid tillämpas på fokuserad instans"
+"när det finns flera instanser av en modul, tillämpa snabbtangenter på den instans som har fokus\n"
+"om ingen har fokus bestämmer inställningarna nedan vilka regler som följs (i ordning) för att välja vilken instans snabbtangenterna tillämpas på.\n"
+"Obs: blandningssnabbtangenter alltid tillämpas på fokuserad instans"
 
 #: ../build/bin/preferences_gen.h:5013
 msgid "prefer expanded instances"
@@ -3037,9 +3027,8 @@ msgid ""
 "desaturate and darken red pupils in flash photos.  add drawn masks to limit "
 "affected areas to just the eyes if necessary."
 msgstr ""
-"avmätta och minska röda ögon i blixtbilder.\n"
-"lägg till ritad mask för att begränsa området till endast ögonen om "
-"nödvändigt."
+"Avmätta och mörka röda pupiller i blixtbilder. Lägg vid behov till masker "
+"för att begränsa effekten till ögonen."
 
 #: ../build/bin/styles_string.h:19
 msgid "effects"
@@ -3127,7 +3116,7 @@ msgid ""
 "make a photo taken in full daylight look like it was taken at night.  "
 "emulates the cinematic technique of the same name."
 msgstr ""
-"får ett foto taget i dagsljus att se ut som att det var taget på natten.\n"
+"får ett foto taget i dagsljus att se ut som att det var taget på natten. "
 "emulerar filmeffekten med samma namn."
 
 #: ../build/bin/styles_string.h:31
@@ -3376,7 +3365,7 @@ msgstr "mål svart"
 #: ../build/lib/darktable/plugins/introspection_sigmoid.c:133
 #: ../build/lib/darktable/plugins/introspection_sigmoid.c:256
 msgid "target white"
-msgstr "mål vit"
+msgstr "målvitpunkt"
 
 #: ../build/lib/darktable/plugins/introspection_agx.c:370
 #: ../build/lib/darktable/plugins/introspection_agx.c:597
@@ -5123,7 +5112,7 @@ msgstr "slumpmässig"
 
 #: ../build/lib/darktable/plugins/introspection_dither.c:192
 msgid "Floyd-Steinberg 1-bit B&W"
-msgstr "Floyd-Steinberg 1-bit S/V"
+msgstr "Floyd-Steinberg 1-bit svartvitt"
 
 #: ../build/lib/darktable/plugins/introspection_dither.c:193
 msgid "Floyd-Steinberg 1-bit RGB"
@@ -5297,7 +5286,7 @@ msgstr "inrikta på svart luminans"
 #: ../build/lib/darktable/plugins/introspection_filmicrgb.c:468
 #: ../src/iop/filmic.c:1620
 msgid "target white luminance"
-msgstr "inrikta på vit luminans"
+msgstr "Luminans för målvitpunkten"
 
 #: ../build/lib/darktable/plugins/introspection_filmicrgb.c:285
 #: ../build/lib/darktable/plugins/introspection_filmicrgb.c:472
@@ -5722,21 +5711,21 @@ msgstr "målgeometri"
 #: ../build/lib/darktable/plugins/introspection_lens.cc:268
 #: ../build/lib/darktable/plugins/introspection_lens.cc:453
 msgid "TCA override"
-msgstr "skriv över TCA"
+msgstr "TCA-överskrivning"
 
 #: ../build/lib/darktable/plugins/introspection_lens.cc:274
 #: ../build/lib/darktable/plugins/introspection_lens.cc:298
 #: ../build/lib/darktable/plugins/introspection_lens.cc:457
 #: ../build/lib/darktable/plugins/introspection_lens.cc:473
 msgid "TCA red"
-msgstr "röd TCA"
+msgstr "TCA röd"
 
 #: ../build/lib/darktable/plugins/introspection_lens.cc:280
 #: ../build/lib/darktable/plugins/introspection_lens.cc:304
 #: ../build/lib/darktable/plugins/introspection_lens.cc:461
 #: ../build/lib/darktable/plugins/introspection_lens.cc:477
 msgid "TCA blue"
-msgstr "blå TCA"
+msgstr "TCA blå"
 
 #: ../build/lib/darktable/plugins/introspection_lens.cc:286
 #: ../build/lib/darktable/plugins/introspection_lens.cc:465
@@ -6856,7 +6845,7 @@ msgstr "RGB medel"
 
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:381
 msgid "HSL lightness"
-msgstr "ljushet i HSL"
+msgstr "HSL-ljushet"
 
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:382
 msgid "HSV value / RGB max"
@@ -7762,8 +7751,8 @@ msgstr "<b>%d</b> bild (#<b>%d</b>) vald av <b>%d</b>"
 #, c-format
 msgid "<b>%d</b> image selected of <b>%d</b>"
 msgid_plural "<b>%d</b> images selected of <b>%d</b>"
-msgstr[0] "<b>%d</b> av <b>%d</b> bilder valda"
-msgstr[1] "<b>%d</b> av <b>%d</b> bilder valda"
+msgstr[0] "<b>%d</b> av <b>%d</b> bild markerad"
+msgstr[1] "<b>%d</b> av <b>%d</b> bilder markerade"
 
 #: ../src/common/color_vocabulary.c:38 ../src/develop/blend_gui.c:3587
 #: ../src/develop/blend_gui.c:3635 ../src/gui/guides.c:854
@@ -8195,7 +8184,7 @@ msgstr "DNG-framåtmatris"
 
 #: ../src/common/colorspaces.c:2124
 msgid "DNG embedded look"
-msgstr "inbäddat DNG-utseende"
+msgstr "DNG-inbäddad återgivning"
 
 #: ../src/common/colorspaces.c:2258
 #, c-format
@@ -8281,11 +8270,11 @@ msgid ""
 "\n"
 "please fix this and then run darktable again"
 msgstr ""
-"du har inte skrivbehörighet för att skapa en av användarkatalogerna:\n"
+"Du saknar skrivbehörighet för att skapa en av användarkatalogerna:\n"
 "\n"
 "%s\n"
 "\n"
-"vänligen fixa detta och starta sedan darktable igen"
+"Åtgärda problemet och starta sedan darktable igen."
 
 #: ../src/common/darktable.c:2122
 msgid "darktable - unable to create directories"
@@ -8620,35 +8609,29 @@ msgid ""
 "</i>\n"
 msgstr ""
 "\n"
-"  Ursäkta, darktable kunde inte startas (databasen är låst)\n"
+"  Tyvärr kunde darktable inte startas (databasen är låst)\n"
 "\n"
-"  Hur lösa problemet?\n"
+"  Så här löser du problemet:\n"
 "\n"
-"  1 - Om en annan instans av darktable redan är öppen, \n"
-"      klicka avbryt och använd den instansen, eller stäng den innan du "
-"startar darktable på nytt \n"
-"      (process-ID <i><b>%d</b></i> skapade databas-låsen)\n"
+"  1 – Om en annan instans av darktable redan är öppen, \n"
+"      klicka på Avbryt och använd den instansen, eller stäng den innan du startar darktable igen \n"
+"      (process-ID <i><b>%d</b></i> skapade databaslåsen)\n"
 "\n"
-"  2 - Om du stängde darktable inom de senaste minuterna kan det hända att det "
-"fortfarande körs i bakgrunden \n"
-"      för att exportera bilder, uppdatera sidofiler eller uppdatera "
-"databasen. Försök igen när den processen kört klart. \n"
+"  2 – Om du stängde darktable för några minuter sedan kan programmet fortfarande köras i bakgrunden \n"
+"      för att exportera bilder, uppdatera sidofiler eller underhålla databasen. Försök igen när \n"
+"      bearbetningen är klar.\n"
 "\n"
-"  3 - Om du är osäker på hur du hanterar processer i operativsystemet på rätt "
-"sätt är det säkrare att starta om sessionen \n"
-"      eller datorn efter några minuter. Detta avslutar alla aktiva program "
-"och stänger förhoppningsvis databaserna korrekt.\n"
+"  3 – Om du inte är säker på hur du hanterar processer i operativsystemet, \n"
+"      är det säkrare att starta om sessionen eller datorn efter några minuter. \n"
+"      Då avslutas alla program och databaserna stängs förhoppningsvis korrekt.\n"
 "\n"
-"  4 - Om du gjort detta och är säker på att inga andra instanser av darktable "
-"körs betyder det antagligen \n"
-"      att darktable avslutades felaktigt sist det kördes. \n"
-"      Klicka på knappen \"radera låsfiler för databaser\" för att ta bort "
-"filerna <i>data.db.lock</i> och <i>%s</i>. \n"
+"  4 – Om du har gjort detta eller är säker på att inga andra darktable-instanser körs, \n"
+"      avslutades den senaste instansen troligen oväntat. \n"
+"      Klicka på knappen \"radera databasens låsfiler\" för att ta bort filerna <i>data.db.lock</i> och <i>%s</i>. \n"
 "\n"
 "\n"
-"      <i><u>Försiktigt!</u> Radera inte dessa filer utan att först göra "
-"ovanstående steg, \n"
-"      annars riskerar du att skapa allvarliga avvikelser i din databas.</i>\n"
+"      <i><u>Varning!</u> Ta inte bort filerna utan att först kontrollera ovanstående, \n"
+"      annars kan databasen bli allvarligt inkonsekvent.</i>\n"
 
 #: ../src/common/database.c:3883
 msgid "error starting darktable"
@@ -8656,7 +8639,7 @@ msgstr "fel vid start av darktable"
 
 #: ../src/common/database.c:3886
 msgid "_delete database lock files"
-msgstr "radera låsfiler för databaser"
+msgstr "_radera databasens låsfiler"
 
 #: ../src/common/database.c:3892
 msgid "are you sure?"
@@ -8800,12 +8783,12 @@ msgid ""
 "\n"
 "please fix this and then run darktable again"
 msgstr ""
-"du saknar skrivbehörighet till minst en av darktables databaser:\n"
+"Du saknar skrivbehörighet till minst en av darktables databaser:\n"
 "\n"
 "<span style='italic'>%s</span>\n"
 "<span style='italic'>%s</span>\n"
 "\n"
-"vänligen fixa detta och starta darktable igen"
+"Åtgärda problemet och starta sedan darktable igen."
 
 #: ../src/common/database.c:4343
 msgid "darktable - read-only database detected"
@@ -8900,14 +8883,14 @@ msgstr ""
 #: ../src/common/film.c:350
 msgid "do you want to delete this empty directory?"
 msgid_plural "do you want to delete these empty directories?"
-msgstr[0] "vill du verkligen radera denna tomma katalog?"
-msgstr[1] "vill du verkligen radera dessa tomma kataloger?"
+msgstr[0] "Vill du ta bort den här tomma katalogen?"
+msgstr[1] "Vill du ta bort de här tomma katalogerna?"
 
 #: ../src/common/film.c:357
 msgid "delete empty directory?"
 msgid_plural "delete empty directories?"
-msgstr[0] "radera tom katalog?"
-msgstr[1] "radera tomma kataloger?"
+msgstr[0] "Ta bort tom katalog?"
+msgstr[1] "Ta bort tomma kataloger?"
 
 #: ../src/common/film.c:370 ../src/gui/preferences.c:1120
 #: ../src/gui/preferences_ai.c:1791 ../src/gui/preferences_ai.c:2711
@@ -8938,8 +8921,8 @@ msgstr "rastermasker kunde inte kopieras till den inklistrade historiken"
 #, c-format
 msgid "... and %d more item"
 msgid_plural "... and %d more items"
-msgstr[0] "... och %d post till"
-msgstr[1] "... och %d poster till"
+msgstr[0] "… och %d objekt till"
+msgstr[1] "… och %d objekt till"
 
 #: ../src/common/image.c:354
 msgid "orphaned image"
@@ -8949,29 +8932,29 @@ msgstr "anonyma bilder"
 #, c-format
 msgid "geo-location undone for %d image"
 msgid_plural "geo-location undone for %d images"
-msgstr[0] "geografisk plats ångrad för %d bild"
-msgstr[1] "geografisk  plats ångrad för %d bilder"
+msgstr[0] "GPS-position ångrades för %d bild"
+msgstr[1] "GPS-position ångrades för %d bilder"
 
 #: ../src/common/image.c:1070
 #, c-format
 msgid "geo-location re-applied to %d image"
 msgid_plural "geo-location re-applied to %d images"
-msgstr[0] "geografisk plats återapplicerad för %d bild"
-msgstr[1] "geografisk plats återapplicerad för %d bilder"
+msgstr[0] "GPS-position återställdes för %d bild"
+msgstr[1] "GPS-position återställdes för %d bilder"
 
 #: ../src/common/image.c:1092
 #, c-format
 msgid "date/time undone for %d image"
 msgid_plural "date/time undone for %d images"
-msgstr[0] "datum/tid ångrad för %d bild"
-msgstr[1] "datum/tid ångrad för %d bilder"
+msgstr[0] "Datum och tid ångrades för %d bild"
+msgstr[1] "Datum och tid ångrades för %d bilder"
 
 #: ../src/common/image.c:1094
 #, c-format
 msgid "date/time re-applied to %d image"
 msgid_plural "date/time re-applied to %d images"
-msgstr[0] "datum/tid återapplicerad för %d bild"
-msgstr[1] "datum/tid återapplicerad för %d bilder"
+msgstr[0] "Datum och tid återställdes för %d bild"
+msgstr[1] "Datum och tid återställdes för %d bilder"
 
 #. FIXME make GIMP handle duplicates
 #: ../src/common/image.c:1725
@@ -9029,8 +9012,8 @@ msgstr ""
 #, c-format
 msgid "%d local copy has been synchronized"
 msgid_plural "%d local copies have been synchronized"
-msgstr[0] "%d lokal kopia har synkroniserats"
-msgstr[1] "%d lokala kopior har synkroniserats"
+msgstr[0] "%d lokal kopia synkroniserades"
+msgstr[1] "%d lokala kopior synkroniserades"
 
 #: ../src/common/image.c:3770
 msgid "<b>WARNING</b>: camera is missing samples!"
@@ -9154,8 +9137,8 @@ msgid ""
 "couldn't expand to a unique filename for session, please check your import "
 "session settings"
 msgstr ""
-"kunde inte bygga ett unikt filnamn för sessionen, vänligen kolla dina import-"
-"inställningar"
+"Det gick inte att skapa ett unikt filnamn för sessionen. Kontrollera "
+"importinställningarna."
 
 #: ../src/common/import_session.c:389
 msgid "requested session path not available. device not mounted?"
@@ -9355,29 +9338,29 @@ msgstr "GNOME Keyring stöds inte längre.  konfigurera en annan nyckelring"
 #, c-format
 msgid "unrejecting %d image"
 msgid_plural "unrejecting %d images"
-msgstr[0] "avförkastar %d bild"
-msgstr[1] "avförkastar %d bilder"
+msgstr[0] "Tar bort avvisningsmarkeringen för %d bild"
+msgstr[1] "Tar bort avvisningsmarkeringen för %d bilder"
 
 #: ../src/common/ratings.c:153
 #, c-format
 msgid "rejecting %d image"
 msgid_plural "rejecting %d images"
-msgstr[0] "förkastar %d bild"
-msgstr[1] "förkastar %d bilder"
+msgstr[0] "Markerar %d bild som avvisad"
+msgstr[1] "Markerar %d bilder som avvisade"
 
 #: ../src/common/ratings.c:158
 #, c-format
 msgid "applying ratings to %d image"
 msgid_plural "applying ratings to %d images"
-msgstr[0] "tillämpar betyg på %d bild"
-msgstr[1] "tillämpar betyg på %d bilder"
+msgstr[0] "Tillämpar betyg på %d bild"
+msgstr[1] "Tillämpar betyg på %d bilder"
 
 #: ../src/common/ratings.c:168
 #, c-format
 msgid "applying rating %d to %d image"
 msgid_plural "applying rating %d to %d images"
-msgstr[0] "tillämpar betyg %d på %d bild"
-msgstr[1] "tillämpar betyg %d på %d bilder"
+msgstr[0] "Tillämpar betyget %d på %d bild"
+msgstr[1] "Tillämpar betyget %d på %d bilder"
 
 #: ../src/common/ratings.c:290
 msgid "no images selected to apply rating"
@@ -9736,8 +9719,8 @@ msgstr "kollar efter uppdaterade sidofiler (%d%%)"
 #, c-format
 msgid "%u updated XMP sidecar file found"
 msgid_plural "%u updated XMP sidecar files found"
-msgstr[0] "%u uppdaterad XMP sidofil hittades"
-msgstr[1] "%u uppdaterade XMP sidofiler hittades"
+msgstr[0] "%u uppdaterad XMP-sidofil hittades"
+msgstr[1] "%u uppdaterade XMP-sidfiler hittades"
 
 #: ../src/control/crawler.c:781
 msgid "checking for updated sidecar files"
@@ -9774,8 +9757,8 @@ msgid ""
 "ERROR: cannot write %s \n"
 "the destination may be full, offline or read-only."
 msgstr ""
-"FEL: kan inte skriva %s. destinationen kan vara full, offline eller endast "
-"läsning."
+"FEL: det går inte att skriva %s\n"
+"Målplatsen kan vara full, frånkopplad eller skrivskyddad."
 
 #: ../src/control/crawler.c:1233
 #, c-format
@@ -9911,8 +9894,8 @@ msgstr "synkroniseringslogg"
 #, c-format
 msgid "capturing %d image"
 msgid_plural "capturing %d images"
-msgstr[0] "fångar %d bild"
-msgstr[1] "fångar %d bilder"
+msgstr[0] "Fotograferar %d bild"
+msgstr[1] "Fotograferar %d bilder"
 
 #: ../src/control/jobs/camera_jobs.c:121
 msgid "please set your camera to manual mode first!"
@@ -9926,8 +9909,8 @@ msgstr "fånga bilder"
 #, c-format
 msgid "%d/%d imported to %s"
 msgid_plural "%d/%d imported to %s"
-msgstr[0] "%d/%d importerad till %s"
-msgstr[1] "%d/%d importerade till %s"
+msgstr[0] "%d/%d importerades till %s"
+msgstr[1] "%d/%d importerades till %s"
 
 #: ../src/control/jobs/camera_jobs.c:321
 msgid "starting to import images from camera"
@@ -9937,8 +9920,8 @@ msgstr "börjar importera bilder från kamera"
 #, c-format
 msgid "importing %d image from camera"
 msgid_plural "importing %d images from camera"
-msgstr[0] "importerar %d bild från kamera"
-msgstr[1] "importerar %d bilder från kamera"
+msgstr[0] "Importerar %d bild från kameran"
+msgstr[1] "Importerar %d bilder från kameran"
 
 #: ../src/control/jobs/camera_jobs.c:391
 msgid "import images from camera"
@@ -9953,8 +9936,8 @@ msgstr ""
 #, c-format
 msgid "writing sidecar file"
 msgid_plural "writing %zu sidecar files"
-msgstr[0] "skriver sidofil"
-msgstr[1] "skriver %zu sidofiler"
+msgstr[0] "Skriver sidofil"
+msgstr[1] "Skriver %zu sidofiler"
 
 #: ../src/control/jobs/control_jobs.c:547
 msgid "unable to allocate memory for HDR merge"
@@ -9986,8 +9969,8 @@ msgstr "HDR-sammanfogning avbröts: `%s' har en annan storlek eller orientering"
 #, c-format
 msgid "merging %d image"
 msgid_plural "merging %d images"
-msgstr[0] "slår samman %d bild"
-msgstr[1] "slår samman %d bilder"
+msgstr[0] "Sammanfogar %d bild"
+msgstr[1] "Sammanfogar %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:771
 msgid "merging HDR: auto-aligning exposure brackets"
@@ -10006,44 +9989,44 @@ msgstr "sparade ihopslagen HDR bild `%s'"
 #, c-format
 msgid "duplicating %d image"
 msgid_plural "duplicating %d images"
-msgstr[0] "duplicerar %d bild"
-msgstr[1] "duplicerar %d bilder"
+msgstr[0] "Duplicerar %d bild"
+msgstr[1] "Duplicerar %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:972
 #, c-format
 msgid "flipping %d image"
 msgid_plural "flipping %d images"
-msgstr[0] "vänd %d bild"
-msgstr[1] "vänd %d bilder"
+msgstr[0] "Vänder %d bild"
+msgstr[1] "Vänder %d bilder"
 
 # kommentaren som fanns innan försvann,
 #: ../src/control/jobs/control_jobs.c:1004
 #, c-format
 msgid "set %d color image"
 msgid_plural "setting %d color images"
-msgstr[0] "sätt %d färgbild"
-msgstr[1] "sätter %d färgbilder"
+msgstr[0] "Anger färgetikett för %d bild"
+msgstr[1] "Anger färgetikett för %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1006
 #, c-format
 msgid "set %d monochrome image"
 msgid_plural "setting %d monochrome images"
-msgstr[0] "sätt %d monokrom bild"
-msgstr[1] "sätt %d monokroma bilder"
+msgstr[0] "Anger svartvitt för %d bild"
+msgstr[1] "Anger svartvitt för %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1112
 #, c-format
 msgid "removing %d image"
 msgid_plural "removing %d images"
-msgstr[0] "tar bort %d bild"
-msgstr[1] "tar bort %d bilder"
+msgstr[0] "Tar bort %d bild"
+msgstr[1] "Tar bort %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1147
 #, c-format
 msgid "not removing image '%s' used as overlay in %d image"
 msgid_plural "not removing image '%s' used as overlay in %d images"
-msgstr[0] "tar inte bort bilden '%s' som används som lager i %d bild"
-msgstr[1] "tar inte bort bilden '%s' som används som lager i %d bilder"
+msgstr[0] "Tar inte bort bilden '%s' som används som överlägg på %d bild"
+msgstr[1] "Tar inte bort bilden '%s' som används som överlägg på %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1230
 #, c-format
@@ -10078,7 +10061,7 @@ msgstr "_ta bort permanent"
 #: ../src/control/jobs/control_jobs.c:1250
 #: ../src/control/jobs/control_jobs.c:1255
 msgid "_remove from library"
-msgstr "ta bort från samling"
+msgstr "_ta bort från samlingen"
 
 #: ../src/control/jobs/control_jobs.c:1258 ../src/libs/styles.c:506
 #: ../src/libs/styles.c:659
@@ -10101,36 +10084,36 @@ msgstr "fel när filen skulle tas bort"
 #, c-format
 msgid "trashing %d image"
 msgid_plural "trashing %d images"
-msgstr[0] "skickar %d bild till papperskorgen"
-msgstr[1] "skickar %d bilder till papperskorgen"
+msgstr[0] "Flyttar %d bild till papperskorgen"
+msgstr[1] "Flyttar %d bilder till papperskorgen"
 
 #: ../src/control/jobs/control_jobs.c:1424
 #, c-format
 msgid "deleting %d image"
 msgid_plural "deleting %d images"
-msgstr[0] "raderar %d bild"
-msgstr[1] "raderar %d bilder"
+msgstr[0] "Raderar %d bild"
+msgstr[1] "Raderar %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1447
 #, c-format
 msgid "not deleting image '%s' used as overlay in %d image"
 msgid_plural "not deleting image '%s' used as overlay in %d images"
-msgstr[0] "raderar inte bilden '%s' som används som lager i %d bild"
-msgstr[1] "raderar inte bilden '%s' som används som lager i %d bilder"
+msgstr[0] "Raderar inte bilden '%s' som används som överlägg på %d bild"
+msgstr[1] "Raderar inte bilden '%s' som används som överlägg på %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1591
 #, c-format
 msgid "setting GPS information"
 msgid_plural "setting GPS information for %u images"
-msgstr[0] "sätter GPS-information"
-msgstr[1] "sätter GPS-information för %u bilder"
+msgstr[0] "Anger GPS-information"
+msgstr[1] "Anger GPS-information för %u bilder"
 
 #: ../src/control/jobs/control_jobs.c:1636
 #, c-format
 msgid "applied matched GPX location onto %d image"
 msgid_plural "applied matched GPX location onto %d images"
-msgstr[0] "tillämpade tillhörande GPX-läge på %d bild"
-msgstr[1] "tillämpade tillhörande GPX-läge på %d bilder"
+msgstr[0] "Matchad GPX-position tillämpades på %d bild"
+msgstr[1] "Matchade GPX-positioner tillämpades på %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1654
 #, c-format
@@ -10156,29 +10139,29 @@ msgstr "kopierar %d bilder"
 #, c-format
 msgid "creating local copy of %d image"
 msgid_plural "creating local copies of %d images"
-msgstr[0] "skapa lokala kopia för %d bild"
-msgstr[1] "skapa lokala kopior för %d bilder"
+msgstr[0] "Skapar en lokal kopia av %d bild"
+msgstr[1] "Skapar lokala kopior av %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1683
 #, c-format
 msgid "removing local copy of %d image"
 msgid_plural "removing local copies of %d images"
-msgstr[0] "ta bort %d bilds lokala kopia"
-msgstr[1] "ta bort %d bilders lokala kopior"
+msgstr[0] "Tar bort den lokala kopian av %d bild"
+msgstr[1] "Tar bort lokala kopior av %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1732
 #, c-format
 msgid "refreshing info for %d image"
 msgid_plural "refreshing info for %d images"
-msgstr[0] "uppdaterar info för %d bild"
-msgstr[1] "uppdaterar info för %d bilder"
+msgstr[0] "Uppdaterar information för %d bild"
+msgstr[1] "Uppdaterar information för %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1804
 #, c-format
 msgid "pasting history to %d image"
 msgid_plural "pasting history to %d images"
-msgstr[0] "klistrar in historik på %d bild"
-msgstr[1] "klistrar in historik på %d bilder"
+msgstr[0] "Klistrar in historiken på %d bild"
+msgstr[1] "Klistrar in historiken på %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1826
 msgid "skipped pasting history into image being edited"
@@ -10188,8 +10171,8 @@ msgstr "hoppade över att klistra in historik i bild som redigeras"
 #, c-format
 msgid "compressing history for %d image"
 msgid_plural "compressing history for %d images"
-msgstr[0] "komprimerar historik för %d bild"
-msgstr[1] "komprimerar historik för %d bilder"
+msgstr[0] "Komprimerar historiken för %d bild"
+msgstr[1] "Komprimerar historiken för %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1885
 msgid "skipped compressing history for image being edited"
@@ -10199,15 +10182,15 @@ msgstr "hoppade över att komprimera historik för bild som redigeras"
 #, c-format
 msgid "no history compression of %d image"
 msgid_plural "no history compression of %d images"
-msgstr[0] "ingen kompression av historik för %d bild"
-msgstr[1] "ingen kompression av historik för %d bilder"
+msgstr[0] "Komprimerar inte historiken för %d bild"
+msgstr[1] "Komprimerar inte historiken för %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1910
 #, c-format
 msgid "discarding history for %d image"
 msgid_plural "discarding history for %d images"
-msgstr[0] "kastar historik för %d bild"
-msgstr[1] "kastar historik för %d bilder"
+msgstr[0] "Tar bort historiken för %d bild"
+msgstr[1] "Tar bort historiken för %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:1923
 msgid "skipped discarding history for image being edited"
@@ -10217,15 +10200,15 @@ msgstr "hoppade över att kasta historik för bild som redigeras"
 #, c-format
 msgid "applying style(s) for %d image"
 msgid_plural "applying style(s) for %d images"
-msgstr[0] "tillämpar stil(ar) på %d bild"
-msgstr[1] "tillämpar stil(ar) på %d bilder"
+msgstr[0] "Tillämpar stil på %d bild"
+msgstr[1] "Tillämpar stilar på %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:2055
 #, c-format
 msgid "exporting %d image.."
 msgid_plural "exporting %d images.."
-msgstr[0] "exporterar %d bild..."
-msgstr[1] "exporterar %d bilder..."
+msgstr[0] "Exporterar %d bild.."
+msgstr[1] "Exporterar %d bilder.."
 
 #: ../src/control/jobs/control_jobs.c:2057
 msgid "no image to export"
@@ -10281,10 +10264,11 @@ msgid_plural ""
 "do you really want to remove %d images from darktable\n"
 "(without deleting files on disk)?"
 msgstr[0] ""
-"vill du verkligen ta bort %d bild från darktable (utan att radera från disk)?"
+"Vill du verkligen ta bort %d bild från darktable\n"
+"(utan att radera filen från disken)?"
 msgstr[1] ""
-"vill du verkligen ta bort %d bilder från darktable (utan att radera från "
-"disk)?"
+"Vill du verkligen ta bort %d bilder från darktable\n"
+"(utan att radera filerna från disken)?"
 
 #: ../src/control/jobs/control_jobs.c:2304
 msgid "delete images"
@@ -10307,18 +10291,18 @@ msgid_plural ""
 "do you really want to physically delete %d images\n"
 "(using trash if possible)?"
 msgstr[0] ""
-"vill du verkligen fysiskt radera %d bild från disk (använder papperskorg om "
-"möjligt)?"
+"Vill du verkligen radera %d bild fysiskt\n"
+"(flyttas till papperskorgen om möjligt)?"
 msgstr[1] ""
-"vill du verkligen fysiskt radera %d bilder från disk (använder papperskorg om "
-"möjligt)?"
+"Vill du verkligen radera %d bilder fysiskt\n"
+"(flyttas till papperskorgen om möjligt)?"
 
 #: ../src/control/jobs/control_jobs.c:2323
 #, c-format
 msgid "do you really want to physically delete %d image from disk?"
 msgid_plural "do you really want to physically delete %d images from disk?"
-msgstr[0] "vill du verkligen fysiskt radera %d bild från disk?"
-msgstr[1] "vill du verkligen fysiskt radera %d bilder från disk?"
+msgstr[0] "Vill du verkligen radera %d bild fysiskt från disken?"
+msgstr[1] "Vill du verkligen radera %d bilder fysiskt från disken?"
 
 #: ../src/control/jobs/control_jobs.c:2341
 msgid "delete duplicate"
@@ -10347,8 +10331,8 @@ msgstr "_välj som mål"
 #: ../src/control/jobs/control_jobs.c:2407
 msgid "move image?"
 msgid_plural "move images?"
-msgstr[0] "flytta bild?"
-msgstr[1] "flytta bilder?"
+msgstr[0] "Flytta bild?"
+msgstr[1] "Flytta bilder?"
 
 #: ../src/control/jobs/control_jobs.c:2408
 #, c-format
@@ -10359,11 +10343,11 @@ msgid_plural ""
 "do you really want to physically move %d images to %s?\n"
 "(all duplicates will be moved along)"
 msgstr[0] ""
-"vill du verkligen fysiskt flytta %d bild till %s?\n"
-"(alla kopior kommer flyttas med)"
+"Vill du verkligen flytta %d bild fysiskt till %s?\n"
+"(alla dubbletter flyttas också)"
 msgstr[1] ""
-"vill du verkligen fysiskt flytta %d bilder till %s?\n"
-"(alla kopior kommer flyttas med)"
+"Vill du verkligen flytta %d bilder fysiskt till %s?\n"
+"(alla dubbletter flyttas också)"
 
 #: ../src/control/jobs/control_jobs.c:2431
 msgid "copy images"
@@ -10372,15 +10356,15 @@ msgstr "kopierar bilder"
 #: ../src/control/jobs/control_jobs.c:2467
 msgid "copy image?"
 msgid_plural "copy images?"
-msgstr[0] "kopiera bild?"
-msgstr[1] "kopiera bilder?"
+msgstr[0] "Kopiera bild?"
+msgstr[1] "Kopiera bilder?"
 
 #: ../src/control/jobs/control_jobs.c:2468
 #, c-format
 msgid "do you really want to physically copy %d image to %s?"
 msgid_plural "do you really want to physically copy %d images to %s?"
-msgstr[0] "vill du verkligen fysiskt kopiera %d bild till %s?"
-msgstr[1] "vill du verkligen fysiskt kopiera %d bilder till %s?"
+msgstr[0] "Vill du verkligen kopiera %d bild fysiskt till %s?"
+msgstr[1] "Vill du verkligen kopiera %d bilder fysiskt till %s?"
 
 #: ../src/control/jobs/control_jobs.c:2486
 #: ../src/control/jobs/control_jobs.c:2495
@@ -10489,8 +10473,8 @@ msgstr "skapa sidofiler"
 #, c-format
 msgid "importing %d image"
 msgid_plural "importing %d images"
-msgstr[0] "importerar %d bild"
-msgstr[1] "importerar %d bilder"
+msgstr[0] "Importerar %d bild"
+msgstr[1] "Importerar %d bilder"
 
 #: ../src/control/jobs/control_jobs.c:3259
 #, c-format
@@ -10501,8 +10485,8 @@ msgstr "importerar bild %d/%d"
 #, c-format
 msgid "imported %d image"
 msgid_plural "imported %d images"
-msgstr[0] "importerar %d bild"
-msgstr[1] "importerar %d bilder"
+msgstr[0] "%d bild importerades"
+msgstr[1] "%d bilder importerades"
 
 #: ../src/control/jobs/film_jobs.c:75 ../src/control/jobs/film_jobs.c:112
 msgid "import images"
@@ -10596,7 +10580,7 @@ msgstr "geometriskt snitt"
 #: ../src/develop/blend_gui.c:86
 msgctxt "blendmode"
 msgid "harmonic mean"
-msgstr "harmoniska medelvärde (harmoniska trianglar)"
+msgstr "Harmoniskt medelvärde"
 
 #: ../src/develop/blend_gui.c:89 ../src/libs/live_view.c:403
 msgctxt "blendmode"
@@ -10641,7 +10625,7 @@ msgstr "mättnad"
 #: ../src/develop/blend_gui.c:107
 msgctxt "blendmode"
 msgid "Lab lightness"
-msgstr "ljushet i Lab"
+msgstr "Lab-ljushet"
 
 #: ../src/develop/blend_gui.c:109
 msgctxt "blendmode"
@@ -10656,7 +10640,7 @@ msgstr "Lab b-kanal"
 #: ../src/develop/blend_gui.c:113
 msgctxt "blendmode"
 msgid "Lab color"
-msgstr "färg i Lab"
+msgstr "Lab-färg"
 
 #: ../src/develop/blend_gui.c:116
 msgctxt "blendmode"
@@ -10681,7 +10665,7 @@ msgstr "HSV gamma värde"
 #: ../src/develop/blend_gui.c:124
 msgctxt "blendmode"
 msgid "HSV color"
-msgstr "färg i HSV"
+msgstr "HSV-färg"
 
 #: ../src/develop/blend_gui.c:127
 msgctxt "blendmode"
@@ -11004,8 +10988,8 @@ msgstr "AI-modell ej tillgänglig. Kolla i inställningar > AI"
 #: ../src/develop/blend_gui.c:2827
 msgid "remove parametric element?"
 msgid_plural "remove parametric elements?"
-msgstr[0] "ta bort parameterelement?"
-msgstr[1] "ta bort parameterelement?"
+msgstr[0] "Ta bort parameterelement?"
+msgstr[1] "Ta bort parameterelement?"
 
 #: ../src/develop/blend_gui.c:2829
 #, c-format
@@ -11022,17 +11006,13 @@ msgid_plural ""
 "\n"
 "change the blend colorspace and remove them?"
 msgstr[0] ""
-"den här masken har %d parameterelement. det lagrar kanalerna i den färgrymd "
-"det skapades i, och de kanalerna finns inte i en annan färgrymd, så det kan "
-"inte föras över.\n"
+"Den här masken har %d parametriskt element. Den lagrar färgrymdens kanaler som den skapades med, och de kanalerna finns inte i någon annan färgrymd. Därför kan masken inte överföras.\n"
 "\n"
-"byt färgrymd för blandning och ta bort det?"
+"Vill du byta blandningsfärgrymd och ta bort elementet?"
 msgstr[1] ""
-"den här masken har %d parameterelement. de lagrar kanalerna i den färgrymd de "
-"skapades i, och de kanalerna finns inte i en annan färgrymd, så de kan inte "
-"föras över.\n"
+"Den här masken har %d parametriska element. De lagrar färgrymdens kanaler som de skapades med, och de kanalerna finns inte i någon annan färgrymd. Därför kan maskerna inte överföras.\n"
 "\n"
-"byt färgrymd för blandning och ta bort dem?"
+"Vill du byta blandningsfärgrymd och ta bort elementen?"
 
 #: ../src/develop/blend_gui.c:3010
 msgid "interface options"
@@ -11122,7 +11102,7 @@ msgstr ""
 "när aktiverad (standard) börjar en ny form med den opacitet\n"
 "som senast användes av någon form, så att en ändring av opaciteten\n"
 "följer med till varje form du lägger till efteråt.\n"
-"när avaktiverad börjar en ny form alltid med 100% opacitet."
+"när avaktiverad börjar en ny form alltid med 100 % opacitet."
 
 #: ../src/develop/blend_gui.c:3067
 msgid "parametric element options"
@@ -11169,12 +11149,12 @@ msgid ""
 "the preview only starts after a short pause, so passing over\n"
 "the buttons on the way elsewhere costs nothing."
 msgstr ""
-"när aktiverad (standard) visas kanalen i mittvyn när pekaren vilar på en av\n"
-"knapparna för att lägga till parameterelement, så att du kan se hur en kanal "
-"ser ut innan\n"
+"När alternativet är aktiverat (standard) visas kanalen i mittvyn när pekaren hålls över en av\n"
+"knapparna för att lägga till parametriska element.\n"
+"Då kan du se hur kanalen ser ut innan\n"
 "du lägger till ett element för den.\n"
-"förhandsvisningen startar först efter en kort paus, så att passera\n"
-"knapparna på väg någon annanstans kostar ingenting."
+"Förhandsvisningen startar först efter en kort paus, så det kostar inget att passera över\n"
+"knapparna på väg någon annanstans."
 
 #: ../src/develop/blend_gui.c:3093
 msgid "editing options"
@@ -11366,8 +11346,8 @@ msgid ""
 "press 'm' to toggle mask view"
 msgstr ""
 "justering baserad på indatabilden som modulen tar emot:\n"
-"- övre markörer: full opacitet (100% mask)\n"
-"- nedre markörer: noll opacitet (0% mask)\n"
+"- övre markörer: full opacitet (100 % mask)\n"
+"- nedre markörer: noll opacitet (0 % mask)\n"
 "- mellan övre/nedre markörer: opacitetsövergång\n"
 "\n"
 "dra markör för att justera\n"
@@ -11388,8 +11368,8 @@ msgid ""
 "press 'm' to toggle mask view"
 msgstr ""
 "justering baserad på modulens oblandade utdata:\n"
-"- övre markörer: full opacitet (100% mask)\n"
-"- nedre markörer: noll opacitet (0% mask)\n"
+"- övre markörer: full opacitet (100 % mask)\n"
+"- nedre markörer: noll opacitet (0 % mask)\n"
 "- mellan övre/nedre markörer: opacitetsövergång\n"
 "\n"
 "dra markör för att justera\n"
@@ -11640,7 +11620,7 @@ msgstr "dubbelklicka för att ångra ändringarna sedan kontrollerna visades"
 
 #: ../src/develop/blend_gui.c:6304
 msgid "double-click to reset to 100%"
-msgstr "dubbelklicka för att återställa till 100%"
+msgstr "dubbelklicka för att återställa till 100 %"
 
 #: ../src/develop/blend_gui.c:6305
 msgid "double-click to reset to 0"
@@ -11703,7 +11683,7 @@ msgstr ""
 
 #: ../src/develop/blend_gui.c:7648
 msgid "opacity 0%: this module has no effect on the image"
-msgstr "opacitet 0%: denna modul har ingen effekt på bilden"
+msgstr "Opacitet 0 %: denna modul har ingen effekt på bilden"
 
 #: ../src/develop/blend_gui.c:7649
 #, c-format
@@ -11719,7 +11699,7 @@ msgid ""
 "opacity 0%: this group is fully transparent and\n"
 "contributes nothing to the mask"
 msgstr ""
-"opacitet 0%: den här gruppen är helt genomskinlig och\n"
+"Opacitet 0 %: den här gruppen är helt genomskinlig och\n"
 "bidrar inte med något till masken"
 
 #: ../src/develop/blend_gui.c:7788
@@ -11761,7 +11741,7 @@ msgid ""
 "opacity 0%: this element is fully transparent and\n"
 "contributes nothing to the mask"
 msgstr ""
-"opacitet 0%: det här elementet är helt genomskinligt och\n"
+"Opacitet 0 %: det här elementet är helt genomskinligt och\n"
 "bidrar inte med något till masken"
 
 #: ../src/develop/blend_gui.c:7829
@@ -11961,8 +11941,8 @@ msgstr ""
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
-msgstr[0] "%d objekt valt"
-msgstr[1] "%d objekt valda"
+msgstr[0] "%d objekt markerat"
+msgstr[1] "%d objekt markerade"
 
 #: ../src/develop/blend_gui.c:10062
 msgid ""
@@ -12386,7 +12366,7 @@ msgid ""
 "increase to allow matching values over 100%"
 msgstr ""
 "justera kanalboostfaktorn.\n"
-"ökning tillåter matchande värden över 100%"
+"ökning tillåter matchande värden över 100 %"
 
 #: ../src/develop/blend_gui.c:15731
 msgid "output slider"
@@ -12568,22 +12548,22 @@ msgstr "den här gruppen har inga medlemmar att visa"
 #, c-format
 msgid "fold %d element below"
 msgid_plural "fold %d elements below"
-msgstr[0] "fäll ihop %d element nedan"
-msgstr[1] "fäll ihop %d element nedan"
+msgstr[0] "Fäll ihop %d element nedanför"
+msgstr[1] "Fäll ihop %d element nedanför"
 
 #: ../src/develop/blend_gui.c:17519 ../src/develop/blend_gui.c:18003
 #, c-format
 msgid "unfold %d element below"
 msgid_plural "unfold %d elements below"
-msgstr[0] "fäll ut %d element nedan"
-msgstr[1] "fäll ut %d element nedan"
+msgstr[0] "Fäll ut %d element nedanför"
+msgstr[1] "Fäll ut %d element nedanför"
 
 #: ../src/develop/blend_gui.c:17967
 #, c-format
 msgid "%d folded element"
 msgid_plural "%d folded elements"
-msgstr[0] "%d ihopfällt element"
-msgstr[1] "%d ihopfällda element"
+msgstr[0] "%d hopfällt element"
+msgstr[1] "%d hopfällda element"
 
 #: ../src/develop/blend_gui.c:18032
 msgid "this module does not support parametric masks"
@@ -13214,7 +13194,7 @@ msgstr "ingen giltig bild att fastnåla"
 
 #: ../src/develop/develop.c:579
 msgid "please wait for image to load"
-msgstr "vänligen vänta medan bilden laddas"
+msgstr "Vänta tills bilden har lästs in."
 
 #: ../src/develop/develop.c:1287
 msgid ""
@@ -13306,8 +13286,8 @@ msgstr[1] "%d ellipser"
 #, c-format
 msgid "%d path"
 msgid_plural "%d paths"
-msgstr[0] "%d slinga"
-msgstr[1] "%d slingor"
+msgstr[0] "%d bana"
+msgstr[1] "%d banor"
 
 #: ../src/develop/imageop.c:3425
 #, c-format
@@ -13341,8 +13321,8 @@ msgstr[1] "%d rastermasker"
 #, c-format
 msgid "this module has a mask with %d element (%s)"
 msgid_plural "this module has a mask with %d elements (%s)"
-msgstr[0] "denna modul har en mask med %d element (%s)"
-msgstr[1] "denna modul har en mask med %d element (%s)"
+msgstr[0] "Den här modulen har en mask med %d element (%s)"
+msgstr[1] "Den här modulen har en mask med %d element (%s)"
 
 #: ../src/develop/imageop.c:3460
 #, c-format
@@ -13405,9 +13385,10 @@ msgid ""
 "the data format does not match\n"
 "its requirements."
 msgstr ""
-"du har placerat denna modul\n"
-"på en plats i arbetsflödet där\n"
-"dataformatet inte passar dess krav."
+"Du har placerat modulen\n"
+"på en plats i bildflödet där\n"
+"dataformatet inte uppfyller\n"
+"modulens krav."
 
 #: ../src/develop/imageop.c:4824 ../src/develop/imageop.c:4834
 #: ../src/develop/masks_gui_panel_host.c:329 ../src/gui/accelerators.c:177
@@ -14020,9 +14001,8 @@ msgid ""
 "<b>node curvature</b>: drag, <b>force symmetry</b>: ctrl+drag,\n"
 "<b>move single handle</b>: shift+drag, <b>reset curvature</b>: right-click"
 msgstr ""
-"<b>nod kurvatur</b>: dra, <b>tvinga symmetri</p>: ctrl+dra,\n"
-"<b>flytta enskilt handtag</b>: skift+dra, <b>återställ kurvatur</b>: "
-"högerklick"
+"<b>Nodens krökning</b>: dra, <b>tvinga symmetri</b>: Ctrl+dra,\n"
+"<b>flytta ett enskilt handtag</b>: Skift+dra, <b>återställ krökningen</b>: högerklicka"
 
 #: ../src/develop/masks/path.c:5903
 msgid ""
@@ -14240,9 +14220,11 @@ msgstr "den här gruppen är nästlad för djupt för att lägga till en grupp i
 #, c-format
 msgid "%d group of the preset would nest too deep and was left out"
 msgid_plural "%d groups of the preset would nest too deep and were left out"
-msgstr[0] "%d grupp i förinställningen skulle nästlas för djupt och utelämnades"
+msgstr[0] ""
+"%d grupp från förinställningen skulle bli för djupt nästlad och utelämnades"
 msgstr[1] ""
-"%d grupper i förinställningen skulle nästlas för djupt och utelämnades"
+"%d grupper från förinställningen skulle bli för djupt nästlade och "
+"utelämnades"
 
 #: ../src/develop/masks_gui_presets.c:431
 msgid ""
@@ -14395,9 +14377,8 @@ msgid ""
 "history had module disabled but it is required for this type of image.\n"
 "likely introduced by applying a preset, style or history copy&paste"
 msgstr ""
-"historiken hade modul avaktiverad, men den krävs för den här typen av bild.\n"
-"troligen uppstått av att applicera en förinställning, stil eller inklistring "
-"av historik"
+"Historiken innehåller en inaktiverad modul som krävs för den här typen av bild.\n"
+"Detta beror troligen på att en förinställning eller stil har använts, eller att redigeringshistorik har kopierats och klistrats in."
 
 #: ../src/develop/pixelpipe_hb.c:653
 msgid "disabled as not appropriate"
@@ -14408,10 +14389,8 @@ msgid ""
 "history had module enabled but it is not allowed for this type of image.\n"
 "likely introduced by applying a preset, style or history copy&paste"
 msgstr ""
-"historiken hade modul aktiverad, men den är inte tillåten för den här typen "
-"av bild.\n"
-"troligen uppstått av att applicera en förinställning, stil eller inklistring "
-"av historik"
+"Historiken innehåller en aktiverad modul som inte är tillåten för den här typen av bild.\n"
+"Detta beror troligen på att en förinställning eller stil har använts, eller att redigeringshistorik har kopierats och klistrats in."
 
 #: ../src/develop/pixelpipe_hb.c:1799
 #, c-format
@@ -14420,13 +14399,15 @@ msgid ""
 "in module '%s'\n"
 "please report on GitHub"
 msgstr ""
-"fatalt: arbetsflödet misslyckades på grund av buffertar som inte linjerar i "
-"modul '%s'\n"
-"vänligen rapportera på GitHub"
+"Allvarligt avbrott i bildflödet på grund av feljusterade buffertar\n"
+"i modulen '%s'\n"
+"Rapportera felet på GitHub"
 
 #: ../src/develop/pixelpipe_hb.c:2555
 msgid "fatal input misalignment, please report on GitHub\n"
-msgstr "fatalt: inkommande data linjerar inte, vänligen rapportera på GitHub\n"
+msgstr ""
+"Allvarligt fel: inkommande data är feljusterade. Rapportera felet på "
+"GitHub.\n"
 
 #: ../src/develop/pixelpipe_hb.c:3960
 msgid ""
@@ -14439,14 +14420,11 @@ msgid ""
 "  - some drivers don't support needed number of events,\n"
 "  - too small headroom settings while using 'use all device memory'."
 msgstr ""
-"OpenCL-fel påträffades; OpenCL avaktiveras för den här sessionen! några "
-"möjliga orsaker:\n"
-"  - OpenCL fick slut på resurser på grund av konfigurationen, vänligen försök "
-"med standardinställningarna,\n"
-"  - buggig drivrutin för någon enhet, vänligen starta darktable med `-d "
-"opencl' för att identifiera,\n"
-"  - några drivrutiner saknar stöd som krävs för ett antal event,\n"
-"  - för litet \"headroom\" i läge 'använd hela enhetens minne'."
+"OpenCL-fel påträffades. OpenCL stängs av under den här sessionen. Möjliga orsaker:\n"
+"  - OpenCL har slut på resurser på grund av inställningarna. Prova standardinställningarna.\n"
+"  - En enhetsdrivrutin fungerar fel. Starta darktable med `-d opencl' för att hitta orsaken.\n"
+"  - Vissa drivrutiner stöder inte det antal händelser som krävs.\n"
+"  - Minnesmarginalen är för liten när alternativet 'använd hela enhetens minne' är aktiverat."
 
 #: ../src/develop/pixelpipe_hb.c:4319
 #, c-format
@@ -14535,10 +14513,10 @@ msgid ""
 "right-click to select from calendar or existing values"
 msgstr ""
 "ange tidigaste datum\n"
-"i formen YYYY:MM:DD hh:mm:ss.sss (bara året är krävt)\n"
-"använd 'min' för obegränsad\n"
-"använd prefix '-' för relativt datum\n"
-"högerklicka för att välja från kalender eller existerande värden"
+"i formatet YYYY:MM:DD hh:mm:ss.sss (endast årtal krävs)\n"
+"använd 'min' om datumgräns saknas\n"
+"använd prefixet '-' för ett relativt datum\n"
+"högerklicka för att välja från kalender eller bland befintliga värden"
 
 #: ../src/dtgtk/range.c:461
 msgid ""
@@ -14549,11 +14527,12 @@ msgid ""
 "use '-' prefix for relative date\n"
 "right-click to select from calendar or existing values"
 msgstr ""
-"ange senaste datum\n"
-"i formen YYYY:MM:DD hh:mm:ss.sss (bara året är krävt)\n"
-"använd 'max' för obegränsad\n"
-"använd prefix '-' för relativt datum\n"
-"högerklicka för att välja från kalender eller existerande värden"
+"Ange det senaste datumet\n"
+"i formatet YYYY:MM:DD hh:mm:ss.sss (endast årtal krävs)\n"
+"Använd 'max' om datumgräns saknas\n"
+"Nyckelordet 'now' hanteras\n"
+"Använd prefixet '-' för ett relativt datum\n"
+"Högerklicka för att välja i kalendern eller bland befintliga värden"
 
 #: ../src/dtgtk/range.c:470
 msgid ""
@@ -14776,7 +14755,9 @@ msgstr ""
 msgid ""
 "all cached thumbnails need to be invalidated.\n"
 "\n"
-msgstr "alla cachade miniatyrbilder behöver ogiltigförklaras.\n"
+msgstr ""
+"Alla cachade miniatyrbilder måste ogiltigförklaras.\n"
+"\n"
 
 #: ../src/dtgtk/thumbtable.c:1930
 #, c-format
@@ -18386,7 +18367,7 @@ msgstr ""
 #: ../src/external/lua-scripts/tools/script_manager.lua:917
 #, lua-format
 msgid "folder %s is already in use. Please specify a different folder name."
-msgstr "katalogen %s används redan. Vänligen ange ett annat katalognamn."
+msgstr "Katalogen %s används redan. Ange ett annat katalognamn."
 
 #: ../src/external/lua-scripts/tools/script_manager.lua:949
 #, lua-format
@@ -18435,7 +18416,7 @@ msgstr "script"
 #. to use the latest version of script_manager to get the proper API
 #: ../src/external/lua-scripts/tools/script_manager.lua:1326
 msgid "lua API version reset, please restart darktable"
-msgstr "version för lua-API återställdes, vänligen starta om darktable"
+msgstr "Lua-API-versionen har återställts. Starta om darktable."
 
 #. do nothing, we are fine
 #. we are on a dev API version, so checkout the dev
@@ -19218,7 +19199,7 @@ msgstr "_uppstart"
 
 #: ../src/gui/accelerators.c:2812
 msgid "_edits"
-msgstr "_ändringar"
+msgstr "änd_ringar"
 
 #: ../src/gui/accelerators.c:2817
 msgid ""
@@ -19237,7 +19218,8 @@ msgid ""
 "clear all newer shortcuts\n"
 "(instead of just restoring changed ones)"
 msgstr ""
-"rensa alla nya snabbtangenter (istället för att bara återställa ändrade)"
+"Rensa alla nyare genvägar\n"
+"(i stället för att bara återställa de ändrade)"
 
 #: ../src/gui/accelerators.c:2880 ../src/gui/preferences.c:1231
 #: ../src/libs/tools/global_toolbox.c:745 ../src/libs/tools/global_toolbox.c:940
@@ -20369,7 +20351,7 @@ msgstr "välj förinställning(ar) att importera"
 #: ../src/libs/geotagging.c:960 ../src/libs/import.c:1834
 #: ../src/libs/import.c:1945 ../src/libs/styles.c:597
 msgid "_open"
-msgstr "_öppna"
+msgstr "ö_ppna"
 
 #: ../src/gui/preferences.c:1389
 msgid "darktable preset files"
@@ -20467,8 +20449,8 @@ msgstr "<i>ej tillgänglig, använder CPU som reservlösning</i>"
 #, c-format
 msgid "could not reach %d model repository"
 msgid_plural "could not reach %d model repositories"
-msgstr[0] "kunde inte nå %d modellarkiv"
-msgstr[1] "kunde inte nå %d modellarkiv"
+msgstr[0] "Det gick inte att nå %d modellförråd"
+msgstr[1] "Det gick inte att nå %d modellförråd"
 
 #: ../src/gui/preferences_ai.c:732
 msgid "all installed models are up to date"
@@ -20478,8 +20460,8 @@ msgstr "alla installerade modeller är uppdaterade"
 #, c-format
 msgid "%u model has an update available"
 msgid_plural "%u models have updates available"
-msgstr[0] "%u modell har en uppdatering tillgänglig"
-msgstr[1] "%u modeller har uppdateringar tillgängliga"
+msgstr[0] "%u modell har en tillgänglig uppdatering"
+msgstr[1] "%u modeller har tillgängliga uppdateringar"
 
 #: ../src/gui/preferences_ai.c:754
 #, c-format
@@ -20487,10 +20469,10 @@ msgid "%u model is too old for this version of darktable and must be updated"
 msgid_plural ""
 "%u models are too old for this version of darktable and must be updated"
 msgstr[0] ""
-"%u modell är för gammal för den här versionen av darktable och behöver "
+"%u modell är för gammal för den här versionen av darktable och måste "
 "uppdateras"
 msgstr[1] ""
-"%u modeller är för gamla för den här versionen av darktable och behöver "
+"%u modeller är för gamla för den här versionen av darktable och måste "
 "uppdateras"
 
 #: ../src/gui/preferences_ai.c:769
@@ -20506,11 +20488,11 @@ msgid_plural ""
 msgstr[0] ""
 "%s\n"
 "\n"
-"%d arkiv kunde inte nås, så det kan finnas mer"
+"Det gick inte att nå %d modellförråd, så det kan finnas fler"
 msgstr[1] ""
 "%s\n"
 "\n"
-"%d arkiv kunde inte nås, så det kan finnas mer"
+"Det gick inte att nå %d modellförråd, så det kan finnas fler"
 
 #: ../src/gui/preferences_ai.c:784
 msgid "_later"
@@ -20662,20 +20644,20 @@ msgstr "installera AI-modeller"
 
 #: ../src/gui/preferences_ai.c:1921
 msgid "AI model packages (*.dtmodel)"
-msgstr "paket för AI-modell (*.dtmodel)"
+msgstr "AI-modellpaket (*.dtmodel)"
 
 #: ../src/gui/preferences_ai.c:2012
 msgid "delete model?"
 msgid_plural "delete models?"
-msgstr[0] "radera modell?"
-msgstr[1] "radera modeller?"
+msgstr[0] "Ta bort modell?"
+msgstr[1] "Ta bort modeller?"
 
 #: ../src/gui/preferences_ai.c:2014
 #, c-format
 msgid "do you really want to delete %d selected model?"
 msgid_plural "do you really want to delete %d selected models?"
-msgstr[0] "vill du verkligen radera %d vald modell?"
-msgstr[1] "vill du verkligen radera %d valda modeller?"
+msgstr[0] "Vill du verkligen ta bort %d markerad modell?"
+msgstr[1] "Vill du verkligen ta bort %d markerade modeller?"
 
 #: ../src/gui/preferences_ai.c:2075
 msgid "scope"
@@ -21026,7 +21008,7 @@ msgstr "förinställning %s exporterades"
 #: ../src/gui/presets.c:503
 #, c-format
 msgid "edit `%s' for module `%s'"
-msgstr "editera `%s' för modul `%s'"
+msgstr "Redigera `%s` för modulen `%s`"
 
 #: ../src/gui/presets.c:508
 msgid "_export..."
@@ -21283,7 +21265,7 @@ msgstr "Välkommen till darktable!"
 #. Navigation buttons (right-aligned)
 #: ../src/gui/welcome.c:741
 msgid "_prev"
-msgstr "föregående"
+msgstr "före_gående"
 
 #: ../src/gui/welcome.c:744
 msgid "_next"
@@ -21503,7 +21485,7 @@ msgstr "färginformation lagrad i en bild. högre är bättre"
 #. shortfile option combo box
 #: ../src/imageio/format/avif.c:985 ../src/imageio/format/tiff.c:917
 msgid "B&W as grayscale"
-msgstr "S/V som gråskala"
+msgstr "Svartvitt som gråskala"
 
 #: ../src/imageio/format/avif.c:986 ../src/imageio/format/tiff.c:918
 msgid "saving as grayscale will reduce the size for black & white images"
@@ -21564,7 +21546,7 @@ msgid ""
 msgstr ""
 "inställning för delsampling av krominans för AVIF-kodaren.\n"
 "auto - använda delsampling bestämd utifrån kvalitetsvärde\n"
-"      (5-80: YUV420, 81-90: YUV422, 91-100: YUV444)\n"
+"      (5–80: YUV420, 81–90: YUV422, 91–100: YUV444)\n"
 "4:4:4 - ingen delsampling av krominans\n"
 "4:2:2 - frekvens på färgsampling halveras horisontellt\n"
 "4:2:0 - frekvens på färgsampling halveras horisontellt och vertikalt"
@@ -21757,8 +21739,8 @@ msgid ""
 "100 = lossless"
 msgstr ""
 "kvalitet på utgående bild\n"
-"0-29 = väldigt stor förlust\n"
-"30-99 = jämförbar med JPEG\n"
+"0–29 = väldigt stor förlust\n"
+"30–99 = jämförbar med JPEG\n"
 "100 = förlustfri"
 
 #: ../src/imageio/format/jxl.c:662
@@ -21960,9 +21942,9 @@ msgid ""
 "for lossless, 0 is the fastest but gives larger files compared\n"
 "to the slowest 100."
 msgstr ""
-"med förlust, 0 ger minsta storleken och 100 ger bästa kvalitet.\n"
-"med förlustfri, 0 är snabbast, men ger större bilder jämfört med långsammaste "
-"100."
+"Med förlust ger 0 minsta filstorleken och 100 högsta kvalitet.\n"
+"Utan förlust är 0 snabbast men ger större filer jämfört med\n"
+"den långsammaste inställningen 100."
 
 # THESE WEBP STRINGS NEED REWRITING!  They are really not comprehensible in any sane way, and they get even worse when trying to traduce them to swedish.  /Richard Levitte
 #: ../src/imageio/format/webp.c:436
@@ -21976,10 +21958,10 @@ msgid ""
 "photo: outdoor photograph, with natural lighting\n"
 "graphic: discrete tone image (graph, map-tile etc)"
 msgstr ""
-"ledtråd om bildens karaktär till den underliggande bildkodaren.\n"
-"bild : typiskt porträtt, inomhusbild\n"
-"foto : utomhusbild, med naturligt ljus\n"
-"grafik : bild med diskreta toner (graf, kartruta, etc)"
+"Information om bildtypen till bildkodaren.\n"
+"bild: typiskt porträtt, inomhusbild\n"
+"foto: utomhusbild, med naturligt ljus\n"
+"grafik: bild med diskreta toner (diagram, kartutsnitt med mera)"
 
 #: ../src/imageio/format/webp.c:442
 msgid "picture"
@@ -22055,15 +22037,15 @@ msgstr "kunde inte skapa katalog %s!"
 #, c-format
 msgid "%d/%d exported to clipboard"
 msgid_plural "%d/%d exported to clipboard"
-msgstr[0] "%d/%d exporterad till urklipp"
-msgstr[1] "%d/%d exporterade till urklipp"
+msgstr[0] "%d/%d exporterades till urklipp"
+msgstr[1] "%d/%d exporterades till urklipp"
 
 #: ../src/imageio/storage/clipboard.c:405
 #, c-format
 msgid "%d image copied to clipboard"
 msgid_plural "%d images copied to clipboard"
-msgstr[0] "%d bild kopierad till urklipp"
-msgstr[1] "%d bilder kopierade till urklipp"
+msgstr[0] "%d bild kopierades till urklipp"
+msgstr[1] "%d bilder kopierades till urklipp"
 
 #: ../src/imageio/storage/clipboard.c:410
 msgid "could not copy to clipboard"
@@ -22126,16 +22108,16 @@ msgstr[1] "%d/%d hoppar över `%s'"
 #, c-format
 msgid "%d/%d skipping (not modified since export) `%s'"
 msgid_plural "%d/%d skipping (not modified since export) `%s'"
-msgstr[0] "%d/%d hoppar över (ej ändrad sedan export) `%s'"
-msgstr[1] "%d/%d hoppar över (ej ändrade sedan export) `%s'"
+msgstr[0] "%d/%d hoppas över (inte ändrad sedan exporten) `%s'"
+msgstr[1] "%d/%d hoppas över (inte ändrad sedan exporten) `%s'"
 
 #: ../src/imageio/storage/disk.c:591 ../src/imageio/storage/email.c:197
 #: ../src/imageio/storage/gallery.c:482 ../src/imageio/storage/latex.c:387
 #, c-format
 msgid "%d/%d exported to `%s'"
 msgid_plural "%d/%d exported to `%s'"
-msgstr[0] "%d/%d exporterad till `%s'"
-msgstr[1] "%d/%d exporterade till `%s'"
+msgstr[0] "%d/%d exporterades till `%s'"
+msgstr[1] "%d/%d exporterades till `%s'"
 
 #: ../src/imageio/storage/disk.c:659
 msgid ""
@@ -22353,8 +22335,8 @@ msgstr "%d/%d hoppades över (finns redan)"
 #, c-format
 msgid "%d/%d exported to Piwigo webalbum"
 msgid_plural "%d/%d exported to Piwigo webalbum"
-msgstr[0] "%d/%d exporterad till Piwigo webbalbum"
-msgstr[1] "%d/%d exporterade till Piwigo webbalbum"
+msgstr[0] "%d/%d exporterades till Piwigo-webbalbum"
+msgstr[1] "%d/%d exporterades till Piwigo-webbalbum"
 
 #: ../src/iop/agx.c:45
 msgid "AgX"
@@ -22609,9 +22591,8 @@ msgid ""
 "an HDR output (1000 nits for HLG, the PQ peak set in export),\n"
 "as in Blender's AgX HDR. SDR output does not change"
 msgstr ""
-"den här redigeringen är äldre än HDR-utdata och behåller sitt vitt vid "
-"referensvitt\n"
-"på 203 nits. slå på för att utöka högdagrarna till toppvärdet för\n"
+"den här redigeringen är äldre än HDR-utdata och behåller sin vitpunkt vid referensvärdet\n"
+"203 nit. slå på för att utöka högdagrarna till toppnivån för\n"
 "en HDR-utdata (1000 nits för HLG, PQ-toppvärdet som satts i export),\n"
 "som i Blenders AgX HDR. SDR-utdata ändras inte"
 
@@ -23456,7 +23437,7 @@ msgstr "skala för graf"
 
 #: ../src/iop/basicadj.c:157
 msgid "this module is deprecated. please use the quick access panel instead."
-msgstr "denna modul är utfasad. vänligen använd snabbpanelen istället."
+msgstr "Den här modulen är utfasad. Använd snabbpanelen i stället."
 
 #: ../src/iop/basicadj.c:162
 msgid "basic adjustments"
@@ -23716,8 +23697,8 @@ msgid ""
 "size of the blur in pixels\n"
 "<b>caution</b>: doubling the radius quadruples the run-time!"
 msgstr ""
-"storlek på oskärpan i pixlar\n"
-"<b>försiktigt</p>: dubbling av radie fyrdubblar beräkningstiden!"
+"Oskärpans storlek i pixlar\n"
+"<b>Varning</b>: om radien fördubblas fyrdubblas beräkningstiden!"
 
 #: ../src/iop/blurs.c:1009
 msgid "shifts towards a star shape as value approaches blades-1"
@@ -24075,12 +24056,13 @@ msgid ""
 "efficient to correct blue\n"
 "chromatic aberration."
 msgstr ""
-"korrektion att använda.\n"
-"kan hjälpa med flera instanser\n"
-"för väldigt skadade bilder.\n"
-"endast mörkning är särskilt\n"
-"effektivt för att korrigera blå\n"
-"kromatisk avvikelse."
+"Korrigeringsläge.\n"
+"Kan hjälpa när flera\n"
+"starkt skadade bilder\n"
+"behandlas.\n"
+"Enbart mörkläggning är särskilt\n"
+"effektiv för att korrigera blå\n"
+"kromatisk aberration."
 
 #: ../src/iop/cacorrectrgb.c:940
 msgid ""
@@ -24140,8 +24122,7 @@ msgstr "kanalmixer"
 #: ../src/iop/channelmixer.c:127
 msgid ""
 "this module is deprecated. please use the color calibration module instead."
-msgstr ""
-"denna modul är utfasad. vänligen använd färgkorrigeringsmodulen istället."
+msgstr "Den här modulen är utfasad. Använd färgkalibreringsmodulen i stället."
 
 #: ../src/iop/channelmixer.c:132 ../src/iop/channelmixerrgb.c:242
 msgid ""
@@ -24200,7 +24181,7 @@ msgstr "S/V baserad på luminans"
 
 #: ../src/iop/channelmixer.c:677
 msgid "B/W artifacts boost"
-msgstr "lyft S/V artefakter"
+msgstr "Förstärkning av svartvita artefakter"
 
 #: ../src/iop/channelmixer.c:683
 msgid "B/W smooth skin"
@@ -24212,7 +24193,7 @@ msgstr "S/V reducering av artefakter"
 
 #: ../src/iop/channelmixer.c:696
 msgid "B/W Ilford Delta 100-400"
-msgstr "S/V Ilford Delta 100-400"
+msgstr "Svartvitt Ilford Delta 100–400"
 
 #: ../src/iop/channelmixer.c:703
 msgid "B/W Ilford Delta 3200"
@@ -26431,7 +26412,7 @@ msgid ""
 "and respects the 'neutral hue protection' setting."
 msgstr ""
 "mättnadsmultiplikator för färger nära denna harmoninod.\n"
-"100% = oförändrad; under 100% avmättar; över 100% ökar mättnaden.\n"
+"100 % = oförändrad; under 100 % avmättar; över 100 % ökar mättnaden.\n"
 "effekten viktas av pixelns närhet till denna nod\n"
 "och tar hänsyn till inställningen 'skydd av neutrala nyanser'."
 
@@ -26555,7 +26536,7 @@ msgstr "färgens ljushet"
 
 #: ../src/iop/colorize.c:369
 msgid "mix value of source lightness"
-msgstr "blandningsvärde för källljus"
+msgstr "Blandningsvärde för källans ljushet"
 
 #: ../src/iop/colormapping.c:145
 msgid "color mapping"
@@ -26764,11 +26745,11 @@ msgstr "skifta selektivt färgtoner, kroma och ljushet på pixlar"
 
 #: ../src/iop/colorzones.c:682
 msgid "B&W: with red"
-msgstr "S/V: med röd"
+msgstr "Svartvitt: med rött"
 
 #: ../src/iop/colorzones.c:705
 msgid "B&W: with skin tones"
-msgstr "S/V: med hudtoner"
+msgstr "Svartvitt: med hudtoner"
 
 #: ../src/iop/colorzones.c:730
 msgid "polarizing filter"
@@ -26780,7 +26761,7 @@ msgstr "naturliga hudtoner"
 
 #: ../src/iop/colorzones.c:782
 msgid "B&W: film"
-msgstr "S/V: film"
+msgstr "Svartvitt: film"
 
 #: ../src/iop/colorzones.c:802
 msgid "HSL base setting"
@@ -27093,12 +27074,10 @@ msgid ""
 "dual demosaicers increase processing time by blending a VNG variant in a "
 "second pass."
 msgstr ""
-"färginterpoleringsmetod för Bayer-sensor, PPG och RCD är snabba, AMaZE och "
-"LMMSE är långsamma.\n"
-"LMMSE passar bäst för bilder med hög ISO.\n"
-"VNG4 är bra i ovanliga fall för att undvika labyrintmönster.\n"
-"dubbla färginterpolerare ökar beräkningstiden genom att blanda en VNG-variant "
-"i ett andra pass."
+"Demosaikering för Bayer-sensor. PPG och RCD är snabba, AMaZE och LMMSE är långsamma.\n"
+"LMMSE passar bäst för bilder med högt ISO.\n"
+"VNG4 kan i sällsynta fall hjälpa till att undvika moirémönster.\n"
+"Dubbla demosaikerare ökar beräkningstiden genom att blanda in en VNG-variant i ett andra steg."
 
 #: ../src/iop/demosaic.c:2152
 msgid ""
@@ -27107,14 +27086,12 @@ msgid ""
 "dual demosaicers increase processing time by blending a VNG variant in a "
 "second pass."
 msgstr ""
-"färginterpoleringsmetod för X-Trans-sensor, Markensteijn 3-pass och frequency "
-"domain är långsamma.\n"
-"dubbla färginterpolerare ökar beräkningstiden genom att blanda en VNG-variant "
-"i ett andra pass."
+"Demosaikeringsmetod för X-Trans-sensor. Markesteijn 3-pass och krominans i frekvensdomänen är långsamma.\n"
+"Dubbla demosaikerare ökar beräkningstiden genom att blanda in en VNG-variant i ett andra steg."
 
 #: ../src/iop/demosaic.c:2158
 msgid "Bayer4 sensor demosaicing methods."
-msgstr "färginterpoleringsmetoder för Bayer4-sensor."
+msgstr "Demosaikeringsmetoder för Bayer4-sensor."
 
 #: ../src/iop/demosaic.c:2163
 msgid "monochrome sensor demosaicing methods."
@@ -27407,10 +27384,10 @@ msgid ""
 "while Y0U0V0 combine the channels to\n"
 "denoise chroma and luma separately."
 msgstr ""
-"färgrepresentation som används inom algoritmen.\n"
-"RGB håller RGB-kanalerna separerade,\n"
+"Färgrepresentation som används i algoritmen.\n"
+"RGB håller RGB-kanalerna åtskilda,\n"
 "medan Y0U0V0 kombinerar kanalerna för\n"
-"för att brusreducera färg och ljus separat."
+"att brusreducera färg och luminans separat."
 
 #: ../src/iop/denoiseprofile.c:3803
 msgid ""
@@ -28441,8 +28418,8 @@ msgid ""
 "the value entered here will then be remapped to 18.45%.\n"
 "decrease the value to increase the overall brightness."
 msgstr ""
-"justera för att passa genomsnittlig luminans för bildens subjekt.\n"
-"värdet som anges kommer mappas till 18,45%.\n"
+"justera för att passa motivets medelluminans.\n"
+"värdet du anger omvandlas till 18,45 %.\n"
 "minska värdet för att öka den övergripande ljusheten."
 
 #: ../src/iop/filmicrgb.c:4421
@@ -28517,10 +28494,10 @@ msgid ""
 "increase if at least one RGB channel is not clipped.\n"
 "decrease if all RGB channels are clipped over large areas."
 msgstr ""
-"välj vilket strategi för återskapande som föredras,\n"
+"Välj vilken strategi för rekonstruktion som ska prioriteras,\n"
 "inmålning med en mjuk färggradient\n"
 "eller att försöka återhämta detaljer.\n"
-"0% betyder en jämn mix av båda.\n"
+"0 % ger en jämn blandning av båda alternativen.\n"
 "öka om någon RGB-kanal klipps.\n"
 "minska om alla RGB-kanaler klipps över stora områden."
 
@@ -28534,10 +28511,10 @@ msgid ""
 "increase if you want more details.\n"
 "decrease if you want more blur."
 msgstr ""
-"välj vilket strategi för återskapande som föredras,\n"
+"Välj vilken strategi för rekonstruktion som ska prioriteras,\n"
 "blomning av högdagrar som med film\n"
 "eller att försöka återhämta skarpa detaljer.\n"
-"0% betyder en jämn mix av båda.\n"
+"0 % ger en jämn blandning av båda alternativen.\n"
 "öka om du vill ha mer detaljer.\n"
 "minska om du vill ha mer oskärpa."
 
@@ -28551,10 +28528,10 @@ msgid ""
 "increase if you want more color.\n"
 "decrease if you see magenta or out-of-gamut highlights."
 msgstr ""
-"välj vilket strategi för återskapande som föredras,\n"
+"Välj vilken strategi för rekonstruktion som ska prioriteras,\n"
 "återhämta monokromatiska högdagrar\n"
 "eller att försöka återhämta färgrika högdagrar.\n"
-"0% betyder en jämn mix av båda.\n"
+"0 % ger en jämn blandning av båda alternativen.\n"
 "öka om du vill ha mer färg.\n"
 "minska om du ser magenta eller högdagrar utanför omfånget."
 
@@ -28600,8 +28577,8 @@ msgid ""
 "v3 is darktable 3.0 desaturation method, same as color balance.\n"
 "v4 is a newer desaturation method, based on spectral purity of light."
 msgstr ""
-"v3 är metoden för avmättning i darktable 3.0, samma som färgbalans.\n"
-"v4 är en nyare metod för avmättning, baserad på på spektral renhet av ljus."
+"v3 är darktable 3.0:s metod för avmättning, samma som färgbalans.\n"
+"v4 är en nyare metod för avmättning, baserad på ljusets spektrala renhet."
 
 #: ../src/iop/filmicrgb.c:4576
 msgid ""
@@ -28769,7 +28746,7 @@ msgstr "global tonemapping"
 
 #: ../src/iop/globaltonemap.c:102
 msgid "this module is deprecated. please use the filmic rgb module instead."
-msgstr "denna modul är utfasad. vänligen använd modulen filmic RGB istället."
+msgstr "Den här modulen är utfasad. Använd modulen filmic RGB i stället."
 
 #: ../src/iop/globaltonemap.c:304 ../src/iop/monochrome.c:231
 msgid "error: bilateral filter failed to allocate memory, check your RAM usage!"
@@ -28807,7 +28784,7 @@ msgstr "neutral grå | ND4 (mjuk)"
 
 #: ../src/iop/graduatednd.c:70
 msgid "neutral gray | ND8 (soft)"
-msgstr "neutral grå | ND8 (mjuk)"
+msgstr "neutral grå | ND8 (mjuk)"
 
 #: ../src/iop/graduatednd.c:73
 msgid "neutral gray | ND2 (hard)"
@@ -28867,8 +28844,8 @@ msgid ""
 "hardness of graduation:\n"
 "0% = soft, 100% = hard"
 msgstr ""
-"hårdhet av gradering\n"
-"0% = mjuk, 100% = hård"
+"Graderingens hårdhet:\n"
+"0 % = mjuk, 100 % = hård"
 
 #: ../src/iop/graduatednd.c:1042
 msgid "rotation of filter -180 to 180 degrees"
@@ -29142,8 +29119,8 @@ msgstr ""
 #, c-format
 msgid "fixed %d pixel"
 msgid_plural "fixed %d pixels"
-msgstr[0] "fast %d pixel"
-msgstr[1] "fast %d pixlar"
+msgstr[0] "%d pixel korrigerad"
+msgstr[1] "%d pixlar korrigerade"
 
 #: ../src/iop/hotpixels.c:557
 msgid "lower threshold for hot pixel"
@@ -29240,10 +29217,10 @@ msgid ""
 "mount:\t\t%s\n"
 "crop factor:\t%.1f"
 msgstr ""
-"tillverkare:\t\t\t%s\n"
-"modell:\t\t\t\t%s%s\n"
-"montering:\t\t\t%s\n"
-"beskärningsfaktor:\t%.1f"
+"Tillverkare:\t\t%s\n"
+"Modell:\t\t%s%s\n"
+"Fattning:\t\t%s\n"
+"Beskärningsfaktor:\t%.1f"
 
 #: ../src/iop/lens.cc:4389
 msgid ""
@@ -29264,13 +29241,13 @@ msgid ""
 "type:\t\t%s\n"
 "mounts:\t%s"
 msgstr ""
-"tillverkare:\t\t\t%s\n"
-"modell:\t\t\t\t%s\n"
-"brännvidder:\t\t\t%s\n"
-"bländare:\t\t\t%s\n"
-"beskärningsfaktor:\t%.1f\n"
-"typ:\t\t\t\t\t%s\n"
-"fattning:\t\t%s"
+"Tillverkare:\t\t%s\n"
+"Modell:\t\t%s\n"
+"Brännviddsomfång:\t%s\n"
+"Bländare:\t%s\n"
+"Beskärningsfaktor:\t%.1f\n"
+"Typ:\t\t%s\n"
+"Fattningar:\t%s"
 
 #: ../src/iop/lens.cc:4519
 msgid "f/"
@@ -29472,7 +29449,7 @@ msgstr "branthet för korrigeringseffekt utanför radien"
 
 #: ../src/iop/levels.c:112
 msgid "this module is deprecated. please use the RGB levels module instead."
-msgstr "denna modul är utfasad. vänligen använd modulen RGB-nivåer istället."
+msgstr "Den här modulen är utfasad. Använd modulen RGB-nivåer i stället."
 
 #: ../src/iop/levels.c:117 ../src/iop/levels.c:639 ../src/iop/rgblevels.c:1010
 #: ../src/iop/rgblevels.c:1042
@@ -29572,9 +29549,8 @@ msgid ""
 "use a tool to add warps\n"
 "<b>remove a warp</b>: right-click"
 msgstr ""
-"använd ett verktyg för att lägga till en skevning.\n"
-"\n"
-"<b>ta bort en skevning</b>: högerklick"
+"Använd ett verktyg för att lägga till förvrängningar\n"
+"<b>Ta bort förvrängning</b>: högerklicka"
 
 #: ../src/iop/liquify.c:3673
 msgid "edit, add and delete nodes"
@@ -29798,11 +29774,11 @@ msgstr "fel - ogiltig cube-fil: %s"
 
 #: ../src/iop/lut3d.c:794
 msgid "DOMAIN MIN other than 0 is not supported"
-msgstr "annat värde än 0 för DOMAIN MIN stöds inte"
+msgstr "DOMAIN MIN med annat värde än 0 stöds inte"
 
 #: ../src/iop/lut3d.c:806
 msgid "DOMAIN MAX other than 1 is not supported"
-msgstr "annat värde än 1 för DOMAIN MAX stöds inte"
+msgstr "DOMAIN MAX med annat värde än 1 stöds inte"
 
 #: ../src/iop/lut3d.c:816
 msgid "1D cube LUT is not supported"
@@ -30451,8 +30427,8 @@ msgstr ""
 #, c-format
 msgid "%d mask extracted from the raster file"
 msgid_plural "%d masks extracted from the raster file"
-msgstr[0] "%d mask extraherad från rasterfilen"
-msgstr[1] "%d masker extraherade från rasterfilen"
+msgstr[0] "%d mask extraherades från rasterfilen"
+msgstr[1] "%d masker extraherades från rasterfilen"
 
 #: ../src/iop/rasterfile.c:282 ../src/iop/rasterfile.c:293
 #: ../src/iop/rasterfile.c:301 ../src/iop/rasterfile.c:312
@@ -30592,8 +30568,8 @@ msgstr "ogiltiga parametrar för beskärning"
 #: ../src/iop/rawprepare.c:689
 msgid "please reset to defaults, update your preset or set to something correct"
 msgstr ""
-"vänligen återställ till standardvärden, uppdatera dina förinställningar eller "
-"sätt till korrekta värden"
+"Återställ till standardvärden, uppdatera förinställningen eller välj ett "
+"giltigt värde."
 
 #: ../src/iop/rawprepare.c:896
 msgid "invalid white point"
@@ -30670,7 +30646,7 @@ msgstr "fyllnadsljus"
 
 #: ../src/iop/relight.c:92 ../src/iop/zonesystem.c:106
 msgid "this module is deprecated. please use the tone equalizer module instead."
-msgstr "denna modul är utfasad. vänligen använd tonequalizer-modulen istället."
+msgstr "Den här modulen är utfasad. Använd tonutjämnaren i stället."
 
 #: ../src/iop/relight.c:249
 msgid "the fill-light in EV"
@@ -31250,7 +31226,7 @@ msgstr "neutral grå"
 
 #: ../src/iop/sigmoid.c:290
 msgid "ACES 100-nit like"
-msgstr "liknande ACES 100-nit"
+msgstr "ACES 100-nit-liknande"
 
 #: ../src/iop/sigmoid.c:297
 msgid "Reinhard"
@@ -31356,10 +31332,9 @@ msgid ""
 "(1000 nits for HLG, the PQ peak set in export), up to 1600%\n"
 "(3248 nits). SDR output does not change"
 msgstr ""
-"den här redigeringen är äldre än HDR-utdata och behåller mål vit som den är "
-"satt.\n"
-"slå på för att skala mål vit till toppvärdet för en HDR-utdata\n"
-"(1000 nits för HLG, PQ-toppvärdet som satts i export), upp till 1600%\n"
+"den här redigeringen är äldre än HDR-utdata och behåller målvitpunkten enligt den ursprungliga inställningen.\n"
+"slå på för att skala målvitpunkten till toppnivån för en HDR-utdata\n"
+"(1000 nits för HLG, PQ-toppvärdet som satts i export), upp till 1600 %\n"
 "(3248 nits). SDR-utdata ändras inte"
 
 #: ../src/iop/soften.c:75
@@ -31771,7 +31746,7 @@ msgstr ""
 
 #: ../src/iop/spektrafilm.c:6285
 msgid " mm"
-msgstr "mm"
+msgstr " mm"
 
 #: ../src/iop/spektrafilm.c:6291
 msgid ""
@@ -31802,7 +31777,7 @@ msgstr ""
 
 #: ../src/iop/spektrafilm.c:6320
 msgid " stops"
-msgstr "bländarsteg"
+msgstr " bländarsteg"
 
 #: ../src/iop/spektrafilm.c:6323
 msgid ""
@@ -32469,7 +32444,7 @@ msgstr "fläckborttagning"
 
 #: ../src/iop/spots.c:62
 msgid "this module is deprecated. please use the retouch module instead."
-msgstr "denna modul är utfasad. vänligen använd modulen retuschering istället."
+msgstr "Den här modulen är utfasad. Använd retuscheringsmodulen i stället."
 
 #: ../src/iop/spots.c:67
 msgid "remove sensor dust spots"
@@ -32481,8 +32456,7 @@ msgstr "geometrisk, raw"
 
 #: ../src/iop/spots.c:234
 msgid "spot module is limited to 64 shapes. please add a new instance!"
-msgstr ""
-"fläckmodulen är begränsad till 64 former. vänligen lägg till en ny instans!"
+msgstr "Fläckmodulen har en gräns på 64 former. Lägg till en ny instans!"
 
 #: ../src/iop/spots.c:870
 msgid "number of strokes:"
@@ -33051,8 +33025,8 @@ msgid ""
 "this module is deprecated. please use the local contrast or tone equalizer "
 "module instead."
 msgstr ""
-"denna modul är utfasad. vänligen använd modulerna lokal kontrast eller "
-"tonequalizer istället."
+"Den här modulen är utfasad. Använd lokal kontrast eller tonutjämnaren i "
+"stället."
 
 #: ../src/iop/velvia.c:67
 msgid "velvia"
@@ -33079,8 +33053,8 @@ msgid ""
 "this module is deprecated. please use the vibrance slider in the color "
 "balance rgb module instead."
 msgstr ""
-"denna modul är utfasad. vänligen använd reglaget lyster i modulen färgbalans "
-"rgb istället."
+"Den här modulen är utfasad. Använd reglaget Lyster i modulen Färgbalans RGB "
+"i stället."
 
 #: ../src/iop/vibrance.c:92
 msgid ""
@@ -33499,9 +33473,9 @@ msgid ""
 "star rating: 0-5\n"
 "rejected images: -1"
 msgstr ""
-"använd <, <=, >, >=, <>, =, [;] som operatorer\n"
-"betyg: 0-5\n"
-"nekade bilder: -1"
+"Använd <, <=, >, >=, <>, =, [;] som operatorer\n"
+"Betyg: 0–5\n"
+"Avvisade bilder: −1"
 
 # "facultative"?  The MUST be a better term, like "optional" /Richard Levitte
 #: ../src/libs/collect.c:2797
@@ -33510,8 +33484,7 @@ msgid ""
 "type dates in the form: YYYY:MM:DD hh:mm:ss.sss (only the year is mandatory)"
 msgstr ""
 "använd <, <=, >, >=, <>, =, [;] som operatorer\n"
-"skriv datum/tid i denna form : YYYY:MM:DD hh:mm:ss.sss (endast året är "
-"obligatoriskt)"
+"skriv datum/tid i denna form: YYYY:MM:DD hh:mm:ss.sss (endast året är obligatoriskt)"
 
 #: ../src/libs/collect.c:2804
 #, no-c-format
@@ -33884,8 +33857,8 @@ msgstr "radera bildernas historik?"
 #, c-format
 msgid "do you really want to clear history of %d selected image?"
 msgid_plural "do you really want to clear history of %d selected images?"
-msgstr[0] "vill du verkligen ta bort historiken för %d vald bild?"
-msgstr[1] "vill du verkligen ta bort historiken för %d valda bilder?"
+msgstr[0] "Vill du verkligen tömma historiken för %d markerad bild?"
+msgstr[1] "Vill du verkligen tömma historiken för %d markerade bilder?"
 
 #: ../src/libs/copy_history.c:299
 msgid "selective copy..."
@@ -34117,7 +34090,7 @@ msgstr ""
 
 #: ../src/libs/export.c:1538
 msgid "resolution in dot per inch"
-msgstr "dpi"
+msgstr "Upplösning i punkter per tum (dpi)"
 
 #: ../src/libs/export.c:1562
 msgid "@"
@@ -35364,7 +35337,7 @@ msgstr "radera bildernas historik?"
 
 #: ../src/libs/history.c:1647
 msgid "do you really want to clear history of current image?"
-msgstr "vill du verkligen ta bort historiken för %d vald bild?"
+msgstr "Vill du verkligen tömma historiken för den aktuella bilden?"
 
 #: ../src/libs/image.c:74
 msgid "actions on selection"
@@ -35572,8 +35545,8 @@ msgstr "anslut kamera"
 #, c-format
 msgid "%d image out of %d selected"
 msgid_plural "%d images out of %d selected"
-msgstr[0] "%d bild av %d valda"
-msgstr[1] "%d bilder av %d valda"
+msgstr[0] "%d av %d markerade bilder"
+msgstr[1] "%d av %d markerade bilder"
 
 #: ../src/libs/import.c:1437
 msgid "choose the root of the folder tree below"
@@ -35833,22 +35806,22 @@ msgstr "uteslutning"
 #: ../src/libs/live_view.c:412
 msgctxt "blendmode"
 msgid "HSL hue"
-msgstr "nyans i HSL"
+msgstr "HSL-nyans"
 
 #: ../src/libs/live_view.c:413
 msgctxt "blendmode"
 msgid "HSL saturation"
-msgstr "mättnad i HSL"
+msgstr "HSL-mättnad"
 
 #: ../src/libs/live_view.c:414
 msgctxt "blendmode"
 msgid "HSL color"
-msgstr "färg i HSL"
+msgstr "HSL-färg"
 
 #: ../src/libs/live_view.c:415
 msgctxt "blendmode"
 msgid "HSL luminosity"
-msgstr "ljusstyrka i HSL"
+msgstr "HSL-ljusstyrka"
 
 #: ../src/libs/live_view.c:416
 msgid "mode of the overlay"
@@ -35886,7 +35859,7 @@ msgstr "plats med namn '%s' existerar redan"
 
 #: ../src/libs/map_locations.c:820
 msgid "edit location"
-msgstr "editera kartplats"
+msgstr "Redigera kartplats"
 
 #: ../src/libs/map_locations.c:821
 msgid "delete location"
@@ -36011,7 +35984,7 @@ msgstr "metadatasinställningar"
 
 #: ../src/libs/metadata.c:915
 msgid "XMP tag name"
-msgstr "namn för XMP-tagg"
+msgstr "XMP-taggens namn"
 
 #: ../src/libs/metadata.c:921
 msgid "display name"
@@ -36214,8 +36187,8 @@ msgstr "har .wav"
 #, c-format
 msgid "image has %d star"
 msgid_plural "image has %d stars"
-msgstr[0] "bilden har %d stjärna"
-msgstr[1] "bilden har %d stjärnor"
+msgstr[0] "Bilden har %d stjärna"
+msgstr[1] "Bilden har %d stjärnor"
 
 #: ../src/libs/metadata_view.c:472
 #, c-format
@@ -36305,8 +36278,8 @@ msgid ""
 "this quick access widget is disabled as there are multiple instances of this "
 "module present. Please use the full module to access this widget..."
 msgstr ""
-"den här snabbpanelen är avaktiverad eftersom det finns flera instanser av "
-"modulen. Vänligen använd hela modulen för åtkomst till den när panelen..."
+"Den här snabbpanelen är avstängd eftersom modulen finns i flera instanser. "
+"Öppna hela modulen för att komma åt widgeten när panelen…"
 
 #: ../src/libs/modulegroups.c:645
 msgid "(some features may only be available in the full module interface)"
@@ -36710,11 +36683,11 @@ msgstr "50 %"
 
 #: ../src/libs/navigation.c:267
 msgid "100%"
-msgstr "100%"
+msgstr "100 %"
 
 #: ../src/libs/navigation.c:268
 msgid "200%"
-msgstr "200%"
+msgstr "200 %"
 
 #: ../src/libs/navigation.c:269
 msgid "400%"
@@ -36767,7 +36740,7 @@ msgstr "raw-brusreducering: kan inte ladda källbild"
 
 #: ../src/libs/neural_restore.c:1514
 msgid "raw denoise: image is not in a supported raw sensor format"
-msgstr "raw-brusreducering: bilden är inte inte ett stött rawsensor-format"
+msgstr "Raw-brusreducering: bilden är inte i ett råformat som stöds"
 
 #: ../src/libs/neural_restore.c:1542 ../src/libs/neural_restore.c:2920
 msgid ""
@@ -36907,7 +36880,7 @@ msgstr "AI uppskalning"
 
 #: ../src/libs/neural_restore.c:4535
 msgid "blend between the source CFA (0%) and the denoised output (100%)"
-msgstr "blandning av källans CFA (0%) och den brusreducerade utdatan (100%)"
+msgstr "blandning av källans CFA (0 %) och den brusreducerade utdatan (100 %)"
 
 #: ../src/libs/neural_restore.c:4553
 #, no-c-format
@@ -36915,8 +36888,8 @@ msgid ""
 "100% applies the full AI model output; lower values bring back luminance "
 "texture and grain while keeping color noise suppressed"
 msgstr ""
-"100% använder hela AI-modellens utdata; lägre värden tar tillbaka ljushets-"
-"textur och korn medan färgbrus hålls nere"
+"100 % använder hela AI-modellens utdata; lägre värden tar tillbaka "
+"luminansens struktur och korn medan färgbrus hålls nere"
 
 #: ../src/libs/neural_restore.c:4562
 msgid "upscale factor"
@@ -37535,15 +37508,15 @@ msgstr "inga bilder valda"
 #: ../src/libs/styles.c:403
 msgid "remove style?"
 msgid_plural "remove styles?"
-msgstr[0] "ta bort stil?"
-msgstr[1] "ta bort stilar?"
+msgstr[0] "Ta bort stil?"
+msgstr[1] "Ta bort stilar?"
 
 #: ../src/libs/styles.c:404
 #, c-format
 msgid "do you really want to remove %d style?"
 msgid_plural "do you really want to remove %d styles?"
-msgstr[0] "vill du verkligen ta bort %d stilen?"
-msgstr[1] "vill du verkligen ta bort %d stilarna?"
+msgstr[0] "Vill du verkligen ta bort %d stil?"
+msgstr[1] "Vill du verkligen ta bort %d stilar?"
 
 #. contents for dialog
 #: ../src/libs/styles.c:512 ../src/libs/styles.c:664
@@ -37699,11 +37672,11 @@ msgid_plural ""
 "do you really want to delete the tag `%s'?\n"
 "<u>%d</u> images are assigned this tag!"
 msgstr[0] ""
-"vill du verkligen ta bort taggen `%s'?\n"
-"<u>%d</u> bild har denna tagg!"
+"Vill du verkligen ta bort taggen `%s'?\n"
+"<u>%d</u> bild har tilldelats taggen!"
 msgstr[1] ""
-"vill du verkligen ta bort taggen `%s'?\n"
-"<u>%d</u> bilder har denna tagg!"
+"Vill du verkligen ta bort taggen `%s'?\n"
+"<u>%d</u> bilder har tilldelats taggen!"
 
 #: ../src/libs/tagging.c:1788
 #, c-format
@@ -37718,16 +37691,16 @@ msgstr "ta bort nod?"
 #, c-format
 msgid "<u>%d</u> tag will be deleted"
 msgid_plural "<u>%d</u> tags will be deleted"
-msgstr[0] "<u>%d</u> tagg kommer raderas"
-msgstr[1] "<u>%d</u> taggar kommer raderas"
+msgstr[0] "<u>%d</u> tagg kommer att tas bort"
+msgstr[1] "<u>%d</u> taggar kommer att tas bort"
 
 #: ../src/libs/tagging.c:1847 ../src/libs/tagging.c:2071
 #: ../src/libs/tagging.c:2382
 #, c-format
 msgid "<u>%d</u> image will be updated"
 msgid_plural "<u>%d</u> images will be updated"
-msgstr[0] "<u>%d</u> bild kommer uppdateras"
-msgstr[1] "<u>%d</u> bilder kommer uppdateras"
+msgstr[0] "<u>%d</u> bild kommer att uppdateras"
+msgstr[1] "<u>%d</u> bilder kommer att uppdateras"
 
 #: ../src/libs/tagging.c:1878
 #, c-format
@@ -37768,16 +37741,16 @@ msgstr "tagg namnet finns redan, avbryter."
 #, c-format
 msgid "<u>%d</u> tag will be updated"
 msgid_plural "<u>%d</u> tags will be updated"
-msgstr[0] "<u>%d</u> tagg kommer uppdateras"
-msgstr[1] "<u>%d</u> taggar kommer uppdateras"
+msgstr[0] "<u>%d</u> tagg kommer att uppdateras"
+msgstr[1] "<u>%d</u> taggar kommer att uppdateras"
 
 #: ../src/libs/tagging.c:2125
 msgid ""
 "'|' character is not allowed for renaming tag.\n"
 "to modify the hierarchy use rename path instead. Aborting."
 msgstr ""
-"“|”-tecknet är inte tillåtet för att döpa om tagg.\n"
-"för att ändra hierarkin använder du ändra sökväg istället. Avbryter."
+"”|”-tecknet är inte tillåtet för att döpa om tagg.\n"
+"ändra i stället sökvägen för att ändra hierarkin. Åtgärden avbryts."
 
 #: ../src/libs/tagging.c:2174 ../src/libs/tagging.c:2308
 #, c-format
@@ -37790,7 +37763,7 @@ msgstr "ändra sökväg"
 
 #: ../src/libs/tagging.c:2412
 msgid "'|' misplaced, empty tag is not allowed, aborting"
-msgstr "“|” felplacerat; tom tagg är inte tillåtet; avbryter"
+msgstr "”|” är felplacerat. Tomma taggar är inte tillåtna. Åtgärden avbryts."
 
 #: ../src/libs/tagging.c:2562
 #, c-format
@@ -37992,7 +37965,7 @@ msgstr "gör om senaste tagg"
 msgid ""
 "tag shortcut is not active with tag tree view. please switch to list view"
 msgstr ""
-"tagg-genväg är inte aktiv med träd-vy för taggar. vänligen växla till list-vy"
+"Kortkommandot för taggar är inte aktivt i taggträdvyn. Växla till listvyn."
 
 #: ../src/libs/tagging.c:4071
 msgid "tagging settings"
@@ -38594,7 +38567,7 @@ msgid ""
 msgstr ""
 "filen `%s' verkar skadad, växlar till ljusbord nu.\n"
 "\n"
-"vänligen kontrollera att den kopierats korrekt och fullständigt från kameran."
+"kontrollera att den kopierats korrekt och fullständigt från kameran."
 
 #: ../src/views/darkroom.c:971
 #, c-format
@@ -38621,7 +38594,7 @@ msgid ""
 msgstr ""
 "filen `%s' använder en funktion som inte stöds, växlar till ljusbord nu.\n"
 "\n"
-"vänligen kontrollera att bildformatet och komprimeringsläget från kameran\n"
+"kontrollera att bildformatet och komprimeringsläget från kameran\n"
 "stöds (se https://www.darktable.org/resources/camera-support/\n"
 "och informationen för den här versionen av darktable)"
 
@@ -38634,7 +38607,7 @@ msgid ""
 msgstr ""
 "fel vid läsning av filen `%s', växlar till ljusbord nu.\n"
 "\n"
-"vänligen kontrollera att filen inte blivit avklippt."
+"kontrollera att filen inte blivit avklippt."
 
 #: ../src/views/darkroom.c:995
 #, c-format
@@ -38649,13 +38622,12 @@ msgid ""
 "an issue\n"
 "at https://github.com/darktable-org/darktable"
 msgstr ""
-"darktable kunde inte ladda ´%s', växlar till ljusbord nu.\n"
+"darktable kunde inte läsa in ”%s”. Växlar nu till ljusbordet.\n"
 "\n"
-"vänligen kontrollera att kameramodellen som skapade bilden stöds i darktable\n"
-"(listan på kameror som stöds finns på https://www.darktable.org/resources/"
-"camera-support/).\n"
-"om du är säker på at kameramodellen stöds, vänligen öppna ett ärende\n"
-"på https://github.com/darktable-org/darktable"
+"Kontrollera att kameramodellen som tog bilden stöds i darktable\n"
+"(se listan över kameror på https://www.darktable.org/resources/camera-support/).\n"
+"Om du vet att modellen stöds\n"
+"kan du skapa ett ärende på https://github.com/darktable-org/darktable."
 
 # fel uppstod vid läsning av fil '%s'...
 #: ../src/views/darkroom.c:1025
@@ -39043,7 +39015,7 @@ msgid ""
 "100% is peak medium luminance."
 msgstr ""
 "tröskel för klippning för vitpunkt. \n"
-"100% är topp medium luminans."
+"100 % är topp medium luminans."
 
 #: ../src/views/darkroom.c:3491
 msgid ""
@@ -39247,8 +39219,11 @@ msgid ""
 "%d duplicate of the current image will be created, one per dropped sidecar."
 msgid_plural ""
 "%d duplicates of the current image will be created, one per dropped sidecar."
-msgstr[0] "%d kopia av nuvarande fil kommer skapas, en per släppt sidofil."
-msgstr[1] "%d kopior av nuvarande fil kommer skapas, en per släppt sidofil."
+msgstr[0] ""
+"%d dubblett av den aktuella bilden skapas, en för varje sidofil som släpps."
+msgstr[1] ""
+"%d dubbletter av den aktuella bilden skapas, en för varje sidofil som "
+"släpps."
 
 #: ../src/views/darkroom.c:3882
 msgid "create duplicates"
@@ -39258,8 +39233,8 @@ msgstr "skapa kopior"
 #, c-format
 msgid "created %u duplicate from dropped sidecars"
 msgid_plural "created %u duplicates from dropped sidecars"
-msgstr[0] "skapade %u kopia från släppta sidofiler"
-msgstr[1] "skapade %u kopior från släppta sidofiler"
+msgstr[0] "%u dubblett skapades från släppta sidfiler"
+msgstr[1] "%u dubbletter skapades från släppta sidfiler"
 
 #: ../src/views/darkroom.c:3905
 msgid "error loading the dropped sidecars"
@@ -39291,7 +39266,7 @@ msgstr "obegränsad zoom i bilden"
 
 #: ../src/views/darkroom.c:5039
 msgid "zoom to 100% 200% and back"
-msgstr "zooma till 100% 200% och tillbaka"
+msgstr "zooma till 100 % 200 % och tillbaka"
 
 #: ../src/views/darkroom.c:5041 ../src/views/lighttable.c:1167
 msgid "pan a zoomed image"
@@ -39333,7 +39308,7 @@ msgstr "byt till nästa/föregående bild"
 #: ../src/views/lighttable.c:1165 ../src/views/lighttable.c:1205
 #, no-c-format
 msgid "zoom to 100% and back"
-msgstr "zooma till 100% och tillbaka"
+msgstr "zooma till 100 % och tillbaka"
 
 #: ../src/views/lighttable.c:1172 ../src/views/lighttable.c:1193
 msgid "scroll the collection"
@@ -39378,7 +39353,7 @@ msgstr "panorera inuti aktiv bild"
 #: ../src/views/lighttable.c:1208
 #, no-c-format
 msgid "zoom current image to 100% and back"
-msgstr "zooma aktiv bild till 100% och tillbaka"
+msgstr "zooma aktiv bild till 100 % och tillbaka"
 
 #: ../src/views/lighttable.c:1213
 msgid "zoom the main view"
@@ -39500,8 +39475,8 @@ msgstr "bildspel pausat"
 #, c-format
 msgid "slideshow delay set to %d second"
 msgid_plural "slideshow delay set to %d seconds"
-msgstr[0] "fördröjning av bildspel satt till %d sekund"
-msgstr[1] "fördröjning av bildspel satt till %d sekunder"
+msgstr[0] "Bildspelstiden ställdes in på %d sekund"
+msgstr[1] "Bildspelstiden ställdes in på %d sekunder"
 
 #: ../src/views/slideshow.c:749
 msgid "start and stop"
