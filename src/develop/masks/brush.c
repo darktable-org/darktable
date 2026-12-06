@@ -3079,45 +3079,57 @@ static int _brush_get_area(const dt_iop_module_t *const module,
   return _get_area(module, piece, form, width, height, posx, posy, 0);
 }
 
-/** we write a falloff segment */
-static void _brush_falloff(float *const restrict buffer,
-                           int p0[2],
-                           int p1[2],
-                           const int posx,
-                           const int posy,
-                           const int bw,
-                           const float hardness,
-                           const float density)
+/** we write a falloff segment respecting limits of buffer */
+static inline void _brush_falloff(float *buffer,
+                                  const float *p0,
+                                  const float *p1,
+                                  const int bw,
+                                  const int bh,
+                                  const float hardness,
+                                  const float density)
 {
-  // segment length
-  const int l = sqrt((p1[0] - p0[0])
-                     * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1])) + 1;
-  const int solid = (int)l * hardness;
-  const int soft = l - solid;
+  // segment length (increase by 1 to avoid division-by-zero special
+  // case handling)
+  const float ex = p1[0] - p0[0];
+  const float ey = p1[1] - p0[1];
+  const int l = sqrtf(ex * ex + ey * ey) + 1;
+  const int solid = hardness * l;
 
-  const float lx = p1[0] - p0[0];
-  const float ly = p1[1] - p0[1];
+  const float lx = ex / (float)l;
+  const float ly = ey / (float)l;
+
+  const int dx = lx <= 0 ? -1 : 1;
+  const int dy = ly <= 0 ? -1 : 1;
+  const int dpx = dx;
+  const int dpy = dy * bw;
+
+  // pixel x stands for point x, as in the other shapes: take the nearest
+  // pixel. truncating drew the stroke half a pixel up and left of them,
+  // a whole pixel off once flip mirrors it
+  float fx = p0[0] + 0.5f;
+  float fy = p0[1] + 0.5f;
+
+  float op = density;
+  const float dop = density / (float)(l - solid);
 
   for(int i = 0; i < l; i++)
   {
-    // position
-    const int x = (int)((float)i * lx / (float)l) + p0[0] - posx;
-    const int y = (int)((float)i * ly / (float)l) + p0[1] - posy;
-    const float op = density * ((i <= solid)
-                                ? 1.0f
-                                : 1.0 - (float)(i - solid) / (float)soft);
+    const int x = floorf(fx);
+    const int y = floorf(fy);
 
-    buffer[y * bw + x] = MAX(buffer[y * bw + x], op);
-    if(x > 0)
-      buffer[y * bw + x - 1]
-          = MAX(buffer[y * bw + x - 1], op); // this one is to avoid
-                                             // gap due to int
-                                             // rounding
-    if(y > 0)
-      buffer[(y - 1) * bw + x]
-          = MAX(buffer[(y - 1) * bw + x], op); // this one is to avoid
-                                               // gap due to int
-                                               // rounding
+    fx += lx;
+    fy += ly;
+    if(i > solid) op -= dop;
+
+    if(x < 0 || x >= bw || y < 0 || y >= bh) continue;
+
+    float *buf = buffer + (size_t)y * bw + x;
+
+    *buf = MAX(*buf, op);
+    if(x + dx >= 0 && x + dx < bw)
+      buf[dpx] = MAX(buf[dpx], op); // this one is to avoid gaps due to int rounding
+    if(y + dy >= 0 && y + dy < bh)
+      buf[dpy] = MAX(buf[dpy], op); // this one is to avoid gaps due to int rounding
   }
 }
 
@@ -3173,16 +3185,12 @@ static int _brush_get_mask(const dt_iop_module_t *const module,
   }
 
   // now we fill the falloff
-  int p0[2], p1[2];
-
   for(int i = _nb_ctrl_point(nb_corner); i < border_count; i++)
   {
-    p0[0] = points[i * 2];
-    p0[1] = points[i * 2 + 1];
-    p1[0] = border[i * 2];
-    p1[1] = border[i * 2 + 1];
+    const float p0[] = { points[i * 2] - *posx, points[i * 2 + 1] - *posy };
+    const float p1[] = { border[i * 2] - *posx, border[i * 2 + 1] - *posy };
 
-    _brush_falloff(*buffer, p0, p1, *posx, *posy, *width,
+    _brush_falloff(*buffer, p0, p1, *width, *height,
                    payload[i * 2], payload[i * 2 + 1]);
   }
 
@@ -3195,56 +3203,6 @@ static int _brush_get_mask(const dt_iop_module_t *const module,
            dt_get_lap_time(&start));
 
   return 1;
-}
-
-/** we write a falloff segment respecting limits of buffer */
-static inline void _brush_falloff_roi(float *buffer,
-                                      const int *p0,
-                                      const int *p1,
-                                      const int bw,
-                                      const int bh,
-                                      const float hardness,
-                                      const float density)
-{
-  // segment length (increase by 1 to avoid division-by-zero special
-  // case handling)
-  const int l = sqrt((p1[0] - p0[0])
-                     * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1])) + 1;
-  const int solid = hardness * l;
-
-  const float lx = (float)(p1[0] - p0[0]) / (float)l;
-  const float ly = (float)(p1[1] - p0[1]) / (float)l;
-
-  const int dx = lx <= 0 ? -1 : 1;
-  const int dy = ly <= 0 ? -1 : 1;
-  const int dpx = dx;
-  const int dpy = dy * bw;
-
-  float fx = p0[0];
-  float fy = p0[1];
-
-  float op = density;
-  const float dop = density / (float)(l - solid);
-
-  for(int i = 0; i < l; i++)
-  {
-    const int x = fx;
-    const int y = fy;
-
-    fx += lx;
-    fy += ly;
-    if(i > solid) op -= dop;
-
-    if(x < 0 || x >= bw || y < 0 || y >= bh) continue;
-
-    float *buf = buffer + (size_t)y * bw + x;
-
-    *buf = MAX(*buf, op);
-    if(x + dx >= 0 && x + dx < bw)
-      buf[dpx] = MAX(buf[dpx], op); // this one is to avoid gaps due to int rounding
-    if(y + dy >= 0 && y + dy < bh)
-      buf[dpy] = MAX(buf[dpy], op); // this one is to avoid gaps due to int rounding
-  }
 }
 
 // build a stamp which can be combined with other shapes in the same group
@@ -3342,14 +3300,14 @@ static int _brush_get_mask_roi(const dt_iop_module_t *const module,
   DT_OMP_FOR()
   for(int i = _nb_ctrl_point(nb_corner); i < border_count; i++)
   {
-    const int p0[] = { points[i * 2], points[i * 2 + 1] };
-    const int p1[] = { border[i * 2], border[i * 2 + 1] };
+    const float p0[] = { points[i * 2], points[i * 2 + 1] };
+    const float p1[] = { border[i * 2], border[i * 2 + 1] };
 
-    if(MAX(p0[0], p1[0]) < 0 || MIN(p0[0], p1[0]) >= width || MAX(p0[1], p1[1]) < 0
-       || MIN(p0[1], p1[1]) >= height)
+    if(MAX(p0[0], p1[0]) < -0.5f || MIN(p0[0], p1[0]) >= width - 0.5f
+       || MAX(p0[1], p1[1]) < -0.5f || MIN(p0[1], p1[1]) >= height - 0.5f)
       continue;
 
-    _brush_falloff_roi(buffer, p0, p1, width, height, payload[i * 2], payload[i * 2 + 1]);
+    _brush_falloff(buffer, p0, p1, width, height, payload[i * 2], payload[i * 2 + 1]);
   }
 
   dt_free_align(points);
