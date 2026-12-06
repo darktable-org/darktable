@@ -1,6 +1,6 @@
 /*
     This file is part of darktable,
-    copyright (c) 2016-2025 darktable developers.
+    copyright (c) 2016-2026 darktable developers.
 
     darktable is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -40,14 +40,14 @@ basecurve_lut(read_only image2d_t in, write_only image2d_t out, const int width,
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = read_imagef(in, sampleri, (int2)(x, y));
+  float4 pixel = Areadpixel(in, x, y);
 
   float ratio = 1.f;
   const float lum = mul * dt_rgb_norm(pixel, preserve_colors, use_work_profile, profile_info, lut);
   if(lum > 0.f)
   {
     const float curve_lum = lookup_unbounded(table, lum, a);
-    ratio = mul * curve_lum / lum;
+    ratio = fp32_div(mul * curve_lum, lum);
   }
   pixel.xyz *= ratio;
   pixel = fmax(pixel, 0.f);
@@ -71,7 +71,7 @@ basecurve_legacy_lut(read_only image2d_t in, write_only image2d_t out, const int
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = read_imagef(in, sampleri, (int2)(x, y));
+  float4 pixel = Areadpixel(in, x, y);
 
   // apply ev multiplier and use lut or extrapolation:
   pixel.x = lookup_unbounded(table, mul * pixel.x, a);
@@ -89,12 +89,12 @@ basecurve_compute_features(read_only image2d_t in, write_only image2d_t out, con
 
   if(x >= width || y >= height) return;
 
-  float4 value = read_imagef(in, sampleri, (int2)(x, y));
+  float4 value = Areadpixel(in, x, y);
 
   const float ma = fmax(value.x, fmax(value.y, value.z));
   const float mi = fmin(value.x, fmin(value.y, value.z));
 
-  const float sat = 0.1f + 0.1f * (ma - mi) / fmax(1.0e-4f, ma);
+  const float sat = 0.1f + fp32_div(0.1f * (ma - mi), fmax(1.0e-4f, ma));
   value.w = sat;
 
   const float c = 0.54f;
@@ -104,7 +104,7 @@ basecurve_compute_features(read_only image2d_t in, write_only image2d_t out, con
   v = fmax(fabs(value.z - c), v);
 
   const float var = 0.5f;
-  const float e = 0.2f + dt_fast_expf(-v * v / (var * var));
+  const float e = 0.2f + dt_fast_expf(fp32_div(-v * v, var * var));
 
   value.w *= e;
 
@@ -196,8 +196,8 @@ basecurve_detail(read_only image2d_t in, read_only image2d_t det, write_only ima
 
   if(x >= width || y >= height) return;
 
-  float4 input = read_imagef(in, sampleri, (int2)(x, y));
-  float4 detail = read_imagef(det, sampleri, (int2)(x, y));
+  float4 input = Areadpixel(in, x, y);
+  float4 detail = Areadpixel(det, x, y);
 
   write_imagef (out, (int2)(x, y), input - detail);
 }
@@ -210,10 +210,10 @@ basecurve_adjust_features(read_only image2d_t in, read_only image2d_t det, write
 
   if(x >= width || y >= height) return;
 
-  float4 input = read_imagef(in, sampleri, (int2)(x, y));
-  float4 detail = read_imagef(det, sampleri, (int2)(x, y));
+  float4 input = Areadpixel(in, x, y);
+  float4 detail = Areadpixel(det, x, y);
 
-  input.w *= 0.1f + sqrt(detail.x * detail.x + detail.y * detail.y + detail.z * detail.z);
+  input.w *= 0.1f + sqrt_refined(detail.x * detail.x + detail.y * detail.y + detail.z * detail.z);
 
   write_imagef (out, (int2)(x, y), input);
 }
@@ -226,8 +226,8 @@ basecurve_blend_gaussian(read_only image2d_t in, read_only image2d_t col, write_
 
   if(x >= width || y >= height) return;
 
-  float4 comb = read_imagef(in, sampleri, (int2)(x, y));
-  float4 collect = read_imagef(col, sampleri, (int2)(x, y));
+  float4 comb = Areadpixel(in, x, y);
+  float4 collect = Areadpixel(col, x, y);
 
   comb.xyz += collect.xyz * collect.w;
   comb.w += collect.w;
@@ -244,9 +244,9 @@ basecurve_blend_laplacian(read_only image2d_t in, read_only image2d_t col, read_
 
   if(x >= width || y >= height) return;
 
-  float4 comb = read_imagef(in, sampleri, (int2)(x, y));
-  float4 collect = read_imagef(col, sampleri, (int2)(x, y));
-  float4 temp = read_imagef(tmp, sampleri, (int2)(x, y));
+  float4 comb = Areadpixel(in, x, y);
+  float4 collect = Areadpixel(col, x, y);
+  float4 temp = Areadpixel(tmp, x, y);
 
   comb.xyz += (collect.xyz - temp.xyz) * collect.w;
   comb.w += collect.w;
@@ -262,10 +262,14 @@ basecurve_normalize(read_only image2d_t in, write_only image2d_t out, const int 
 
   if(x >= width || y >= height) return;
 
-  float4 comb = read_imagef(in, sampleri, (int2)(x, y));
+  float4 comb = Areadpixel(in, x, y);
 
-  comb.xyz /= (comb.w > 1.0e-8f) ? comb.w : 1.0f;
-
+  if(comb.w > 1.0e-8f)
+  {
+    comb.x = fp32_div(comb.x, comb.w);
+    comb.y = fp32_div(comb.y, comb.w);
+    comb.z = fp32_div(comb.z, comb.w);
+  }
   write_imagef (out, (int2)(x, y), comb);
 }
 
@@ -277,8 +281,8 @@ basecurve_reconstruct(read_only image2d_t in, read_only image2d_t tmp, write_onl
 
   if(x >= width || y >= height) return;
 
-  float4 comb = read_imagef(in, sampleri, (int2)(x, y));
-  float4 temp = read_imagef(tmp, sampleri, (int2)(x, y));
+  float4 comb = Areadpixel(in, x, y);
+  float4 temp = Areadpixel(tmp, x, y);
 
   comb += temp;
 
@@ -293,8 +297,8 @@ basecurve_finalize(read_only image2d_t in, read_only image2d_t comb, write_only 
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = fmax(read_imagef(comb, sampleri, (int2)(x, y)), 0.f);
-  pixel.w = read_imagef(in, sampleri, (int2)(x, y)).w;
+  float4 pixel = fmax(Areadpixel(comb, x, y), 0.f);
+  pixel.w = Areadpixel(in, x, y).w;
 
   write_imagef (out, (int2)(x, y), pixel);
 }
