@@ -1694,27 +1694,36 @@ void dt_dev_add_new_history_item(dt_develop_t *dev,
   _dev_add_history_item(dev, module, enable, TRUE, NULL);
 }
 
-void dt_dev_add_masks_history_item_ext(dt_develop_t *dev,
-                                       dt_iop_module_t *_module,
-                                       const gboolean _enable,
-                                       const gboolean no_image)
+static void _dev_add_masks_history_item_ext(dt_develop_t *dev,
+                                            dt_iop_module_t *_module,
+                                            const gboolean _enable,
+                                            const gboolean no_image,
+                                            const gboolean auto_name_module)
 {
   dt_iop_module_t *module = _module;
   gboolean enable = _enable;
 
   // no module means that is called from the mask manager, so find the iop
-  if (module == NULL)
+  if(module == NULL)
   {
     module = dt_iop_get_module("mask_manager");
     enable = FALSE;
   }
   if(module)
   {
-    _dev_add_history_item_ext(dev, module, enable, FALSE, no_image, TRUE, TRUE);
+    _dev_add_history_item_ext(dev, module, enable, FALSE, no_image, TRUE, auto_name_module);
   }
   else
     dt_print(DT_DEBUG_ALWAYS,
              "[dt_dev_add_masks_history_item_ext] can't find mask manager module");
+}
+
+void dt_dev_add_masks_history_item_ext(dt_develop_t *dev,
+                                       dt_iop_module_t *_module,
+                                       const gboolean _enable,
+                                       const gboolean no_image)
+{
+  _dev_add_masks_history_item_ext(dev, _module, _enable, no_image, TRUE);
 }
 
 void dt_dev_pipe_synch_all(dt_develop_t *dev)
@@ -1749,6 +1758,11 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   if(enable && dev->gui_attached)
     dt_iop_gui_blend_mask_enable(module ? module : dev->gui_module);
 
+  // auto-label before taking history_mutex, matching _dev_add_history_item:
+  // updating the header can trigger GUI work that must not run under the lock
+  if(dev->gui_attached && module)
+    _dev_auto_module_label(dev, module);
+
   dt_pthread_mutex_lock(&dev->history_mutex);
 
   const gboolean need_end_record =
@@ -1756,17 +1770,18 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
 
   if(dev->gui_attached)
   {
-    dt_dev_add_masks_history_item_ext(dev, module, enable, FALSE);
+    _dev_add_masks_history_item_ext(dev, module, enable, FALSE, FALSE);
   }
 
   // invalidate buffers and force redraw of darkroom
   dt_dev_pipe_synch_all(dev);
   dt_dev_invalidate_all(dev);
 
+  dt_pthread_mutex_unlock(&dev->history_mutex);
+
+  // signal after releasing history_mutex, matching _dev_add_history_item
   if(need_end_record)
     dt_dev_undo_end_record(dev);
-
-  dt_pthread_mutex_unlock(&dev->history_mutex);
 
   if(dev->gui_attached)
   {
