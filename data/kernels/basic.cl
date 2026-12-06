@@ -207,7 +207,7 @@ invert_1f(read_only image2d_t in, write_only image2d_t out, const int width, con
   const int x = get_global_id(0);
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
-  const float pixel = read_imagef(in, sampleri, (int2)(x, y)).x;
+  const float pixel = Areadsingle(in, x, y);
   const float inv_pixel = color[FC(ry+y, rx+x, filters)] - pixel;
 
   write_imagef (out, (int2)(x, y), (float4)(clipf(inv_pixel), 0.0f, 0.0f, 0.0f));
@@ -220,7 +220,7 @@ invert_4f(read_only image2d_t in, write_only image2d_t out, const int width, con
   const int x = get_global_id(0);
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
-  float4 pixel = read_imagef(in, sampleri, (int2)(x, y));
+  float4 pixel = Areadpixel(in, x, y);
   pixel.x = color[0] - pixel.x;
   pixel.y = color[1] - pixel.y;
   pixel.z = color[2] - pixel.z;
@@ -236,7 +236,7 @@ whitebalance_1f(read_only image2d_t in, write_only image2d_t out, const int widt
   const int x = get_global_id(0);
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
-  float pixel = readsingle(in, x, y);
+  float pixel = Areadsingle(in, x, y);
   write_imagef(out, (int2)(x, y), pixel * coeffs[FC(y, x, filters)]);
 }
 
@@ -247,7 +247,7 @@ whitebalance_1f_xtrans(read_only image2d_t in, write_only image2d_t out, const i
   const int x = get_global_id(0);
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
-  float pixel = readsingle(in, x, y);
+  float pixel = Areadsingle(in, x, y);
   write_imagef(out, (int2)(x, y), pixel * coeffs[FCxtrans(y, x, xtrans)]);
 }
 

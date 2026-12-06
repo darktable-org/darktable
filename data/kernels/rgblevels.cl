@@ -56,7 +56,7 @@ rgblevels (read_only image2d_t in, write_only image2d_t out, const int width, co
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = read_imagef(in, sampleri, (int2)(x, y));
+  float4 pixel = Areadpixel(in, x, y);
 
   if(autoscale == 1 || preserve_colors == DT_RGB_NORM_NONE) // autoscale == DT_IOP_RGBLEVELS_INDEPENDENT_CHANNELS
   {
@@ -71,7 +71,7 @@ rgblevels (read_only image2d_t in, write_only image2d_t out, const int width, co
     if(lum > levels[0][0])
     {
       const float curve_lum = rgblevels_1c(lum, levels[0], inv_gamma[0], lutr);
-      ratio = curve_lum / lum;
+      ratio = fp32_div(curve_lum, lum);
     }
     pixel.xyz *= ratio;
   }

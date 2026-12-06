@@ -41,7 +41,7 @@ dt_rgb_norm(const float4 in, const int norm, const int work_profile,
   }
   else if (norm == DT_RGB_NORM_AVERAGE)
   {
-    return (in.x + in.y + in.z) / 3.0f;
+    return fp32_div(in.x + in.y + in.z, 3.0f);
   }
   else if (norm == DT_RGB_NORM_SUM)
   {
@@ -58,9 +58,9 @@ dt_rgb_norm(const float4 in, const int norm, const int work_profile,
     G = in.y * in.y;
     B = in.z * in.z;
     const float sum = R + G + B;
-    return sum != 0.0f ? (in.x * R + in.y * G + in.z * B) / sum : 0.0f;
+    return sum != 0.0f ? fp32_div(in.x * R + in.y * G + in.z * B, sum) : 0.0f;
   }
-  else return (in.x + in.y + in.z) / 3.0f;
+  else return fp32_div(in.x + in.y + in.z, 3.0f);
 }
 
 // modelines: These editor modelines have been set for all relevant files by tools/update_modelines.sh
