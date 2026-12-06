@@ -1333,6 +1333,11 @@ changes (where available).
   drawn up to a pixel up and left of where they were painted, two
   pixels on rotated images.
 
+- Fixed drawn masks on rotated images sitting about a pixel off the
+  image when the darkroom is zoomed out without high quality
+  processing, and in downscaled exports. Sharp mask edges showed a thin
+  outline there.
+
 ## Lua
 
 ### API Version

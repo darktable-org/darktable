@@ -211,6 +211,26 @@ static void backtransform(const int32_t *x,
   }
 }
 
+// process() mirrors pixel x of the scaled input to pixel w - 1 - x, w being
+// the truncated width modify_roi_in() works with, and pixel x stands for
+// point x / scale. points are mirrored the same way, or at a reduced scale
+// every mask lands up to two output pixels off the image.
+// the darkroom draws shapes through the preview pipe, whose input is
+// downscaled by iscale, over the full pipe's image. mirroring there to the
+// last pixel of the full resolution image keeps them on it at 100%
+static inline void _mirror(const dt_dev_pixelpipe_iop_t *const piece, float *mx, float *my)
+{
+  if(piece->iscale > 1.0f)
+  {
+    *mx = piece->buf_in.width - 1.0f / piece->iscale;
+    *my = piece->buf_in.height - 1.0f / piece->iscale;
+    return;
+  }
+  const float scale = piece->processed_roi_out.scale > 0.0f ? piece->processed_roi_out.scale : 1.0f;
+  *mx = ((int32_t)(piece->buf_in.width * scale) - 1) / scale;
+  *my = ((int32_t)(piece->buf_in.height * scale) - 1) / scale;
+}
+
 gboolean distort_transform(dt_iop_module_t *self,
                            dt_dev_pixelpipe_iop_t *piece,
                            float *const restrict points,
@@ -221,6 +241,9 @@ gboolean distort_transform(dt_iop_module_t *self,
   // nothing to be done if parameters are set to neutral values (no flip or swap)
   if(d->orientation == 0) return TRUE;
 
+  float mx, my;
+  _mirror(piece, &mx, &my);
+
   DT_OMP_FOR(if(points_count > 500))
   for(size_t i = 0; i < points_count * 2; i += 2)
   {
@@ -228,10 +251,10 @@ gboolean distort_transform(dt_iop_module_t *self,
     float y = points[i + 1];
 
     if(d->orientation & ORIENTATION_FLIP_X)
-      x = piece->buf_in.width - points[i];
+      x = mx - points[i];
 
     if(d->orientation & ORIENTATION_FLIP_Y)
-      y = piece->buf_in.height - points[i + 1];
+      y = my - points[i + 1];
 
     if(d->orientation & ORIENTATION_SWAP_XY)
     {
@@ -256,6 +279,9 @@ gboolean distort_backtransform(dt_iop_module_t *self,
   // nothing to be done if parameters are set to neutral values (no flip or swap)
   if(d->orientation == 0) return TRUE;
 
+  float mx, my;
+  _mirror(piece, &mx, &my);
+
   DT_OMP_FOR(if(points_count > 500))
   for(size_t i = 0; i < points_count * 2; i += 2)
   {
@@ -270,8 +296,8 @@ gboolean distort_backtransform(dt_iop_module_t *self,
       x = points[i];
       y = points[i + 1];
     }
-    if(d->orientation & ORIENTATION_FLIP_X) x = piece->buf_in.width - x;
-    if(d->orientation & ORIENTATION_FLIP_Y) y = piece->buf_in.height - y;
+    if(d->orientation & ORIENTATION_FLIP_X) x = mx - x;
+    if(d->orientation & ORIENTATION_FLIP_Y) y = my - y;
 
     points[i] = x;
     points[i + 1] = y;
