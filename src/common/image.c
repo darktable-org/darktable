@@ -927,6 +927,14 @@ static void _image_local_copy_full_path(const dt_imgid_t imgid,
   sqlite3_finalize(stmt);
 }
 
+// returns the last dot of the basename, or the string end if it has no extension
+static char *_find_extension(char *path)
+{
+  char *dot = strrchr(path, '.');
+  char *sep = strrchr(path, G_DIR_SEPARATOR);
+  return (dot && (!sep || dot > sep)) ? dot : path + strlen(path);
+}
+
 void dt_image_path_append_version_no_db(const int version,
                                         char *pathname,
                                         const size_t pathname_len)
@@ -937,13 +945,10 @@ void dt_image_path_append_version_no_db(const int version,
     // add version information:
     char *filename = g_strdup(pathname);
 
-    char *c = pathname + strlen(pathname);
-    while(*c != '.' && c > pathname) c--;
+    char *c = _find_extension(pathname);
     snprintf(c, pathname + pathname_len - c, "_%02d", version);
     c = pathname + strlen(pathname);
-    char *c2 = filename + strlen(filename);
-    while(*c2 != '.' && c2 > filename) c2--;
-    g_strlcpy(c, c2, pathname + pathname_len - c);
+    g_strlcpy(c, _find_extension(filename), pathname + pathname_len - c);
     g_free(filename);
   }
 }
@@ -2037,8 +2042,8 @@ GList* dt_image_find_duplicates(const char* filename)
 #ifndef _WIN32
   // start by locating the extension, which we'll be referencing multiple times
   const size_t fn_len = strlen(filename);
-  const char* ext = strrchr(filename,'.');  // find last dot
-  if(!ext) ext = filename;
+  // without an extension, ext is the string end
+  const char *ext = _find_extension((char *)filename);
   const size_t ext_offset = ext - filename;
 
   gchar pattern[PATH_MAX] = { 0 };
