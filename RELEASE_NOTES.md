@@ -1329,6 +1329,10 @@ changes (where available).
 - Fixed a crash in liquify when starting a new point, line or curve
   once the module instance already held its maximum of 100 nodes.
 
+- Fixed the filmic rgb graphs cutting off the curve when target white
+  is above 100% for HDR output: the look and mapping views now scale
+  their y axis to fit the curve and mark 100% display.
+
 ## Lua
 
 ### API Version
