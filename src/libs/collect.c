@@ -75,9 +75,8 @@ typedef struct dt_lib_collect_rule_t
   GtkWidget *text;
   GtkWidget *button;
   gboolean typing;
-  // set when the entry was filled by a row selection instead of typing; keeps
-  // plain refreshes from filtering the display on that value until the user
-  // actually types
+  // set when the entry was filled by a row selection or loaded from settings instead of typing;
+  // keeps plain refreshes from filtering the display on that value until the user actually types
   gboolean skip_display_filter;
   gchar *searchstring;
   gboolean startwildcard;
@@ -2034,9 +2033,9 @@ static void _tree_view(dt_lib_collect_rule_t *dr)
   dr->searchstring =  needle[0] == '%' ? &needle[1] : needle;
   dr->expanded_path = NULL;
 
-  // restrict the tree to matching entries; the entry text filters the display
-  // whether we are typing or merely refreshing; a row selection fills the
-  // entry with its own name and must not collapse the tree to a single entry
+  // restrict the tree to matching entries; filter if the user is typing or if
+  // the entry was not auto-filled (a row selection or restart loads text but
+  // should not collapse the tree to a single entry)
   if(dr->typing || !dr->skip_display_filter)
     tree_set_visibility(model, dr);
 
@@ -2713,9 +2712,8 @@ static void _list_view(dt_lib_collect_rule_t *dr)
       needle[strlen(needle) - 1] = '\0';
 
     dr->searchstring = needle;
-    // a row selection fills the entry with its name; filtering on that would
-    // collapse the list to a single row, so only filter while typing or when
-    // the entry was not auto-filled by a selection
+    // filter if the user is typing or if the entry was not auto-filled (a row
+    // selection or restart loads text but should not collapse the list to one row)
     if(dr->typing || !dr->skip_display_filter)
       gtk_tree_model_foreach(model, (GtkTreeModelForeachFunc)list_match_string, dr);
     dr->searchstring = NULL;
@@ -2904,11 +2902,11 @@ static void _lib_collect_gui_update(dt_lib_module_t *self)
       g_signal_handlers_block_matched(d->rule[i].text,
                                       G_SIGNAL_MATCH_FUNC, 0, 0, NULL,
                                       entry_changed, NULL);
-      // replaced content (preset, history, load) is a fresh search choice and
-      // filters the display again; unchanged content keeps its provenance so a
-      // darkroom roundtrip does not filter on an auto-filled value
+      // content loaded from settings (restart) was not typed in this session, so
+      // it must not filter the display; unchanged content keeps its provenance so
+      // a darkroom roundtrip preserves the filter on typed text
       if(g_strcmp0(gtk_entry_get_text(GTK_ENTRY(d->rule[i].text)), text) != 0)
-        d->rule[i].skip_display_filter = FALSE;
+        d->rule[i].skip_display_filter = TRUE;
       gtk_entry_set_text(GTK_ENTRY(d->rule[i].text), text);
       gtk_editable_set_position(GTK_EDITABLE(d->rule[i].text), -1);
       g_signal_handlers_unblock_matched(d->rule[i].text,
@@ -3337,6 +3335,7 @@ static void row_activated_with_event(GtkTreeView *view,
   // display unfiltered until the user actually types, so a later refresh
   // (e.g. returning from darkroom) does not collapse the list to one row
   d->rule[active].skip_display_filter = TRUE;
+
   if(item == DT_COLLECTION_PROP_TAG
      || (item == DT_COLLECTION_PROP_FOLDERS && !force_update_view)
      || item == DT_COLLECTION_PROP_DAY
