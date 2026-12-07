@@ -62,12 +62,12 @@ cacorrectrgb_manifolds(read_only image2d_t in,
   for(int kc = 0; kc <= 1; kc++)
   {
     const int c = (kc + guide + 1) % 3;
-    logdiffs[kc] = dtcl_log2(fmax(pin[c], 1E-6f) / pixelg);
+    logdiffs[kc] = dtcl_log2(fp32_div(fmax(pin[c], 1E-6f), pixelg));
   }
   const float maxlogdiff = fmax(fabs(logdiffs[0]), fabs(logdiffs[1]));
   if(maxlogdiff > CACORRECT_MAX_EV_DIFF)
   {
-    const float correction_weight = CACORRECT_MAX_EV_DIFF / maxlogdiff;
+    const float correction_weight = fp32_div(CACORRECT_MAX_EV_DIFF, maxlogdiff);
     weightl *= correction_weight;
     weighth *= correction_weight;
   }
@@ -95,11 +95,11 @@ static inline void _normalize(const float blurred[4], float m[4], const int guid
   for(int kc = 0; kc <= 1; kc++)
   {
     const int c = (kc + guide + 1) % 3;
-    m[c] = dtcl_exp2(m[c] / weight) * mg;
+    m[c] = dtcl_exp2(fp32_div(m[c], weight)) * mg;
   }
   if(weight < 0.05f)
   {
-    const float w = (weight - 0.01f) / (0.05f - 0.01f);
+    const float w = fp32_div(weight - 0.01f, 0.05f - 0.01f);
     for(int c = 0; c < 4; c++)
       m[c] = w * m[c] + (1.0f - w) * blurred[c];
   }
@@ -174,7 +174,7 @@ cacorrectrgb_refine(read_only image2d_t in,
     const float dist_to_good = near_low ? dist_to_ll : dist_to_hh;
     const float dist_to_bad = near_low ? dist_to_hl : dist_to_lh;
 
-    w *= 1.0f * (0.2f + dtcl_recip(fmax(dist_to_good, 0.1f))) / (0.2f + dtcl_recip(fmax(dist_to_bad, 0.1f)));
+    w *= 1.0f * fp32_div(0.2f + dtcl_recip(fmax(dist_to_good, 0.1f)), 0.2f + dtcl_recip(fmax(dist_to_bad, 0.1f)));
   }
 
   float logdiffs[2];
@@ -185,7 +185,7 @@ cacorrectrgb_refine(read_only image2d_t in,
   }
   const float maxlogdiff = fmax(fabs(logdiffs[0]), fabs(logdiffs[1]));
   if(maxlogdiff > CACORRECT_MAX_EV_DIFF)
-    w *= CACORRECT_MAX_EV_DIFF / maxlogdiff;
+    w *= fp32_div(CACORRECT_MAX_EV_DIFF, maxlogdiff);
 
   // the pixel goes to one manifold, the other gets zero
   float m[4];
@@ -237,11 +237,11 @@ cacorrectrgb_apply(read_only image2d_t in,
   const float pixelg = fmax(pin[guide], 0.0f);
   const float log_pixg = dtcl_log2(fmin(fmax(pixelg, low_guide), high_guide));
 
-  float weight_low = fabs(log_high - log_pixg) / fmax(dist_low_high, 1E-6f);
+  float weight_low = fp32_div(fabs(log_high - log_pixg), fmax(dist_low_high, 1E-6f));
   const float threshold_dist_low_high = 0.25f;
   if(dist_low_high < threshold_dist_low_high)
   {
-    const float weight = dist_low_high / threshold_dist_low_high;
+    const float weight = fp32_div(dist_low_high, threshold_dist_low_high);
     weight_low = weight_low * weight + 0.5f * (1.0f - weight);
   }
   const float weight_high = fmax(1.0f - weight_low, 0.0f);
@@ -251,8 +251,8 @@ cacorrectrgb_apply(read_only image2d_t in,
   {
     const int c = (guide + kc + 1) % 3;
     const float pixelc = fmax(pin[c], 0.0f);
-    const float ratio_high_manifolds = high[c] / high_guide;
-    const float ratio_low_manifolds = low[c] / low_guide;
+    const float ratio_high_manifolds = fp32_div(high[c], high_guide);
+    const float ratio_low_manifolds = fp32_div(low[c], low_guide);
     const float ratio = dtcl_pow(ratio_low_manifolds, weight_low) * dtcl_pow(ratio_high_manifolds, weight_high);
     const float outp = pixelg * ratio;
     o[c] = mode == 1 ? fmin(outp, pixelc) : mode == 2 ? fmax(outp, pixelc) : outp;

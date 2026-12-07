@@ -489,8 +489,8 @@ overlay(const float4 in_a, const float4 in_b, const float opacity, const float t
   const float halfmax = 0.5f;
   const float doublemax = 2.0f;
 
-  float4 a = in_a / scale;
-  float4 b = in_b / scale;
+  float4 a = fp32_div_4(in_a, scale);
+  float4 b = fp32_div_4(in_b, scale);
 
 
   float opacity2 = opacity*opacity;

@@ -89,7 +89,6 @@ typedef struct dt_iop_rawdenoise_global_data_t
 {
   int kernel_rawdenoise_extract;
   int kernel_rawdenoise_scatter;
-  int kernel_rawdenoise_clear;
   int kernel_rawdenoise_dwt_vert;
   int kernel_rawdenoise_dwt_horiz;
 } dt_iop_rawdenoise_global_data_t;
@@ -536,8 +535,8 @@ int process_cl(dt_iop_module_t *self,
     err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_rawdenoise_extract, halfwidth, halfheight,
             CLARG(dev_in), CLARG(dev_fimg), CLARG(c), CLARG(halfwidth), CLARG(halfheight));
     if(err != CL_SUCCESS) goto error;
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_rawdenoise_clear, halfwidth, halfheight,
-            CLARG(dev_accum), CLARG(halfwidth), CLARG(halfheight));
+
+    err = dt_opencl_fill_buffer(devid, dev_accum, size / sizeof(float), 1, 0.0f);
     if(err != CL_SUCCESS) goto error;
 
     for(int lev = 0; lev < DT_IOP_RAWDENOISE_BANDS; lev++)
@@ -574,7 +573,6 @@ void init_global(dt_iop_module_so_t *self)
   self->data = gd;
   gd->kernel_rawdenoise_extract = dt_opencl_create_kernel(program, "rawdenoise_extract");
   gd->kernel_rawdenoise_scatter = dt_opencl_create_kernel(program, "rawdenoise_scatter");
-  gd->kernel_rawdenoise_clear = dt_opencl_create_kernel(program, "rawdenoise_clear");
   gd->kernel_rawdenoise_dwt_vert = dt_opencl_create_kernel(program, "rawdenoise_dwt_vert");
   gd->kernel_rawdenoise_dwt_horiz = dt_opencl_create_kernel(program, "rawdenoise_dwt_horiz");
 }
@@ -586,7 +584,6 @@ void cleanup_global(dt_iop_module_so_t *self)
   {
     dt_opencl_free_kernel(gd->kernel_rawdenoise_extract);
     dt_opencl_free_kernel(gd->kernel_rawdenoise_scatter);
-    dt_opencl_free_kernel(gd->kernel_rawdenoise_clear);
     dt_opencl_free_kernel(gd->kernel_rawdenoise_dwt_vert);
     dt_opencl_free_kernel(gd->kernel_rawdenoise_dwt_horiz);
   }

@@ -37,7 +37,7 @@ typedef enum dt_iop_colorequal_channel_t
 
 static inline float _get_satweight(const float sat, global float *weights)
 {
-  const float isat = (float)SATSIZE * (1.0f + clamp(sat, -1.0f, 1.0f - (1.0f / SATSIZE)));
+  const float isat = SATSIZE * (1.0f + clamp(sat, -1.0f, 1.0f - (1.0f / SATSIZE)));
   const float base = floor(isat);
   const int i = (int)base;
   return weights[i] + (isat - base) * (weights[i+1] - weights[i]);
@@ -272,7 +272,7 @@ __kernel void sample_input(__read_only image2d_t dev_in,
   const float dmin = fmin(pix_in.x, fmin(pix_in.y, pix_in.z));
   const float dmax = fmax(pix_in.x, fmax(pix_in.y, pix_in.z));
   const float delta = dmax - dmin;
-  saturation[k] = (dmax > NORM_MIN && delta > NORM_MIN) ? delta / dmax : 0.0f;
+  saturation[k] = (dmax > NORM_MIN && delta > NORM_MIN) ? fp32_div(delta, dmax) : 0.0f;
 
   const float4 M[3] = { mat[0], mat[1], mat[2] };
   const float4 XYZ_D65 = matrix_dot(pix_in, M);

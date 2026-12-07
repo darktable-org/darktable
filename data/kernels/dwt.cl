@@ -135,7 +135,7 @@ rawdenoise_extract(read_only image2d_t in,
 
   const int row = 2 * y + (c & 1);
   const int col = 2 * x + ((c & 2) >> 1);
-  fimg[mad24(y, halfwidth, x)] = sqrt(fmax(0.0f, Areadsingle(in, col, row)));
+  fimg[mad24(y, halfwidth, x)] = sqrt_refined(fmax(0.0f, Areadsingle(in, col, row)));
 }
 
 kernel void
