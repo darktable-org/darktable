@@ -52,6 +52,10 @@
 #include <sys/stat.h>
 #include <zlib.h>
 
+#ifdef __APPLE__
+#include <mach/mach_time.h>
+#endif
+
 static const char *_opencl_get_vendor_by_id(unsigned int id);
 
 static void _opencl_memory_statistics(int devid, const cl_mem mem, const dt_opencl_memory_t action);
@@ -4457,6 +4461,19 @@ static void _opencl_events_profiling(const int devid,
     value, profiling) from terminated events and release events for
     re-use by OpenCL driver. Ignore NULL events
 */
+// the OpenCL spec asks for nanoseconds, but Apple's implementation reports
+// profiling timestamps in mach ticks, which are 125/3 ns on Apple Silicon
+static inline cl_ulong _profiling_interval_ns(const cl_ulong interval)
+{
+#ifdef __APPLE__
+  static mach_timebase_info_data_t timebase = { 0 };
+  if(timebase.denom == 0) mach_timebase_info(&timebase);
+  return interval * timebase.numer / timebase.denom;
+#else
+  return interval;
+#endif
+}
+
 cl_int dt_opencl_events_flush(const int devid,
                               const gboolean reset)
 {
@@ -4534,7 +4551,7 @@ cl_int dt_opencl_events_flush(const int devid,
          sizeof(cl_ulong), &end, NULL);
       if(errs == CL_SUCCESS && erre == CL_SUCCESS && end >= start)
       {
-        (*eventtags)[k].timelapsed = end - start;
+        (*eventtags)[k].timelapsed = _profiling_interval_ns(end - start);
       }
       else
       {
