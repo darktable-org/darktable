@@ -687,7 +687,8 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
                            const float x,
                            const float y,
                            const gboolean constrain,
-                           const gboolean use_mask_overlay);
+                           const gboolean from_worker,
+                           const gboolean center_fit);
 
 void dt_dev_process_image_job(dt_develop_t *dev,
                               dt_dev_viewport_t *port,
@@ -862,16 +863,11 @@ restart:
     const gboolean mask_overlay_shown =
       port == &dev->full && dev->form_visible && dev->form_gui;
 
-    /* if just changed to an image with a different aspect ratio or
-        altered image orientation, the prior zoom xy could now be beyond
-        the image boundary.
-        dt_dev_zoom_move() possibly leaves port->pipe->changed DT_DEV_PIPE_ZOOMED;
-        and might redraw the widgets as a side effect
-    */
-    dt_dev_zoom_t cur_zoom = DT_ZOOM_FIT;
-    if(port_loading)
-      dt_dev_get_viewport_params(port, &cur_zoom, NULL, NULL, NULL);
-
+    // if just changed to an image with a different aspect ratio or
+    // altered image orientation, the prior zoom xy could now be beyond
+    // the image boundary. Worker-side _dev_zoom_move() updates port in place
+    // right before the viewport parameters are read below, without marking
+    // DT_DEV_PIPE_ZOOMED or queuing a widget redraw
     if(port->restore_zoom && port_loading && pipe->processed_width && pipe->processed_height)
     {
       /* An image switch just happened. port->zoom_x/zoom_y are in input pixel
@@ -894,13 +890,7 @@ restart:
                     rx,
                     ry);
       // Worker validation must not traverse GUI-owned mask overlay arrays.
-      _dev_zoom_move(port, DT_ZOOM_POSITION, 0.0f, 0, rx, ry, TRUE, FALSE);
-    }
-    else if(port_loading && cur_zoom == DT_ZOOM_FIT)
-    {
-      dt_print_pipe(DT_DEBUG_PIPE, "dt_dev_zoom_move", pipe, NULL, DT_DEVICE_NONE, NULL, NULL,
-                    "port_loading fit");
-      _dev_zoom_move(port, DT_ZOOM_FIT, 0.0f, 0, -1.0f, -1.0f, TRUE, FALSE);
+      _dev_zoom_move(port, DT_ZOOM_POSITION, 0.0f, 0, rx, ry, TRUE, TRUE, TRUE);
     }
     else if(port_loading || (require_zoom_test && !mask_overlay_shown))
     {
@@ -908,7 +898,7 @@ restart:
         port_loading ? "port_loading " : "",
         require_zoom_test ? "required_test" : "");
       // Clamp to image geometry only; mask overlays are mutable GUI state.
-      _dev_zoom_move(port, DT_ZOOM_MOVE, 0.0f, 0, 0.0f, 0.0f, TRUE, FALSE);
+      _dev_zoom_move(port, DT_ZOOM_MOVE, 0.0f, 0, 0.0f, 0.0f, TRUE, TRUE, port_loading);
     }
 
     // determine scale according to current dimensions
@@ -3501,7 +3491,8 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
                            const float x,
                            const float y,
                            const gboolean constrain,
-                           const gboolean use_mask_overlay)
+                           const gboolean from_worker,
+                           const gboolean center_fit)
 {
   // Use the viewport's own develop, or fall back to global
   dt_develop_t *dev = port->dev ? port->dev : darktable.develop;
@@ -3642,7 +3633,9 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
     port->zoom = zoom;
   }
 
-  if(zoom == DT_ZOOM_FIT || !procw || !proch)
+  const gboolean use_mask_overlay = !from_worker;
+  const gboolean fit_center = zoom == DT_ZOOM_FIT || (center_fit && port->zoom == DT_ZOOM_FIT);
+  if(fit_center || !procw || !proch)
   {
     zoom_x = zoom_y = 0.0f;
     port->occlusion_hold_left = port->occlusion_left;
@@ -3672,7 +3665,7 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
   // pipeline changes (e.g., crop module toggled). At high zoom levels, even a 0.5-pixel
   // clamp in pipeline-output space backward-transforms to a 1-pixel shift in input space,
   // which appears as a visible mask/image shift after the crop is removed.
-  const float moved_threshold = (zoom == DT_ZOOM_MOVE && !x && !y) ? 3.0f : 0.5f;
+  const float moved_threshold = (zoom == DT_ZOOM_MOVE && !x && !y && !fit_center) ? 3.0f : 0.5f;
   const gboolean has_moved = fabsf(pts[0] - old_pts0) + fabsf(pts[1] - old_pts1) > moved_threshold
     || (zoom == DT_ZOOM_MOVE && (x || y));
   if(has_moved)
@@ -3690,6 +3683,18 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
      && old_zoom == port->zoom
      && old_closeup == port->closeup)
     return;
+
+  if(from_worker)
+  {
+    // the worker is about to read the updated viewport and run
+    // dt_dev_pixelpipe_process() immediately: setting DT_DEV_PIPE_ZOOMED
+    // here would make _dev_pixelpipe_early_exit() abort this run (and
+    // loop forever while pipe->loading is set if distort round-trip
+    // error exceeds moved_threshold)
+    if(port == &dev->full)
+      dt_control_navigation_redraw();
+    return;
+  }
 
   dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_CONTROL | DT_DEBUG_VERBOSE,
     "dt_dev_zoom_move", port->pipe, NULL, DT_DEVICE_NONE, NULL, NULL,
@@ -3719,8 +3724,9 @@ void dt_dev_zoom_move(dt_dev_viewport_t *port,
 {
   // Public callers are GUI/input paths and retain off-image mask-handle
   // panning. Worker-side viewport validation calls _dev_zoom_move() directly
-  // with use_mask_overlay=FALSE.
-  _dev_zoom_move(port, zoom, scale, closeup, x, y, constrain, TRUE);
+  // with from_worker=TRUE so it updates port in place without setting
+  // DT_DEV_PIPE_ZOOMED.
+  _dev_zoom_move(port, zoom, scale, closeup, x, y, constrain, FALSE, FALSE);
 }
 
 void dt_dev_get_pointer_zoom_pos(dt_dev_viewport_t *port,
