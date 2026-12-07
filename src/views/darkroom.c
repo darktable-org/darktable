@@ -1777,6 +1777,11 @@ static void _view_darkroom_filmstrip_activate_callback(gpointer instance,
   }
 }
 
+// which way the last image change went, and around which image the neighbors
+// were already prefetched
+static int _jump_direction = 1;
+static dt_imgid_t _prefetched_around = NO_IMGID;
+
 static void _dev_jump_image(dt_develop_t *dev, int diff, gboolean by_key)
 {
   if(dt_check_gimpmode("file"))
@@ -1854,6 +1859,7 @@ static void _dev_jump_image(dt_develop_t *dev, int diff, gboolean by_key)
   if(!dt_is_valid_imgid(new_id) || new_id == imgid) return;
 
   // if id seems valid, we change the image and move filmstrip
+  _jump_direction = diff > 0 ? 1 : -1;
   _dev_change_image(dev, new_id);
   if(dt_conf_get_bool("filmstrip/ui/auto_scroll"))
     dt_thumbtable_set_offset(table, new_offset, TRUE);
@@ -1991,11 +1997,55 @@ static void _darkroom_ui_image_changed_callback(gpointer instance,
   _darkroom_schedule_footer_redraw();
 }
 
+// the image next to the current one in the collection, without wrapping around
+static dt_imgid_t _collection_neighbor(const dt_imgid_t imgid, const int diff)
+{
+  dt_imgid_t neighbor = NO_IMGID;
+  sqlite3_stmt *stmt;
+  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                              "SELECT imgid FROM memory.collected_images"
+                              " WHERE rowid = (SELECT rowid FROM memory.collected_images"
+                              "                WHERE imgid = ?1) + ?2",
+                              -1, &stmt, NULL);
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, imgid);
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 2, diff);
+  if(sqlite3_step(stmt) == SQLITE_ROW)
+    neighbor = sqlite3_column_int(stmt, 0);
+  sqlite3_finalize(stmt);
+  return neighbor;
+}
+
+// decode the neighboring raws in the background once the current image is
+// rendered, so that moving on does not start with reading and decoding a file.
+// DT_MIPMAP_F is made from the full raw, so asking for it caches both inputs
+// an image change needs: the one of the preview pipe and the one of the full pipe
+static void _prefetch_neighbors(dt_develop_t *dev)
+{
+  const dt_imgid_t imgid = dev->image_storage.id;
+  if(!dt_is_valid_imgid(imgid)
+     || imgid == _prefetched_around
+     || dev->full.pipe->status != DT_DEV_PIXELPIPE_VALID
+     || dev->full.pipe->output_imgid != imgid
+     || dt_check_gimpmode("file"))
+    return;
+
+  _prefetched_around = imgid;
+  // the image in the direction of travel goes first
+  const int order[2] = { _jump_direction, -_jump_direction };
+  for(int k = 0; k < 2; k++)
+  {
+    const dt_imgid_t neighbor = _collection_neighbor(imgid, order[k]);
+    if(dt_is_valid_imgid(neighbor))
+      dt_mipmap_cache_get(NULL, neighbor, DT_MIPMAP_F, DT_MIPMAP_PREFETCH, 'r');
+  }
+}
+
 static void _darkroom_ui_pipe_finish_signal_callback(gpointer instance,
                                                       gpointer data)
 {
   dt_control_queue_redraw_center();
   _darkroom_schedule_footer_redraw();
+  _prefetch_neighbors(darktable.develop);
 }
 
 // Keep darktable.darkroom_active_imgid_rowid in sync with collection changes. While the active
