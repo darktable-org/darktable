@@ -110,6 +110,10 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
   {
     return sqrt(x);
   }
+  static inline float4 sqrt_refined_4(const float4 x)
+  {
+    return sqrt(x);
+  }
   static inline float dt_fast_hypot(const float x, const float y)
   {
     return sqrt(x * x + y * y);
@@ -318,6 +322,11 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
       return y;
     const float residual = fma(-y, y, x);
     return fma(residual, fp32_div(0.5f, y), y);
+  }
+
+  static inline float4 sqrt_refined_4(const float4 x)
+  {
+    return (float4)(sqrt_refined(x.x), sqrt_refined(x.y), sqrt_refined(x.z), sqrt_refined(x.w));
   }
 
   static inline float hypot_refined(const float x, const float y)

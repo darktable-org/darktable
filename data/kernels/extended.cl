@@ -624,7 +624,7 @@ colormapping_mapping (read_only image2d_t in, read_only image2d_t tmp, write_onl
 
 /* kernel for the colorbalance module */
 kernel void
-colorbalance (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
+colorbalance(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
               const float4 lift, const float4 gain, const float4 gamma_inv, const float saturation, const float contrast, const float grey)
 {
   const int x = get_global_id(0);
@@ -636,16 +636,16 @@ colorbalance (read_only image2d_t in, write_only image2d_t out, const int width,
   float4 sRGB = XYZ_to_sRGB(Lab_to_XYZ(Lab));
 
   // Lift gamma gain
-  sRGB = (sRGB <= (float4)0.0031308f) ? 12.92f * sRGB : (1.0f + 0.055f) * dtcl_pow(sRGB, (float4)1.0f/2.4f) - (float4)0.055f;
+  sRGB = (sRGB <= (float4)0.0031308f) ? 12.92f * sRGB : (1.0f + 0.055f) * dtcl_pow(sRGB, (float4)0.41666666667f) - (float4)0.055f;  // 1/2.4
   sRGB = dtcl_pow(fmax(((sRGB - (float4)1.0f) * lift + (float4)1.0f) * gain, (float4)0.0f), gamma_inv);
-  sRGB = (sRGB <= (float4)0.04045f) ? sRGB / 12.92f : dtcl_pow((sRGB + (float4)0.055f) / (1.0f + 0.055f), (float4)2.4f);
+  sRGB = (sRGB <= (float4)0.04045f) ? fp32_div_4(sRGB, (float4)12.92f) : dtcl_pow(fp32_div_4(sRGB + (float4)0.055f, (float4)(1.0f + 0.055f)), (float4)2.4f);
   Lab.xyz = XYZ_to_Lab(sRGB_to_XYZ(sRGB)).xyz;
 
   write_imagef (out, (int2)(x, y), Lab);
 }
 
 kernel void
-colorbalance_lgg (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
+colorbalance_lgg(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
               const float4 lift, const float4 gain, const float4 gamma_inv, const float saturation, const float contrast, const float grey, const float saturation_out)
 {
   const int x = get_global_id(0);
@@ -658,7 +658,7 @@ colorbalance_lgg (read_only image2d_t in, write_only image2d_t out, const int wi
   float4 RGB = XYZ_to_prophotorgb(XYZ);
 
   // saturation input
-  if (saturation != 1.0f)
+  if(saturation != 1.0f)
   {
     const float4 luma = XYZ.y;
     const float4 saturation4 = saturation;
@@ -666,7 +666,7 @@ colorbalance_lgg (read_only image2d_t in, write_only image2d_t out, const int wi
   }
 
   // Lift gamma gain
-  RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(RGB, (float4)1.0f/2.2f);
+  RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(RGB, (float4)0.4545454545); // 1/2.2
   RGB = ((RGB - (float4)1.0f) * lift + (float4)1.0f) * gain;
   RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(RGB, gamma_inv * (float4)2.2f);
 
@@ -683,7 +683,7 @@ colorbalance_lgg (read_only image2d_t in, write_only image2d_t out, const int wi
   {
     const float4 contrast4 = contrast;
     const float4 grey4 = grey;
-    RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(RGB / grey4, contrast4) * grey4;
+    RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(fp32_div_4(RGB, grey4), contrast4) * grey4;
   }
 
   Lab.xyz = prophotorgb_to_Lab(RGB).xyz;
@@ -692,7 +692,7 @@ colorbalance_lgg (read_only image2d_t in, write_only image2d_t out, const int wi
 }
 
 kernel void
-colorbalance_cdl (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
+colorbalance_cdl(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
               const float4 lift, const float4 gain, const float4 gamma_inv, const float saturation, const float contrast, const float grey, const float saturation_out)
 {
   const int x = get_global_id(0);
@@ -705,7 +705,7 @@ colorbalance_cdl (read_only image2d_t in, write_only image2d_t out, const int wi
   float4 RGB = XYZ_to_prophotorgb(XYZ);
 
   // saturation input
-  if (saturation != 1.0f)
+  if(saturation != 1.0f)
   {
     const float4 luma = XYZ.y;
     const float4 saturation4 = saturation;
@@ -717,7 +717,7 @@ colorbalance_cdl (read_only image2d_t in, write_only image2d_t out, const int wi
   RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(RGB, gamma_inv);
 
   // saturation output
-  if (saturation_out != 1.0f)
+  if(saturation_out != 1.0f)
   {
     const float4 luma = prophotorgb_to_XYZ(RGB).y;
     const float4 saturation_out4 = saturation_out;
@@ -725,11 +725,11 @@ colorbalance_cdl (read_only image2d_t in, write_only image2d_t out, const int wi
   }
 
   // fulcrum contrast
-  if (contrast != 1.0f)
+  if(contrast != 1.0f)
   {
     const float4 contrast4 = contrast;
     const float4 grey4 = grey;
-    RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(RGB / grey4, contrast4) * grey4;
+    RGB = (RGB <= (float4)0.0f) ? (float4)0.0f : dtcl_pow(fp32_div_4(RGB, grey4), contrast4) * grey4;
   }
 
   Lab.xyz = prophotorgb_to_Lab(RGB).xyz;
@@ -743,9 +743,9 @@ static inline float4 opacity_masks(const float x,
 {
   float4 output;
   const float x_offset = (x - mask_grey_fulcrum);
-  const float x_offset_norm = x_offset / mask_grey_fulcrum;
-  const float alpha = 1.f / (1.f + dtcl_exp(x_offset_norm * shadows_weight));    // opacity of shadows
-  const float beta = 1.f / (1.f + dtcl_exp(-x_offset_norm * highlights_weight)); // opacity of highlights
+  const float x_offset_norm = fp32_div(x_offset, mask_grey_fulcrum);
+  const float alpha = dtcl_recip(1.f + dtcl_exp(x_offset_norm * shadows_weight));    // opacity of shadows
+  const float beta = dtcl_recip(1.f + dtcl_exp(-x_offset_norm * highlights_weight)); // opacity of highlights
   const float gamma = dtcl_exp(-fsquare(x_offset) * midtones_weight / 4.f) * fsquare(1.f - alpha) * fsquare(1.f - beta) * 8.f; // opacity of midtones
 
   output.x = alpha;
@@ -868,11 +868,11 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
     float4 Jab = XYZ_to_JzAzBz(XYZ_D65);
 
     // Convert to JCh
-    float JC[2] = { Jab.x, hypot(Jab.y, Jab.z) };               // brightness/chroma vector
-    const float h = atan2(Jab.z, Jab.y);  // hue : (a, b) angle
+    float JC[2] = { Jab.x, dt_fast_hypot(Jab.y, Jab.z) };               // brightness/chroma vector
+    const float h = atan2(Jab.z, Jab.y);  // hue : (a, b) angle
 
     // Project JC onto S, the saturation eigenvector, with orthogonal vector O.
-    // Note : O should be = (C * cosf(T) - J * sinf(T)) = 0 since S is the eigenvector,
+    // Note : O should be = (C * cosf(T) - J * sinf(T)) = 0 since S is the eigenvector,
     // so we add the chroma projected along the orthogonal axis to get some control value
     const float T = atan2(JC[1], JC[0]); // angle of the eigenvector over the hue plane
     const float sin_T = dtcl_sin(T);
@@ -952,7 +952,7 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
     float4 JCH = xyY_to_dt_UCS_JCH(xyY, L_white);
     float4 HCB = dt_UCS_JCH_to_HCB(JCH);
 
-    const float radius = hypot_refined(HCB.y, HCB.z);
+    const float radius = dt_fast_hypot(HCB.y, HCB.z);
     const float sin_T = (radius > 0.f) ? HCB.y / radius : 0.f;
     const float cos_T = (radius > 0.f) ? HCB.z / radius : 0.f;
     const float M_rot_inv[2][2] = { { cos_T,  sin_T }, { -sin_T, cos_T } };
@@ -965,11 +965,11 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
     float a = fmax(1.f + saturation_global + dot(opacities, saturation), 0.f);
     const float b = fmax(1.f + brilliance_global + dot(opacities, brilliance), 0.f);
 
-    const float max_a = hypot_refined(P, W) / P;
+    const float max_a = fp32_div(dt_fast_hypot(P, W), P);
     a = soft_clip(a, 0.5f * max_a, max_a);
 
     const float P_prime = (a - 1.f) * P;
-    const float W_prime = dtcl_sqrt(fsquare(P) * (1.f - fsquare(a)) + fsquare(W)) * b;
+    const float W_prime = sqrt_refined(fsquare(P) * (1.f - fsquare(a)) + fsquare(W)) * b;
 
     HCB.y = fmax(M_rot_inv[0][0] * P_prime + M_rot_inv[0][1] * W_prime, 0.f);
     HCB.z = fmax(M_rot_inv[1][0] * P_prime + M_rot_inv[1][1] * W_prime, 0.f);

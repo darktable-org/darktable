@@ -221,11 +221,11 @@ kernel void nlmeans_finish(read_only image2d_t in,
 
   if(x >= width || y >= height) return;
 
-  float4 i  = readpixel(in, x, y);
+  float4 i  = Areadpixel(in, x, y);
   float4 u2 = U2[mad24(y, width, x)];
   float  u3 = u2.w;
 
-  float4 o = i * ((float4)1.0f - weight) + u2/u3 * weight;
+  float4 o = i * ((float4)1.0f - weight) + fp32_div_4(u2, u3) * weight;
   o.w = i.w;
 
   write_imagef(out, (int2)(x, y), o);

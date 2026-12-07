@@ -256,7 +256,7 @@ satcurvergb(read_only image2d_t in, write_only image2d_t out,
     const float s_out = satcurve_soft_clip_cl(fmax(s_in_sat * sat_factor, 0.f), 0.8f, 1.f) * gamut;
 
     const float r = hypot(Jz, Cz);
-    const float inv_norm = 1.f / sqrt(1.f + s_out * s_out);
+    const float inv_norm = dtcl_recip(sqrt_refined(1.f + s_out * s_out));
 
     float Jz_tmp = r * inv_norm;
     float Cz_tmp = clip_jz_chroma_cl(Jz_tmp, r * s_out * inv_norm, ch, sh);
@@ -296,7 +296,7 @@ satcurve_mask(read_only image2d_t in, write_only image2d_t out,
   const float s_in_norm = satcurve_s_in_norm_cl(pix_in, matrix_in, gamut_lut, formula, L_white);
 
   // white at t = 0, magenta {0.5, 0.0, 0.5} at t = 1
-  const float t = sqrt(clamp(s_in_norm, 0.f, 1.f));
+  const float t = sqrt_refined(clamp(s_in_norm, 0.f, 1.f));
   float4 pixout = {1.0f - 0.5f * t, 1.0f - t, 1.0f - 0.5f * t, pix_in.w};
 
   write_imagef(out, (int2)(x, y), pixout);
@@ -377,8 +377,8 @@ satcurve_prepare_filter_confidence(read_only image2d_t raw, read_only image2d_t 
       residual_energy += residual * residual;
       edge_energy += dot(delta, delta);
     }
-  residual_energy /= 9.f;
-  edge_energy /= 27.f;
+  residual_energy = fp32_div(residual_energy, 9.f);
+  edge_energy = fp32_div(edge_energy, 27.f);
   const float noisy = smoothstep(0.0005f, 0.01f, residual_energy);
   const float edge_safe = 1.f - smoothstep(0.0005f, 0.01f, edge_energy);
   const float conf = noisy * edge_safe;

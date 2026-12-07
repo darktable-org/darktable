@@ -77,8 +77,8 @@ static inline float4 LCH_2_Lab(float4 LCH)
 
 static inline float4 lab_f(float4 x)
 {
-  const float4 epsilon = 216.0f / 24389.0f;
-  const float4 kappa = 24389.0f / 27.0f;
+  const float4 epsilon = 0x1.22354ep-7f; // 216.0f / 24389.0f;
+  const float4 kappa = 0x1.c3a5eep+9f; // 24389.0f / 27.0f;
   /* fp32_div_4() for the CPU's correctly rounded (kappa * x + 16) / 116 */
   const float4 lin = fp32_div_4(kappa * x + (float4)16.0f, (float4)116.0f);
   return (x > epsilon) ? cbrt_refined_4(x) : lin;
@@ -88,7 +88,8 @@ static inline float4 lab_f(float4 x)
 static inline float4 XYZ_to_Lab(float4 xyz)
 {
   float4 lab;
-  const float4 d50i = (float4)(1.0f / 0.9642f, 1.0f, 1.0f / 0.8249f, 1.0f);
+  // const float4 d50i = (float4)(1.0f / 0.9642f, 1.0f, 1.0f / 0.8249f, 1.0f);
+  const float4 d50i = (float4)(0x1.09814cp+0f, 1.0f, 0x1.365736p+0f, 1.0f);
   xyz = lab_f(xyz * d50i);
   lab.x = 116.0f * xyz.y - 16.0f;
   lab.y = 500.0f * (xyz.x - xyz.y);
@@ -101,7 +102,7 @@ static inline float4 XYZ_to_Lab(float4 xyz)
 static inline float4 lab_f_inv(float4 x)
 {
   const float4 epsilon = 0.20689655172413796f; // cbrtf(216.0f/24389.0f
-  const float4 kappa   = 24389.0f / 27.0f;
+  const float4 kappa = 0x1.c3a5eep+9f; // 24389.0f / 27.0f;
   /* fp32_div_4() for the CPU's correctly rounded division by kappa */
   return (x > epsilon) ? x*x*x : fp32_div_4((float4)116.0f * x - (float4)16.0f, kappa);
 }
@@ -113,9 +114,9 @@ static inline float4 Lab_to_XYZ(float4 Lab)
      reciprocal coefficients, then f.y added to f.x and f.z */
   const float4 d50 = (float4)(0.9642f, 1.0f, 0.8249f, 0.0f);
   float4 f;
-  f.y = (Lab.x + 16.0f) * (1.0f / 116.0f);
-  f.x = Lab.y * (1.0f / 500.0f) + f.y;
-  f.z = Lab.z * (-1.0f / 200.0f) + f.y;
+  f.y = (Lab.x + 16.0f) * 0x1.1a7b96p-7f; // (1.0f / 116.0f);
+  f.x = Lab.y * 0x1.0624dep-9f + f.y; // (1.0f / 500.0f)
+  f.z = Lab.z * -0x1.47ae14p-8f + f.y; //  (-1.0f / 200.0f)
   f.w = 0.0f;
   return d50 * lab_f_inv(f);
 }
@@ -498,7 +499,7 @@ static inline float4 JzAzBz_2_XYZ(const float4 JzAzBz)
 
 static inline float4 JzAzBz_to_JzCzhz(float4 JzAzBz)
 {
-  const float h = atan2(JzAzBz.z, JzAzBz.y) / DT_2PI_F;
+  const float h = fp32_div(atan2(JzAzBz.z, JzAzBz.y), DT_2PI_F);
   float4 JzCzhz;
   JzCzhz.x = JzAzBz.x;
   JzCzhz.y = dt_fast_hypot(JzAzBz.y, JzAzBz.z);
@@ -601,7 +602,7 @@ static inline float4 Yrg_to_LMS(const float4 Yrg)
 
   // denormalize to LMS
   const float denom = (0.68990272f * lms.x + 0.34832189f * lms.y);
-  const float a = (denom == 0.f) ? 0.f : Y / denom;
+  const float a = (denom == 0.f) ? 0.f : fp32_div(Y, denom);
   return lms * a;
 }
 
@@ -626,8 +627,8 @@ static inline float4 Yrg_to_Ych(const float4 Yrg)
   const float r = Yrg.y - 0.21902143f;
   const float g = Yrg.z - 0.54371398f;
   const float c = dt_fast_hypot(g, r);
-  const float cos_h = c != 0.f ? r / c : 1.f;
-  const float sin_h = c != 0.f ? g / c : 0.f;
+  const float cos_h = c != 0.f ? fp32_div(r, c) : 1.f;
+  const float sin_h = c != 0.f ? fp32_div(g, c) : 0.f;
   return (float4)(Y, c, cos_h, sin_h);
 }
 
@@ -716,99 +717,6 @@ static inline float4 dt_xyY_to_XYZ(const float4 xyY)
   return XYZ;
 }
 
-// port src/common/chromatic_adaptation.h
-
-static inline float4 convert_XYZ_to_bradford_LMS(const float4 XYZ)
-{
-  // Warning : needs XYZ normalized with Y - you need to downscale before
-  const float4 XYZ_to_Bradford_LMS[3] = { {  0.8951f,  0.2664f, -0.1614f, 0.f },
-                                          { -0.7502f,  1.7135f,  0.0367f, 0.f },
-                                          {  0.0389f, -0.0685f,  1.0296f, 0.f } };
-
-  return matrix_dot(XYZ, XYZ_to_Bradford_LMS);
-}
-
-static inline float4 convert_bradford_LMS_to_XYZ(const float4 LMS)
-{
-  // Warning : output XYZ normalized with Y - you need to upscale later
-  const float4 Bradford_LMS_to_XYZ[3] = { {  0.9870f, -0.1471f,  0.1600f, 0.f },
-                                          {  0.4323f,  0.5184f,  0.0493f, 0.f },
-                                          { -0.0085f,  0.0400f,  0.9685f, 0.f } };
-
-  return matrix_dot(LMS, Bradford_LMS_to_XYZ);
-}
-
-static inline float4 convert_XYZ_to_CAT16_LMS(const float4 XYZ)
-{
-  // Warning : needs XYZ normalized with Y - you need to downscale before
-  const float4 XYZ_to_CAT16_LMS[3] = { {  0.401288f, 0.650173f, -0.051461f, 0.f },
-                                       { -0.250268f, 1.204414f,  0.045854f, 0.f },
-                                       { -0.002079f, 0.048952f,  0.953127f, 0.f } };
-
-  return matrix_dot(XYZ, XYZ_to_CAT16_LMS);
-}
-
-static inline float4 convert_CAT16_LMS_to_XYZ(const float4 LMS)
-{
-  // Warning : output XYZ normalized with Y - you need to upscale later
-  const float4 CAT16_LMS_to_XYZ[3] = { {  1.862068f, -1.011255f,  0.149187f, 0.f },
-                                       {  0.38752f ,  0.621447f, -0.008974f, 0.f },
-                                       { -0.015841f, -0.034123f,  1.049964f, 0.f } };
-
-  return matrix_dot(LMS, CAT16_LMS_to_XYZ);
-}
-
-static inline void bradford_adapt_D50(float4 *lms_in,
-                                      const float4 origin_illuminant,
-                                      const float p, const int full)
-{
-  // Bradford chromatic adaptation from origin to target D50 illuminant in LMS space
-  // p = powf(origin_illuminant[2] / D50[2], 0.0834f) needs to be precomputed for performance,
-  // since it is independent from current pixel values
-  // origin illuminant need also to be precomputed to LMS
-
-  // Precomputed D50 primaries in Bradford LMS for ICC transforms
-  const float4 D50 = { 0.996078f, 1.020646f, 0.818155f, 0.f };
-
-  if(full)
-  {
-    float4 temp = *lms_in / origin_illuminant;
-
-    // use linear Bradford if B is negative
-    temp.z = (temp.z > 0.f) ? pow(temp.z, p) : temp.z;
-
-    *lms_in = D50 * temp;
-  }
-  else
-    *lms_in *= D50 / origin_illuminant;
-}
-
-static inline void CAT16_adapt_D50(float4 *lms_in,
-                                   const float4 origin_illuminant,
-                                   const float D, const int full)
-{
-  // CAT16 chromatic adaptation from origin to target D50 illuminant in LMS space
-  // D is the coefficient of adaptation, depending of the surround lighting
-  // origin illuminant need also to be precomputed to LMS
-
-  // Precomputed D50 primaries in CAT16 LMS for ICC transforms
-  const float4 D50 = { 0.994535f, 1.000997f, 0.833036f, 0.f };
-
-  if(full) *lms_in *= D50 / origin_illuminant;
-  else *lms_in *= (D * D50 / origin_illuminant + 1.f - D);
-}
-
-static inline void XYZ_adapt_D50(float4 *lms_in,
-                                 const float4 origin_illuminant)
-{
-  // XYZ chromatic adaptation from origin to target D65 illuminant in XYZ space
-  // origin illuminant need also to be precomputed to XYZ
-
-  // Precomputed D50 primaries in XYZ for camera WB adjustment
-  const float4 D50 = { 0.9642119944211994f, 1.0f, 0.8251882845188288f, 0.f };
-  *lms_in *= D50 / origin_illuminant;
-}
-
 static inline float4 gamut_check_Yrg(float4 Ych)
 {
   // Do a test conversion to Yrg
@@ -824,15 +732,15 @@ static inline float4 gamut_check_Yrg(float4 Ych)
 
   if(Yrg.y < 0.f)
   {
-    max_c = fmin(-D65_r / cos_h, max_c);
+    max_c = fmin(fp32_div(-D65_r, cos_h), max_c);
   }
   if(Yrg.z < 0.f)
   {
-    max_c = fmin(-D65_g / sin_h, max_c);
+    max_c = fmin(fp32_div(-D65_g, sin_h), max_c);
   }
   if(Yrg.y + Yrg.z > 1.f)
   {
-    max_c = fmin((1.f - D65_r - D65_g) / (cos_h + sin_h), max_c);
+    max_c = fmin(fp32_div(1.f - D65_r - D65_g, cos_h + sin_h), max_c);
   }
 
   // Overwrite chroma with the sanitized value and
