@@ -383,7 +383,8 @@ static void _metadata_get_flags(const dt_image_t *const img,
                                 N_("local copy"),
                                 N_("has .txt"),
                                 N_("has .wav"),
-                                N_("monochrome")
+                                N_("monochrome"),
+                                N_("locked")
   };
   char *tooltip_parts[FLAG_NB] = { 0 };
   int next_tooltip_part = 0;
@@ -465,6 +466,12 @@ static void _metadata_get_flags(const dt_image_t *const img,
   {
     value[11] = 'm';
     tooltip_parts[next_tooltip_part++] = _(flag_descriptions[10]);
+  }
+
+  if(img->flags & DT_IMAGE_EDIT_LOCKED)
+  {
+    value[1] = 'k';
+    tooltip_parts[next_tooltip_part++] = _(flag_descriptions[11]);
   }
 
   const int loader = (unsigned int)img->loader < LOADER_COUNT ? img->loader : 0;

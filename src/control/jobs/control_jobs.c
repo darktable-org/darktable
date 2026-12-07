@@ -1032,6 +1032,48 @@ static int32_t _control_monochrome_images_job_run(dt_job_t *job)
   return 0;
 }
 
+static int32_t _control_edit_lock_images_job_run(dt_job_t *job)
+{
+  dt_control_image_enumerator_t *params = dt_control_job_get_params(job);
+  const int32_t mode = params->flag;
+  GList *t = params->index;
+  const guint total = g_list_length(t);
+  double fraction = 0.0f;
+
+  dt_undo_start_group(darktable.undo, DT_UNDO_EDIT_LOCKED);
+
+  dt_control_job_set_progress_message(job, mode == 0
+                                         ? ngettext("unlock %d image",
+                                                    "unlocking %d images", total)
+                                         : ngettext("lock %d image",
+                                                    "locking %d images", total)
+                                         , total);
+  double prev_time = 0;
+  for(; t && !_job_cancelled(job); t = g_list_next(t))
+  {
+    const dt_imgid_t imgid = GPOINTER_TO_INT(t->data);
+
+    if(dt_is_valid_imgid(imgid))
+    {
+      dt_image_set_edit_locked(imgid, mode == 1);
+    }
+    else
+      dt_print(DT_DEBUG_ALWAYS,
+               "[dt_control_edit_lock_images_job_run] got illegal imgid %i", imgid);
+
+    fraction += 1.0 / total;
+    _update_progress(job, fraction, &prev_time);
+  }
+
+  dt_undo_end_group(darktable.undo);
+
+  dt_collection_update_query(darktable.collection,
+                             DT_COLLECTION_CHANGE_RELOAD, DT_COLLECTION_PROP_UNDEF,
+                             g_list_copy(params->index));
+  dt_control_queue_redraw_center();
+  return 0;
+}
+
 static char *_get_image_list(GList *l)
 {
   // checking for an empty GList
@@ -1123,10 +1165,12 @@ static int32_t _control_remove_images_job_run(dt_job_t *job)
     }
   }
   g_list_free(local_copies);
+  GList *locked = dt_image_get_with_flags_in_list(imgs, DT_IMAGE_EDIT_LOCKED);
   g_free(imgs);
 
   if(!remove_ok)
   {
+    g_list_free(locked);
     dt_control_log(_("cannot remove local copy when the original file is not accessible."));
     return 0;
   }
@@ -1140,7 +1184,13 @@ static int32_t _control_remove_images_job_run(dt_job_t *job)
     const dt_imgid_t imgid = GPOINTER_TO_INT(t->data);
     const int32_t exist_count = _count_images_using_overlay(imgid);
 
-    if(exist_count > 0)
+    if(g_list_find(locked, GINT_TO_POINTER(imgid)))
+    {
+      char *filename = dt_image_get_filename(imgid);
+      dt_control_log(_("not removing locked image '%s'"), filename);
+      g_free(filename);
+    }
+    else if(exist_count > 0)
     {
       char *filename = dt_image_get_filename(imgid);
       dt_control_log
@@ -1157,6 +1207,8 @@ static int32_t _control_remove_images_job_run(dt_job_t *job)
     fraction += 1.0 / total;
     _update_progress(job, fraction, &prev_time);
   }
+
+  g_list_free(locked);
 
   // update remove status
   _set_remove_flag(really_removed);
@@ -1430,6 +1482,8 @@ static int32_t _control_delete_images_job_run(dt_job_t *job)
   // We need a list of files to regenerate .xmp files if there are duplicates
   GList *list = _get_full_pathname(imgs);
 
+  GList *locked = dt_image_get_with_flags_in_list(imgs, DT_IMAGE_EDIT_LOCKED);
+
   free(imgs);
 
   double prev_time = 0;
@@ -1439,6 +1493,14 @@ static int32_t _control_delete_images_job_run(dt_job_t *job)
     _dt_delete_status_t delete_status = _DT_DELETE_STATUS_UNKNOWN;
     const dt_imgid_t imgid = GPOINTER_TO_INT(t->data);
     const int32_t exist_count = _count_images_using_overlay(imgid);
+
+    if(g_list_find(locked, GINT_TO_POINTER(imgid)))
+    {
+      char *filename = dt_image_get_filename(imgid);
+      dt_control_log(_("not deleting locked image '%s'"), filename);
+      g_free(filename);
+      goto delete_next_file;
+    }
 
     if(exist_count > 0)
     {
@@ -1550,6 +1612,7 @@ delete_next_file:
     list = g_list_delete_link(list, list);
   }
   g_list_free(list);
+  g_list_free(locked);
   dt_film_remove_empty();
   dt_collection_update_query(darktable.collection,
                              DT_COLLECTION_CHANGE_RELOAD, DT_COLLECTION_PROP_UNDEF,
@@ -2267,22 +2330,56 @@ void dt_control_monochrome_images(const int32_t mode)
                                           NULL, PROGRESS_CANCELLABLE, TRUE));
 }
 
+void dt_control_edit_lock_images(const int32_t mode)
+{
+  dt_control_add_job(DT_JOB_QUEUE_USER_FG,
+     _control_generic_images_job_create(&_control_edit_lock_images_job_run,
+                                          N_("lock images"), mode,
+                                          NULL, PROGRESS_CANCELLABLE, TRUE));
+}
+
+static guint _control_drop_locked_images(dt_control_image_enumerator_t *e)
+{
+  char *imgs = _get_image_list(e->index);
+  GList *locked = dt_image_get_with_flags_in_list(imgs, DT_IMAGE_EDIT_LOCKED);
+  g_free(imgs);
+  const guint locked_nb = g_list_length(locked);
+
+  if(locked_nb)
+  {
+    GList *kept = NULL;
+    for(GList *l = e->index; l; l = g_list_next(l))
+    {
+      if(!g_list_find(locked, l->data))
+        kept = g_list_prepend(kept, l->data);
+    }
+    g_list_free(e->index);
+    e->index = g_list_reverse(kept);
+    dt_control_log(ngettext("%d locked image will be kept",
+                            "%d locked images will be kept", locked_nb),
+                   locked_nb);
+  }
+  g_list_free(locked);
+  return locked_nb;
+}
+
 gboolean dt_control_remove_images()
 {
   // get all selected images now, to avoid the set changing during ui interaction
   dt_job_t *job = _control_generic_images_job_create(&_control_remove_images_job_run,
                                                        N_("remove images"), 0,
                                                        NULL, PROGRESS_CANCELLABLE, FALSE);
+  const guint locked_nb =
+    _control_drop_locked_images((dt_control_image_enumerator_t *)dt_control_job_get_params(job));
+  const dt_control_image_enumerator_t *e = (dt_control_image_enumerator_t *)dt_control_job_get_params(job);
+  const int number = g_list_length(e->index);
+  if(number == 0)
+  {
+    dt_control_job_dispose(job);
+    return locked_nb == 0;
+  }
   if(dt_conf_get_bool("ask_before_remove"))
   {
-    const dt_control_image_enumerator_t *e = (dt_control_image_enumerator_t *)dt_control_job_get_params(job);
-    const int number = g_list_length(e->index);
-    if(number == 0)
-    {
-      dt_control_job_dispose(job);
-      return TRUE;
-    }
-
     if(!dt_gui_show_yes_no_dialog(
           ngettext(_("remove image?"), _("remove images?"), number), "",
           ngettext("do you really want to remove %d image from darktable\n(without deleting file on disk)?",
@@ -2304,18 +2401,19 @@ void dt_control_delete_images()
                                                        N_("delete images"), 0,
                                                        NULL, PROGRESS_SIMPLE, FALSE);
   const gboolean send_to_trash = dt_conf_get_bool("send_to_trash");
+  _control_drop_locked_images((dt_control_image_enumerator_t *)dt_control_job_get_params(job));
+  const dt_control_image_enumerator_t *e = (dt_control_image_enumerator_t *)dt_control_job_get_params(job);
+  const int number = g_list_length(e->index);
+
+  // Do not show the dialog if no image is selected:
+  if(number == 0)
+  {
+    dt_control_job_dispose(job);
+    return;
+  }
+
   if(dt_conf_get_bool("ask_before_delete"))
   {
-    const dt_control_image_enumerator_t *e = (dt_control_image_enumerator_t *)dt_control_job_get_params(job);
-    const int number = g_list_length(e->index);
-
-    // Do not show the dialog if no image is selected:
-    if(number == 0)
-    {
-      dt_control_job_dispose(job);
-      return;
-    }
-
     if(!dt_gui_show_yes_no_dialog(
           ngettext(_("delete image?"), _("delete images?"), number), "",
           send_to_trash ? ngettext("do you really want to physically delete %d image\n(using trash if possible)?",

@@ -53,6 +53,7 @@ typedef struct dt_lib_image_t
   GtkWidget *duplicate_button, *reset_button, *move_button, *copy_button;
   GtkWidget *group_button, *ungroup_button, *cache_button, *uncache_button;
   GtkWidget *refresh_button, *set_monochrome_button, *set_color_button;
+  GtkWidget *lock_button, *unlock_button;
   GtkWidget *copy_metadata_button, *paste_metadata_button, *clear_metadata_button;
   GtkWidget *rating_flag, *colors_flag, *metadata_flag, *geotags_flag, *tags_flag;
   GtkWidget *page1; // saved here for lua extensions
@@ -230,6 +231,8 @@ void gui_update(dt_lib_module_t *self)
     gtk_widget_set_sensitive(GTK_WIDGET(d->ungroup_button), TRUE);
     gtk_widget_set_sensitive(GTK_WIDGET(d->set_monochrome_button), TRUE);
     gtk_widget_set_sensitive(GTK_WIDGET(d->set_color_button), TRUE);
+    gtk_widget_set_sensitive(GTK_WIDGET(d->lock_button), TRUE);
+    gtk_widget_set_sensitive(GTK_WIDGET(d->unlock_button), TRUE);
   }
   else if(!act_on_any)
   {
@@ -237,6 +240,8 @@ void gui_update(dt_lib_module_t *self)
     gtk_widget_set_sensitive(GTK_WIDGET(d->ungroup_button), FALSE);
     gtk_widget_set_sensitive(GTK_WIDGET(d->set_monochrome_button), FALSE);
     gtk_widget_set_sensitive(GTK_WIDGET(d->set_color_button), FALSE);
+    gtk_widget_set_sensitive(GTK_WIDGET(d->lock_button), FALSE);
+    gtk_widget_set_sensitive(GTK_WIDGET(d->unlock_button), FALSE);
   }
   else
   {
@@ -246,10 +251,13 @@ void gui_update(dt_lib_module_t *self)
     {
       dt_image_t *img = dt_image_cache_get(imgid, 'r');
       const gboolean is_bw = (dt_image_monochrome_flags(img) != 0);
+      const gboolean is_locked = dt_image_is_edit_locked(img);
       const int img_group_id = img->group_id;
       dt_image_cache_read_release(img);
       gtk_widget_set_sensitive(GTK_WIDGET(d->set_monochrome_button), !is_bw);
       gtk_widget_set_sensitive(GTK_WIDGET(d->set_color_button), is_bw);
+      gtk_widget_set_sensitive(GTK_WIDGET(d->lock_button), !is_locked);
+      gtk_widget_set_sensitive(GTK_WIDGET(d->unlock_button), is_locked);
       const int images_in_grp = dt_grouping_count_others(img_group_id, imgid);
       gtk_widget_set_sensitive(GTK_WIDGET(d->ungroup_button), images_in_grp > 0);
     }
@@ -257,6 +265,8 @@ void gui_update(dt_lib_module_t *self)
     {
       gtk_widget_set_sensitive(GTK_WIDGET(d->set_monochrome_button), FALSE);
       gtk_widget_set_sensitive(GTK_WIDGET(d->set_color_button), FALSE);
+      gtk_widget_set_sensitive(GTK_WIDGET(d->lock_button), FALSE);
+      gtk_widget_set_sensitive(GTK_WIDGET(d->unlock_button), FALSE);
       gtk_widget_set_sensitive(GTK_WIDGET(d->ungroup_button), FALSE);
     }
   }
@@ -425,6 +435,18 @@ static void _set_color_callback(GtkWidget *widget,
                                 dt_lib_module_t *self)
 {
   dt_control_monochrome_images(0);
+}
+
+static void _lock_callback(GtkWidget *widget,
+                           dt_lib_module_t *self)
+{
+  dt_control_edit_lock_images(1);
+}
+
+static void _unlock_callback(GtkWidget *widget,
+                             dt_lib_module_t *self)
+{
+  dt_control_edit_lock_images(0);
 }
 
 static void _rating_flag_callback(GtkWidget *widget,
@@ -654,6 +676,14 @@ void gui_init(dt_lib_module_t *self)
   d->set_color_button = dt_action_button_new(meta, N_("color"), _set_color_callback, self,
                                              _("set selection as color images"), 0, 0);
   gtk_grid_attach(grid, d->set_color_button, 3, line++, 3, 1);
+
+  d->lock_button = dt_action_button_new(meta, N_("lock"), _lock_callback, self,
+                                        _("lock selected images so they cannot be removed or deleted"), 0, 0);
+  gtk_grid_attach(grid, d->lock_button, 0, line, 3, 1);
+
+  d->unlock_button = dt_action_button_new(meta, N_("unlock"), _unlock_callback, self,
+                                          _("unlock selected images"), 0, 0);
+  gtk_grid_attach(grid, d->unlock_button, 3, line++, 3, 1);
 
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_PREFERENCES_CHANGE, _image_preference_changed);
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_SELECTION_CHANGED, _image_selection_changed_callback);

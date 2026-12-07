@@ -49,6 +49,8 @@ void dt_selection_select_all(struct dt_selection_t *selection);
 void dt_selection_select_filmroll(struct dt_selection_t *selection);
 /** selects all unaltered images in the current collection */
 void dt_selection_select_unaltered(struct dt_selection_t *selection);
+/** selects all locked images in the current collection */
+void dt_selection_select_locked(struct dt_selection_t *selection);
 /** selects a set of images from a list. the list is unaltered */
 void dt_selection_select_list(struct dt_selection_t *selection, GList *list);
 /** selects a set of images from a list. the list is unaltered */

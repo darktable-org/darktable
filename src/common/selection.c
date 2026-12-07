@@ -476,6 +476,33 @@ void dt_selection_select_unaltered(dt_selection_t *selection)
   dt_collection_hint_message(darktable.collection);
 }
 
+void dt_selection_select_locked(dt_selection_t *selection)
+{
+  if(!selection->collection) return;
+
+  gchar *fullq = g_strdup_printf
+    ("INSERT OR IGNORE"
+     " INTO main.selected_images (imgid)"
+     " SELECT imgid"
+     "  FROM memory.collected_images"
+     "  WHERE imgid IN (SELECT id FROM main.images"
+     "                   WHERE flags & %d)",
+     DT_IMAGE_EDIT_LOCKED);
+
+  DT_DEBUG_SQLITE3_EXEC(dt_database_get(darktable.db),
+                        "DELETE FROM main.selected_images", NULL, NULL, NULL);
+  DT_DEBUG_SQLITE3_EXEC(dt_database_get(darktable.db), fullq, NULL, NULL, NULL);
+
+  selection->last_single_id = NO_IMGID;
+
+  g_free(fullq);
+
+  _selection_raise_signal();
+
+  /* update hint message */
+  dt_collection_hint_message(darktable.collection);
+}
+
 
 void dt_selection_select_list(struct dt_selection_t *selection, GList *list)
 {
