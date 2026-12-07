@@ -1,6 +1,6 @@
 /*
     This file is part of darktable,
-    Copyright (C) 2019-2024 darktable developers.
+    Copyright (C) 2019-2026 darktable developers.
 
     darktable is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -124,6 +124,14 @@ dt_imageio_retval_t dt_imageio_open_avif(dt_image_t *img,
   }
 #else
   avifRGBImageAllocatePixels(&rgb);
+  if(!rgb.pixels)
+  {
+    dt_print(DT_DEBUG_IMAGEIO,
+             "[avif_open] failed to allocate pixels for '%s'",
+             filename);
+    ret = DT_IMAGEIO_LOAD_FAILED;
+    goto out;
+  }
 #endif
 
   result = avifImageYUVToRGB(avif_image, &rgb);
