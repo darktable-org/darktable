@@ -98,7 +98,15 @@ static int dt_imageio_load_module_format(dt_imageio_module_format_t *module, con
     module->init(module);
     if(!module->ready)
     {
-      goto api_h_error;
+      dt_print(DT_DEBUG_ALWAYS,
+               "[imageio format module loading] module '%s' signaled not being ready; "
+               "typically because the system format support library does not provide "
+               "encoding support (with the required encoder).",
+               module_name);
+      if(module->module)
+        g_module_close(module->module);
+      module->module = NULL;
+      return 1;
     }
 
 #ifdef USE_LUA
