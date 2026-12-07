@@ -2093,10 +2093,14 @@ void dt_view_paint_surface(cairo_t *cr,
   if(use_preview_fallback)
   {
     dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_EXPOSE | DT_DEBUG_VERBOSE,
-      "dt_view_paint_surface", port->pipe, NULL, DT_DEVICE_NONE, NULL, NULL, "preview fallback set DT_DEV_PIPE_ZOOMED");
-    port->pipe->changed |= DT_DEV_PIPE_ZOOMED;
-    if(port->pipe->status == DT_DEV_PIXELPIPE_VALID)
-      port->pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+      "dt_view_paint_surface", port->pipe, NULL, DT_DEVICE_NONE, NULL, NULL, "preview fallback");
+    // an initial preview must not restart the detailed render already in flight
+    if(port->pipe->output_imgid == dev->image_storage.id)
+    {
+      port->pipe->changed |= DT_DEV_PIPE_ZOOMED;
+      if(port->pipe->status == DT_DEV_PIXELPIPE_VALID)
+        port->pipe->status = DT_DEV_PIXELPIPE_DIRTY;
+    }
 
     // draw preview
     const int full_pipe_width = dev->full.pipe ? dev->full.pipe->processed_width : 1;
