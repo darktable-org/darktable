@@ -227,6 +227,14 @@ typedef struct dt_iop_toneequalizer_global_data_t
   int kernel_toneequal_eigf_blend_no_mask;
 } dt_iop_toneequalizer_global_data_t;
 
+// a scroll over the image received before the luminance buffer was
+// ready, replayed once the pipe has run
+#define PENDING_SCROLLS 8
+typedef struct _pending_scroll_t
+{
+  int x, y;     // cursor position in widget coordinates
+  float offset; // exposure offset in EV
+} _pending_scroll_t;
 
 typedef struct dt_iop_toneequalizer_gui_data_t
 {
@@ -323,6 +331,9 @@ typedef struct dt_iop_toneequalizer_gui_data_t
   gboolean factors_valid;       // TRUE if radial-basis coeffs are ready
 
   gboolean distort_signal_actif;
+
+  _pending_scroll_t pending_scrolls[PENDING_SCROLLS];
+  int n_pending_scrolls;
 } dt_iop_toneequalizer_gui_data_t;
 
 /* the signal DT_SIGNAL_DEVELOP_DISTORT is used to refresh the internal
@@ -1989,6 +2000,7 @@ static void gui_cache_init(dt_iop_module_t *self)
   g->area_dragging = FALSE;        // TRUE if left-button has been pushed but not released and cursor motion is recorded
   g->cursor_valid = FALSE;         // TRUE if mouse cursor is over the preview image
   g->has_focus = FALSE;            // TRUE if module has focus from GTK
+  g->n_pending_scrolls = 0;
 
   g->full_preview_buf = NULL;
   g->full_preview_buf_width = 0;
@@ -2844,15 +2856,95 @@ static inline gboolean set_new_params_interactive(const float control_exposure,
 }
 
 
+static gboolean _scroll_ready(const dt_iop_module_t *self)
+{
+  const dt_iop_toneequalizer_gui_data_t *g = self->gui_data;
+  return g->luminance_valid
+    && g->interpolation_valid
+    && g->user_param_valid
+    && !dt_pipe_processing(self->dev->full.pipe);
+}
+
+// to be called inside the gui critical section, with the GUI buffers ready
+static gboolean _apply_scroll_offset(dt_iop_module_t *self,
+                                     const int c_x,
+                                     const int c_y,
+                                     const float offset)
+{
+  dt_iop_toneequalizer_gui_data_t *g = self->gui_data;
+  dt_iop_toneequalizer_params_t *p = self->params;
+
+  int b_x = 0;
+  int b_y = 0;
+  _get_point(self, c_x, c_y, &b_x, &b_y);
+
+  const float exposure =
+    log2f(get_luminance_from_buffer(g->pd.buf, g->pd.width, g->pd.height, b_x, b_y));
+  if(!dt_isfinite(exposure)) return FALSE;
+  g->cursor_exposure = exposure;
+
+  // Get the desired correction on exposure channels
+  return set_new_params_interactive(exposure, offset, g->sigma * g->sigma / 2.0f, g, p);
+}
+
+static void _commit_scroll(dt_iop_module_t *self, const gboolean commit)
+{
+  dt_iop_toneequalizer_gui_data_t *g = self->gui_data;
+
+  gtk_widget_queue_draw(GTK_WIDGET(g->area));
+
+  if(commit)
+  {
+    // Update GUI with new params
+    update_exposure_sliders(g, self->params);
+
+    dt_dev_add_history_item(darktable.develop, self, FALSE);
+  }
+}
+
+// replay the scrolls received while the module was being enabled or the
+// pipe was running, once the luminance buffer they need is ready
+static void _flush_pending_scrolls(dt_iop_module_t *self)
+{
+  dt_iop_toneequalizer_gui_data_t *g = self->gui_data;
+
+  dt_iop_gui_enter_critical_section(self);
+  const int n = g->n_pending_scrolls;
+  const gboolean drop = !self->enabled || !g->has_focus || in_mask_editing(self);
+  if(drop) g->n_pending_scrolls = 0;
+  dt_iop_gui_leave_critical_section(self);
+
+  if(n == 0 || drop) return;
+
+  // the graph may not have been drawn since the module was enabled
+  update_curve_lut(self);
+
+  gboolean commit = FALSE;
+
+  dt_iop_gui_enter_critical_section(self);
+  // if not ready, keep the queue for the next pipe finished signal
+  const gboolean ready = _scroll_ready(self);
+  if(ready)
+  {
+    for(int k = 0; k < g->n_pending_scrolls; k++)
+    {
+      const _pending_scroll_t *s = &g->pending_scrolls[k];
+      commit |= _apply_scroll_offset(self, s->x, s->y, s->offset);
+    }
+    g->n_pending_scrolls = 0;
+  }
+  dt_iop_gui_leave_critical_section(self);
+
+  if(ready) _commit_scroll(self, commit);
+}
+
 int scrolled(dt_iop_module_t *self,
              const float x,
              const float y,
              const int up,
              const uint32_t state)
 {
-  const dt_develop_t *dev = self->dev;
   dt_iop_toneequalizer_gui_data_t *g = self->gui_data;
-  dt_iop_toneequalizer_params_t *p = self->params;
 
   DT_GUARD_GUI_UPDATE(1);
   if(g == NULL) return 0;
@@ -2863,35 +2955,6 @@ int scrolled(dt_iop_module_t *self,
     if(self->off) gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(self->off), 1);
 
   if(in_mask_editing(self)) return 0;
-
-  // if GUI buffers not ready, exit but still handle the cursor
-  dt_iop_gui_enter_critical_section(self);
-
-  const gboolean fail = !g->cursor_valid
-                     || !g->luminance_valid
-                     || !g->interpolation_valid
-                     || !g->user_param_valid
-                     || dt_pipe_processing(dev->full.pipe)
-                     || !g->has_focus;
-  const int c_x = g->cursor_pos_x;
-  const int c_y = g->cursor_pos_y;
-  dt_iop_gui_leave_critical_section(self);
-  if(fail) return 1;
-
-  int b_x = 0;
-  int b_y = 0;
-  _get_point(self, c_x, c_y, &b_x, &b_y);
-
-  // re-read the exposure in case it has changed
-  // keep critical section as short as possible and avoid mutex locking
-  dt_iop_gui_enter_critical_section(self);
-  const float exposure = g->luminance_valid && !dt_pipe_processing(dev->full.pipe)
-      ? log2f(get_luminance_from_buffer(g->pd.buf, g->pd.width, g->pd.height, b_x, b_y))
-      : NAN;
-  const gboolean ok = dt_isfinite(exposure);
-  if(ok) g->cursor_exposure = exposure;
-  dt_iop_gui_leave_critical_section(self);
-  if(!ok) return 1;
 
   // Set the correction from mouse scroll input
   const float increment = (up) ? +1.0f : -1.0f;
@@ -2906,21 +2969,32 @@ int scrolled(dt_iop_module_t *self,
 
   const float offset = step * ((float)increment);
 
-  // Get the desired correction on exposure channels
   dt_iop_gui_enter_critical_section(self);
-  const gboolean commit = set_new_params_interactive(g->cursor_exposure, offset,
-                                                g->sigma * g->sigma / 2.0f, g, p);
+
+  if(!g->cursor_valid || !g->has_focus)
+  {
+    dt_iop_gui_leave_critical_section(self);
+    return 1;
+  }
+
+  const int c_x = g->cursor_pos_x;
+  const int c_y = g->cursor_pos_y;
+
+  // queue the scroll: if the GUI buffers are not ready yet (module just
+  // enabled, pipe running) it is applied once the pipe has run instead of
+  // being lost
+  const int last = g->n_pending_scrolls - 1;
+  if(last >= 0
+     && (last == PENDING_SCROLLS - 1
+         || (g->pending_scrolls[last].x == c_x && g->pending_scrolls[last].y == c_y)))
+    g->pending_scrolls[last].offset += offset;
+  else
+    g->pending_scrolls[g->n_pending_scrolls++] =
+      (_pending_scroll_t){ .x = c_x, .y = c_y, .offset = offset };
+
   dt_iop_gui_leave_critical_section(self);
 
-  gtk_widget_queue_draw(GTK_WIDGET(g->area));
-
-  if(commit)
-  {
-    // Update GUI with new params
-    update_exposure_sliders(g, p);
-
-    dt_dev_add_history_item(darktable.develop, self, FALSE);
-  }
+  _flush_pending_scrolls(self);
 
   return 1;
 }
@@ -3103,7 +3177,10 @@ void gui_focus(dt_iop_module_t *self, const gboolean in)
   const gboolean was_mask = g->mask_display;
   //lost focus - stop showing mask
   if(!in)
+  {
     g->mask_display = FALSE;
+    g->n_pending_scrolls = 0;
+  }
   dt_iop_gui_leave_critical_section(self);
 
   switch_cursors(self);
@@ -3751,6 +3828,10 @@ static void _develop_preview_pipe_finished_callback(gpointer instance,
 
   switch_cursors(self);
   gtk_widget_queue_draw(GTK_WIDGET(g->area));
+
+  // the preview pipe fills the luminance buffer, but scrolls also wait for
+  // the full pipe: whichever finishes last applies them
+  _flush_pending_scrolls(self);
 }
 
 
@@ -3760,6 +3841,7 @@ static void _develop_ui_pipe_finished_callback(gpointer instance,
   const dt_iop_toneequalizer_gui_data_t *g = self->gui_data;
   if(g == NULL) return;
   switch_cursors(self);
+  _flush_pending_scrolls(self);
 }
 
 void gui_reset(dt_iop_module_t *self)
