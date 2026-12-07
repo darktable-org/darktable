@@ -139,6 +139,8 @@ static GList *_get_name_counts_for_query(const gchar *query)
   }
   sqlite3_finalize(stmt);
 
+  counts = g_list_reverse(counts);
+
   return counts;
 }
 
