@@ -158,6 +158,8 @@ GList *dt_filter_get_range_counts(const gchar* colname,
   GList *counts = _get_range_counts_for_query(query);
   g_free(query);
 
+  counts = g_list_reverse(counts);
+
   return counts;
 }
 
