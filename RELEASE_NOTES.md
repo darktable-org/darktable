@@ -705,6 +705,9 @@ changes (where available).
 
 ## Bug Fixes
 
+- Fixed specks of saturated color in deep shadows with color mapping,
+  where pixels mapped to black kept their color.
+
 - Fixed lighttable previews appearing soft at 100% when an image was
   positioned at a fractional offset.
 

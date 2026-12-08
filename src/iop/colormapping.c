@@ -535,6 +535,10 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
         out[j + 2] += weight[c] * ((Lab[2] - data->target_mean[c][1]) * var_ratio[c][1]
                                    + data->source_mean[mapio[c]][1]);
       }
+      // black has no chroma: L clamped to 0 with a/b kept has zero
+      // luminance, so a later luminance ratio (basecurve) picks black or
+      // a saturated color by the sign of a rounding error
+      if(out[j] <= 0.0f) out[j + 1] = out[j + 2] = 0.0f;
       // pass through the alpha channel
       out[j + 3] = in[j + 3];
     }
