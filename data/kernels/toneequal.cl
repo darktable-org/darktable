@@ -240,6 +240,9 @@ kernel void toneequal_quantize(global const float *const in,
 }
 
 
+#define TONEEQ_DIV_float2(SUM, N) ((float2)(fp32_div((SUM).x, (float)(N)), fp32_div((SUM).y, (float)(N))))
+#define TONEEQ_DIV_float4(SUM, N) fp32_div_4((SUM), (float4)((float)(N)))
+#define TONEEQ_DIV(TYPE, SUM, N) TONEEQ_DIV_##TYPE(SUM, N)
 /* Separable box average over a window of size 2*radius + 1, mirroring
    dt_box_mean() from common/box_filters.cc. The window is clipped at the
    image borders and the average is taken over the samples actually seen,
@@ -261,7 +264,7 @@ kernel void toneequal_quantize(global const float *const in,
   {                                                                      \
     sum += in[(size_t)(i + radius) * STRIDE];                            \
     hits++;                                                              \
-    out[(size_t)i * STRIDE] = sum / (float)hits;                         \
+    out[(size_t)i * STRIDE] = TONEEQ_DIV(TYPE, sum, hits);               \
   }                                                                      \
                                                                          \
   /* if radius > LENGTH/2 we can neither add nor remove values */        \
@@ -273,7 +276,7 @@ kernel void toneequal_quantize(global const float *const in,
   {                                                                      \
     sum -= in[(size_t)(i - radius - 1) * STRIDE];                        \
     sum += in[(size_t)(i + radius) * STRIDE];                            \
-    out[(size_t)i * STRIDE] = sum / (float)hits;                         \
+    out[(size_t)i * STRIDE] = TONEEQ_DIV(TYPE, sum, hits);               \
   }                                                                      \
                                                                          \
   /* the end of the line, no more values to add to the average */        \
@@ -281,7 +284,7 @@ kernel void toneequal_quantize(global const float *const in,
   {                                                                      \
     sum -= in[(size_t)(i - radius - 1) * STRIDE];                        \
     hits--;                                                              \
-    out[(size_t)i * STRIDE] = sum / (float)hits;                         \
+    out[(size_t)i * STRIDE] = TONEEQ_DIV(TYPE, sum, hits);               \
   }
 
 #define TONEEQ_BOX_MEAN_X(TYPE)                                          \
