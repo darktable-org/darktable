@@ -18,7 +18,7 @@
 
 #pragma once
 
-#include "common/math.h" // also loads darkable.h, sse.h, <xmmintrin.h>
+#include "common/math.h"
 #include "common/colorspaces.h"
 #include "common/dttypes.h"
 
