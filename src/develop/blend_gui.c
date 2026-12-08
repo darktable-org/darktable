@@ -11485,7 +11485,8 @@ static void _group_rename_commit(GtkWidget *entry, dt_iop_module_t *module)
   dt_mask_id_t cid = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(entry), "group-cid"));
   if(txt && *txt)
   {
-    dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+    dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+    dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
     if(marker)
     {
       // the marker is stored as raw bytes, so no tail of the old name may stay
@@ -12430,7 +12431,8 @@ static void _visibility_group_pressed(GtkGestureSingle *gesture,
 static void
 _flexi_op_apply(dt_iop_module_t *module, dt_mask_id_t cid, const dt_masks_state_t flexi_op)
 {
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   marker->state = (marker->state & ~DT_MASKS_STATE_FLEXI_OP) | (flexi_op & DT_MASKS_STATE_FLEXI_OP);
   dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
@@ -12525,7 +12527,8 @@ static void _group_flexi_op_pressed(GtkGestureSingle *gesture,
 // group's operator stays as it was
 static void _group_toggle_bypass(dt_iop_module_t *module, dt_mask_id_t cid)
 {
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   marker->state ^= DT_MASKS_STATE_OP_BYPASS;
   _commit_structure_change(module);
@@ -12576,14 +12579,28 @@ static void _invert_group_members(dt_iop_module_t *module, const dt_mask_id_t ci
 // flag on the group's marker, unlike _invert_group_members' one-shot member
 // flip. Individual members' own DT_MASKS_STATE_INVERSE bits are untouched --
 // the two are independent.
-static void _group_toggle_output_invert(dt_iop_module_t *module, const dt_mask_id_t cid)
+static void _group_toggle_output_invert(dt_iop_module_t *module, dt_mask_id_t cid)
 {
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_mask_group(module), cid);
+  const gboolean fresh = !dt_masks_gui_module_mask_group(module);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   marker->state ^= DT_MASKS_STATE_OP_INVERT;
+  dt_iop_gui_blend_data_t *bd = module->blend_data;
+  if(fresh)
+  {
+    // select the newly created root group immediately so back-to-back
+    // shortcut/Lua calls before the idle rebuild still target it
+    if(bd && !dt_is_valid_maskid(bd->panel_selected_group_cid)
+       && !dt_is_valid_maskid(bd->panel_selected_formid))
+      bd->panel_selected_group_cid = cid;
+    // the group form was just created: rebuild the list so the placeholder
+    // header picks up the real group id and any default layout subgroups
+    _commit_structure_change(module);
+    return;
+  }
   dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
   // changes no row, only the group's handle: updated in place
-  dt_iop_gui_blend_data_t *bd = module->blend_data;
   if(bd && bd->masks_list_box)
     _apply_group_output_invert_icon(GTK_WIDGET(bd->masks_list_box), (guint)cid,
                                     (marker->state & DT_MASKS_STATE_OP_INVERT) != 0);
@@ -12611,7 +12628,8 @@ static void _group_opacity_changed(GtkWidget *w, dt_iop_module_t *module)
 {
   if(DT_IN_GUI_UPDATE()) return;
   dt_mask_id_t cid = _header_cid(w);
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   const float value = dt_bauhaus_slider_get(w);
   marker->group_opacity = value;
@@ -18340,13 +18358,27 @@ static void _shortcut_invert_selected_group(dt_action_t *action)
 static void _shortcut_invert_selected_group_output(dt_action_t *action)
 {
   const dt_iop_gui_blend_data_t *bd = _shortcut_target();
-  if(bd && bd->masks_picked)
-    _shortcut_picks_flag(bd, DT_MASKS_PICK_FLAG_INVERT);
-  else
+  if(!bd) return;
+  if(bd->masks_picked)
   {
-    const dt_mask_id_t cid = _shortcut_selected_group();
-    if(dt_is_valid_maskid(cid)) _group_toggle_output_invert(dt_dev_gui_module(), cid);
+    _shortcut_picks_flag(bd, DT_MASKS_PICK_FLAG_INVERT);
+    return;
   }
+  dt_mask_id_t cid = _shortcut_selected_group();
+  if(!dt_is_valid_maskid(cid))
+  {
+    // a flexi mask with no group form yet selects the root group it will have:
+    // let _group_toggle_output_invert() create it on first toggle
+    const dt_develop_blend_params_t *bp = bd->module ? bd->module->blend_params : NULL;
+    if(!bd->masks_inited || !bd->shapes_support || !bp
+       || dt_develop_blend_mask_locked(bp)
+       || (bp->mask_mode & DEVELOP_MASK_RASTER)
+       || dt_masks_gui_module_mask_group(bd->module))
+      return;
+  }
+  else if(dt_develop_blend_mask_locked(bd->module->blend_params))
+    return;
+  _group_toggle_output_invert(bd->module, cid);
 }
 
 static void _shortcut_invert_selected_element(dt_action_t *action)
