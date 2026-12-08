@@ -44,6 +44,9 @@ static gboolean _iso_update(dt_lib_filtering_rule_t *rule)
   range->max_r = isorange->max_r;
   dt_filter_range_free(isorange);
 
+  dtgtk_range_select_reset_blocks(range);
+  if(rangetop) dtgtk_range_select_reset_blocks(rangetop);
+
   GList *counts = dt_filter_get_range_counts(colname, d->last_where_ext);
   for(GList *iter = counts; iter; iter = g_list_next(iter))
   {

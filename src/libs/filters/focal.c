@@ -42,6 +42,9 @@ static gboolean _focal_update(dt_lib_filtering_rule_t *rule)
   range->max_r = focallengthrange->max_r;
   dt_filter_range_free(focallengthrange);
 
+  dtgtk_range_select_reset_blocks(range);
+  if(rangetop) dtgtk_range_select_reset_blocks(rangetop);
+
   GList *counts = dt_filter_get_range_counts(colname, d->last_where_ext);
   for(GList *iter = counts; iter; iter = g_list_next(iter))
   {
