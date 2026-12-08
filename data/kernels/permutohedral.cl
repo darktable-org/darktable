@@ -117,7 +117,7 @@ static void _simplex(const int x, const int y, const float4 p, global const floa
                    + (i + 2) * position[i] * prm[PRM_SCALE + i]);
   elevated[0] = elevated[1] + 2 * position[0] * prm[PRM_SCALE];
 
-  const float scale = 1.0f / (PL_D + 1);
+  const float scale = dtcl_recip(PL_D + 1);
   for(int i = 0; i <= PL_D; i++)
   {
     const float v = elevated[i] * scale;
@@ -355,7 +355,10 @@ permutohedral_slice(read_only image2d_t in, write_only image2d_t out, global con
     const int e = _find(vk + r * PL_D, slots, keys, capacity, entries);
     if(e >= 0) col += w[r] * _value(values, e);
   }
-  write_imagef(out, (int2)(x, y), (float4)(col.xyz / col.w, 1.0f));
+  col.x = fp32_div(col.x, col.w);
+  col.y = fp32_div(col.y, col.w);
+  col.z = fp32_div(col.z, col.w);
+  write_imagef(out, (int2)(x, y), (float4)(col.xyz, 1.0f));
 }
 
 // the direct stamp of process() for radii up to MAX_DIRECT_STAMP_RADIUS:
@@ -391,5 +394,5 @@ bilateral_direct(read_only image2d_t in, write_only image2d_t out, global const 
       sumw += pix_weight;
     }
   }
-  write_imagef(out, (int2)(x, y), res / sumw);
+  write_imagef(out, (int2)(x, y), fp32_div_4(res, (float4)sumw));
 }

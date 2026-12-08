@@ -57,7 +57,7 @@ eaw_decompose(__read_only image2d_t in,
     sum += w*px;
     wgt += w;
   }
-  sum /= wgt;
+  sum = fp32_div_4(sum, wgt);
   sum.w = pixel.w;
 
   write_imagef (detail, (int2)(x, y), pixel - sum);
