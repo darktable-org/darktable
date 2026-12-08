@@ -39,9 +39,6 @@ http://www.youtube.com/watch?v=JVoUgR6bhBc
 
 #include <stdlib.h>
 
-// uncomment the following line to test auto-vectorized code on a system which supports SSE
-//#undef __SSE2__
-
 // these are not in a state to be useful. but they look nice. too bad i couldn't map the enhanced mode with
 // negative values to the wheels :(
 //#define SHOW_COLOR_WHEELS

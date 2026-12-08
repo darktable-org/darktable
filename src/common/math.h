@@ -18,10 +18,14 @@
 
 #pragma once
 
+#ifdef __SSE__
+#include <xmmintrin.h>
+#endif
+
 #include <stddef.h>
 #include <math.h>
 #include <stdint.h>
-#include "common/sse.h"		// also includes darktable.h
+#include "common/darktable.h"
 
 #define LUT_ELEM 512 // gamut LUT number of elements:
 
