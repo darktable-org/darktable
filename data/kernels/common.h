@@ -68,18 +68,74 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
 */
 #pragma OPENCL FP_CONTRACT OFF
 
+static inline float precise_div(const float a, const float b)
+{
+  /** OpenCL accepts an error of 2.5 for a default division, full IEEE precision
+      can be enforced wit a global compiler flag but that is not supported on all
+      drivers/platforms.
+      As almost all platforms support fma() we can use Newton-Raphson refinement
+      of the quotient for precise results.
+      (See OpenCL manuals like from nvidia, amd ... they use such code)
+      Also rawprepare uses this already.
+
+      Note after code refinement (copilot):
+      0x1p-64f and 0x1p64f are 2^-64 and 2^64. Restricting a, b, and the quotient
+      to this range keeps them well away from FP32 overflow and the
+      normal/subnormal boundaries.
+      0x1p-10f is 2^-10, or about 0.098%. Since e = 1 − b*y, it measures the
+      relative error of the reciprocal seed.
+      In exact arithmetic, the Newton step squares that error: 2⁻¹⁰ becomes 2⁻²⁰.
+      The quotient correction reduces the remaining error further, subject to FP32 rounding.      .
+  */
+  const float lo = 0x1p-64f;  // 5.42101086e-20f
+  const float hi = 0x1p64f;   // 1.84467441e19f
+  if(!(fabs(a) >= lo && fabs(a) <= hi &&
+       fabs(b) >= lo && fabs(b) <= hi))
+    return a / b;
+
+  float y = native_recip(b);
+  const float e = fma(-b, y, 1.0f);
+  y = fma(y, e, y);
+  const float q = a * y;
+
+  if(!(fabs(e) <= 0x1p-10f
+     && fabs(q) >= lo && fabs(q) <= hi))
+      return a / b;
+
+  const float r = fma(-b, q, a);
+  return fma(r, y, q);
+}
+
+static inline float4 precise_div_4(const float4 a, const float4 b)
+{
+  const float lo = 0x1p-64f, hi = 0x1p64f;
+  const float4 aa = fabs(a), ab = fabs(b);
+
+  if(all((aa >= lo) & (aa <= hi) & (ab >= lo) & (ab <= hi)))
+  {
+    float4 y = native_recip(b);
+    const float4 e = fma(-b, y, (float4)(1.0f));
+    y = fma(y, e, y);
+    const float4 q = a * y;
+    const float4 aq = fabs(q);
+
+    if(all((fabs(e) <= 0x1p-10f) & (aq >= lo) & (aq <= hi)))
+    {
+      const float4 r = fma(-b, q, a);
+      return fma(r, y, q);
+    }
+  }
+  return (float4)(precise_div(a.x, b.x), precise_div(a.y, b.y), precise_div(a.z, b.z), precise_div(a.w, b.w));
+}
+
+
 #if defined(DT_OPENCL_FAST) && DT_OPENCL_FAST == 1
-  #define dtcl_sin(A) native_sin(A)
-  #define dtcl_cos(A) native_cos(A)
   #define dtcl_sqrt(A) native_sqrt(A)
   #define dtcl_pow(A,B) native_powr(A,B)
   #define dtcl_exp(A) native_exp(A)
   #define dtcl_log(A) native_log(A)
   #define dtcl_log2(A) native_log2(A)
   #define dtcl_exp2(A) native_exp2(A)
-  #define dtcl_sin(A) native_sin(A)
-  #define dtcl_cos(A) native_cos(A)
-  #define dtcl_exp(A) native_exp(A)
   #define dtcl_exp10(A) native_exp10(A)
   #define dtcl_log10(A) native_log10(A)
   static inline float dtcl_recip(const float b)
@@ -123,17 +179,12 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
     return hypot(x, y);
   }
 #else
-  #define dtcl_sin(A) sin(A)
-  #define dtcl_cos(A) cos(A)
   #define dtcl_sqrt(A) sqrt(A)
   #define dtcl_pow(A,B) pow(A,B)
   #define dtcl_exp(A) exp(A)
   #define dtcl_log(A) log(A)
   #define dtcl_log2(A) log2(A)
   #define dtcl_exp2(A) exp2(A)
-  #define dtcl_sin(A) sin(A)
-  #define dtcl_cos(A) cos(A)
-  #define dtcl_exp(A) exp(A)
   #define dtcl_exp10(A) exp10(A)
   #define dtcl_log10(A) log10(A)
 
@@ -225,62 +276,12 @@ constant sampler_t samplerA = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_NONE    
 
   static inline float fp32_div(const float a, const float b)
   {
-    /** OpenCL accepts an error of 2.5 for a default division, full IEEE precision
-      can be enforced wit a global compiler flag but that is not supported on all
-      drivers/platforms.
-      As almost all platforms support fma() we can use Newton-Raphson refinement
-      of the quotient for precise results.
-      (See OpenCL manuals like from nvidia, amd ... they use such code)
-      Also rawprepare uses this already.
-
-      Note after code refinement (copilot):
-      0x1p-64f and 0x1p64f are 2^-64 and 2^64. Restricting a, b, and the quotient
-      to this range keeps them well away from FP32 overflow and the
-      normal/subnormal boundaries.
-      0x1p-10f is 2^-10, or about 0.098%. Since e = 1 − b*y, it measures the
-      relative error of the reciprocal seed.
-      In exact arithmetic, the Newton step squares that error: 2⁻¹⁰ becomes 2⁻²⁰.
-      The quotient correction reduces the remaining error further, subject to FP32 rounding.      .
-    */
-    const float lo = 0x1p-64f;  // 5.42101086e-20f
-    const float hi = 0x1p64f;   // 1.84467441e19f
-    if(!(fabs(a) >= lo && fabs(a) <= hi &&
-         fabs(b) >= lo && fabs(b) <= hi))
-      return a / b;
-
-    float y = native_recip(b);
-    const float e = fma(-b, y, 1.0f);
-    y = fma(y, e, y);
-    const float q = a * y;
-
-    if(!(fabs(e) <= 0x1p-10f
-       && fabs(q) >= lo && fabs(q) <= hi))
-      return a / b;
-
-    const float r = fma(-b, q, a);
-    return fma(r, y, q);
+    return precise_div(a, b);
   }
 
   static inline float4 fp32_div_4(const float4 a, const float4 b)
   {
-    const float lo = 0x1p-64f, hi = 0x1p64f;
-    const float4 aa = fabs(a), ab = fabs(b);
-
-    if(all((aa >= lo) & (aa <= hi) & (ab >= lo) & (ab <= hi)))
-    {
-      float4 y = native_recip(b);
-      const float4 e = fma(-b, y, (float4)(1.0f));
-      y = fma(y, e, y);
-      const float4 q = a * y;
-      const float4 aq = fabs(q);
-
-      if(all((fabs(e) <= 0x1p-10f) & (aq >= lo) & (aq <= hi)))
-      {
-        const float4 r = fma(-b, q, a);
-        return fma(r, y, q);
-      }
-    }
-    return (float4)(fp32_div(a.x, b.x), fp32_div(a.y, b.y), fp32_div(a.z, b.z), fp32_div(a.w, b.w));
+    return precise_div_4(a, b);
   }
 
   // a more precise cbrt() variant.

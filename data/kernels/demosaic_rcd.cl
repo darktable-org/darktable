@@ -109,7 +109,7 @@ __kernel void rcd_step_1(global float *cfa, global float *VH_dir, const int w, c
                                   + rcd_hdiff_local(buf)
                                   + rcd_hdiff_local(buf + 1));
   VH_dir[idx] = (row < 4 || row > height - 5 || col < 4 || col > w - 5)
-                ? 0.0f : fp32_div(V_Stat, V_Stat + H_Stat);
+                ? 0.0f : precise_div(V_Stat, V_Stat + H_Stat);
 }
 
 // Step 2: Low pass filter incorporating green, red and blue local samples from the raw data
@@ -130,7 +130,7 @@ static inline float _cardinal_eps(const float grad)
 {
   const float flat_end = eps + 1e-4f;
   const float edge_start = eps + 1e-3f;
-  const float t = fp32_div(grad - flat_end, edge_start - flat_end);
+  const float t = precise_div(grad - flat_end, edge_start - flat_end);
   const float u = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
   return eps * (1.0f - u * u * (3.0f - 2.0f * u));
 }
@@ -163,14 +163,14 @@ __kernel void rcd_step_3(global float *lpf, global float *cfa, global float *rgb
   const float lfpi = lpf[lidx];
   // Cardinal pixel estimations
   const float cardinal_eps = _cardinal_eps(fmax(fmax(fmax(N_Grad, S_Grad), W_Grad), E_Grad));
-  const float N_Est = fp32_div(cfa[idx - w] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx - hw2]);
-  const float S_Est = fp32_div(cfa[idx + w] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx + hw2]);
-  const float W_Est = fp32_div(cfa[idx - 1] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx - 1]);
-  const float E_Est = fp32_div(cfa[idx + 1] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx + 1]);
+  const float N_Est = precise_div(cfa[idx - w] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx - hw2]);
+  const float S_Est = precise_div(cfa[idx + w] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx + hw2]);
+  const float W_Est = precise_div(cfa[idx - 1] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx - 1]);
+  const float E_Est = precise_div(cfa[idx + 1] * (lfpi + lfpi + cardinal_eps), eps + lfpi + lpf[lidx + 1]);
 
   // Vertical and horizontal estimations
-  const float V_Est = fp32_div(S_Grad * N_Est + N_Grad * S_Est, N_Grad + S_Grad);
-  const float H_Est = fp32_div(W_Grad * E_Est + E_Grad * W_Est, E_Grad + W_Grad);
+  const float V_Est = precise_div(S_Grad * N_Est + N_Grad * S_Est, N_Grad + S_Grad);
+  const float H_Est = precise_div(W_Grad * E_Est + E_Grad * W_Est, E_Grad + W_Grad);
 
   // G@B and G@R interpolation
   rgb1[idx] = dt_mix(V_Est, H_Est, clipf(VH_Disc));
@@ -203,7 +203,7 @@ __kernel void rcd_step_4_1(global float *PQ_dir, global float *p_diff, global fl
 
   const float P_Stat = fmax(epssq, p_diff[idx3]     + p_diff[idx2] + p_diff[idx4 + 1]);
   const float Q_Stat = fmax(epssq, q_diff[idx3 + 1] + q_diff[idx2] + q_diff[idx4]);
-  PQ_dir[idx2] = fp32_div(P_Stat, P_Stat + Q_Stat);
+  PQ_dir[idx2] = precise_div(P_Stat, P_Stat + Q_Stat);
 }
 
 // Step 4.2: Populate the red and blue channels at blue and red CFA positions
@@ -240,8 +240,8 @@ __kernel void rcd_step_4_2(global float *PQ_dir, global float *rgb0, global floa
   const float SW_Est = rgbc[idx + w - 1] - rgb1[idx + w - 1];
   const float SE_Est = rgbc[idx + w + 1] - rgb1[idx + w + 1];
 
-  const float P_Est = fp32_div(NW_Grad * SE_Est + SE_Grad * NW_Est, NW_Grad + SE_Grad);
-  const float Q_Est = fp32_div(NE_Grad * SW_Est + SW_Grad * NE_Est, NE_Grad + SW_Grad);
+  const float P_Est = precise_div(NW_Grad * SE_Est + SE_Grad * NW_Est, NW_Grad + SE_Grad);
+  const float Q_Est = precise_div(NE_Grad * SW_Est + SW_Grad * NE_Est, NE_Grad + SW_Grad);
 
   rgbc[idx]= rgb1[idx] + dt_mix(P_Est, Q_Est, clipf(PQ_Disc));
 }
@@ -294,8 +294,8 @@ __kernel void rcd_step_4_3(global float *VH_dir, global float *rgb0, global floa
     const float E_Est = rgbc[idx + 1] - rgb1p1;
 
     // Vertical and horizontal estimations
-    const float V_Est = fp32_div(N_Grad * S_Est + S_Grad * N_Est, N_Grad + S_Grad);
-    const float H_Est = fp32_div(E_Grad * W_Est + W_Grad * E_Est, E_Grad + W_Grad);
+    const float V_Est = precise_div(N_Grad * S_Est + S_Grad * N_Est, N_Grad + S_Grad);
+    const float H_Est = precise_div(E_Grad * W_Est + W_Grad * E_Est, E_Grad + W_Grad);
 
     // R@G and B@G interpolation
     rgbc[idx] = rgb1[idx] + dt_mix(V_Est, H_Est, clipf(VH_Disc));

@@ -93,7 +93,7 @@ inline void rotation_matrix_gradient(const float4 c2,
 
 inline void build_matrix(const float4 a[2][2], float4 kern[9])
 {
-  const float4 b11 = a[0][1] / 2.0f;
+  const float4 b11 = a[0][1] * 0.5f;
   const float4 b13 = -b11;
   const float4 b22 = -2.0f * (a[0][0] + a[1][1]);
 
