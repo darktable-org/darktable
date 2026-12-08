@@ -267,6 +267,7 @@ int write_image(struct dt_imageio_module_data_t *data,
   avifEncoder *encoder = NULL;
   uint8_t *icc_profile_data = NULL;
   avifResult result = AVIF_RESULT_OK;
+  avifRWData output = AVIF_DATA_EMPTY;
   int rc;
 
   const size_t width = d->global.width;
@@ -690,8 +691,6 @@ int write_image(struct dt_imageio_module_data_t *data,
            encoder->tileColsLog2,
            encoder->tileRowsLog2,
            encoder->maxThreads);
-
-  avifRWData output = AVIF_DATA_EMPTY;
 
   result = avifEncoderWrite(encoder, image, &output);
   if(result != AVIF_RESULT_OK)
