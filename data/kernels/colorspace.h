@@ -187,16 +187,16 @@ static inline float4 RGB_2_HSL(const float4 RGB)
   const float var_Max = fmax(R, fmax(G, B));
   const float del_Max = var_Max - var_Min;
 
-  const float L = (var_Max + var_Min) / 2.0f;
+  const float L = (var_Max + var_Min) * 0.5f;
 
   if(fabs(var_Max) > 1e-6f && fabs(del_Max) > 1e-6)
   {
     if (L < 0.5f) S = del_Max / (var_Max + var_Min);
     else          S = del_Max / (2.0f - var_Max - var_Min);
 
-    const float del_R = (((var_Max - R) / 6.0f) + (del_Max / 2.0f)) / del_Max;
-    const float del_G = (((var_Max - G) / 6.0f) + (del_Max / 2.0f)) / del_Max;
-    const float del_B = (((var_Max - B) / 6.0f) + (del_Max / 2.0f)) / del_Max;
+    const float del_R = (((var_Max - R) / 6.0f) + (del_Max * 0.5f)) / del_Max;
+    const float del_G = (((var_Max - G) / 6.0f) + (del_Max * 0.5f)) / del_Max;
+    const float del_B = (((var_Max - B) / 6.0f) + (del_Max * 0.5f)) / del_Max;
 
     if      (R == var_Max) H = del_B - del_G;
     else if (G == var_Max) H = (1.0f / 3.0f) + del_R - del_B;
@@ -928,7 +928,7 @@ static inline float lookup_gamut(global const float *gamut_lut, const float x)
 
   // Linearly interpolate the value of the gamut LUT at the hue angle in radians.
   // convert in LUT coordinate
-  const float x_test = fp32_div((float)LUT_ELEM * (x + M_PI_F), DT_2PI_F);
+  const float x_test = precise_div((float)LUT_ELEM * (x + M_PI_F), DT_2PI_F);
 
   // find the 2 closest integer coordinates (next/previous)
   const float x_prev = floor(x_test);

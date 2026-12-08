@@ -91,8 +91,8 @@ green_equilibration_lavg(read_only image2d_t in,
     const float o2_3 = buffer[-2];
     const float o2_4 = buffer[ 2];
 
-    const float m1 = fp32_div(o1_1+o1_2+o1_3+o1_4, 4.0f);
-    const float m2 = fp32_div(o2_1+o2_2+o2_3+o2_4, 4.0f);
+    const float m1 = (o1_1+o1_2+o1_3+o1_4) * 0.25f;
+    const float m2 = (o2_1+o2_2+o2_3+o2_4) * 0.25f;
 
     if(m2 > 0.0f && m1 > 0.0f)
     {
@@ -476,9 +476,9 @@ clip_and_zoom_demosaic_half_size(__read_only image2d_t in,
 
   // adjust to pixel region and don't sample more than scale/2 nbs!
   // pixel footprint on input buffer, radius:
-  const float px_footprint = 1.0f/r_scale;
+  const float px_footprint = dtcl_recip(r_scale);
   // how many 2x2 blocks can be sampled inside that area
-  const int samples = round(px_footprint/2.0f);
+  const int samples = round(px_footprint*0.5f);
 
   int trggbx = 0, trggby = 0;
   if(FC(trggby, trggbx+1, filters) != 1) trggbx++;
@@ -493,7 +493,7 @@ clip_and_zoom_demosaic_half_size(__read_only image2d_t in,
   // upper left corner:
   const float2 f = (float2)(x * px_footprint, y * px_footprint);
   int2 p = (int2)((int)f.x & ~1, (int)f.y & ~1);
-  const float2 d = (float2)((f.x - p.x)/2.0f, (f.y - p.y)/2.0f);
+  const float2 d = (float2)((f.x - p.x) * 0.5f, (f.y - p.y) * 0.5f);
 
   // now move p to point to an rggb block:
   p += rggb;

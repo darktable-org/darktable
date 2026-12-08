@@ -2492,8 +2492,8 @@ static inline void _lens_grid_sample(global const float *grid, const int x, cons
   const int i = x / step;
   const int j = y / step;
   // for some steps like 3 we need a precise division
-  const float tx = fp32_div((float)(x - i * step), (float)step);
-  const float ty = fp32_div((float)(y - j * step), (float)step);
+  const float tx = precise_div((float)(x - i * step), (float)step);
+  const float ty = precise_div((float)(y - j * step), (float)step);
   global const float *p00 = grid + (j * gwidth + i) * stride;
   global const float *p01 = p00 + gwidth * stride;
   for(int n = 0; n < count; n++)
@@ -2917,7 +2917,7 @@ lens_distort_lanczos3 (read_only image2d_t in, write_only image2d_t out, const i
     sum2 += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).yw * w;
     weight += w;
   }
-  weight = fp32_div(1.0f, weight);
+  weight = dtcl_recip(weight);
   pixel.yw = sum2 * weight;
 
   rx = _lens_coord(ppi[4], roi_in_x, iwidth);
@@ -2965,8 +2965,8 @@ ashift_bilinear(read_only image2d_t in, write_only image2d_t out, const int widt
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -2977,8 +2977,8 @@ ashift_bilinear(read_only image2d_t in, write_only image2d_t out, const int widt
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
@@ -3036,8 +3036,8 @@ ashift_bicubic (read_only image2d_t in,
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -3048,8 +3048,8 @@ ashift_bicubic (read_only image2d_t in,
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
@@ -3110,8 +3110,8 @@ ashift_lanczos2(read_only image2d_t in,
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -3122,8 +3122,8 @@ ashift_lanczos2(read_only image2d_t in,
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
@@ -3187,8 +3187,8 @@ ashift_lanczos3(read_only image2d_t in,
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -3199,8 +3199,8 @@ ashift_lanczos3(read_only image2d_t in,
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
@@ -3265,7 +3265,7 @@ float _linear_spline(global float *xi,
       const float dx = x - xi[i - 1];
       const float dy = yi[i] - yi[i - 1];
       const float span = xi[i] - xi[i - 1];
-      const float dydx = fp32_div(dy, span);
+      const float dydx = precise_div(dy, span);
       return fma(dx, dydx, yi[i - 1]);
     }
   }
@@ -3727,8 +3727,8 @@ colorzones_v3 (read_only image2d_t in,
   const float L = pixel.x * dtcl_pow(2.0f, 4.0f*Lm);
 
   pixel.x = L;
-  pixel.y = dtcl_cos(DT_2PI_F*(h + hm)) * Cm * C;
-  pixel.z = dtcl_sin(DT_2PI_F*(h + hm)) * Cm * C;
+  pixel.y = cos(DT_2PI_F*(h + hm)) * Cm * C;
+  pixel.z = sin(DT_2PI_F*(h + hm)) * Cm * C;
 
   write_imagef (out, (int2)(x, y), pixel);
 }

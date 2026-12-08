@@ -165,7 +165,7 @@ __kernel void kernel_9x9_div(global float *in,
       }
     }
   }
-  out[i] = fp32_div(luminance[i], fmax(val, CAPTURE_YMIN));
+  out[i] = precise_div(luminance[i], fmax(val, CAPTURE_YMIN));
 }
 
 static float _mask_dilated(global float *in, const int w1)

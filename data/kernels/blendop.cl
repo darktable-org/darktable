@@ -584,7 +584,7 @@ blendop_Lab(__read_only image2d_t in_a, __read_only image2d_t in_b, __read_only 
       break;
 
     case DEVELOP_BLEND_AVERAGE:
-      o =  clamp(a * (1.0f - opacity) + (a + b)/2.0f * opacity, min, max);
+      o =  clamp(a * (1.0f - opacity) + (a + b)*0.5f * opacity, min, max);
       break;
 
     case DEVELOP_BLEND_ADD:
@@ -852,7 +852,7 @@ blendop_RAW(__read_only image2d_t in_a, __read_only image2d_t in_b, __read_only 
       break;
 
     case DEVELOP_BLEND_AVERAGE:
-      o = clamp(a * (1.0f - opacity) + (a + b)/2.0f * opacity, min, max);
+      o = clamp(a * (1.0f - opacity) + (a + b)*0.5f * opacity, min, max);
       break;
 
     case DEVELOP_BLEND_ADD:
@@ -999,7 +999,7 @@ blendop_RAW4(__read_only image2d_t in_a, __read_only image2d_t in_b, __read_only
       break;
 
     case DEVELOP_BLEND_AVERAGE:
-      o = clamp(a * (1.0f - opacity) + (a + b)/2.0f * opacity, min, max);
+      o = clamp(a * (1.0f - opacity) + (a + b)*0.5f * opacity, min, max);
       break;
 
     case DEVELOP_BLEND_ADD:
@@ -1148,7 +1148,7 @@ blendop_rgb_hsl(__read_only image2d_t in_a, __read_only image2d_t in_b, __read_o
       break;
 
     case DEVELOP_BLEND_AVERAGE:
-      o =  clamp(a * (1.0f - opacity) + (a + b)/2.0f * opacity, min, max);
+      o =  clamp(a * (1.0f - opacity) + (a + b)*0.5f * opacity, min, max);
       break;
 
     case DEVELOP_BLEND_ADD:
@@ -1268,8 +1268,8 @@ blendop_rgb_hsl(__read_only image2d_t in_a, __read_only image2d_t in_b, __read_o
       ta = RGB_2_HSV(a);
       tb = RGB_2_HSV(b);
       // blend color vectors of input and output
-      d = ta.y*dtcl_cos(DT_2PI_F*ta.x) * (1.0f - opacity) + tb.y*dtcl_cos(DT_2PI_F*tb.x) * opacity;
-      s = ta.y*dtcl_sin(DT_2PI_F*ta.x) * (1.0f - opacity) + tb.y*dtcl_sin(DT_2PI_F*tb.x) * opacity;
+      d = ta.y*cos(DT_2PI_F*ta.x) * (1.0f - opacity) + tb.y*cos(DT_2PI_F*tb.x) * opacity;
+      s = ta.y*sin(DT_2PI_F*ta.x) * (1.0f - opacity) + tb.y*sin(DT_2PI_F*tb.x) * opacity;
       to.x = fmod(atan2(s, d)/DT_2PI_F+1.0f, 1.0f);
       to.y = dt_fast_hypot(s, d);
       to.z = ta.z;

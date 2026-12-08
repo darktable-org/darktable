@@ -71,7 +71,7 @@ denoiseprofile_precondition_v2(read_only image2d_t in,
   float4 pixel = Areadpixel(in, x, y);
   const float alpha = pixel.w;
 
-  float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel / wb + b), 1.0f - p / 2.0f) / ((-p + 2.0f) * sqrt_refined_4(a)), 0.f);
+  float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel / wb + b), 1.0f - p * 0.5f) / ((-p + 2.0f) * sqrt_refined_4(a)), 0.f);
 
   t.w = alpha;
 
@@ -95,7 +95,7 @@ kernel void denoiseprofile_precondition_Y0U0V0(read_only image2d_t in,
   float4 pixel = Areadpixel(in, x, y);
   const float alpha = pixel.w;
 
-  const float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel + b), 1.0f - p / 2.0f) / ((-p + 2.0f) * sqrt_refined_4(a)), 0.f);
+  const float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel + b), 1.0f - p * 0.5f) / ((-p + 2.0f) * sqrt_refined_4(a)), 0.f);
 
   float4 outpx = (float4)0.0f;
   outpx.x += toY0U0V0[0] * t.x;
@@ -317,7 +317,7 @@ denoiseprofile_finish_v2(read_only image2d_t in, global float4* U2, write_only i
   float4 delta = px * px + (float4)bias;
   float4 denominator = fp32_div_4(4.0f, sqrt_refined_4(a) * (2.0f - p));
   float4 z1 = fp32_div_4(px + sqrt_refined_4(fmax((float4)0.0f, delta)), denominator);
-  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p * 0.5f)) - b, 0.f);
   px = px * wb;
   px.w = alpha;
 
@@ -366,7 +366,7 @@ denoiseprofile_backtransform_v2(read_only image2d_t in, write_only image2d_t out
   const float4 delta = px * px + (float4)bias;
   const float4 denominator = fp32_div_4((float4)4.0f, sqrt_refined_4(a) * (2.0f - p));
   const float4 z1 = fp32_div_4(px + sqrt_refined_4(fmax((float4)0.0f, delta)), denominator);
-  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p * 0.5f)) - b, 0.f);
   px = px * wb;
   px.w = alpha;
 
@@ -401,7 +401,7 @@ denoiseprofile_backtransform_Y0U0V0(read_only image2d_t in, write_only image2d_t
   const float4 delta = px * px + (float4)bias * wb;
   const float4 denominator = fp32_div_4((float4)4.0f, sqrt_refined_4(a) * (2.0f - p));
   const float4 z1 = fp32_div_4(px + sqrt_refined_4(fmax((float4)0.0f, delta)), denominator);
-  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p * 0.5f)) - b, 0.f);
   px.w = alpha;
 
   write_imagef (out, (int2)(x, y), px);
