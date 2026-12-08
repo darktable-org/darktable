@@ -652,19 +652,19 @@ int write_image(struct dt_imageio_module_data_t *data,
       size_t height_tile_size = AVIF_DEFAULT_TILE_SIZE;
       size_t max_threads;
 
-      if(width >= 6144)
+      if(width >= 8192)
       {
-        width_tile_size = AVIF_MIN_TILE_SIZE * 4;
-      }
-      else if(width >= 8192) {
         width_tile_size = AVIF_MAX_TILE_SIZE;
       }
-      if(height >= 6144)
-      {
-        height_tile_size = AVIF_MIN_TILE_SIZE * 4;
+      else if(width >= 6144) {
+        width_tile_size = AVIF_MIN_TILE_SIZE * 4;
       }
-      else if(height >= 8192) {
+      if(height >= 8192)
+      {
         height_tile_size = AVIF_MAX_TILE_SIZE;
+      }
+      else if(height >= 6144) {
+        height_tile_size = AVIF_MIN_TILE_SIZE * 4;
       }
 
       encoder->tileColsLog2 = floor_log2(width / width_tile_size) / 2;
