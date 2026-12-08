@@ -11485,7 +11485,8 @@ static void _group_rename_commit(GtkWidget *entry, dt_iop_module_t *module)
   dt_mask_id_t cid = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(entry), "group-cid"));
   if(txt && *txt)
   {
-    dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+    dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+    dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
     if(marker)
     {
       // the marker is stored as raw bytes, so no tail of the old name may stay
@@ -12430,7 +12431,8 @@ static void _visibility_group_pressed(GtkGestureSingle *gesture,
 static void
 _flexi_op_apply(dt_iop_module_t *module, dt_mask_id_t cid, const dt_masks_state_t flexi_op)
 {
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   marker->state = (marker->state & ~DT_MASKS_STATE_FLEXI_OP) | (flexi_op & DT_MASKS_STATE_FLEXI_OP);
   dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
@@ -12525,7 +12527,8 @@ static void _group_flexi_op_pressed(GtkGestureSingle *gesture,
 // group's operator stays as it was
 static void _group_toggle_bypass(dt_iop_module_t *module, dt_mask_id_t cid)
 {
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   marker->state ^= DT_MASKS_STATE_OP_BYPASS;
   _commit_structure_change(module);
@@ -12579,7 +12582,8 @@ static void _invert_group_members(dt_iop_module_t *module, const dt_mask_id_t ci
 static void _group_toggle_output_invert(dt_iop_module_t *module, dt_mask_id_t cid)
 {
   const gboolean fresh = !dt_masks_gui_module_mask_group(module);
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   marker->state ^= DT_MASKS_STATE_OP_INVERT;
   dt_iop_gui_blend_data_t *bd = module->blend_data;
@@ -12624,7 +12628,8 @@ static void _group_opacity_changed(GtkWidget *w, dt_iop_module_t *module)
 {
   if(DT_IN_GUI_UPDATE()) return;
   dt_mask_id_t cid = _header_cid(w);
-  dt_masks_point_group_t *marker = dt_masks_gui_group_point(dt_masks_gui_module_flexi_group(module, &cid), cid);
+  dt_masks_form_t *grp = dt_masks_gui_module_flexi_group(module, &cid);
+  dt_masks_point_group_t *marker = dt_masks_gui_group_point(grp, cid);
   if(!marker) return;
   const float value = dt_bauhaus_slider_get(w);
   marker->group_opacity = value;
