@@ -1419,6 +1419,16 @@ void dt_gui_favorite_presets_menu_show(GtkWidget *favorite_presets_button)
   gtk_popover_popup(GTK_POPOVER(popover_menu));
 }
 
+// GMenu labels are plain text read with mnemonics, so markup escaping would
+// show a literal &amp; and only underscores need protecting
+gchar *dt_gui_presets_update_label(const char *preset_name)
+{
+  gchar *name_unm = dt_str_unmnemonic(preset_name);
+  gchar *label = g_strdup_printf("%s %s", _("update preset"), name_unm);
+  g_free(name_unm);
+  return label;
+}
+
 /* shared preset popup menu: the query walk, writeprotect separators,
  * hierarchy insertion, active highlight and the manage/edit/delete/
  * store/update/prefs tail are identical for the darkroom iop and lib
@@ -1438,7 +1448,8 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
       { "delete",   ops->del_cb,      NULL, NULL },
       { "new",      ops->store_cb,    NULL, NULL },
       { "update",   ops->update_cb,   "s",  NULL },
-      { "manage",   ops->manage_cb,   NULL, NULL }
+      { "manage",   ops->manage_cb,   NULL, NULL },
+      { "disabled", NULL,             "s",  NULL }
     };
 
     action_group = G_ACTION_GROUP(g_simple_action_group_new());
@@ -1446,6 +1457,11 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
                                     action_entries,
                                     G_N_ELEMENTS(action_entries),
                                     ops->data);
+    // all items share "activate", so enabling it per row would let the last
+    // row decide for the whole menu; stale presets point here instead
+    g_simple_action_set_enabled
+      (G_SIMPLE_ACTION(g_action_map_lookup_action(G_ACTION_MAP(action_group),
+                                                  "disabled")), FALSE);
     gtk_widget_insert_action_group(button, 
                                    "presets",
                                    G_ACTION_GROUP(action_group));
@@ -1497,7 +1513,9 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
     if(darktable.gui->last_preset && strcmp(darktable.gui->last_preset, name) == 0)
       found = TRUE;
 
-    gchar *action = g_strdup_printf("presets.activate::%s", name);
+    const gboolean disabled = ops->is_disabled && ops->is_disabled(row, ops->data);
+    gchar *action = g_strdup_printf(disabled ? "presets.disabled::%s"
+                                             : "presets.activate::%s", name);
     dt_insert_preset_in_menu_hierarchy(name,
                                        action,
                                        &menu_path,
@@ -1515,17 +1533,6 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
     {
       active_preset_name = g_strdup(name);
       selected_writeprotect = wp;
-    }
-
-    item_action = g_action_map_lookup_action(G_ACTION_MAP(action_group), "activate");
-
-    if(ops->is_disabled && ops->is_disabled(row, ops->data))
-    {
-      g_simple_action_set_enabled(G_SIMPLE_ACTION(item_action), FALSE);
-    }
-    else
-    {
-      g_simple_action_set_enabled(G_SIMPLE_ACTION(item_action), TRUE);
     }
 
     cnt++;
@@ -1559,16 +1566,14 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
     {
       char *local_last_name = dt_util_localize_segmented_name(darktable.gui->last_preset,
                                                               TRUE);
-      gchar *markup = g_markup_printf_escaped("%s %s",
-                                              _("update preset"),
-                                              local_last_name);
-      
-      gchar *action = g_strdup_printf("presets.update::%s", local_last_name);  
-      g_menu_append(mainmenu, markup, action);
+      gchar *label = dt_gui_presets_update_label(local_last_name);
+
+      gchar *action = g_strdup_printf("presets.update::%s", local_last_name);
+      g_menu_append(mainmenu, label, action);
       g_free(action);
 
       g_free(local_last_name);
-      g_free(markup);
+      g_free(label);
     }
   }
 

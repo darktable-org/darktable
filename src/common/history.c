@@ -770,6 +770,66 @@ static void _locked_masks_restore(dt_develop_t *dev_dest,
   g_list_free(locked);
 }
 
+// until an image is decoded, its type comes from its extension
+// (dt_imageio_get_type_from_extension()), which leaves a DNG untyped and
+// marks a GoPro raw as LDR; EXIF only adds HDR for a float raw DNG
+static gboolean _is_raw(const int flags, const char *filename)
+{
+  const char *ext = filename ? strrchr(filename, '.') : NULL;
+  const gboolean dng = ext && !g_ascii_strcasecmp(ext, ".dng");
+  const gboolean gpr = ext && !g_ascii_strcasecmp(ext, ".gpr");
+  return (flags & (DT_IMAGE_RAW | DT_IMAGE_S_RAW))
+    || (dng && !(flags & DT_IMAGE_LDR))
+    || gpr;
+}
+
+// raw multipliers, as white balance stores them, are only valid for the
+// sensor they were set on; on non-raws they are plain RGB gains. Read from
+// the database rather than the image cache: the copied source may have been
+// removed since, and the cache leaves a removed image's entry locked.
+// Images without camera maker and model share a camera_id, so they never
+// match.
+static gboolean _input_specific_copy_allowed(const dt_imgid_t imgid,
+                                             const dt_imgid_t dest_imgid)
+{
+  sqlite3_stmt *stmt;
+  // clang-format off
+  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                              "SELECT src.flags, src.filename, dest.flags, dest.filename,"
+                              "       src.camera_id = dest.camera_id"
+                              "       AND cm.maker != '' AND cm.model != ''"
+                              " FROM main.images AS src"
+                              " JOIN main.images AS dest ON dest.id = ?2"
+                              " LEFT JOIN main.cameras AS cm ON cm.id = src.camera_id"
+                              " WHERE src.id = ?1",
+                              -1, &stmt, NULL);
+  // clang-format on
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, imgid);
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 2, dest_imgid);
+
+  gboolean is_allowed = FALSE;
+  if(sqlite3_step(stmt) == SQLITE_ROW)
+  {
+    const gboolean src_is_raw = _is_raw(sqlite3_column_int(stmt, 0),
+                                        (const char *)sqlite3_column_text(stmt, 1));
+    const gboolean dest_is_raw = _is_raw(sqlite3_column_int(stmt, 2),
+                                         (const char *)sqlite3_column_text(stmt, 3));
+    const gboolean is_same_camera_model = sqlite3_column_int(stmt, 4);
+    is_allowed = src_is_raw == dest_is_raw && (!src_is_raw || is_same_camera_model);
+  }
+  sqlite3_finalize(stmt);
+  return is_allowed;
+}
+
+static gboolean _skip_copy(const int flags,
+                           const dt_imgid_t imgid,
+                           const dt_imgid_t dest_imgid)
+{
+  return dt_history_module_skip_copy(flags)
+    || ((flags & IOP_FLAGS_INPUT_SPECIFIC_COPY)
+        && !_input_specific_copy_allowed(imgid, dest_imgid));
+}
+
 static gboolean _history_copy_and_paste_on_image_merge(const dt_imgid_t imgid,
                                                        const dt_imgid_t dest_imgid,
                                                        GList *ops,
@@ -884,7 +944,7 @@ static gboolean _history_copy_and_paste_on_image_merge(const dt_imgid_t imgid,
               && !memcmp(mod_src->params, mod_src->default_params, mod_src->params_size)
               // it's not a enabled by default module with unmodified settings
               && !dt_iop_is_hidden(mod_src))
-         && (copy_full || !dt_history_module_skip_copy(mod_src->flags()))
+         && (copy_full || !_skip_copy(mod_src->flags(), imgid, dest_imgid))
         )
       {
         const gboolean autoinit = FALSE;
@@ -984,7 +1044,7 @@ static gboolean _history_copy_and_paste_on_image_overwrite(const dt_imgid_t imgi
       {
         dt_iop_module_so_t *module = modules->data;
 
-        if(dt_history_module_skip_copy(module->flags()))
+        if(_skip_copy(module->flags(), imgid, dest_imgid))
         {
           if(skip_modules)
             dt_util_str_cat(&skip_modules, ",");
@@ -2191,9 +2251,9 @@ gboolean dt_history_copy(const dt_imgid_t imgid)
   if(!dt_is_valid_imgid(imgid)) return FALSE;
 
   darktable.view_manager->copy_paste.copied_imageid = imgid;
-  // a plain copy of the whole stack still has to skip the modules flagged as
-  // unsafe to copy, see dt_history_module_skip_copy(). Only a duplicate of the
-  // same image, where copy_full is passed explicitly, copies everything.
+  // a plain copy of the whole stack still skips some modules, see
+  // _skip_copy(). Only a duplicate of the same image, where copy_full is
+  // passed explicitly, copies everything.
   darktable.view_manager->copy_paste.full_copy = FALSE;
 
   // in full copy mode, we also copy the module iop order

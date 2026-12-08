@@ -2241,6 +2241,7 @@ static FILE *_fopen_stat(const char *filename, struct stat *st)
   {
     dt_print_nts(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
              "[opencl_fopen_stat] could not stat file `%s'\n", filename);
+    fclose(f);
     return NULL;
   }
   return f;
@@ -3035,25 +3036,132 @@ int dt_opencl_read_host_from_image_raw(const int devid,
   if(!_cldev_running(devid))
     return DT_OPENCL_NODEVICE;
 
+  cl_int err = CL_SUCCESS;
+  gboolean workaround = FALSE;
+  void *staging = NULL;
+  size_t staging_pitch = 0;
+  size_t host_pitch = 0;
+  size_t row_bytes = 0;
+  size_t element_size = 0;
+  size_t width = 0, height = 0;
   const size_t org[3] = { origin ? origin[0] : 0, origin ? origin[1] : 0, 0 };
-  const size_t reg[3] = { region[0], region[1], 1 };
+  const size_t reg[3] = { region ? region[0] : 0, region ? region[1] : 0, 1 };
 
+  if(!host || !region || rowpitch < 0)
+  {
+    err = CL_INVALID_VALUE;
+    goto end;
+  }
+
+  /** We want to avoid the costly workaround - we allocate/free a temporary host buffer
+      and copy data per line - if not "required".
+      So we guard this
+      - for the "AMD Accelerated Parallel Processing" platform used by ROCm and old drivers by AMD.
+      - and for reading from origin != 0/0
+        Please note this is not matched by any reference/specs but something found from tests here
+        and from old darktable issues.
+  */
+  const dt_opencl_device_t *dev = &darktable.opencl->dev[devid];
+  const gboolean amd_runtime_guard = dev->vendor_id == DT_OPENCL_VENDOR_AMD
+                                   && dev->platform
+                                   && !strcmp(dev->platform, "AMD Accelerated Parallel Processing");
+  const gboolean copy_guard = org[0] || org[1];
+  /** Guard the safety workaround:
+      - blocking mode: staging must complete before its storage is freed; retain the asynchronous path
+      - the problematic vendor and platform
+      - some copy guard
+  */
+  workaround = blocking && amd_runtime_guard && copy_guard;
+  if(workaround)
+  {
+    err = (darktable.opencl->dlocl->symbols->dt_clGetImageInfo)
+      (image, CL_IMAGE_WIDTH, sizeof(width), &width, NULL);
+    if(err != CL_SUCCESS) goto end;
+    err = (darktable.opencl->dlocl->symbols->dt_clGetImageInfo)
+      (image, CL_IMAGE_HEIGHT, sizeof(height), &height, NULL);
+    if(err != CL_SUCCESS) goto end;
+    err = (darktable.opencl->dlocl->symbols->dt_clGetImageInfo)
+      (image, CL_IMAGE_ELEMENT_SIZE, sizeof(element_size), &element_size, NULL);
+    if(err != CL_SUCCESS) goto end;
+
+    if(!width || !height || !element_size || !reg[0] || !reg[1]
+       || org[0] >= width || org[1] >= height
+       || reg[0] > width - org[0] || reg[1] > height - org[1]
+       || width > SIZE_MAX / element_size)
+    {
+      err = CL_INVALID_VALUE;
+      goto end;
+    }
+
+    staging_pitch = width * element_size;
+    row_bytes = reg[0] * element_size;
+    host_pitch = rowpitch ? (size_t)rowpitch : row_bytes;
+    if(host_pitch < row_bytes
+       || reg[1] - 1 > (SIZE_MAX - row_bytes) / host_pitch)
+    {
+      err = CL_INVALID_VALUE;
+      goto end;
+    }
+
+    /* rocm/gfx1151 returned corrupt subregion data despite successful blocking reads;
+       a contiguous full-image read followed by a host copy produced correct output
+       opencl permits pixel-aligned host pointers and a row pitch >= the region row size;
+       no documented extra alignment restriction explains this failure
+       rocm's FindPinSize/readImage/pinHostMemory path in rocclr/device/rocm/rocblit.cpp
+       pins row_pitch * height and rounds to 4 KiB, potentially beyond an offset host
+       destination's allocation; whether this path caused the corruption is unconfirmed
+       retain this workaround until origin, pitch and host alignment are independently
+       tested in a standalone reproducer against the affected runtime */
+    if(org[0] || org[1] || reg[0] != width || reg[1] != height || host_pitch != staging_pitch)
+    {
+      if(height > (SIZE_MAX - (DT_CACHELINE_BYTES - 1)) / staging_pitch)
+      {
+        err = CL_INVALID_VALUE;
+        goto end;
+      }
+      staging = dt_alloc_aligned(staging_pitch * height);
+      if(!staging)
+      {
+        err = DT_OPENCL_SYSMEM_ALLOCATION;
+        goto end;
+      }
+    }
+  }
+
+  const size_t full_origin[3] = { 0, 0, 0 };
+  const size_t full_region[3] = { width, height, 1 };
   cl_event *eventp = _opencl_events_get_slot(devid, "[Read Image (from device to host)]");
 
-  const cl_int err = (darktable.opencl->dlocl->symbols->dt_clEnqueueReadImage)
+  err = (darktable.opencl->dlocl->symbols->dt_clEnqueueReadImage)
     (darktable.opencl->dev[devid].cmd_queue,
      image,
      blocking ? CL_TRUE : CL_FALSE,
-     org, reg, rowpitch,
-     0, host, 0, NULL, eventp);
+     staging ? full_origin : org, staging ? full_region : reg,
+     staging ? staging_pitch : (size_t)rowpitch,
+     0, staging ? staging : host, 0, NULL, eventp);
 
+  if(err == CL_SUCCESS && staging)
+  {
+    const char *src = (const char *)staging + org[1] * staging_pitch + org[0] * element_size;
+    for(size_t y = 0; y < reg[1]; y++)
+      memcpy((char *)host + y * host_pitch, src + y * staging_pitch, row_bytes);
+  }
+
+end:
+  dt_free_align(staging);
   if(err != CL_SUCCESS)
     dt_print(DT_DEBUG_OPENCL,
-             "[dt_opencl_read_host_from_image_raw] could not read image from device '%s' id=%d: %s",
+             "[%sdt_opencl_read_host_from_image_raw] could not %sread cl_image org=%dx%d pitch=%d reg=%d/%d from device '%s' id=%d: %s",
+             workaround ? "workaround " : "",
+             blocking ? "blocking " : "",
+             (int)org[0], (int)org[1], rowpitch, (int)reg[0], (int)reg[1],
              darktable.opencl->dev[devid].fullname, devid, cl_errstr(err));
   else
     dt_print(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
-             "[dt_opencl_read_host_from_image_raw] read image from device '%s' id=%d",
+             "[%sdt_opencl_read_host_from_image_raw] %sread cl_image org=%dx%d pitch=%d reg=%d/%d from device '%s' id=%d",
+             workaround ? "workaround " : "",
+             blocking ? "blocking " : "",
+             (int)org[0], (int)org[1], rowpitch, (int)reg[0], (int)reg[1],
              darktable.opencl->dev[devid].fullname, devid);
 
   return err;
@@ -3448,58 +3556,6 @@ void dt_opencl_release_mem_object(cl_mem mem)
   _opencl_release_mem_object(mem);
 }
 
-void *dt_opencl_map_buffer(const int devid,
-                           cl_mem buffer,
-                           const gboolean blocking,
-                           const int flags,
-                           const size_t offset,
-                           const size_t size)
-{
-  if(!_cldev_running(devid))
-    return NULL;
-
-  cl_int err = CL_SUCCESS;
-  void *ptr;
-  cl_event *eventp = _opencl_events_get_slot(devid, "[Map Buffer]");
-  ptr = (darktable.opencl->dlocl->symbols->dt_clEnqueueMapBuffer)
-    (darktable.opencl->dev[devid].cmd_queue, buffer,
-     blocking ? CL_TRUE : CL_FALSE,
-     flags, offset, size, 0, NULL, eventp, &err);
-
-  if(err != CL_SUCCESS)
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl map buffer] could not map buffer to device '%s' id=%d: %s",
-             darktable.opencl->dev[devid].fullname, devid, cl_errstr(err));
-  else
-    dt_print(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
-             "[opencl map buffer] mapped buffer to device '%s' id=%d",
-             darktable.opencl->dev[devid].fullname, devid);
-
-  return ptr;
-}
-
-int dt_opencl_unmap_mem_object(const int devid,
-                               cl_mem mem_object,
-                               void *mapped_ptr)
-{
-  if(!darktable.opencl->inited)
-    return DT_OPENCL_NODEVICE;
-
-  cl_event *eventp = _opencl_events_get_slot(devid, "[Unmap Mem Object]");
-  cl_int err = (darktable.opencl->dlocl->symbols->dt_clEnqueueUnmapMemObject)
-    (darktable.opencl->dev[devid].cmd_queue, mem_object, mapped_ptr, 0, NULL, eventp);
-
-  if(err != CL_SUCCESS)
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl unmap mem object] could not unmap mem object from device '%s' id=%d: %s",
-             darktable.opencl->dev[devid].fullname, devid, cl_errstr(err));
-  else
-    dt_print(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
-             "[opencl unmap mem object] unmapped mem object from device '%s' id=%d",
-             darktable.opencl->dev[devid].fullname, devid);
-  return err;
-}
-
 int dt_opencl_fill_buffer(const int devid,
                           cl_mem buffer,
                           const size_t pts,
@@ -3650,42 +3706,6 @@ void *dt_opencl_alloc_device_buffer(const int devid,
   }
   else
     _opencl_memory_statistics(devid, buf, OPENCL_MEMORY_ADD);
-  return buf;
-}
-
-void *dt_opencl_alloc_device_buffer_with_flags(const int devid,
-                                               const size_t size,
-                                               const int flags)
-{
-  if(!_cldev_running(devid))
-    return NULL;
-
-  dt_opencl_t *cl = darktable.opencl;
-  if(cl->dev[devid].used_available < size)
-  {
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl alloc_device_buffer] did not allocate cl buffer on device '%s' id=%d because of dt limits",
-             cl->dev[devid].fullname, devid);
-    return NULL;
-  }
-
-  cl_int err = CL_SUCCESS;
-
-  cl_mem buf = (cl->dlocl->symbols->dt_clCreateBuffer)(cl->dev[devid].context, flags, size, NULL, &err);
-  if(err == CL_SUCCESS && buf != NULL && cl->migrate)
-    err = _migrate_cl_mem(devid, buf, cl);
-
-  if(err != CL_SUCCESS)
-  {
-    _opencl_release_mem_object(buf);
-    buf = NULL;
-    dt_print(DT_DEBUG_OPENCL,
-             "[opencl %s_device_buffer_with_flags] could not allocate cl buffer on device '%s' id=%d: %s",
-             cl->migrate ? "migrate" : "alloc", cl->dev[devid].fullname, devid, cl_errstr(err));
-  }
-  else
-    _opencl_memory_statistics(devid, buf, OPENCL_MEMORY_ADD);
-
   return buf;
 }
 
@@ -3849,13 +3869,15 @@ cl_ulong dt_opencl_get_device_available(const int devid)
     DT_OPENCL_NO_TILING: image data can be fully processed in available cl_mem
     DT_OPENCL_FAST_TILING: image data vs available cl_mem ratio is not bad so we
         can do pixelpipe internal tiling keep in&out cl_mem and just copy cl_mem parts.
-    DT_OPENCL_TILING: We must do classical tiling going the hard & slow way
+    DT_OPENCL_TILING: We must do classical OpenCL tiling going the hard & slow way
         via host <-> device transfers either because
       - the device supported image dimension is smaller than
         the processed image
       - the maximum supported size of an image/buffer is smaller
         than the processed image
       - the "not bad ratio" test for DT_OPENCL_FAST_TILING failed.
+    DT_OPENCL_FALLBACK: We can't - or don't want - to process this
+        via OpenCL tiling requesting a fallback to CPU.
 */
 dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
                                                  const int width,
@@ -3863,6 +3885,7 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
                                                  const int32_t ibpp,
                                                  const int32_t obpp,
                                                  const float factor,
+                                                 const float cpu_factor,
                                                  const size_t overhead,
                                                  const int overlap)
 {
@@ -3876,10 +3899,7 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
   // total amount of used cl_mem as requested by module tiling code
   const int64_t tiling_total = sizeof(float) * 4 * width * height * factor + overhead;
 
-  const gboolean miss_minimal =
-         cl->dev[devid].max_image_width < width
-      || cl->dev[devid].max_image_height < height
-      || avail < (iplane + oplane);
+  const gboolean miss_minimal = avail < (iplane + oplane);
   const gboolean total_fit = avail > tiling_total;
 
   // how much is available for each fast tile
@@ -3887,6 +3907,21 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
   const int64_t perline = (ibpp + obpp) * width * factor;
   const int64_t tlines = tilemem / perline;
   const int64_t vlines = tlines - 2*overlap;
+
+  /** Avoid OpenCL overtiling and possibly do a fallback to CPU.
+        - For now we only look at the ratio of lines on the OpenCL device
+          and ignore a possible payload compared with CPU.
+          That would be very tricky as performance ratio depends on the
+          device data transfer speed, it's number crunching performance
+          and module specifics.
+          If we do so, we can expect a performance gain of at least 4-fold
+          for GPU bound processing.
+  */
+  const int64_t N_tlines = (avail - overhead) / perline;
+  const int64_t N_vlines = N_tlines - 2*overlap;
+  const gboolean bad_bet = N_vlines < (N_tlines / 20);
+  if(bad_bet)
+    return DT_OPENCL_FALLBACK;
 
   dt_print(DT_DEBUG_TILING | DT_DEBUG_VERBOSE,
     "test cl tiling: dim=%dx%d, avail=%dMB overhead=%zuMB factor=%.3f tmem=%dMB perline=%dkB tlines=%d vlines=%d",

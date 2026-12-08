@@ -485,7 +485,8 @@ void gui_reset(dt_iop_module_t *self)
 
 gboolean canvas_overlay_active(dt_iop_module_t *self)
 {
-  return TRUE;
+  const dt_iop_graduatednd_gui_data_t *g = self->gui_data;
+  return g && (g->selected > 0 || g->dragging > 0);
 }
 
 void gui_post_expose(dt_iop_module_t *self,
@@ -533,7 +534,7 @@ void gui_post_expose(dt_iop_module_t *self,
     return;
   // the extremities
   float x1, y1, x2, y2;
-  const float l = sqrtf((xb - xa) * (xb - xa) + (yb - ya) * (yb - ya));
+  const float l = dt_fast_hypotf(xb - xa, yb - ya);
   const float ext = wd * 0.01f / zoom_scale;
   x1 = xa + (xb - xa) * ext / l;
   y1 = ya + (yb - ya) * ext / l;
@@ -777,7 +778,7 @@ void process(dt_iop_module_t *self,
   const float sinv = sinf(v);
   const float cosv = cosf(v);
   const float cosv_hh_inv = cosv * hh_inv;
-  const float filter_radie = hypotf(hh, hw) / hh;
+  const float filter_radie = dt_fast_hypotf(hh, hw) / hh;
   const float offset = data->offset / 100.0f * 2.0f;
 
   const float filter_hardness = (1.0f / filter_radie)
@@ -921,7 +922,7 @@ int process_cl(dt_iop_module_t *self,
   const float v = deg2radf(-data->rotation);
   const float sinv = sinf(v);
   const float cosv = cosf(v);
-  const float filter_radie = hypotf(hh, hw) / hh;
+  const float filter_radie = dt_fast_hypotf(hh, hw) / hh;
   const float offset = data->offset / 100.0f * 2.0f;
   const float density = data->density;
 

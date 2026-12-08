@@ -76,9 +76,10 @@ static void test_solo_element_hides_the_others(void **state)
   assert_int_equal(flexi_bd.solo_formid, 2);
   assert_true(_hidden(1));
   assert_false(_hidden(2));
-  // a nested group without it goes as a whole: its reference is hidden
-  assert_true(_hidden(FLEXI_SUB(1)));
-  assert_false(_hidden(3));
+  // a nested group without it goes as a whole, by its members: the point
+  // holding the group carries nothing (dev-doc/masks_data_model.md)
+  assert_false(_hidden(FLEXI_SUB(1)));
+  assert_true(_hidden(3));
 }
 
 static void test_solo_same_element_again_turns_it_off(void **state)
@@ -145,6 +146,140 @@ static void test_element_solo_cancels_group_solo(void **state)
   dt_masks_model_toggle_solo_form(&flexi_module, grp, 1);
   assert_int_equal(flexi_bd.solo_group_key, 0);
   assert_int_equal(flexi_bd.solo_formid, 1);
+}
+
+// ---------------------------------------------------------------------------
+// the point holding a nested group carries nothing
+// ---------------------------------------------------------------------------
+
+// a nested group's settings are its marker's (dev-doc/masks_data_model.md),
+// and the panel draws the group by its header without looking at the point
+// that holds it. A flag or setting there would apply to the mask unseen. Solo
+// once hid groups there, and the panel then drew that point as an element row
+// of its own, named after the group's form, above the group's real header
+
+// the point holding group `g` of the fixture's mask (FLEXI_SUB numbering)
+static const dt_masks_point_group_t *_slot(const int g)
+{
+  return dt_masks_gui_group_point(flexi_group(), FLEXI_SUB(g));
+}
+
+static gboolean _slot_carries_something(const int g)
+{
+  const dt_masks_point_group_t *pt = _slot(g);
+  return pt->opacity != 1.0f || pt->refinement.enabled != DT_MASKS_REFINE_OFF
+         || (pt->state & (DT_MASKS_STATE_INVERSE | DT_MASKS_STATE_HIDDEN
+                          | DT_MASKS_STATE_DISABLE));
+}
+
+// groups in reading order: 0 the mask, 1 o, 2 i, 3 d (empty), 4 m
+static const char *const _nested_layout = "u{1,o{2,i{3}},d{},m{4,5}}";
+static const int _nested_groups = 4;
+static const int _nested_elements = 5;
+
+static void _assert_slots_carry_nothing(const char *what, const int which)
+{
+  for(int g = 1; g <= _nested_groups; g++)
+    if(_slot_carries_something(g))
+      fail_msg("%s: %s %d leaves something on the point holding group %d", _nested_layout,
+               what, which, g);
+}
+
+// an element beside an empty group, soloed: the group has nothing to hide,
+// and the point holding it takes nothing either
+static void test_solo_beside_empty_group_flags_nothing_of_it(void **state)
+{
+  dt_masks_form_t *grp = flexi_build("d{1,o{}}");
+  dt_masks_model_toggle_solo_form(&flexi_module, grp, 1);
+
+  assert_false(_slot_carries_something(1));
+}
+
+// every element and every group soloed in turn, then not
+static void test_no_solo_flags_a_nested_group_point(void **state)
+{
+  dt_masks_form_t *grp = flexi_build(_nested_layout);
+
+  for(int pick = 1; pick <= _nested_elements + _nested_groups; pick++)
+  {
+    const gboolean is_group = pick > _nested_elements;
+    const int which = is_group ? pick - _nested_elements : pick;
+    const dt_mask_id_t cid = FLEXI_GID(which);
+    GList *members = is_group ? dt_masks_model_group_members(grp, cid) : NULL;
+    for(int pass = 0; pass < 2; pass++)
+    {
+      if(is_group)
+        dt_masks_model_toggle_solo_group(&flexi_module, grp, cid, members);
+      else
+        dt_masks_model_toggle_solo_form(&flexi_module, grp, pick);
+      _assert_slots_carry_nothing(is_group ? "soloing group" : "soloing element", which);
+    }
+    g_list_free(members);
+  }
+}
+
+// a picked group's eye and invert buttons act on its marker, alone and
+// picked with an element, on and off again
+static void test_group_buttons_set_the_marker_not_the_point(void **state)
+{
+  const dt_masks_pick_flag_t flags[] = { DT_MASKS_PICK_FLAG_DISABLE, DT_MASKS_PICK_FLAG_INVERT };
+  const dt_masks_state_t bits[] = { DT_MASKS_STATE_OP_BYPASS, DT_MASKS_STATE_OP_INVERT };
+  for(int f = 0; f < 2; f++)
+    for(int g = 1; g <= _nested_groups; g++)
+      for(int with_element = 0; with_element < 2; with_element++)
+      {
+        dt_masks_form_t *grp = flexi_build(_nested_layout);
+        GList *picked = g_list_prepend(NULL, GINT_TO_POINTER(FLEXI_GID(g)));
+        // element 1 is in no nested group, so no pick holds the other
+        if(with_element) picked = g_list_prepend(picked, GINT_TO_POINTER(1));
+        gboolean groups = FALSE;
+        assert_true(dt_masks_model_picks_toggle_flag(grp, picked, FLEXI_GID(g), flags[f], &groups));
+        assert_true(groups);
+        assert_true(dt_masks_group_marker(dt_masks_get_from_id(&flexi_dev, FLEXI_SUB(g)))->state
+                    & bits[f]);
+        _assert_slots_carry_nothing(f ? "inverting group" : "disabling group", g);
+        assert_true(dt_masks_model_picks_toggle_flag(grp, picked, FLEXI_GID(g), flags[f], &groups));
+        _assert_slots_carry_nothing(f ? "inverting group" : "disabling group", g);
+        g_list_free(picked);
+        flexi_teardown();
+      }
+}
+
+// with nothing on the point holding a nested group, a group whose members are
+// all groups solo leaves unused must still read as unused, and dim
+static void test_solo_dims_a_group_holding_unused_groups(void **state)
+{
+  dt_masks_form_t *grp = flexi_build(_nested_layout);
+  gboolean dimmed[5];
+#define DIMMED()                                                                   \
+  for(int g = 0; g <= _nested_groups; g++)                                         \
+    dimmed[g] = dt_masks_model_group_solo_suppressed(                              \
+      &flexi_bd, g ? dt_masks_get_from_id(&flexi_dev, FLEXI_SUB(g)) : grp)
+
+  dt_masks_model_toggle_solo_form(&flexi_module, grp, 1);
+  DIMMED();
+  assert_false(dimmed[0]);
+  for(int g = 1; g <= _nested_groups; g++) assert_true(dimmed[g]);
+
+  // o holds 3 through i
+  dt_masks_model_toggle_solo_form(&flexi_module, grp, 3);
+  DIMMED();
+  assert_false(dimmed[0]);
+  assert_false(dimmed[1]);
+  assert_false(dimmed[2]);
+  assert_true(dimmed[3]);
+  assert_true(dimmed[4]);
+
+  GList *members = dt_masks_model_group_members(grp, FLEXI_GID(4));
+  dt_masks_model_toggle_solo_group(&flexi_module, grp, FLEXI_GID(4), members);
+  g_list_free(members);
+  DIMMED();
+  assert_false(dimmed[0]);
+  assert_true(dimmed[1]);
+  assert_true(dimmed[2]);
+  assert_true(dimmed[3]);
+  assert_false(dimmed[4]);
+#undef DIMMED
 }
 
 // ---------------------------------------------------------------------------
@@ -829,6 +964,10 @@ int main(void)
     cmocka_unit_test_teardown(test_solo_group_hides_other_groups, _teardown),
     cmocka_unit_test_teardown(test_group_solo_cancels_element_solo, _teardown),
     cmocka_unit_test_teardown(test_element_solo_cancels_group_solo, _teardown),
+    cmocka_unit_test_teardown(test_solo_beside_empty_group_flags_nothing_of_it, _teardown),
+    cmocka_unit_test_teardown(test_no_solo_flags_a_nested_group_point, _teardown),
+    cmocka_unit_test_teardown(test_group_buttons_set_the_marker_not_the_point, _teardown),
+    cmocka_unit_test_teardown(test_solo_dims_a_group_holding_unused_groups, _teardown),
     cmocka_unit_test_teardown(test_solo_edit_hides_nothing, _teardown),
     cmocka_unit_test_teardown(test_solo_edit_cancels_solo_and_unhides, _teardown),
     cmocka_unit_test_teardown(test_solo_edit_cancels_group_solo_and_unhides, _teardown),

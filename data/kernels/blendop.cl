@@ -1660,12 +1660,14 @@ blendop_display_channel(__read_only image2d_t in_a, __read_only image2d_t in_b, 
   write_imagef(out, (int2)(x, y), a);
 }
 
+#pragma OPENCL FP_CONTRACT OFF
+
 static inline float calcBlendFactor(float val, float threshold)
 {
     // sigmoid function
     // result is in ]0;1] range
     // inflexion point is at (x, y) (threshold, 0.5)
-    return fp32_div(1.0f, 1.0f + dt_fast_expf(16.0f - threshold * val));
+    return dtcl_recip(1.0f + dt_fast_expf(16.0f - threshold * val));
 }
 
 __kernel void calc_Y0_mask(global float *mask,
@@ -1680,7 +1682,7 @@ __kernel void calc_Y0_mask(global float *mask,
   const int idx = mad24(row, w, col);
 
   const float4 pt = wb * fmax(0.0f, Areadpixel(in, col, row));
-  mask[idx] = dtcl_sqrt(DT_ONE_THIRD * (pt.x + pt.y + pt.z));
+  mask[idx] = sqrt_refined(DT_ONE_THIRD * (pt.x + pt.y + pt.z));
 }
 
 __kernel void calc_scharr_mask(global float *in, global float *out, const int w, const int height)
@@ -1694,7 +1696,7 @@ __kernel void calc_scharr_mask(global float *in, global float *out, const int w,
   const int inrow = clamp(row, 1, height -2);
   const int idx = mad24(inrow, w, incol);
   const float gradient_magnitude = scharr_gradient(in, idx, w);
-  out[oidx] = clipf(gradient_magnitude / 16.0f);
+  out[oidx] = clipf(0.0625f * gradient_magnitude);
 }
 
 __kernel void calc_detail_blend(global float *in, global float *out, const int w, const int height, const float threshold, const int detail)

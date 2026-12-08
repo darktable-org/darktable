@@ -30,7 +30,7 @@ kernel void contrastntexture_luminance(read_only image2d_t in,
   if(x >= width || y >= height) return;
 
   const float4 pixel = Areadpixel(in, x, y);
-  const float norm = INVERSE_SQRT_3 * dtcl_sqrt(pixel.x * pixel.x + pixel.y * pixel.y + pixel.z * pixel.z)
+  const float norm = INVERSE_SQRT_3 * sqrt_refined(pixel.x * pixel.x + pixel.y * pixel.y + pixel.z * pixel.z)
                      + noise_bias;
   log_luminance[mad24(y, width, x)] = dtcl_log2(fmax(norm, NORM_MIN));
 }
@@ -167,7 +167,7 @@ kernel void contrastntexture_display_lowpass(write_only image2d_t out,
   if(x >= width || y >= height) return;
 
   const float l = dtcl_exp2(lowpass[mad24(y, width, x)]);
-  const float intensity = l / (pivot_offset + l);
+  const float intensity = fp32_div(l, pivot_offset + l);
   float saturation = (intensity - 0.5f) * 2.0f;
   saturation *= saturation;
   const float4 tint = intensity < 0.5f ? (float4)(0.0f, 0.0f, 1.0f, 0.0f)

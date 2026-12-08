@@ -179,7 +179,7 @@ void _estimate(global float *diff, global float *lp, int i, int d, float *x, flo
     p[k] = lp[i + (k - 4) * d];
     mu += p[k];
   }
-  mu = fp32_div(mu, 9.0f);
+  mu = mu * 0x1.c71c72p-4f; // / 9.0f);
   float vx = 1e-7f;
   for(int k = 0; k < 9; k++) vx += fsquare(p[k] - mu);
   float vn = 1e-7f;
@@ -348,10 +348,10 @@ kernel void lmmse_fill(
 float _refine(global float *p, global float *a, global float *b, global float *green, int i, int w1)
 {
   const int w2 = 2 * w1;
-  const float dL = fp32_div(1.0f, 1.0f + fabs(a[i - 2] - a[i]) + fabs(b[i + 1] - b[i - 1]));
-  const float dR = fp32_div(1.0f, 1.0f + fabs(a[i + 2] - a[i]) + fabs(b[i + 1] - b[i - 1]));
-  const float dU = fp32_div(1.0f, 1.0f + fabs(a[i - w2] - a[i]) + fabs(b[i + w1] - b[i - w1]));
-  const float dD = fp32_div(1.0f, 1.0f + fabs(a[i + w2] - a[i]) + fabs(b[i + w1] - b[i - w1]));
+  const float dL = dtcl_recip(1.0f + fabs(a[i - 2] - a[i]) + fabs(b[i + 1] - b[i - 1]));
+  const float dR = dtcl_recip(1.0f + fabs(a[i + 2] - a[i]) + fabs(b[i + 1] - b[i - 1]));
+  const float dU = dtcl_recip(1.0f + fabs(a[i - w2] - a[i]) + fabs(b[i + w1] - b[i - w1]));
+  const float dD = dtcl_recip(1.0f + fabs(a[i + w2] - a[i]) + fabs(b[i + w1] - b[i - w1]));
   return fp32_div((green[i - 1] - p[i - 1]) * dL + (green[i + 1] - p[i + 1]) * dR
                   + (green[i - w1] - p[i - w1]) * dU + (green[i + w1] - p[i + w1]) * dD,
                   dL + dR + dU + dD);

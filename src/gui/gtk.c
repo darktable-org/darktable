@@ -25,6 +25,7 @@
 #endif
 
 #include "common/collection.h"
+#include "common/color_picker.h"
 #include "common/colorspaces.h"
 #include "common/file_location.h"
 #include "common/l10n.h"
@@ -200,9 +201,11 @@ static void _flexi_sync_scrollbar_side(dt_ui_t *ui);
 static void _flexi_sync_header_scrollbar_pad(dt_ui_t *ui);
 static void _flexi_apply_side_classes(dt_ui_t *ui);
 static void _flexi_report_occlusion(dt_ui_t *ui);
+static guint _flexi_occlusion_idle = 0;
 static void _flexi_overlay_size_allocate(GtkWidget *w, GdkRectangle *a, gpointer d);
 static void _flexi_content_row_size_allocate(GtkWidget *w, GdkRectangle *a, gpointer d);
-static gboolean _flexi_shape_highlighted(void);
+static gboolean _flexi_canvas_target_active(void);
+static gboolean _flexi_picker_handle_hovered(const float cx, const float cy);
 /* initialize the top container of panel */
 static GtkWidget *_ui_init_panel_container_top(GtkWidget *container);
 /* initialize the center container of panel */
@@ -1808,11 +1811,18 @@ static void _mouse_moved(GtkEventControllerMotion *controller,
 #endif
 
   dt_ui_t *ui = darktable.gui->ui;
-  if(ui && _flexi_shape_highlighted())
+  if(ui)
   {
-    for(int i = 0; i < 2; i++)
-      if(ui->flexi_halo[i] && gtk_widget_get_visible(ui->flexi_halo[i]))
-        gtk_widget_set_visible(ui->flexi_halo[i], FALSE);
+    const gboolean halo_visible =
+      (ui->flexi_halo[0] && gtk_widget_get_visible(ui->flexi_halo[0]))
+      || (ui->flexi_halo[1] && gtk_widget_get_visible(ui->flexi_halo[1]));
+    if(halo_visible
+       && (_flexi_canvas_target_active() || _flexi_picker_handle_hovered(x, y)))
+    {
+      for(int i = 0; i < 2; i++)
+        if(ui->flexi_halo[i] && gtk_widget_get_visible(ui->flexi_halo[i]))
+          gtk_widget_set_visible(ui->flexi_halo[i], FALSE);
+    }
   }
 }
 
@@ -2011,6 +2021,11 @@ void dt_gui_gtk_cleanup(dt_gui_gtk_t *gui)
       (gdk_screen_get_default(), GTK_STYLE_PROVIDER(gui->tooltip_css_provider));
 #endif
     g_clear_object(&gui->tooltip_css_provider);
+  }
+  if(_flexi_occlusion_idle)
+  {
+    g_source_remove(_flexi_occlusion_idle);
+    _flexi_occlusion_idle = 0;
   }
   g_clear_pointer(&gui->last_preset, g_free);
 }
@@ -3411,6 +3426,7 @@ static void _add_remove_modules_at_widget(dt_action_t *action,
     ax = x, ay = y;
 
   GtkWidget *popover_menu = dt_gui_popover_menu_from_model(parent, menu);
+  g_object_unref(section);
   g_object_unref(menu);
   GdkRectangle rect = { ax, ay, 1, 1 };
   gtk_popover_set_pointing_to(GTK_POPOVER(popover_menu), &rect);
@@ -3884,17 +3900,19 @@ static void _flexi_dock_reorder(dt_ui_t *ui)
   if(ui->flexi_sliver[1]) gtk_box_reorder_child(row, ui->flexi_sliver[1], -1);
 }
 
-// a canvas interaction the panel started and the canvas has to finish: drawing
-// a shape, or an armed color picker waiting for its click. Reaching the canvas
-// means leaving the panel, and folding it away mid-gesture would pull the
-// controls out from under the very operation the user is completing.
+// a canvas gesture in progress that the halo must not interrupt: holding a
+// mouse button down on the canvas (panning, dragging a picker box, handle
+// or split line) or drawing a new shape. An armed color picker on its own
+// does not suppress the halo: users activate a parametric channel picker,
+// hide the panel to see the image, and still need the halo to bring it back
 static gboolean _flexi_canvas_op_pending(void)
 {
+  if(darktable.control && darktable.control->button_down)
+    return TRUE;
   const dt_develop_t *dev = darktable.develop;
   if(dev && dev->form_gui
      && (dev->form_gui->creation || dev->form_gui->creation_continuous))
     return TRUE;
-  if(darktable.lib && darktable.lib->proxy.colorpicker.picker_proxy) return TRUE;
   return FALSE;
 }
 
@@ -3926,16 +3944,59 @@ static gboolean _flexi_shape_highlighted(void)
   return FALSE;
 }
 
-// the halo has nothing to offer a focused module that cannot be masked, and
-// would sit on top of the interactive overlay a module draws on the canvas
-// (a chart, a crop frame, ...) when that reaches the border, swallowing the
-// clicks meant for it
+// check if a mask element or the focused module's canvas overlay currently
+// claims the pointer. While a color picker is active, darkroom.c routes
+// canvas events to the picker before masks and module overlays
+// (dt_iop_canvas_not_sensitive), so stale hover state there must not block
+// the halo
+static gboolean _flexi_canvas_target_active(void)
+{
+  const dt_develop_t *dev = darktable.develop;
+  if(!dev || dt_iop_canvas_not_sensitive(dev)) return FALSE;
+  if(_flexi_shape_highlighted()) return TRUE;
+  dt_iop_module_t *module = dev->gui_module;
+  return module && module->canvas_overlay_active && module->canvas_overlay_active(module);
+}
+
+// true when an active area color picker has a corner resize handle under
+// canvas coordinates (cx, cy), matching views/darkroom.c:button_pressed
+static gboolean _flexi_picker_handle_hovered(const float cx, const float cy)
+{
+  dt_develop_t *dev = darktable.develop;
+  if(!dev || !dt_iop_canvas_not_sensitive(dev)) return FALSE;
+  const dt_colorpicker_sample_t *sample =
+    darktable.lib ? darktable.lib->proxy.colorpicker.primary_sample : NULL;
+  if(!sample || sample->size != DT_LIB_COLORPICKER_SIZE_BOX) return FALSE;
+  // a deferred area picker starts with a zeroed box until the user drags one
+  if(sample->box[2] <= sample->box[0] || sample->box[3] <= sample->box[1]) return FALSE;
+  if(!dev->preview_pipe) return FALSE;
+  const int procw = dev->preview_pipe->backbuf_width;
+  const int proch = dev->preview_pipe->backbuf_height;
+  if(procw <= 0 || proch <= 0) return FALSE;
+
+  float zoom_x = 0.0f, zoom_y = 0.0f, zoom_scale = 0.0f;
+  dt_dev_get_pointer_zoom_pos(&dev->full, cx, cy, &zoom_x, &zoom_y, &zoom_scale);
+  if(zoom_scale <= 0.0f) return FALSE;
+
+  dt_boundingbox_t sbox;
+  dt_color_picker_transform_box(dev, 2, sample->box, sbox, TRUE);
+
+  const float handle_px = 6.0f;
+  const float hx = handle_px / (procw * zoom_scale);
+  const float hy = handle_px / (proch * zoom_scale);
+  const float dx0 = fabsf(zoom_x - sbox[0]);
+  const float dx1 = fabsf(zoom_x - sbox[2]);
+  const float dy0 = fabsf(zoom_y - sbox[1]);
+  const float dy1 = fabsf(zoom_y - sbox[3]);
+  return MIN(dx0, dx1) < hx && MIN(dy0, dy1) < hy;
+}
+
+// the halo has nothing to offer a focused module that cannot be masked
 static gboolean _flexi_halo_unwanted(void)
 {
   const dt_iop_module_t *module = darktable.develop ? darktable.develop->gui_module : NULL;
   if(!module) return FALSE;
-  if(!(module->flags() & IOP_FLAGS_SUPPORTS_BLENDING)) return TRUE;
-  return module->canvas_overlay_active && module->canvas_overlay_active((dt_iop_module_t *)module);
+  return !(module->flags() & IOP_FLAGS_SUPPORTS_BLENDING);
 }
 
 // clicking a sliver pins the panel open on that side. Like the toolbar button
@@ -4408,7 +4469,7 @@ static gboolean _flexi_sliver_draw(GtkWidget *w, cairo_t *cr, gpointer user_data
   const gboolean is_halo = (w == ui->flexi_halo[0] || w == ui->flexi_halo[1]);
   if(is_halo && width > 1)
   {
-    if(_flexi_shape_highlighted()) return FALSE;
+    if(_flexi_canvas_target_active()) return FALSE;
     const gboolean point_right = !_flexi_sliver_is_right(ui, w);
     const GtkStateFlags state = gtk_style_context_get_state(ctx);
 
@@ -4720,7 +4781,7 @@ static void _flexi_halo_motion(GtkEventControllerMotion *controller,
   if(event) gdk_event_free(event);
 #endif
 
-  if(_flexi_shape_highlighted())
+  if(_flexi_canvas_target_active() || _flexi_picker_handle_hovered(cx, cy))
   {
     gtk_widget_set_visible(w, FALSE);
     dt_control_hinter_message("");
@@ -4743,7 +4804,11 @@ static void _flexi_halo_enter(GtkEventControllerMotion *controller,
 static void _flexi_halo_leave(GtkEventControllerMotion *controller, GtkWidget *w)
 {
   _flexi_sliver_leave(controller, w);
-  dt_control_mouse_leave();
+  // hiding the halo yields to the canvas directly beneath it, so the pointer
+  // is still on the canvas: only report a canvas leave when crossing off a
+  // visible halo
+  if(gtk_widget_get_visible(w))
+    dt_control_mouse_leave();
 }
 
 // the wide band the hairline grows into on approach. An overlay child of the
@@ -4781,16 +4846,17 @@ static GtkWidget *_flexi_build_halo(dt_ui_t *ui, const gboolean right)
 // pointer that is not over it yet, which no crossing event on it can report.
 //
 // While it is shown it takes clicks over that strip of canvas, so it stands
-// down for a canvas gesture the panel itself started -- reaching the canvas
-// means leaving the panel, and a band in the way would break the very operation
-// the user came to finish. The same goes for a focused module that cannot be
-// masked, or that is showing an interactive overlay (_flexi_halo_unwanted).
+// down for an active drag or shape creation (_flexi_canvas_op_pending), for a
+// focused module that cannot be masked (_flexi_halo_unwanted), and dynamically
+// when a mask shape, module overlay handle or area color picker corner handle
+// under the pointer claims the click (_flexi_canvas_target_active,
+// _flexi_picker_handle_hovered).
 //
-// It deliberately does NOT stand down for armed mask editing generally, even
-// though shape nodes are editable right up to and past the image border and the
-// band therefore overlaps them. Suppressing it there would take the panel's
-// quickest control away during exactly the work the panel is for. The overlap
-// is a 26px strip that only exists while the pointer is already inside it.
+// It deliberately does NOT stand down for armed mask editing or an armed color
+// picker generally, even though shape nodes and picker drags are valid right up
+// to the image border. Suppressing it there would take the panel's quickest
+// control away during exactly the work the panel is for. The overlap is a 26px
+// strip that only exists while the pointer is already inside it.
 static gboolean _flexi_proximity_poll(gpointer user_data)
 {
   dt_ui_t *ui = (dt_ui_t *)user_data;
@@ -4817,7 +4883,7 @@ static gboolean _flexi_proximity_poll(gpointer user_data)
   gboolean live[2] = { collapsed || ui->flexi_panel_right,
                        collapsed || !ui->flexi_panel_right };
 
-  if(!_flexi_canvas_op_pending() && !_flexi_shape_highlighted()
+  if(!_flexi_canvas_op_pending() && !_flexi_canvas_target_active()
      && !_flexi_halo_unwanted() && gtk_widget_get_realized(base))
   {
     GdkWindow *win = gtk_widget_get_window(base);
@@ -4839,6 +4905,8 @@ static gboolean _flexi_proximity_poll(gpointer user_data)
       const int w1 = _flexi_halo_width(ui->flexi_halo[1]);
       near[0] = live[0] && px >= ox && px < ox + w0;
       near[1] = live[1] && px >= ox + a.width - w1 && px < ox + a.width;
+      if((near[0] || near[1]) && _flexi_picker_handle_hovered(px - ox, py - oy))
+        near[0] = near[1] = FALSE;
     }
   }
 
@@ -4854,9 +4922,9 @@ static gboolean _flexi_proximity_poll(gpointer user_data)
 // without this the viewport believes it has the full width: the image stays
 // centered under the panel, and panning stops at the canvas edge with the
 // covered strip permanently out of reach.
-static void _flexi_report_occlusion(dt_ui_t *ui)
+static void _flexi_apply_occlusion(dt_ui_t *ui)
 {
-  if(!darktable.develop) return;
+  if(!ui || !darktable.develop) return;
 
   // an always-on panel has its own column: the canvas is laid out beside it and
   // nothing is hidden under it
@@ -4881,6 +4949,27 @@ static void _flexi_report_occlusion(dt_ui_t *ui)
   dt_dev_set_occlusion(&darktable.develop->full,
                        ui->flexi_panel_right ? 0 : w,
                        ui->flexi_panel_right ? w : 0);
+}
+
+static gboolean _flexi_report_occlusion_idle_cb(gpointer data)
+{
+  _flexi_occlusion_idle = 0;
+  if(darktable.gui && darktable.gui->ui)
+    _flexi_apply_occlusion(darktable.gui->ui);
+  return G_SOURCE_REMOVE;
+}
+
+static void _flexi_report_occlusion(dt_ui_t *ui)
+{
+  if(!ui || !darktable.develop) return;
+  if(!_flexi_occlusion_idle)
+    // defer to the main loop: callers include header and panel updates
+    // invoked while dev->history_mutex is held, whereas
+    // dt_dev_set_occlusion() takes global_mutex (the reverse of
+    // dt_dev_get_viewport_params() and _dev_zoom_move() on the pipe worker)
+    _flexi_occlusion_idle = g_idle_add_full(G_PRIORITY_HIGH_IDLE,
+                                            _flexi_report_occlusion_idle_cb,
+                                            NULL, NULL);
 }
 
 static void _flexi_overlay_size_allocate(GtkWidget *w, GdkRectangle *a, gpointer d)

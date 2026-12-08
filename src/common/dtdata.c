@@ -814,7 +814,9 @@ static const _scanner_t *_scanner_for(const char *op)
 
 void dt_dtdata_sweep(const dt_imgid_t imgid)
 {
-  if(!dt_is_valid_imgid(imgid) || !_scanners) return;
+  // under "never" the xmp is frozen and may still reference entries the
+  // database history dropped: keep them for a reimport from it
+  if(!dt_dtdata_enabled() || !dt_is_valid_imgid(imgid) || !_scanners) return;
   char path[PATH_MAX] = { 0 };
   dt_dtdata_path(imgid, path, sizeof(path));
   if(!path[0] || !g_file_test(path, G_FILE_TEST_EXISTS)) return;

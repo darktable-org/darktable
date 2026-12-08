@@ -2687,7 +2687,19 @@ static void unselect_all(dt_iop_liquify_params_t *p)
 gboolean canvas_overlay_active(dt_iop_module_t *self)
 {
   const dt_iop_liquify_gui_data_t *g = self->gui_data;
-  return g && _layers_showing(g);
+  if(!g) return FALSE;
+  // creation tools place a warp on any canvas click
+  if(gtk_toggle_button_get_active(g->btn_point_tool)
+     || gtk_toggle_button_get_active(g->btn_line_tool)
+     || gtk_toggle_button_get_active(g->btn_curve_tool))
+    return TRUE;
+  // node editing only claims the pointer over a hovered or dragged handle
+  if(!gtk_toggle_button_get_active(g->btn_node_tool))
+    return FALSE;
+  dt_iop_gui_enter_critical_section(self);
+  const gboolean active = is_dragging(g) || _find_hovered(self->params) != NULL;
+  dt_iop_gui_leave_critical_section(self);
+  return active;
 }
 
 void gui_post_expose(dt_iop_module_t *self,
@@ -3203,6 +3215,7 @@ static void _start_new_shape(dt_iop_module_t *self)
   get_stamp_params(self, &radius, &r, &phi);
   //  start a new path
   g->temp = alloc_move_to(self, pt);
+  if(!g->temp) return; // all MAX_NODES nodes are in use
   g->temp->warp.radius = pt + radius;
   g->temp->warp.strength = pt + r * cexpf(phi * I);
   g->status |= DT_LIQUIFY_STATUS_PREVIEW;

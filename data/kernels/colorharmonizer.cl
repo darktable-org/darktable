@@ -45,7 +45,7 @@ static inline float2 get_weighted_hue_shift(const float px_hue,
   if(num_nodes <= 0) return (float2)(0.0f, 0.0f);
 
   const float sigma = fp32_div(zone_width_factor * 0.5f, (float)num_nodes);
-  const float inv_2sigma2 = fp32_div(1.0f, 2.0f * sigma * sigma);
+  const float inv_2sigma2 = dtcl_recip(2.0f * sigma * sigma);
 
   float diff[2 * COLORHARMONIZER_MAX_NODES];
   int n = 0;

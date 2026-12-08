@@ -1,6 +1,6 @@
 /*
     This file is part of darktable,
-    Copyright (C) 2019-2025 darktable developers.
+    Copyright (C) 2019-2026 darktable developers.
 
     Copyright (c) 2019      Andreas Schneider
 
@@ -491,6 +491,12 @@ int write_image(struct dt_imageio_module_data_t *data,
   }
 #else
   avifRGBImageAllocatePixels(&rgb);
+  if(!rgb.pixels)
+  {
+    dt_print(DT_DEBUG_IMAGEIO, "avifRGBImageAllocatePixels failed");
+    rc = 1;
+    goto out;
+  }
 #endif
 
   const float max_channel_f = (float)((1 << bit_depth) - 1);

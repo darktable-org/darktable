@@ -41,12 +41,12 @@ denoiseprofile_precondition(read_only image2d_t in,
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = readpixel(in, x, y);
+  float4 pixel = Areadpixel(in, x, y);
   const float alpha = pixel.w;
 
-  float4 t = fmax(pixel / a, 0.f);
+  float4 t = fmax(fp32_div_4(pixel, a), 0.f);
   float4 d = fmax((float4)0.0f, t + (float4)0.375f + sigma2);
-  float4 s = 2.0f * dtcl_sqrt(d);
+  float4 s = 2.0f * sqrt_refined_4(d);
 
   s.w = alpha;
   write_imagef (out, (int2)(x, y), s);
@@ -68,10 +68,10 @@ denoiseprofile_precondition_v2(read_only image2d_t in,
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = readpixel(in, x, y);
+  float4 pixel = Areadpixel(in, x, y);
   const float alpha = pixel.w;
 
-  float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel / wb + b), 1.0f - p / 2.0f) / ((-p + 2.0f) * dtcl_sqrt(a)), 0.f);
+  float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel / wb + b), 1.0f - p / 2.0f) / ((-p + 2.0f) * sqrt_refined_4(a)), 0.f);
 
   t.w = alpha;
 
@@ -92,10 +92,10 @@ kernel void denoiseprofile_precondition_Y0U0V0(read_only image2d_t in,
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = readpixel(in, x, y);
+  float4 pixel = Areadpixel(in, x, y);
   const float alpha = pixel.w;
 
-  const float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel + b), 1.0f - p / 2.0f) / ((-p + 2.0f) * dtcl_sqrt(a)), 0.f);
+  const float4 t = fmax(2.0f * dtcl_pow(fmax((float4)0.0f, pixel + b), 1.0f - p / 2.0f) / ((-p + 2.0f) * sqrt_refined_4(a)), 0.f);
 
   float4 outpx = (float4)0.0f;
   outpx.x += toY0U0V0[0] * t.x;
@@ -238,8 +238,7 @@ denoiseprofile_vert(global float* U4_in, global float* U4_out, const int width, 
   }
 
   distacc += U4_single_pixel[gidx] * (2 * P + 1) * (2 * P + 1) * central_pixel_weight;
-  distacc /= (1.0f + central_pixel_weight);
-
+  distacc = fp32_div(distacc, 1.0f + central_pixel_weight);
   distacc = fast_mexp2f(fmax(0.0f, distacc*norm - 2.0f));
 
   U4_out[gidx] = distacc;
@@ -273,6 +272,7 @@ denoiseprofile_accu(read_only image2d_t in, global float4* U2, global float* U4,
   U2[gidx] += accu;
 }
 
+#define SQRT_15 1.22474487f
 
 kernel void
 denoiseprofile_finish(read_only image2d_t in, global float4* U2, write_only image2d_t out, const int width, const int height,
@@ -290,7 +290,7 @@ denoiseprofile_finish(read_only image2d_t in, global float4* U2, write_only imag
   float4 px = ((float4)u2.w > (float4)0.0f ? u2/u2.w : (float4)0.0f);
 
   px = (px < (float4)0.5f ? (float4)0.0f :
-    0.25f*px*px + 0.25f*sqrt(1.5f)/px - 1.375f/(px*px) + 0.625f*dtcl_sqrt(1.5f)/(px*px*px) - 0.125f - sigma2);
+    0.25f*px*px + 0.25f*SQRT_15/px - 1.375f/(px*px) + 0.625f*SQRT_15/(px*px*px) - 0.125f - sigma2);
 
   px *= a;
   px.w = alpha;
@@ -312,12 +312,12 @@ denoiseprofile_finish_v2(read_only image2d_t in, global float4* U2, write_only i
   float4 u2   = U2[gidx];
   const float alpha = readalpha(in, x, y);
 
-  float4 px = ((float4)u2.w > (float4)0.0f ? u2/u2.w : (float4)0.0f);
+  float4 px = ((float4)u2.w > (float4)0.0f ? fp32_div_4(u2, (float4)u2.w) : (float4)0.0f);
 
   float4 delta = px * px + (float4)bias;
-  float4 denominator = 4.0f / (sqrt(a) * (2.0f - p));
-  float4 z1 = (px + dtcl_sqrt(fmax((float4)0.0f, delta))) / denominator;
-  px = fmax(dtcl_pow(z1, 1.0f / (1.0f - p / 2.0f)) - b, 0.f);
+  float4 denominator = fp32_div_4(4.0f, sqrt_refined_4(a) * (2.0f - p));
+  float4 z1 = fp32_div_4(px + sqrt_refined_4(fmax((float4)0.0f, delta)), denominator);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
   px = px * wb;
   px.w = alpha;
 
@@ -340,7 +340,7 @@ denoiseprofile_backtransform(read_only image2d_t in, write_only image2d_t out, c
   const float alpha = px.w;
 
   px = (px < (float4)0.5f ? (float4)0.0f :
-    0.25f*px*px + 0.25f*sqrt(1.5f)/px - 1.375f/(px*px) + 0.625f*sqrt(1.5f)/(px*px*px) - 0.125f - sigma2);
+    0.25f*px*px + 0.25f*SQRT_15/px - 1.375f/(px*px) + 0.625f*SQRT_15/(px*px*px) - 0.125f - sigma2);
 
   px *= a;
   px.w = alpha;
@@ -359,14 +359,14 @@ denoiseprofile_backtransform_v2(read_only image2d_t in, write_only image2d_t out
 
   if(x >= width || y >= height) return;
 
-  float4 px = read_imagef(in, sampleri, (int2)(x, y));
+  float4 px = Areadpixel(in, x, y);
   const float alpha = px.w;
 
   px = fmax((float4)0.0f, px);
   const float4 delta = px * px + (float4)bias;
-  const float4 denominator = 4.0f / (sqrt(a) * (2.0f - p));
-  const float4 z1 = (px + sqrt(fmax((float4)0.0f, delta))) / denominator;
-  px = fmax(dtcl_pow(z1, 1.0f / (1.0f - p / 2.0f)) - b, 0.f);
+  const float4 denominator = fp32_div_4((float4)4.0f, sqrt_refined_4(a) * (2.0f - p));
+  const float4 z1 = fp32_div_4(px + sqrt_refined_4(fmax((float4)0.0f, delta)), denominator);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
   px = px * wb;
   px.w = alpha;
 
@@ -383,7 +383,7 @@ denoiseprofile_backtransform_Y0U0V0(read_only image2d_t in, write_only image2d_t
 
   if(x >= width || y >= height) return;
 
-  const float4 t = readpixel(in, x, y);
+  const float4 t = Areadpixel(in, x, y);
   const float alpha = t.w;
 
   float4 px = (float4)0.0f;
@@ -399,9 +399,9 @@ denoiseprofile_backtransform_Y0U0V0(read_only image2d_t in, write_only image2d_t
 
   px = fmax((float4)0.0f, px);
   const float4 delta = px * px + (float4)bias * wb;
-  const float4 denominator = 4.0f / (sqrt(a) * (2.0f - p));
-  const float4 z1 = (px + sqrt(fmax((float4)0.0f, delta))) / denominator;
-  px = fmax(dtcl_pow(z1, 1.0f / (1.0f - p / 2.0f)) - b, 0.f);
+  const float4 denominator = fp32_div_4((float4)4.0f, sqrt_refined_4(a) * (2.0f - p));
+  const float4 z1 = fp32_div_4(px + sqrt_refined_4(fmax((float4)0.0f, delta)), denominator);
+  px = fmax(dtcl_pow(z1, dtcl_recip_4(1.0f - p / 2.0f)) - b, 0.f);
   px.w = alpha;
 
   write_imagef (out, (int2)(x, y), px);
@@ -449,7 +449,7 @@ denoiseprofile_decompose(read_only image2d_t in, write_only image2d_t coarse, wr
     wgt += w;
   }
 
-  sum /= wgt;
+  sum = fp32_div_4(sum, wgt);
   sum.w = pixel.w;
 
   write_imagef (detail, (int2)(x, y), pixel - sum);

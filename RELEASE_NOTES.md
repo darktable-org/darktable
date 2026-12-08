@@ -185,7 +185,7 @@ changes (where available).
   by the snapshots and history modules.
 
 - The code has received a large set of changes in preparation of the
-  Gtk4 migration.
+  GTK4 migration.
   - The code for handling popover menus has been changed.
 
 - Checkboxes are now Bauhaus widgets and are reset to default values
@@ -220,16 +220,17 @@ changes (where available).
 
 - Lighttable footer star ratings are now individual CSS-targetable
   buttons (instead of a single drawing area), so spacing and sizing
-  can be themed. The rating filter reuses the same star paoint helper.
+  can be themed. The rating filter reuses the same star paint helper.
 
 - In the borders (framing) module, disable frame line controls when
   the border settings would prevent the frame line from being visible.
 
-- Added an interactive editing mode allowing users to correct a color
-  by selecting it directly on the photo with the mouse wheel, just as
-  was already possible with the "tone equalizer" module.
+- Added an interactive editing mode to the color equalizer module,
+  allowing users to adjust color by selecting it directly on the
+  image with the mouse wheel, just as was already possible with
+  the tone equalizer module.
 
-- Grey theme: The filmstrip is now slightly darker to improve visual
+- Gray theme: The filmstrip is now slightly darker to improve visual
   distinction between unselected/selected images.
 
 - Neural restore now takes a full output path per task instead of an
@@ -301,6 +302,11 @@ changes (where available).
   controls and its camera presets, because the white balance is then
   controlled in color calibration.
 
+- "Copy" and "paste" of the history stack now include the white
+  balance module between raw files of the same camera model, and
+  between non-raw images, because color calibration can now derive its
+  illuminant from it. Selective copy and paste is unchanged.
+
 - The recent collections module now handles single or double click
   according to the preference setting for collections.
 
@@ -338,7 +344,7 @@ changes (where available).
 - Don't invalidate the pixelpipe cache on every commit
   when a raster mask is used.
 
-- Don't calculate unused rastermasks while exporting.
+- Don't calculate unused raster masks while exporting.
 
 - Speed up editing an image that uses a detail mask. Every history
   change used to discard the cached output of every module from
@@ -350,7 +356,7 @@ changes (where available).
 - Separated the demosaicer's crop-and-scale step into a new hidden
   module to improve cache efficiency and UI responsiveness.
 
-- Add a OpenCL code path to tone equalizer which gives around 6-20x
+- Add an OpenCL code path to tone equalizer which gives around 6-20x
   faster processing times in comparison to CPU code path, depending on
   CPU & GPU.
 
@@ -383,7 +389,7 @@ changes (where available).
   combines a full-size buffer just to copy in its first shape, and
   folds each shape only over the part of the image it covers.
 
-- Lens correction with lensfun is faster on the OpenCL path: lensfun
+- Lens correction with Lensfun is faster on the OpenCL path: Lensfun
   is now asked for its corrections on a coarse grid instead of for
   every pixel, so the CPU no longer computes and uploads hundreds of
   megabytes on each run. The correction is also more precise on x86,
@@ -481,6 +487,10 @@ changes (where available).
   get one. It follows the image when it is moved, renamed, duplicated
   or deleted.
 
+- Exporting to the HEIF format is now not offered if the installed
+  libheif lacks the necessary support, rather than lazily handling
+  failures during the export process as was done previously.
+
 - HEIF exports using a PQ output color profile now include HDR10
   content light level metadata (MaxCLL and MaxFALL) when built with
   libheif 1.15.0 or newer.
@@ -521,7 +531,7 @@ changes (where available).
 - Added a preference to disable automatic AI model update checks,
   with a manual check button for when it is off.
 
-- Added css classes for individual processing and utility modules to
+- Added CSS classes for individual processing and utility modules to
   enable styling of individual modules (e.g. coloring the header of
   just the export module to make navigation of the panels easier).
 
@@ -581,7 +591,7 @@ changes (where available).
   and the opposed algorithm did not find clipped photosites.
 
 - Panasonic RW2 files now offer embedded lens distortion correction,
-  covering built-in and Lumix-branded lenses that lensfun has no
+  covering built-in and Lumix-branded lenses that Lensfun has no
   profile for.
 
 - Printer (paper) profiled print jobs will remain 16 bit through
@@ -595,8 +605,8 @@ changes (where available).
 - Added a control in the bottom panel of the lighttable to reset the
   star rating of images.
 
-- The pixelpipe dump files requested via cli switches are now written
-  in ppm or pgm format.
+- The pixelpipe dump files requested via CLI switches are now written
+  in PPM or PGM format.
 
 - The OpenCL configs had a bump to v7 and were simplified for user edits.
   For a device "XXXX" we now have 3 configs:
@@ -641,7 +651,7 @@ changes (where available).
   of the deprecated crop and rotate module.
 
 - Lightroom import now sets the working profile to linear ProPhoto
-  RGB, the space Lightroom works in, instead of linear Rec709 RGB.
+  RGB, the space Lightroom works in, instead of linear Rec.709 RGB.
 
 - In the darkroom in the left panel the navigation can now be toggled
   through the panel's right click menu in addition to the strg+shift+n
@@ -669,7 +679,7 @@ changes (where available).
 
 - Raw files that RawSpeed can't decode are now loaded with LibRaw if
   LibRaw supports their compression mode: Fujifilm lossy compressed
-  RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon high
+  RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon High
   efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9 and Z f and Sony
   ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs RawSpeed can't
   decode are loaded with LibRaw as well, e.g. lossless JPEG with
@@ -694,6 +704,9 @@ changes (where available).
   that way.
 
 ## Bug Fixes
+
+- Fixed specks of saturated color in deep shadows with color mapping,
+  where pixels mapped to black kept their color.
 
 - Fixed lighttable previews appearing soft at 100% when an image was
   positioned at a fractional offset.
@@ -750,6 +763,9 @@ changes (where available).
   without it: the OpenCL grid only counted one pixel of each run of
   neighbors, and zooming in past 100% changed its spatial extent.
 
+- Fixed ignoring the subsampling parameter set by scripts or in presets
+  when exporting to HEIF.
+
 - Fixed HEIF export compilation with libheif versions older than 1.15.0,
   and with versions older than 1.16.0 when libsharpyuv is available.
 
@@ -758,6 +774,10 @@ changes (where available).
 
 - Fixed an OpenCL bug causing Lab colorspace overlays showing as solid
   colors.
+
+- Fixed memory transfer problems on "AMD Accelerated Parallel Processing"
+  OpenCL platforms (AMD ROCm) resulting in visible artifacts.
+  This was mostly observed on small systems with OpenCL tiling.
 
 - Fixed a trashing error dialog when deleting a virgin duplicate of an
   image while sidecar creation is set to "after edit".
@@ -830,8 +850,8 @@ changes (where available).
 - Fixed refinements to forwarded raster masks being ignored along
   the OpenCL path.
 
-- Windows installer: Added an option to enable/disable including
-  darktable in the explorers context menu.
+- Windows installer: Added an option to enable or disable adding
+  darktable to the File Explorer context menu.
 
 - Compute JzAzBz's Az and Bz without cancellation so that results
   computed by the CPU and OpenCL paths do not diverge.
@@ -843,8 +863,7 @@ changes (where available).
 
 - A path that grows past the border of the image is no longer clipped.
 
-- Fixed broken dragging in sliders' precise-entry mode
-  in GTK3.
+- Fixed broken dragging in sliders' precise-entry mode in GTK3.
 
 - Fixed the feather of a drawn path being lost when the shape was
   resized with the scroll wheel.
@@ -991,7 +1010,7 @@ changes (where available).
 - Copying a whole history stack no longer carries over the module order
   that was selected in an earlier "copy parts of the history" dialog.
 
-- Fixed lens correction with lensfun on the OpenCL path producing
+- Fixed lens correction with Lensfun on the OpenCL path producing
   different pixels from the CPU path along the image border.
 
 - Fixed the lens correction module reporting distortion correction as
@@ -1163,6 +1182,8 @@ changes (where available).
 
 - Fixed tethered bracket capture progress using the wrong image total.
 
+- Fixed possible lock while starting after a workspace switch.
+
 - The non-local means modes of denoise (profiled) and astrophoto
   denoise now treat the image edges the same way on the CPU and with
   OpenCL, by mirroring the image. Before, the two gave different
@@ -1300,6 +1321,26 @@ changes (where available).
 
 - Fixed AI raw denoise making Bayer images brighter than the original.
 
+- Fixed the "update preset" entry in the presets menu showing "&amp;"
+  instead of "&" for presets with an ampersand in their name, such as
+  "B&W".
+
+- Fixed a bug in the collections module where the entered search string
+  to narrow down the collection was not handled correctly when returning
+  from darkroom.
+
+- Fixed a crash in liquify when starting a new point, line or curve
+  once the module instance already held its maximum of 100 nodes.
+
+- Fixed brush strokes in drawn masks, retouch and spot removal being
+  drawn up to a pixel up and left of where they were painted, two
+  pixels on rotated images.
+
+- Fixed drawn masks on rotated images sitting about a pixel off the
+  image when the darkroom is zoomed out without high quality
+  processing, and in downscaled exports. Sharp mask edges showed a thin
+  outline there.
+
 ## Lua
 
 ### API Version
@@ -1349,11 +1390,11 @@ changes (where available).
   darktable with their masks intact. Take a backup before opening
   edits you may still want to use with an older version.
 
-- When exporting to AVIF, EXR, JPEG XL, or XCF, selecting specific
+- When exporting to AVIF, EXR, HEIF, JPEG XL, or XCF, selecting specific
   metadata (e.g. geo-tag or creator) is not currently possible. For
-  AVIF, EXR, JPEG XL, and XCF formats, darktable will not include any
-  metadata fields unless the user selects all of the checkboxes in the
-  export module's preference options.
+  AVIF, EXR, HEIF, JPEG XL, and XCF formats, darktable will not include
+  any metadata fields unless the user selects all of the checkboxes in
+  the export module's preference options.
 
 - Starting with release 5.6, macOS versions older than 15.0 are no
   longer supported on Apple Silicon Macs. Intel Macs are no longer supported.

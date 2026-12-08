@@ -1,6 +1,6 @@
 /*
     This file is part of darktable,
-    copyright (c) 2016 Ulrich Pegelow.
+    Copyright (C) 2026 darktable developers.
 
     darktable is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@ hexidx4(const char2 hex, const int stride)
 // copy image from image object to buffer.
 kernel void
 markesteijn_initial_copy(read_only image2d_t in, global float *rgb, const int width, const int height,
-                         global const unsigned char (*const xtrans)[6])
+                         const int yoff, global const unsigned char (*const xtrans)[6])
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
@@ -51,9 +51,10 @@ markesteijn_initial_copy(read_only image2d_t in, global float *rgb, const int wi
 
   global float *pix = rgb + 4 * mad24(y, width, x);
 
+  // yoff is a multiple of 6 so the pattern phase is the same as in the full frame
   const int f = FCxtrans(y, x, xtrans);
 
-  const float p = fmax(0.0f, Areadsingle(in, x, y));
+  const float p = fmax(0.0f, Areadsingle(in, x, y + yoff));
 
   for(int c = 0; c < 3; c++)
     pix[c] = (c == f) ? p : 0.0f;
@@ -249,102 +250,64 @@ markesteijn_interpolate_green(global float *rgb_0, global float *rgb_1, global f
 
 
 
-// interpolate red and blue values for solitary green pixels
+// interpolate red and blue values for solitary green pixels.
+// one work item per solitary green pixel; it runs all six directions in sequence and keeps
+// the intermediate result in registers. The pixels written are never read by their neighbors.
 kernel void
-markesteijn_solitary_green(global float *rgb, global float *aux, const int width, const int height, const int border,
-                           const int d, const char2 dir, const int hcomp,
-                           const char2 sgreen, global const unsigned char (*const xtrans)[6], local float *buffer)
+markesteijn_solitary_green(global float *rgb_0, global float *rgb_1, global float *rgb_2, global float *rgb_3,
+                           const int width, const int height, const int border,
+                           const char2 sgreen, global const unsigned char (*const xtrans)[6])
 {
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-  const int xlsz = get_local_size(0);
-  const int ylsz = get_local_size(1);
-  const int xlid = get_local_id(0);
-  const int ylid = get_local_id(1);
-  const int xgid = get_group_id(0);
-  const int ygid = get_group_id(1);
+  // first column/row not below border that is congruent to sgreen modulo 3
+  const int x0 = border + (((sgreen.x - border) % 3) + 3) % 3;
+  const int y0 = border + (((sgreen.y - border) % 3) + 3) % 3;
+  const int x = x0 + 3 * get_global_id(0);
+  const int y = y0 + 3 * get_global_id(1);
 
-  // individual control variable in this work group and the work group size
-  const int l = mad24(ylid, xlsz, xlid);
-  const int lsz = mul24(xlsz, ylsz);
-
-  // stride and maximum capacity of local buffer
-  // cells of 4*float per pixel with a surrounding border of 2 cells
-  const int stride = xlsz + 2*2;
-  const int maxbuf = mul24(stride, ylsz + 2*2);
-
-  // coordinates of top left pixel of buffer
-  // this is 2 pixel left and above of the work group origin
-  const int xul = mul24(xgid, xlsz) - 2;
-  const int yul = mul24(ygid, ylsz) - 2;
-
-  // total size of rgb (in units of 4*float)
-  const int rgb_max = mul24(width, height);
-
-  // we locally buffer rgb to speed-up reading
-  for(int n = 0; n <= maxbuf/lsz; n++)
-  {
-    const int bufidx = mad24(n, lsz, l);
-    if(bufidx >= maxbuf) continue;
-    const int xx = xul + bufidx % stride;
-    const int yy = yul + bufidx / stride;
-    const int inidx = mad24(yy, width, xx);
-    const float4 pixel = (inidx >= 0 && inidx < rgb_max) ? vload4(inidx, rgb) : (float4)0.0f;
-    vstore4(pixel, bufidx, buffer);
-  }
-
-  barrier(CLK_LOCAL_MEM_FENCE);
-
-  // center the local buffer around current x,y-Pixel
-  local float *buff = buffer +  4 * mad24(ylid + 2, stride, xlid + 2);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  // we only work on solitary green pixels
-  if((x - sgreen.x) % 3 != 0 || (y - sgreen.y) % 3 != 0) return;
+  if(x >= width-border || y >= height-border) return;
 
   // the color of the pixel right to this one
-  int h = FCxtrans(y, x + 1, xtrans);
+  const int h0 = FCxtrans(y, x + 1, xtrans);
 
-  // the complement according to this run
-  h ^= hcomp;
-
-  // center aux and rgb around current pixel
   const int glidx = 4 * mad24(y, width, x);
-  aux += glidx;
-  rgb += glidx;
+
+  // buffer used in direction d
+  global float *rgbs[6] = { rgb_0 + glidx, rgb_1 + glidx, rgb_2 + glidx, rgb_2 + glidx, rgb_3 + glidx, rgb_3 + glidx };
 
   float color[4] = { 0.0f };
-  float ocolor[4] = { 0.0f };
 
-  if(d > 0)
-    for(int c = 0; c < 4; c++) ocolor[c] = color[c] = aux[c];
-
-  float diff = 0.0f;
-
-  const int i = 4 * mad24(dir.y, stride, dir.x);
-
-  for(int c = 0; c < 2; c++, h ^= 2)
+  for(int d = 0; d < 6; d++)
   {
-    const int off = i << c;
-    const float g = 2.0f * buff[1] - (buff + off)[1] - (buff - off)[1];
-    color[h] = g + (buff + off)[h] + (buff - off)[h];
-    diff += (d > 1) ? fsquare((buff + off)[1] - (buff - off)[1] - (buff + off)[h] + (buff - off)[h])
-                      + fsquare(g)
-                    : 0.0f;
+    global const float *buff = rgbs[d];
+    const float ocolor3 = color[3];
+    float ocolor[2] = { color[0], color[2] };
+
+    // direction and complement alternate with d
+    const int dx = 1 - (d & 1);
+    const int dy = d & 1;
+    int h = h0 ^ ((d & 1) * 2);
+
+    float diff = 0.0f;
+    const int i = 4 * mad24(dy, width, dx);
+
+    for(int c = 0; c < 2; c++, h ^= 2)
+    {
+      const int off = i << c;
+      const float g = 2.0f * buff[1] - (buff + off)[1] - (buff - off)[1];
+      color[h] = g + (buff + off)[h] + (buff - off)[h];
+      diff += (d > 1) ? fsquare((buff + off)[1] - (buff - off)[1] - (buff + off)[h] + (buff - off)[h])
+                        + fsquare(g)
+                      : 0.0f;
+    }
+
+    color[3] = diff;
+
+    if((d > 1) && (d & 1))
+      for(int c = 0; c < 2; c++) color[c * 2] = (ocolor3 < diff) ? ocolor[c] : color[c * 2];
+
+    if((d < 2) || (d & 1))
+      for(int c = 0; c < 2; c++) rgbs[d][c * 2] = color[c * 2] / 2.0f;
   }
-
-  color[3] = diff;
-
-  if((d > 1) && (d & 1))
-    for(int c = 0; c < 2; c++) color[c * 2] = (ocolor[3] < diff) ? ocolor[c * 2] : color[c * 2];
-
-  if((d < 2) || (d & 1))
-    for(int c = 0; c < 2; c++) rgb[c * 2] = color[c * 2] / 2.0f;
-
-  for(int c = 0; c < 4; c++)
-    aux[c] = color[c];
 }
 
 
@@ -386,7 +349,7 @@ markesteijn_recalculate_green(global float *rgb_0, global float *rgb_1, global f
                        - 2.0f * (rfx + hexidx4(hex[d], width))[f]
                        + 3.0f * (rfx)[f];
 
-    rfx[1] = clamp(fp32_div(val, 3.0f), gmin, gmax);
+    rfx[1] = clamp(DT_ONE_THIRD * val, gmin, gmax);
   }
 }
 
@@ -556,33 +519,9 @@ markesteijn_interpolate_twoxtwo(global float *rgb, const int width, const int he
 }
 
 
-// Convert to perceptual YPbPr colorspace
+// convert to perceptual YPbPr colorspace and differentiate along direction d
 kernel void
-markesteijn_convert_yuv(global float *rgb, global float *yuv, const int width, const int height,
-                        const int border)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  // center input and output around current pixel
-  const int idx = 4 * mad24(y, width, x);
-  rgb += idx;
-  yuv += idx;
-
-  const float Y = 0.2627f * rgb[0] + 0.6780f * rgb[1] + 0.0593f * rgb[2];
-
-  yuv[0] = Y;
-  yuv[1] = (rgb[2] - Y) * 0.56433f;
-  yuv[2] = (rgb[0] - Y) * 0.67815f;
-}
-
-
-// differentiate in all directions
-kernel void
-markesteijn_differentiate(global float *yuv, global float *drv, const int width, const int height,
+markesteijn_differentiate(global float *rgb, global float *drv, const int width, const int height,
                           const int border, const int d, local float *buffer)
 {
   const int x = get_global_id(0);
@@ -608,10 +547,10 @@ markesteijn_differentiate(global float *yuv, global float *drv, const int width,
   const int xul = mul24(xgid, xlsz) - 1;
   const int yul = mul24(ygid, ylsz) - 1;
 
-  // total size of yuv (in units of 4*float)
-  const int yuv_max = mul24(width, height);
+  // total size of rgb (in units of 4*float)
+  const int rgb_max = mul24(width, height);
 
-  // we locally buffer yuv to speed-up reading
+  // we locally buffer rgb, converted to YPbPr, to speed-up reading
   for(int n = 0; n <= maxbuf/lsz; n++)
   {
     const int bufidx = mad24(n, lsz, l);
@@ -619,8 +558,9 @@ markesteijn_differentiate(global float *yuv, global float *drv, const int width,
     const int xx = xul + bufidx % stride;
     const int yy = yul + bufidx / stride;
     const int inidx = mad24(yy, width, xx);
-    const float4 pixel = (inidx >= 0 && inidx < yuv_max) ? vload4(inidx, yuv) : (float4)0.0f;
-    vstore4(pixel, bufidx, buffer);
+    const float4 pixel = (inidx >= 0 && inidx < rgb_max) ? vload4(inidx, rgb) : (float4)0.0f;
+    const float Y = 0.2627f * pixel.x + 0.6780f * pixel.y + 0.0593f * pixel.z;
+    vstore4((float4)(Y, (pixel.z - Y) * 0.56433f, (pixel.x - Y) * 0.67815f, 0.0f), bufidx, buffer);
   }
 
   barrier(CLK_LOCAL_MEM_FENCE);
@@ -643,10 +583,13 @@ markesteijn_differentiate(global float *yuv, global float *drv, const int width,
 }
 
 
-// Get threshold for homogeneity maps
+// Get threshold for homogeneity maps: minimum of the derivatives of all directions.
+// Buffers of unused directions (ndir < 8) must be valid but are never read.
 kernel void
-markesteijn_homo_threshold(global float *drv, global float *thresh, const int width, const int height,
-                           const int border, const int d)
+markesteijn_homo_threshold(global float *drv0, global float *drv1, global float *drv2, global float *drv3,
+                           global float *drv4, global float *drv5, global float *drv6, global float *drv7,
+                           global float *thresh, const int width, const int height,
+                           const int border, const int ndir)
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
@@ -654,24 +597,22 @@ markesteijn_homo_threshold(global float *drv, global float *thresh, const int wi
   // take sufficient border into account
   if(x < border || x >= width-border || y < border || y >= height-border) return;
 
-  // note: although *thresh points to a buffer of size width*height*4*sizeof(float) we only need one
-  // float per cell, so we actually use only a quarter of the buffer
-
   const int glidx = mad24(y, width, x);
 
-  const float deriv = drv[glidx];
-
-  float tr = (d == 0) ? FLT_MAX : thresh[glidx];
-
-  tr = (tr > deriv) ? deriv : tr;
+  float tr = fmin(fmin(drv0[glidx], drv1[glidx]), fmin(drv2[glidx], drv3[glidx]));
+  if(ndir > 4)
+    tr = fmin(tr, fmin(fmin(drv4[glidx], drv5[glidx]), fmin(drv6[glidx], drv7[glidx])));
 
   thresh[glidx] = tr;
 }
 
-// set homogeneity maps
+// homogeneity map and its 5x5 sum in one go: for each pixel count the neighbors in its 3x3
+// surrounding whose derivative is within the threshold, then sum these counts over 5x5.
+// buffer holds the derivatives with a border of 3 cells, hbuffer the counts with a border of 2 cells
 kernel void
-markesteijn_homo_set(global float *drv, global float *thresh, global uchar *homo,
-                     const int width, const int height, const int border, local float *buffer)
+markesteijn_homo_sum(global float *drv, global float *thresh, global uchar *homosum,
+                     const int width, const int height, const int border,
+                     local float *buffer, local uchar *hbuffer)
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
@@ -682,235 +623,123 @@ markesteijn_homo_set(global float *drv, global float *thresh, global uchar *homo
   const int xgid = get_group_id(0);
   const int ygid = get_group_id(1);
 
-  // individual control variable in this work group and the work group size
   const int l = mad24(ylid, xlsz, xlid);
   const int lsz = mul24(xlsz, ylsz);
 
-  // stride and maximum capacity of local buffer
-  // cells of 1*float per pixel with a surrounding border of 1 cell
-  const int stride = xlsz + 2*1;
-  const int maxbuf = mul24(stride, ylsz + 2*1);
+  const int stride = xlsz + 2*3;
+  const int maxbuf = mul24(stride, ylsz + 2*3);
+  const int hstride = xlsz + 2*2;
+  const int hmaxbuf = mul24(hstride, ylsz + 2*2);
 
-  // coordinates of top left pixel of buffer
-  // this is 1 pixel left and above of the work group origin
-  const int xul = mul24(xgid, xlsz) - 1;
-  const int yul = mul24(ygid, ylsz) - 1;
+  const int xul = mul24(xgid, xlsz) - 3;
+  const int yul = mul24(ygid, ylsz) - 3;
 
-  // total size of drv (in units of 1*float)
-  const int drv_max = mul24(width, height);
-
-  // we locally buffer drv to speed-up reading
   for(int n = 0; n <= maxbuf/lsz; n++)
   {
     const int bufidx = mad24(n, lsz, l);
     if(bufidx >= maxbuf) continue;
     const int xx = xul + bufidx % stride;
     const int yy = yul + bufidx / stride;
-    const int inidx = mad24(yy, width, xx);
-    buffer[bufidx] = (inidx >= 0 && inidx < drv_max) ? drv[inidx] : 0.0f;
+    buffer[bufidx] = (xx >= 0 && xx < width && yy >= 0 && yy < height) ? drv[mad24(yy, width, xx)] : 0.0f;
   }
 
   barrier(CLK_LOCAL_MEM_FENCE);
 
-  // center the local buffer around current x,y-Pixel
-  local float *buff = buffer +  mad24(ylid + 1, stride, xlid + 1);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  const int glidx = mad24(y, width, x);
-
-  const float tr = fmax(8.0f * thresh[glidx], HOMOGENITY_EPS);
-
-  uchar accu = 0;
-  for(int v = -1; v <= 1; v++)
-    for(int h = -1; h <= 1; h++)
+  // counts for all cells within 2 pixels of this work group; cells outside the image count as 0
+  for(int n = 0; n <= hmaxbuf/lsz; n++)
+  {
+    const int bufidx = mad24(n, lsz, l);
+    if(bufidx >= hmaxbuf) continue;
+    const int hx = bufidx % hstride;
+    const int hy = bufidx / hstride;
+    const int xx = xul + 1 + hx;
+    const int yy = yul + 1 + hy;
+    uchar accu = 0;
+    if(xx >= 0 && xx < width && yy >= 0 && yy < height)
     {
-      const int idx = mad24(v, stride, h);
-      accu += (buff[idx] <= tr) ? 1 : 0;
+      const float tr = fmax(8.0f * thresh[mad24(yy, width, xx)], HOMOGENITY_EPS);
+      // centered on this cell in buffer (offset of 1 cell relative to the count buffer)
+      local float *b = buffer + mad24(hy + 1, stride, hx + 1);
+      for(int v = -1; v <= 1; v++)
+        for(int h = -1; h <= 1; h++)
+          accu += (b[mad24(v, stride, h)] <= tr) ? 1 : 0;
     }
-
-  homo[glidx] = accu;
-}
-
-
-// set homogeneity maps
-kernel void
-markesteijn_homo_sum(global uchar *homo, global uchar *homosum,
-                     const int width, const int height, const int border, local uchar *buffer)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-  const int xlsz = get_local_size(0);
-  const int ylsz = get_local_size(1);
-  const int xlid = get_local_id(0);
-  const int ylid = get_local_id(1);
-  const int xgid = get_group_id(0);
-  const int ygid = get_group_id(1);
-
-  // individual control variable in this work group and the work group size
-  const int l = mad24(ylid, xlsz, xlid);
-  const int lsz = mul24(xlsz, ylsz);
-
-  // stride and maximum capacity of local buffer
-  // cells of 1*uchar per pixel with a surrounding border of 2 cells
-  const int stride = xlsz + 2*2;
-  const int maxbuf = mul24(stride, ylsz + 2*2);
-
-  // coordinates of top left pixel of buffer
-  // this is 2 pixel left and above of the work group origin
-  const int xul = mul24(xgid, xlsz) - 2;
-  const int yul = mul24(ygid, ylsz) - 2;
-
-  // total size of homo (in units of 1*uchar)
-  const int homo_max = mul24(width, height);
-
-  // we locally buffer homo to speed-up reading
-  for(int n = 0; n <= maxbuf/lsz; n++)
-  {
-    const int bufidx = mad24(n, lsz, l);
-    if(bufidx >= maxbuf) continue;
-    const int xx = xul + bufidx % stride;
-    const int yy = yul + bufidx / stride;
-    const int inidx = mad24(yy, width, xx);
-    buffer[bufidx] = (inidx >= 0 && inidx < homo_max) ? homo[inidx] : 0;
+    hbuffer[bufidx] = accu;
   }
 
   barrier(CLK_LOCAL_MEM_FENCE);
 
-  // center the local buffer around current x,y-Pixel
-  local uchar *buff = buffer +  mad24(ylid + 2, stride, xlid + 2);
-
-  // take sufficient border into account
   if(x < border || x >= width-border || y < border || y >= height-border) return;
 
-  const int glidx = mad24(y, width, x);
+  local uchar *hbuff = hbuffer + mad24(ylid + 2, hstride, xlid + 2);
 
   uchar accu = 0;
   for(int v = -2; v <= 2; v++)
     for(int h = -2; h <= 2; h++)
+      accu += hbuff[mad24(v, hstride, h)];
+
+  homosum[mad24(y, width, x)] = accu;
+}
+
+
+// accumulate contributions of all directions into the output image and normalize.
+// the maximum homogeneity over all directions selects which directions contribute;
+// for Markesteijn-3 (ndir == 8) only the better of the two directions d and d+4 is used.
+// Buffers of unused directions (ndir < 4 or 8) must be valid but are never read.
+kernel void
+markesteijn_accu(global float *rgb0, global float *rgb1, global float *rgb2, global float *rgb3,
+                 global float *rgb4, global float *rgb5, global float *rgb6, global float *rgb7,
+                 global uchar *hs0, global uchar *hs1, global uchar *hs2, global uchar *hs3,
+                 global uchar *hs4, global uchar *hs5, global uchar *hs6, global uchar *hs7,
+                 write_only image2d_t out, const int width, const int height, const int border,
+                 const int ndir, const int yoff)
+{
+  const int x = get_global_id(0);
+  const int y = get_global_id(1);
+
+  // take sufficient border into account
+  if(x < border || x >= width-border || y < border || y >= height-border) return;
+
+  const int glidx = mad24(y, width, x);
+
+  uchar h[8] = { hs0[glidx], hs1[glidx], hs2[glidx], hs3[glidx], 0, 0, 0, 0 };
+  uchar hmax = max(max(h[0], h[1]), max(h[2], h[3]));
+
+  if(ndir > 4)
+  {
+    h[4] = hs4[glidx];
+    h[5] = hs5[glidx];
+    h[6] = hs6[glidx];
+    h[7] = hs7[glidx];
+    hmax = max(hmax, max(max(h[4], h[5]), max(h[6], h[7])));
+
+    for(int d = 0; d < 4; d++)
     {
-      const int idx = mad24(v, stride, h);
-      accu += buff[idx];
+      const uchar h1 = h[d];
+      const uchar h2 = h[d + 4];
+      h[d] = (h1 < h2) ? 0 : h1;
+      h[d + 4] = (h1 > h2) ? 0 : h2;
     }
-
-  homosum[glidx] = accu;
-}
-
-
-// get maximum value for homosum
-kernel void
-markesteijn_homo_max(global uchar *homosum, global uchar *maxval, const int width, const int height,
-                     const int border, const int d)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  // note: although *maxval points to a buffer of size width*height*4*sizeof(float) we only need one
-  // uchar per cell, so we actually only use a fraction of the buffer
-
-  const int glidx = mad24(y, width, x);
-
-  const uchar hm = homosum[glidx];
-
-  uchar hmax = (d == 0) ? 0 : maxval[glidx];
-
-  hmax = (hmax < hm) ? hm : hmax;
-
-  maxval[glidx] = hmax;
-}
-
-
-// adjust maximum value for homosum
-kernel void
-markesteijn_homo_max_corr(global uchar *maxval, const int width, const int height, const int border)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  // note: although *maxval points to a buffer of size width*height*4*sizeof(float) we only need one
-  // uchar per cell, so we actually only use a fraction of the buffer
-
-  const int glidx = mad24(y, width, x);
-
-  uchar hmax = maxval[glidx];
+  }
 
   hmax -= hmax >> 3;
 
-  maxval[glidx] = hmax;
-}
-
-// for Markesteijn-3: only use one of two directions if one is better than the other
-kernel void
-markesteijn_homo_quench(global uchar *homosum1, global uchar *homosum2, const int width, const int height,
-                        const int border)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  const int glidx = mad24(y, width, x);
-
-  uchar hmi1, hmi2, hmo1, hmo2;
-
-  hmi1 = hmo1 = homosum1[glidx];
-  hmi2 = hmo2 = homosum2[glidx];
-
-  hmo1 = (hmi1 < hmi2) ? 0 : hmo1;
-  hmo2 = (hmi1 > hmi2) ? 0 : hmo2;
-
-  homosum1[glidx] = hmo1;
-  homosum2[glidx] = hmo2;
-}
-
-// accumulate contributions of all directions into output image
-kernel void
-markesteijn_accu(read_only image2d_t in, write_only image2d_t out, global float *rgb,
-                 global uchar *homosum, global uchar *maxval, const int width, const int height,
-                 const int border)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  const int glidx = mad24(y, width, x);
-
-  float4 pixel = Areadpixel(in, x, y);
-  float4 add = vload4(glidx, rgb);
-  add.w = 1.0f;
-
-  pixel += (homosum[glidx] >= maxval[glidx]) ? add : (float4)0.0f;
-
-  write_imagef(out, (int2)(x, y), pixel);
-}
-
-
-// process the final image
-kernel void
-markesteijn_final(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
-                  const int border)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  // take sufficient border into account
-  if(x < border || x >= width-border || y < border || y >= height-border) return;
-
-  float4 pixel = Areadpixel(in, x, y);
+  float4 pixel = (float4)0.0f;
+  pixel += (h[0] >= hmax) ? (float4)(vload4(glidx, rgb0).xyz, 1.0f) : (float4)0.0f;
+  pixel += (h[1] >= hmax) ? (float4)(vload4(glidx, rgb1).xyz, 1.0f) : (float4)0.0f;
+  pixel += (h[2] >= hmax) ? (float4)(vload4(glidx, rgb2).xyz, 1.0f) : (float4)0.0f;
+  pixel += (h[3] >= hmax) ? (float4)(vload4(glidx, rgb3).xyz, 1.0f) : (float4)0.0f;
+  if(ndir > 4)
+  {
+    pixel += (h[4] >= hmax) ? (float4)(vload4(glidx, rgb4).xyz, 1.0f) : (float4)0.0f;
+    pixel += (h[5] >= hmax) ? (float4)(vload4(glidx, rgb5).xyz, 1.0f) : (float4)0.0f;
+    pixel += (h[6] >= hmax) ? (float4)(vload4(glidx, rgb6).xyz, 1.0f) : (float4)0.0f;
+    pixel += (h[7] >= hmax) ? (float4)(vload4(glidx, rgb7).xyz, 1.0f) : (float4)0.0f;
+  }
 
   pixel = (pixel.w > 0.0f) ? fp32_div_4(pixel, (float4)pixel.w) : (float4)0.0f;
   pixel.w = 0.0f;
 
-  write_imagef(out, (int2)(x, y), fmax(0.0f, pixel));
+  write_imagef(out, (int2)(x, y + yoff), fmax(0.0f, pixel));
 }
 

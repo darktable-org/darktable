@@ -1,6 +1,6 @@
 /*
     This file is part of darktable,
-    Copyright (C) 2016-2021 darktable developers.
+    Copyright (C) 2016-2026 darktable developers.
 
     darktable is free software: you can redistribute it and/or modify
     it under the terms of the GNU Lesser General Public License as published by
@@ -35,27 +35,45 @@
       if(!g_module_symbol(module->module, #function_name, (gpointer) & (module->function_name))) \
           module->function_name = default_ ## function_name
 
-  dt_print(DT_DEBUG_CONTROL, "[" INCLUDE_API_FROM_MODULE_LOAD "] loading `%s' from %s", module_name, libname);
+  dt_print(DT_DEBUG_CONTROL,
+           "[" INCLUDE_API_FROM_MODULE_LOAD "] loading '%s' from %s",
+           module_name,
+           libname);
   module->module = g_module_open(libname, G_MODULE_BIND_LAZY | G_MODULE_BIND_LOCAL);
-  if(!module->module) goto api_h_error;
+  if(!module->module)
+    goto api_h_error;
+
   int (*version)();
-  if(!g_module_symbol(module->module, "dt_module_dt_version", (gpointer) & (version))) goto api_h_error;
+  if(!g_module_symbol(module->module, "dt_module_dt_version", (gpointer) & (version)))
+    goto api_h_error;
+
   if(version() != dt_version())
   {
     dt_print(DT_DEBUG_ALWAYS,
-            "[" INCLUDE_API_FROM_MODULE_LOAD "] `%s' is compiled for another version of dt (module %d (%s) != dt %d (%s)) !",
-            libname, abs(version()), version() < 0 ? "debug" : "opt", abs(dt_version()),
+            "[" INCLUDE_API_FROM_MODULE_LOAD "] '%s' is compiled for another "
+            "version of darktable (module %d (%s) != darktable %d (%s)) !",
+            libname,
+            abs(version()),
+            version() < 0 ? "debug" : "opt",
+            abs(dt_version()),
             dt_version() < 0 ? "debug" : "opt");
     goto api_h_error;
   }
-  if(!g_module_symbol(module->module, "dt_module_mod_version", (gpointer) & (module->version))) goto api_h_error;
+
+  if(!g_module_symbol(module->module, "dt_module_mod_version", (gpointer) & (module->version)))
+    goto api_h_error;
 
   goto skip_error;
+
 api_h_error:
-  dt_print(DT_DEBUG_ALWAYS, "[" INCLUDE_API_FROM_MODULE_LOAD "] failed to open `%s': %s", module_name, g_module_error());
+  dt_print(DT_DEBUG_ALWAYS,
+           "[" INCLUDE_API_FROM_MODULE_LOAD "] failed to open '%s': %s",
+           module_name,
+           g_module_error());
   if(module->module) g_module_close(module->module);
   module->module = NULL;
   return 1;
+
 skip_error:
   #undef INCLUDE_API_FROM_MODULE_LOAD
 #elif defined(INCLUDE_API_FROM_MODULE_H)
@@ -77,7 +95,7 @@ skip_error:
   G_BEGIN_DECLS
   // these 2 functions are defined by DT_MODULE() macro.
   #pragma GCC visibility push(default)
-  // returns the version of dt's module interface at the time this module was build
+  // returns the version of darktable's module interface at the time this module was build
   int dt_module_dt_version();
   // returns the version of this module
   int dt_module_mod_version();

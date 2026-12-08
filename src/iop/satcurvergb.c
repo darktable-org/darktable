@@ -273,8 +273,8 @@ static inline float curve_to_factor(const float c)
 static inline float satcurve_lookup_gamut(const float *const gamut_lut, const float h)
 {
   const float position = (h + M_PI_F) * (float)LUT_ELEM / DT_2PI_F;
-  const int bin0 = ((int)floorf(position)) % LUT_ELEM;
-  const int bin1 = (bin0 + 1) % LUT_ELEM;
+  const int bin0 = (int)floorf(position) & (LUT_ELEM - 1);
+  const int bin1 = (bin0 + 1) & (LUT_ELEM - 1);
   const float f = position - floorf(position);
   return gamut_lut[bin0] * (1.f - f) + gamut_lut[bin1] * f;
 }

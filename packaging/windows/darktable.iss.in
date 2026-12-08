@@ -127,17 +127,19 @@ Source: "AUTHORS";  DestDir: "{app}"; DestName: "AUTHORS.txt"; Flags: ignorevers
 Source: "LICENSE";  DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Registry]
+; The context menu entries are optional (see the "contextmenu" task), so they
+; carry the "noerror" flag: failing to create them should not abort the installation.
 ;
 ; Add "Import folder into darktable" menu item to the right-click context menu on folders.
 ;
 Root: HKA; Subkey: "SOFTWARE\Classes\Directory\shell\ImportFolderIntoDarktable"; \
-  ValueType: string; Flags: uninsdeletekey; \
+  ValueType: string; Flags: uninsdeletekey noerror; \
   ValueData: "Import folder into darktable"; Tasks: contextmenu
 Root: HKA; Subkey: "SOFTWARE\Classes\Directory\shell\ImportFolderIntoDarktable"; \
-  ValueType: string; Flags: uninsdeletekey; \
+  ValueType: string; Flags: uninsdeletekey noerror; \
   ValueName: "Icon"; ValueData: """{app}\bin\{#MyAppExeName}"",0"; Tasks: contextmenu
 Root: HKA; Subkey: "SOFTWARE\Classes\Directory\shell\ImportFolderIntoDarktable\command"; \
-  ValueType: string; Flags: uninsdeletekey; \
+  ValueType: string; Flags: uninsdeletekey noerror; \
   ValueData: """{app}\bin\{#MyAppExeName}"" {code:GetConfigDirParam} ""%1"""; Tasks: contextmenu
 
 ;
@@ -145,16 +147,16 @@ Root: HKA; Subkey: "SOFTWARE\Classes\Directory\shell\ImportFolderIntoDarktable\c
 ; Files that are not images will not be affected due to the "AppliesTo" filter.
 ;
 Root: HKA; Subkey: "SOFTWARE\Classes\*\shell\ImportImageIntoDarktable"; \
-  ValueType: string; Flags: uninsdeletekey; \
+  ValueType: string; Flags: uninsdeletekey noerror; \
   ValueData: "Import into darktable"; Tasks: contextmenu
 Root: HKA; Subkey: "SOFTWARE\Classes\*\shell\ImportImageIntoDarktable"; \
-  ValueType: string; Flags: uninsdeletekey; \
+  ValueType: string; Flags: uninsdeletekey noerror; \
   ValueName: "Icon"; ValueData: """{app}\bin\{#MyAppExeName}"",0"; Tasks: contextmenu
 Root: HKA; Subkey: "SOFTWARE\Classes\*\shell\ImportImageIntoDarktable"; \
-  ValueType: string; Flags: uninsdeletekey; \
+  ValueType: string; Flags: uninsdeletekey noerror; \
   ValueName: "AppliesTo"; ValueData: "System.Kind:=picture"; Tasks: contextmenu
 Root: HKA; Subkey: "SOFTWARE\Classes\*\shell\ImportImageIntoDarktable\command"; \
-  ValueType: string; Flags: uninsdeletekey; \
+  ValueType: string; Flags: uninsdeletekey noerror; \
   ValueData: """{app}\bin\{#MyAppExeName}"" {code:GetConfigDirParam} ""%1"""; Tasks: contextmenu
 
 ;
@@ -172,6 +174,8 @@ Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\shell\open\com
 ; The variable below will be substituted by CMake with a list of those Inno Setup
 ; Script commands that add in Registry items to the "Open with" menu for extensions
 ; that this darktable build actually supports.
+; These entries carry the "noerror" flag: a single extension key that is locked
+; by another application or a security product should not abort the installation.
 ;
 ${CMAKE_ADD_DARKTABLE_TO_OPENWITHLIST}
 

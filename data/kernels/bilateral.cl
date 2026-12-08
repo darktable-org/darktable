@@ -32,18 +32,6 @@ image_to_grid(
 }
 
 kernel void
-zero(
-    global float *grid,
-    const  int    width,
-    const  int    height)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-  if(x >= width || y >= height) return;
-  grid[x + width*y] = 0.0f;
-}
-
-kernel void
 splat(
     read_only image2d_t  in,
     global float        *grid,

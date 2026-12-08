@@ -271,7 +271,7 @@ static void _lib_histogram_vectorscope_bkgd(dt_scopes_vec_t *d,
         {
           // get the color to be displayed
           _ryb2rgb(rgb_scope, rgb_display, d->ryb2rgb_ypp);
-          const float alpha = M_PI_F * (0.33333f * ((float)k + (float)i / VECTORSCOPE_HUES));
+          const float alpha = M_PI_F * (DT_ONE_THIRD * ((float)k + (float)i / VECTORSCOPE_HUES));
           chromaticity[1] = cosf(alpha) * 0.01;
           chromaticity[2] = sinf(alpha) * 0.01;
           break;

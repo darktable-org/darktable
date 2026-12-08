@@ -291,7 +291,7 @@ static void xtrans_markesteijn_interpolate(float *out,
                 const float val = rfx[-2 * hex[d]][1]
                             + 2 * rfx[hex[d]][1] - rfx[-2 * hex[d]][f]
                             - 2 * rfx[hex[d]][f] + 3 * rfx[0][f];
-                rfx[0][1] = CLAMPS(val / 3.0f, gmin[row - top][col - left], gmax[row - top][col - left]);
+                rfx[0][1] = CLAMPS(val * DT_ONE_THIRD, gmin[row - top][col - left], gmax[row - top][col - left]);
               }
             }
         }
@@ -387,7 +387,7 @@ static void xtrans_markesteijn_interpolate(float *out,
                           lead to flipping the solitary-green and homogeneity decisions leading to
                           incorrect output / OpenCL vs CPU differences.
                       */
-                      rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * (1.0f / 3.0f);
+                      rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * DT_ONE_THIRD;
                   }
                   else
                   {
@@ -1374,7 +1374,7 @@ static void xtrans_fdc_interpolate(float *out,
                   float g = 3.f * rfx[0][1] - 2.f * rfx[hex[d]][1] - rfx[hex[d + 1]][1];
                   for(int c = 0; c < 4; c += 2)
                   {
-                    rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * (1.0f / 3.0f);
+                    rfx[0][c] = (g + 2.f * rfx[hex[d]][c] + rfx[hex[d + 1]][c]) * DT_ONE_THIRD;
                     redblue[d][c] = rfx[0][c];
                   }
                 }
@@ -1643,17 +1643,15 @@ static cl_int process_markesteijn_cl(const dt_iop_module_t *self,
                                      cl_mem dev_xtrans,
                                      const uint8_t(*const xtrans)[6],
                                      const int width,
-                                     const int height)
+                                     const int frame_height)
 {
   const dt_iop_demosaic_data_t *data = piece->data;
   const dt_iop_demosaic_global_data_t *gd = self->global_data;
 
   const int devid = piece->pipe->devid;
 
-  cl_mem dev_tmptmp = NULL;
   cl_mem dev_rgbv[8] =    { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
   cl_mem dev_drv[8] =     { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
-  cl_mem dev_homo[8] =    { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
   cl_mem dev_homosum[8] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
   cl_mem dev_gminmax = NULL;
   cl_mem dev_allhex = NULL;
@@ -1665,7 +1663,7 @@ static cl_int process_markesteijn_cl(const dt_iop_module_t *self,
   const int passes = ((data->demosaicing_method & ~DT_DEMOSAIC_DUAL) == DT_IOP_DEMOSAIC_MARKESTEIJN_3) ? 3 : 1;
   const int ndir = passes > 1 ? 8 : 4 ;
   const int pad_tile = (passes == 1) ? 12 : 17;
-  process_vng_cl(self, piece, dev_in, dev_out, dev_xtrans, xtrans, width, height, 9u, pad_tile+2, TRUE);
+  process_vng_cl(self, piece, dev_in, dev_out, dev_xtrans, xtrans, width, frame_height, 9u, pad_tile+2, TRUE);
 
   static const short orth[12] = { 1, 0, 0, 1, -1, 0, 0, -1, 1, 0, 0, 1 },
                      patt[2][16] = { { 0, 1, 0, -1, 2, 0, -1, 0, 1, 1, 1, -1, 0, 0, 0, 0 },
@@ -1709,335 +1707,276 @@ static cl_int process_markesteijn_cl(const dt_iop_module_t *self,
     dev_allhex = dt_opencl_copy_host_to_device_constant(devid, sizeof(allhex), allhex);
     if(dev_allhex == NULL) goto error;
 
-    for(int n = 0; n < ndir; n++)
+    // process the frame in horizontal bands to bound the device memory needed. Bands overlap by pad_tile
+    // rows at both edges, which are discarded exactly like the frame border; a band starts at a
+    // multiple of 6 so the sensor pattern phase is the same as in the full frame
+    const size_t bytes_per_row = (size_t)width * (ndir * 21 + 12);
+    int band_rows = (int)MAX((size_t)(256u << 20) / bytes_per_row, (size_t)(8 * pad_tile));
+    band_rows -= (band_rows - 2 * pad_tile) % 6;
+    if(band_rows >= frame_height) band_rows = frame_height;
+
+    for(int yoff = 0; yoff + pad_tile < frame_height - pad_tile; yoff += band_rows - 2 * pad_tile)
     {
-      dev_rgbv[n] = dt_opencl_alloc_device_buffer(devid, sizeof(float) * 4 * width * height);
-      if(dev_rgbv[n] == NULL) goto error;
-    }
-
-    dev_gminmax = dt_opencl_alloc_device_buffer(devid, sizeof(float) * 2 * width * height);
-    if(dev_gminmax == NULL) goto error;
-
-    dev_aux = dt_opencl_alloc_device_buffer(devid, sizeof(float) * 4 * width * height);
-    if(dev_aux == NULL) goto error;
-
-    // copy from dev_in to first rgb image buffer.
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_initial_copy, width, height,
-        CLARG(dev_in), CLARG(dev_rgb[0]), CLARG(width), CLARG(height), CLARG(dev_xtrans));
-    if(err != CL_SUCCESS) goto error;
-
-    // duplicate dev_rgb[0] to dev_rgb[1], dev_rgb[2], and dev_rgb[3]
-    for(int c = 1; c <= 3; c++)
-    {
-      err = dt_opencl_enqueue_copy_buffer_to_buffer(devid, dev_rgb[0], dev_rgb[c], 0, 0,
-                                                    sizeof(float) * 4 * width * height);
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // find minimum and maximum allowed green values of red/blue pixel pairs
-    dt_opencl_local_buffer_t locopt_g1_g3
-      = (dt_opencl_local_buffer_t){ .xoffset = 2*3, .xfactor = 1, .yoffset = 2*3, .yfactor = 1,
-                                    .cellsize = 1 * sizeof(float), .overhead = 0,
-                                    .sizex = 1 << 8, .sizey = 1 << 8 };
-
-    err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_green_minmax, &locopt_g1_g3);
-    if(err != CL_SUCCESS) goto error;
-
-    {
-      const size_t sizes[2] = { ROUNDUP(width, locopt_g1_g3.sizex), ROUNDUP(height, locopt_g1_g3.sizey) };
-      const size_t local[2] = { locopt_g1_g3.sizex, locopt_g1_g3.sizey };
-      err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_green_minmax, sizes, local,
-        CLARG(dev_rgb[0]), CLARG(dev_gminmax),
-        CLARG(width), CLARG(height), CLARGINT(PAD_G1_G3), CLARRAY(2, sgreen),
-        CLARG(dev_xtrans), CLARG(dev_allhex), CLLOCAL(sizeof(float) * (locopt_g1_g3.sizex + 2*3) * (locopt_g1_g3.sizey + 2*3)));
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // interpolate green horizontally, vertically, and along both diagonals
-    dt_opencl_local_buffer_t locopt_g_interp
-      = (dt_opencl_local_buffer_t){ .xoffset = 2*6, .xfactor = 1, .yoffset = 2*6, .yfactor = 1,
-                                    .cellsize = 4 * sizeof(float), .overhead = 0,
-                                    .sizex = 1 << 8, .sizey = 1 << 8 };
-
-    err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_interpolate_green, &locopt_g_interp);
-    if(err != CL_SUCCESS) goto error;
-
-    {
-      const size_t sizes[2] = { ROUNDUP(width, locopt_g_interp.sizex), ROUNDUP(height, locopt_g_interp.sizey) };
-      const size_t local[2] = { locopt_g_interp.sizex, locopt_g_interp.sizey };
-      err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_interpolate_green, sizes, local,
-        CLARG(dev_rgb[0]), CLARG(dev_rgb[1]), CLARG(dev_rgb[2]), CLARG(dev_rgb[3]),
-        CLARG(dev_gminmax), CLARG(width), CLARG(height),
-        CLARGINT(PAD_G_INTERP), CLARRAY(2, sgreen), CLARG(dev_xtrans),
-        CLARG(dev_allhex), CLLOCAL(sizeof(float) * 4 * (locopt_g_interp.sizex + 2*6) * (locopt_g_interp.sizey + 2*6)));
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // multi-pass loop: one pass for Markesteijn-1 and three passes for Markesteijn-3
-    for(int pass = 0; pass < passes; pass++)
-    {
-
-      // if on second pass, copy rgb[0] to [3] into rgb[4] to [7] ....
-      if(pass == 1)
+      const int height = MIN(band_rows, frame_height - yoff);
+      for(int n = 0; n < ndir; n++)
       {
-        for(int c = 0; c < 4; c++)
+        dev_rgbv[n] = dt_opencl_alloc_device_buffer(devid, sizeof(float) * 4 * width * height);
+        if(dev_rgbv[n] == NULL) goto error;
+      }
+
+      dev_gminmax = dt_opencl_alloc_device_buffer(devid, sizeof(float) * 2 * width * height);
+      if(dev_gminmax == NULL) goto error;
+
+      dev_aux = dt_opencl_alloc_device_buffer(devid, sizeof(float) * width * height);
+      if(dev_aux == NULL) goto error;
+
+      // copy from dev_in to first rgb image buffer.
+      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_initial_copy, width, height,
+          CLARG(dev_in), CLARG(dev_rgb[0]), CLARG(width), CLARG(height), CLARG(yoff), CLARG(dev_xtrans));
+      if(err != CL_SUCCESS) goto error;
+
+      // duplicate dev_rgb[0] to dev_rgb[1], dev_rgb[2], and dev_rgb[3]
+      for(int c = 1; c <= 3; c++)
+      {
+        err = dt_opencl_enqueue_copy_buffer_to_buffer(devid, dev_rgb[0], dev_rgb[c], 0, 0,
+                                                      sizeof(float) * 4 * width * height);
+        if(err != CL_SUCCESS) goto error;
+      }
+
+      // find minimum and maximum allowed green values of red/blue pixel pairs
+      dt_opencl_local_buffer_t locopt_g1_g3
+        = (dt_opencl_local_buffer_t){ .xoffset = 2*3, .xfactor = 1, .yoffset = 2*3, .yfactor = 1,
+                                      .cellsize = 1 * sizeof(float), .overhead = 0,
+                                      .sizex = 1 << 8, .sizey = 1 << 8 };
+
+      err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_green_minmax, &locopt_g1_g3);
+      if(err != CL_SUCCESS) goto error;
+
+      {
+        const size_t sizes[2] = { ROUNDUP(width, locopt_g1_g3.sizex), ROUNDUP(height, locopt_g1_g3.sizey) };
+        const size_t local[2] = { locopt_g1_g3.sizex, locopt_g1_g3.sizey };
+        err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_green_minmax, sizes, local,
+          CLARG(dev_rgb[0]), CLARG(dev_gminmax),
+          CLARG(width), CLARG(height), CLARGINT(PAD_G1_G3), CLARRAY(2, sgreen),
+          CLARG(dev_xtrans), CLARG(dev_allhex), CLLOCAL(sizeof(float) * (locopt_g1_g3.sizex + 2*3) * (locopt_g1_g3.sizey + 2*3)));
+        if(err != CL_SUCCESS) goto error;
+      }
+
+      // interpolate green horizontally, vertically, and along both diagonals
+      dt_opencl_local_buffer_t locopt_g_interp
+        = (dt_opencl_local_buffer_t){ .xoffset = 2*6, .xfactor = 1, .yoffset = 2*6, .yfactor = 1,
+                                      .cellsize = 4 * sizeof(float), .overhead = 0,
+                                      .sizex = 1 << 8, .sizey = 1 << 8 };
+
+      err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_interpolate_green, &locopt_g_interp);
+      if(err != CL_SUCCESS) goto error;
+
+      {
+        const size_t sizes[2] = { ROUNDUP(width, locopt_g_interp.sizex), ROUNDUP(height, locopt_g_interp.sizey) };
+        const size_t local[2] = { locopt_g_interp.sizex, locopt_g_interp.sizey };
+        err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_interpolate_green, sizes, local,
+          CLARG(dev_rgb[0]), CLARG(dev_rgb[1]), CLARG(dev_rgb[2]), CLARG(dev_rgb[3]),
+          CLARG(dev_gminmax), CLARG(width), CLARG(height),
+          CLARGINT(PAD_G_INTERP), CLARRAY(2, sgreen), CLARG(dev_xtrans),
+          CLARG(dev_allhex), CLLOCAL(sizeof(float) * 4 * (locopt_g_interp.sizex + 2*6) * (locopt_g_interp.sizey + 2*6)));
+        if(err != CL_SUCCESS) goto error;
+      }
+
+      // multi-pass loop: one pass for Markesteijn-1 and three passes for Markesteijn-3
+      for(int pass = 0; pass < passes; pass++)
+      {
+
+        // if on second pass, copy rgb[0] to [3] into rgb[4] to [7] ....
+        if(pass == 1)
         {
-          err = dt_opencl_enqueue_copy_buffer_to_buffer(devid, dev_rgb[c], dev_rgb[c + 4], 0, 0,
-                                                        sizeof(float) * 4 * width * height);
+          for(int c = 0; c < 4; c++)
+          {
+            err = dt_opencl_enqueue_copy_buffer_to_buffer(devid, dev_rgb[c], dev_rgb[c + 4], 0, 0,
+                                                          sizeof(float) * 4 * width * height);
+            if(err != CL_SUCCESS) goto error;
+          }
+          // ... and process that second set of buffers
+          dev_rgb += 4;
+        }
+
+        // second and third pass (only Markesteijn-3)
+        if(pass)
+        {
+          // recalculate green from interpolated values of closer pixels
+          err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_recalculate_green, width, height,
+            CLARG(dev_rgb[0]), CLARG(dev_rgb[1]), CLARG(dev_rgb[2]), CLARG(dev_rgb[3]), CLARG(dev_gminmax),
+            CLARG(width), CLARG(height), CLARGINT(PAD_G_RECALC), CLARRAY(2, sgreen),
+            CLARG(dev_xtrans), CLARG(dev_allhex));
           if(err != CL_SUCCESS) goto error;
         }
-        // ... and process that second set of buffers
-        dev_rgb += 4;
-      }
 
-      // second and third pass (only Markesteijn-3)
-      if(pass)
-      {
-        // recalculate green from interpolated values of closer pixels
-        err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_recalculate_green, width, height,
-          CLARG(dev_rgb[0]), CLARG(dev_rgb[1]), CLARG(dev_rgb[2]), CLARG(dev_rgb[3]), CLARG(dev_gminmax),
-          CLARG(width), CLARG(height), CLARGINT(PAD_G_RECALC), CLARRAY(2, sgreen),
-          CLARG(dev_xtrans), CLARG(dev_allhex));
+        // interpolate red and blue values for solitary green pixels
+        const int pad_rb_g = (passes == 1) ? 6 : 5;
+        {
+          const int xs = (width - 2 * pad_rb_g) / 3 + 1;
+          const int ys = (height - 2 * pad_rb_g) / 3 + 1;
+          err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_solitary_green, xs, ys,
+            CLARG(dev_rgb[0]), CLARG(dev_rgb[1]), CLARG(dev_rgb[2]), CLARG(dev_rgb[3]),
+            CLARG(width), CLARG(height), CLARG(pad_rb_g), CLARRAY(2, sgreen), CLARG(dev_xtrans));
+          if(err != CL_SUCCESS) goto error;
+        }
+
+        // interpolate red for blue pixels and vice versa
+        const int pad_rb_br = (passes == 1) ? 6 : 5;
+        dt_opencl_local_buffer_t locopt_rb_br
+          = (dt_opencl_local_buffer_t){ .xoffset = 2*3, .xfactor = 1, .yoffset = 2*3, .yfactor = 1,
+                                        .cellsize = 4 * sizeof(float), .overhead = 0,
+                                        .sizex = 1 << 8, .sizey = 1 << 8 };
+
+        err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_red_and_blue, &locopt_rb_br);
         if(err != CL_SUCCESS) goto error;
+
+        for(int d = 0; d < 4; d++)
+        {
+          const size_t sizes[2] = { ROUNDUP(width, locopt_rb_br.sizex), ROUNDUP(height, locopt_rb_br.sizey) };
+          const size_t local[2] = { locopt_rb_br.sizex, locopt_rb_br.sizey };
+          err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_red_and_blue, sizes, local,
+            CLARG(dev_rgb[d]), CLARG(width), CLARG(height), CLARG(pad_rb_br), CLARG(d), CLARRAY(2, sgreen),
+            CLARG(dev_xtrans), CLLOCAL(sizeof(float) * 4 * (locopt_rb_br.sizex + 2*3) * (locopt_rb_br.sizey + 2*3)));
+          if(err != CL_SUCCESS) goto error;
+        }
+
+        // interpolate red and blue for 2x2 blocks of green
+        const int pad_g22 = (passes == 1) ? 8 : 4;
+        dt_opencl_local_buffer_t locopt_g22
+          = (dt_opencl_local_buffer_t){ .xoffset = 2*2, .xfactor = 1, .yoffset = 2*2, .yfactor = 1,
+                                        .cellsize = 4 * sizeof(float), .overhead = 0,
+                                        .sizex = 1 << 8, .sizey = 1 << 8 };
+
+        err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_interpolate_twoxtwo, &locopt_g22);
+        if(err != CL_SUCCESS) goto error;
+
+        for(int d = 0, n = 0; d < ndir; d += 2, n++)
+        {
+          const size_t sizes[2] = { ROUNDUP(width, locopt_g22.sizex), ROUNDUP(height, locopt_g22.sizey) };
+          const size_t local[2] = { locopt_g22.sizex, locopt_g22.sizey };
+          err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_interpolate_twoxtwo, sizes, local,
+            CLARG(dev_rgb[n]), CLARG(width), CLARG(height), CLARG(pad_g22), CLARG(d), CLARRAY(2, sgreen),
+            CLARG(dev_xtrans), CLARG(dev_allhex), CLLOCAL(sizeof(float) * 4 * (locopt_g22.sizex + 2*2) * (locopt_g22.sizey + 2*2)));
+          if(err != CL_SUCCESS) goto error;
+        }
+      }
+      // end of multi pass
+
+      // gminmax data no longer needed
+      dt_opencl_release_mem_object(dev_gminmax);
+      dev_gminmax = NULL;
+
+      // jump back to the first set of rgb buffers (this is a noop for Markesteijn-1)
+      dev_rgb = dev_rgbv;
+
+      err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
+      // prepare derivatives buffers
+      for(int n = 0; n < ndir; n++)
+      {
+        dev_drv[n] = dt_opencl_alloc_device_buffer(devid, sizeof(float) * width * height);
+        if(dev_drv[n] == NULL) goto error;
       }
 
-      // interpolate red and blue values for solitary green pixels
-      const int pad_rb_g = (passes == 1) ? 6 : 5;
-      dt_opencl_local_buffer_t locopt_rb_g
-        = (dt_opencl_local_buffer_t){ .xoffset = 2*2, .xfactor = 1, .yoffset = 2*2, .yfactor = 1,
+      // convert to perceptual colorspace and differentiate in all directions
+      const int pad_yuv = (passes == 1) ? 8 : 13;
+      dt_opencl_local_buffer_t locopt_diff
+        = (dt_opencl_local_buffer_t){ .xoffset = 2*1, .xfactor = 1, .yoffset = 2*1, .yfactor = 1,
                                       .cellsize = 4 * sizeof(float), .overhead = 0,
                                       .sizex = 1 << 8, .sizey = 1 << 8 };
 
-      err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_solitary_green, &locopt_rb_g);
+      err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_differentiate, &locopt_diff);
       if(err != CL_SUCCESS) goto error;
 
-      cl_mem *dev_trgb = dev_rgb;
-      for(int d = 0, i = 1, h = 0; d < 6; d++, i ^= 1, h ^= 2)
+      for(int d = 0; d < ndir; d++)
       {
-        const char dir[2] = { i, i ^ 1 };
-
-        // we use dev_aux to transport intermediate results from one loop run to the next
-        const size_t sizes[2] = { ROUNDUP(width, locopt_rb_g.sizex), ROUNDUP(height, locopt_rb_g.sizey) };
-        const size_t local[2] = { locopt_rb_g.sizex, locopt_rb_g.sizey };
-        err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_solitary_green, sizes, local,
-          CLARG(dev_trgb[0]), CLARG(dev_aux), CLARG(width), CLARG(height), CLARG(pad_rb_g),
-          CLARG(d), CLARRAY(2, dir), CLARG(h), CLARRAY(2, sgreen), CLARG(dev_xtrans), CLLOCAL(sizeof(float) * 4 * (locopt_rb_g.sizex + 2*2) * (locopt_rb_g.sizey + 2*2)));
-        if(err != CL_SUCCESS) goto error;
-
-        if((d < 2) || (d & 1)) dev_trgb++;
-      }
-
-      // interpolate red for blue pixels and vice versa
-      const int pad_rb_br = (passes == 1) ? 6 : 5;
-      dt_opencl_local_buffer_t locopt_rb_br
-        = (dt_opencl_local_buffer_t){ .xoffset = 2*3, .xfactor = 1, .yoffset = 2*3, .yfactor = 1,
-                                      .cellsize = 4 * sizeof(float), .overhead = 0,
-                                      .sizex = 1 << 8, .sizey = 1 << 8 };
-
-      err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_red_and_blue, &locopt_rb_br);
-      if(err != CL_SUCCESS) goto error;
-
-      for(int d = 0; d < 4; d++)
-      {
-        const size_t sizes[2] = { ROUNDUP(width, locopt_rb_br.sizex), ROUNDUP(height, locopt_rb_br.sizey) };
-        const size_t local[2] = { locopt_rb_br.sizex, locopt_rb_br.sizey };
-        err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_red_and_blue, sizes, local,
-          CLARG(dev_rgb[d]), CLARG(width), CLARG(height), CLARG(pad_rb_br), CLARG(d), CLARRAY(2, sgreen),
-          CLARG(dev_xtrans), CLLOCAL(sizeof(float) * 4 * (locopt_rb_br.sizex + 2*3) * (locopt_rb_br.sizey + 2*3)));
+        // convert to perceptual YPbPr colorspace and differentiate
+        const size_t sizes_diff[2] = { ROUNDUP(width, locopt_diff.sizex), ROUNDUP(height, locopt_diff.sizey) };
+        const size_t local_diff[2] = { locopt_diff.sizex, locopt_diff.sizey };
+        err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_differentiate, sizes_diff, local_diff,
+          CLARG(dev_rgb[d]), CLARG(dev_drv[d]),
+          CLARG(width), CLARG(height), CLARG(pad_yuv), CLARG(d), CLLOCAL(sizeof(float) * 4 * (locopt_diff.sizex + 2*1) * (locopt_diff.sizey + 2*1)));
         if(err != CL_SUCCESS) goto error;
       }
 
-      // interpolate red and blue for 2x2 blocks of green
-      const int pad_g22 = (passes == 1) ? 8 : 4;
-      dt_opencl_local_buffer_t locopt_g22
-        = (dt_opencl_local_buffer_t){ .xoffset = 2*2, .xfactor = 1, .yoffset = 2*2, .yfactor = 1,
-                                      .cellsize = 4 * sizeof(float), .overhead = 0,
-                                      .sizex = 1 << 8, .sizey = 1 << 8 };
-
-      err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_interpolate_twoxtwo, &locopt_g22);
-      if(err != CL_SUCCESS) goto error;
-
-      for(int d = 0, n = 0; d < ndir; d += 2, n++)
+      // reserve buffers for homogeneity sum maps
+      err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
+      for(int n = 0; n < ndir; n++)
       {
-        const size_t sizes[2] = { ROUNDUP(width, locopt_g22.sizex), ROUNDUP(height, locopt_g22.sizey) };
-        const size_t local[2] = { locopt_g22.sizex, locopt_g22.sizey };
-        err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_interpolate_twoxtwo, sizes, local,
-          CLARG(dev_rgb[n]), CLARG(width), CLARG(height), CLARG(pad_g22), CLARG(d), CLARRAY(2, sgreen),
-          CLARG(dev_xtrans), CLARG(dev_allhex), CLLOCAL(sizeof(float) * 4 * (locopt_g22.sizex + 2*2) * (locopt_g22.sizey + 2*2)));
-        if(err != CL_SUCCESS) goto error;
+        dev_homosum[n] = dt_opencl_alloc_device_buffer(devid, sizeof(unsigned char) * width * height);
+        if(dev_homosum[n] == NULL) goto error;
       }
-    }
-    // end of multi pass
 
-    // gminmax data no longer needed
-    dt_opencl_release_mem_object(dev_gminmax);
-    dev_gminmax = NULL;
-
-    // jump back to the first set of rgb buffers (this is a noop for Markesteijn-1)
-    dev_rgb = dev_rgbv;
-
-    err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
-    // prepare derivatives buffers
-    for(int n = 0; n < ndir; n++)
-    {
-      dev_drv[n] = dt_opencl_alloc_device_buffer(devid, sizeof(float) * width * height);
-      if(dev_drv[n] == NULL) goto error;
-    }
-
-    // convert to perceptual colorspace and differentiate in all directions
-    const int pad_yuv = (passes == 1) ? 8 : 13;
-    dt_opencl_local_buffer_t locopt_diff
-      = (dt_opencl_local_buffer_t){ .xoffset = 2*1, .xfactor = 1, .yoffset = 2*1, .yfactor = 1,
-                                    .cellsize = 4 * sizeof(float), .overhead = 0,
-                                    .sizex = 1 << 8, .sizey = 1 << 8 };
-
-    err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_differentiate, &locopt_diff);
-    if(err != CL_SUCCESS) goto error;
-
-    for(int d = 0; d < ndir; d++)
-    {
-      // convert to perceptual YPbPr colorspace
-      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_convert_yuv, width, height,
-        CLARG(dev_rgb[d]), CLARG(dev_aux), CLARG(width), CLARG(height), CLARG(pad_yuv));
-      if(err != CL_SUCCESS) goto error;
-
-
-      // differentiate in all directions
-      const size_t sizes_diff[2] = { ROUNDUP(width, locopt_diff.sizex), ROUNDUP(height, locopt_diff.sizey) };
-      const size_t local_diff[2] = { locopt_diff.sizex, locopt_diff.sizey };
-      err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_differentiate, sizes_diff, local_diff,
-        CLARG(dev_aux), CLARG(dev_drv[d]),
-        CLARG(width), CLARG(height), CLARG(pad_yuv), CLARG(d), CLLOCAL(sizeof(float) * 4 * (locopt_diff.sizex + 2*1) * (locopt_diff.sizey + 2*1)));
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // reserve buffers for homogeneity maps and sum maps
-    err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
-    for(int n = 0; n < ndir; n++)
-    {
-      dev_homo[n] = dt_opencl_alloc_device_buffer(devid, sizeof(unsigned char) * width * height);
-      if(dev_homo[n] == NULL) goto error;
-
-      dev_homosum[n] = dt_opencl_alloc_device_buffer(devid, sizeof(unsigned char) * width * height);
-      if(dev_homosum[n] == NULL) goto error;
-    }
-
-    // get thresholds for homogeneity map (store them in dev_aux)
-    for(int d = 0; d < ndir; d++)
-    {
+      // get thresholds for homogeneity map (store them in dev_aux)
       const int pad_homo = (passes == 1) ? 10 : 15;
-      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_homo_threshold, width, height,
-        CLARG(dev_drv[d]), CLARG(dev_aux), CLARG(width), CLARG(height), CLARG(pad_homo), CLARG(d));
-      if(err != CL_SUCCESS) goto error;
-    }
+      {
+        // unused directions get a valid buffer that the kernel does not read
+        cl_mem dd[8];
+        for(int n = 0; n < 8; n++) dd[n] = dev_drv[n] ? dev_drv[n] : dev_drv[0];
+        err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_homo_threshold, width, height,
+          CLARG(dd[0]), CLARG(dd[1]), CLARG(dd[2]), CLARG(dd[3]),
+          CLARG(dd[4]), CLARG(dd[5]), CLARG(dd[6]), CLARG(dd[7]),
+          CLARG(dev_aux), CLARG(width), CLARG(height), CLARG(pad_homo), CLARG(ndir));
+        if(err != CL_SUCCESS) goto error;
+      }
 
-    // set homogeneity maps
-    const int pad_homo = (passes == 1) ? 10 : 15;
-    dt_opencl_local_buffer_t locopt_homo
-      = (dt_opencl_local_buffer_t){ .xoffset = 2*1, .xfactor = 1, .yoffset = 2*1, .yfactor = 1,
-                                    .cellsize = 1 * sizeof(float), .overhead = 0,
-                                    .sizex = 1 << 8, .sizey = 1 << 8 };
+      // homogeneity maps and their 5x5 sums, using a border of 3 cells for the derivatives
+      // plus a second local buffer of one byte per cell for the counts
+      dt_opencl_local_buffer_t locopt_homo_sum
+        = (dt_opencl_local_buffer_t){ .xoffset = 2*3, .xfactor = 1, .yoffset = 2*3, .yfactor = 1,
+                                      .cellsize = sizeof(float) + sizeof(char), .overhead = 0,
+                                      .sizex = 1 << 8, .sizey = 1 << 8 };
 
-    err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_homo_set, &locopt_homo);
-    if(err != CL_SUCCESS) goto error;
-
-    for(int d = 0; d < ndir; d++)
-    {
-      const size_t sizes[2] = { ROUNDUP(width, locopt_homo.sizex),ROUNDUP(height, locopt_homo.sizey) };
-      const size_t local[2] = { locopt_homo.sizex, locopt_homo.sizey };
-      err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_homo_set, sizes, local,
-        CLARG(dev_drv[d]), CLARG(dev_aux),
-        CLARG(dev_homo[d]), CLARG(width), CLARG(height), CLARG(pad_homo), CLLOCAL(sizeof(float) * (locopt_homo.sizex + 2*1) * (locopt_homo.sizey + 2*1)));
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // get rid of dev_drv buffers
-    for(int n = 0; n < 8; n++)
-    {
-      dt_opencl_release_mem_object(dev_drv[n]);
-      dev_drv[n] = NULL;
-    }
-
-    // build 5x5 sum of homogeneity maps for each pixel and direction
-    dt_opencl_local_buffer_t locopt_homo_sum
-      = (dt_opencl_local_buffer_t){ .xoffset = 2*2, .xfactor = 1, .yoffset = 2*2, .yfactor = 1,
-                                    .cellsize = 1 * sizeof(float), .overhead = 0,
-                                    .sizex = 1 << 8, .sizey = 1 << 8 };
-
-    err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_homo_sum, &locopt_homo_sum);
-    if(err != CL_SUCCESS) goto error;
-
-    for(int d = 0; d < ndir; d++)
-    {
-      const size_t sizes[2] = { ROUNDUP(width, locopt_homo_sum.sizex), ROUNDUP(height, locopt_homo_sum.sizey) };
-      const size_t local[2] = { locopt_homo_sum.sizex, locopt_homo_sum.sizey };
-      err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_homo_sum, sizes, local,
-        CLARG(dev_homo[d]), CLARG(dev_homosum[d]),
-        CLARG(width), CLARG(height), CLARG(pad_tile), CLLOCAL(sizeof(char) * (locopt_homo_sum.sizex + 2*2) * (locopt_homo_sum.sizey + 2*2)));
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // get maximum of homogeneity maps (store in dev_aux)
-    for(int d = 0; d < ndir; d++)
-    {
-      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_homo_max, width, height,
-        CLARG(dev_homosum[d]), CLARG(dev_aux), CLARG(width), CLARG(height), CLARG(pad_tile), CLARG(d));
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // adjust maximum value
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_homo_max_corr, width, height,
-        CLARG(dev_aux), CLARG(width), CLARG(height), CLARG(pad_tile));
-    if(err != CL_SUCCESS) goto error;
-
-    // for Markesteijn-3: use only one of two directions if there is a difference in homogeneity
-    for(int d = 0; d < ndir - 4; d++)
-    {
-      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_homo_quench, width, height,
-        CLARG(dev_homosum[d]), CLARG(dev_homosum[d + 4]), CLARG(width), CLARG(height), CLARG(pad_tile));
-      if(err != CL_SUCCESS) goto error;
-    }
-
-    // initialize output image inner part to zero
-    const size_t corigin[2] = { pad_tile, pad_tile };
-    const size_t carea[2] = { width - 2*pad_tile, height - 2*pad_tile};
-    err = dt_opencl_fill_image(devid, dev_out, corigin, carea, 0.0f);
-    if(err != CL_SUCCESS) goto error;
-
-    // need to get another temp image for the output image
-    err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
-    dev_tmptmp = dt_opencl_alloc_device(devid, width, height, sizeof(float) * 4);
-    if(dev_tmptmp == NULL) goto error;
-
-    cl_mem dev_t1 = dev_out;
-    cl_mem dev_t2 = dev_tmptmp;
-
-    // accumulate all contributions
-    for(int d = 0; d < ndir; d++)
-    {
-      err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_accu, width, height,
-        CLARG(dev_t1), CLARG(dev_t2), CLARG(dev_rgbv[d]), CLARG(dev_homosum[d]), CLARG(dev_aux), CLARG(width),
-        CLARG(height), CLARG(pad_tile));
+      err = dt_opencl_local_buffer_opt(devid, gd->kernel_markesteijn_homo_sum, &locopt_homo_sum);
       if(err != CL_SUCCESS) goto error;
 
-      // swap buffers
-      cl_mem dev_t = dev_t2;
-      dev_t2 = dev_t1;
-      dev_t1 = dev_t;
-    }
+      for(int d = 0; d < ndir; d++)
+      {
+        const size_t sizes[2] = { ROUNDUP(width, locopt_homo_sum.sizex), ROUNDUP(height, locopt_homo_sum.sizey) };
+        const size_t local[2] = { locopt_homo_sum.sizex, locopt_homo_sum.sizey };
+        err = dt_opencl_enqueue_kernel_2d_local_args(devid, gd->kernel_markesteijn_homo_sum, sizes, local,
+          CLARG(dev_drv[d]), CLARG(dev_aux), CLARG(dev_homosum[d]),
+          CLARG(width), CLARG(height), CLARG(pad_tile),
+          CLLOCAL(sizeof(float) * (locopt_homo_sum.sizex + 2*3) * (locopt_homo_sum.sizey + 2*3)),
+          CLLOCAL(sizeof(char) * (locopt_homo_sum.sizex + 2*2) * (locopt_homo_sum.sizey + 2*2)));
+        if(err != CL_SUCCESS) goto error;
+      }
 
-    // copy output to dev_tmptmp (if not already there)
-    // note: we need to take swap of buffers into account, so current output lies in dev_t1
-    if(dev_t1 != dev_tmptmp)
-    {
-      const size_t region[2] = { width, height };
-      err = dt_opencl_enqueue_copy_image(devid, dev_t1, dev_tmptmp, CLIMG_ORIGIN, CLIMG_ORIGIN, region);
-      if(err != CL_SUCCESS) goto error;
-    }
+      // get rid of dev_drv buffers
+      for(int n = 0; n < 8; n++)
+      {
+        dt_opencl_release_mem_object(dev_drv[n]);
+        dev_drv[n] = NULL;
+      }
 
-    // process the final image
-    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_final, width, height,
-        CLARG(dev_tmptmp), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(pad_tile));
+      // pick the best direction(s) by homogeneity and write the normalized result to the output;
+      // unused directions get a valid buffer that the kernel does not read
+      {
+        cl_mem rr[8], hh[8];
+        for(int n = 0; n < 8; n++)
+        {
+          rr[n] = dev_rgbv[n] ? dev_rgbv[n] : dev_rgbv[0];
+          hh[n] = dev_homosum[n] ? dev_homosum[n] : dev_homosum[0];
+        }
+        err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_markesteijn_accu, width, height,
+          CLARG(rr[0]), CLARG(rr[1]), CLARG(rr[2]), CLARG(rr[3]), CLARG(rr[4]), CLARG(rr[5]), CLARG(rr[6]), CLARG(rr[7]),
+          CLARG(hh[0]), CLARG(hh[1]), CLARG(hh[2]), CLARG(hh[3]), CLARG(hh[4]), CLARG(hh[5]), CLARG(hh[6]), CLARG(hh[7]),
+          CLARG(dev_out), CLARG(width), CLARG(height), CLARG(pad_tile), CLARG(ndir), CLARG(yoff));
+        if(err != CL_SUCCESS) goto error;
+      }
+
+      // free this band's buffers before the next band is allocated
+      for(int n = 0; n < 8; n++)
+      {
+        dt_opencl_release_mem_object(dev_rgbv[n]);
+        dt_opencl_release_mem_object(dev_homosum[n]);
+        dev_rgbv[n] = dev_homosum[n] = NULL;
+      }
+      dt_opencl_release_mem_object(dev_aux);
+      dev_aux = NULL;
+
+      if(yoff + height >= frame_height) break;
+    }
 
 error:
   for(int n = 0; n < 8; n++)
@@ -2045,11 +1984,8 @@ error:
   for(int n = 0; n < 8; n++)
     dt_opencl_release_mem_object(dev_drv[n]);
   for(int n = 0; n < 8; n++)
-    dt_opencl_release_mem_object(dev_homo[n]);
-  for(int n = 0; n < 8; n++)
     dt_opencl_release_mem_object(dev_homosum[n]);
   dt_opencl_release_mem_object(dev_gminmax);
-  dt_opencl_release_mem_object(dev_tmptmp);
   dt_opencl_release_mem_object(dev_allhex);
   dt_opencl_release_mem_object(dev_aux);
   if(err != CL_SUCCESS)

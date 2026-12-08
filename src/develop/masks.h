@@ -1260,11 +1260,12 @@ dt_masks_point_group_t *dt_masks_group_insert_point(dt_develop_t *dev,
 // forms without the GUI (migrate_legacy.c)
 void dt_masks_assign_unique_name(dt_develop_t *dev, dt_masks_form_t *form);
 /** Solo: clear `bits` on the members named by `formids` and set them on every
- * other member of `grp`. A nested group holding a named point keeps its own
- * member clear and is isolated the same way, at any depth; one that is named
- * is cleared whole. Passing formids == NULL clears `bits` on every member at
- * every depth (i.e. "solo off"). A nested group another module's mask also
- * holds is isolated for that mask too, since the two share its points. */
+ * other element of `grp`. A nested group is never flagged itself: one that is
+ * named is cleared whole, any other is isolated the same way, at any depth,
+ * so one holding nothing named has all its elements flagged. Passing
+ * formids == NULL clears `bits` on every member at every depth (i.e. "solo
+ * off"). A nested group another module's mask also holds is isolated for
+ * that mask too, since the two share its points. */
 void dt_masks_group_isolate_state(dt_masks_form_t *grp,
                                   GList *formids,
                                   const dt_masks_state_t bits);

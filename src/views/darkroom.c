@@ -117,6 +117,39 @@ static gboolean _darkroom_iop_expanded(const char *op)
   const gboolean expanded = dt_conf_get_bool(option);
   return expanded;
 }
+// "plugins/darkroom/active" stores only the operation name, not which
+// instance was focused. When several instances exist, walking dev->iop and
+// focusing each in turn lets the last one in iop order win, even if it is
+// disabled while another instance is active. Pick one instance up front:
+// prefer enabled instances, breaking ties by lowest multi_priority (so the
+// base instance wins when enabled), and fall back to a disabled instance only
+// if none is enabled.
+static dt_iop_module_t *_find_focus_instance(const dt_develop_t *dev,
+                                             const char *op,
+                                             gboolean *found_any)
+{
+  dt_iop_module_t *best = NULL;
+  if(found_any) *found_any = FALSE;
+  if(!op) return NULL;
+
+  for(const GList *modules = dev->iop; modules; modules = g_list_next(modules))
+  {
+    dt_iop_module_t *module = modules->data;
+    if(!dt_iop_module_is(module, op)) continue;
+    if(found_any) *found_any = TRUE;
+    if(dt_iop_is_hidden(module)) continue;
+
+    if(!best
+       || (module->enabled && !best->enabled)
+       || (module->enabled == best->enabled
+           && module->multi_priority < best->multi_priority))
+    {
+      best = module;
+    }
+  }
+  return best;
+}
+
 // "plugins/darkroom/<op>/expanded" is per-operation, while focus is restored
 // onto a single instance of that operation. The expansion state was applied to
 // instance 0 regardless, so with several instances one of them came back
@@ -146,6 +179,8 @@ static void _expand_focused_instance(dt_develop_t *dev)
     {
       module->expanded = want;
       dt_iop_gui_update_expanded(module);
+      if(module == focused)
+        dt_iop_gui_blend_masks_panel_relocate(module);
     }
   }
 }
@@ -177,10 +212,10 @@ static int display_image_cb(lua_State *L)
 
 #endif
 
-// helpers to let us get the pointer's zoom position only when actually
+// helper to let us get the pointer's zoom position only when actually
 // used, while only calling the underlying function once per GUI
 // callback if it happens to be used more than once
-// the variable passed as zoom_x/zbound_x must be initialized to FLT_MAX as
+// the variable passed as zoom_x must be initialized to FLT_MAX as
 // a signal that the zoom values are not yet valid and need to be computed
 static void _get_zoom_pos(dt_dev_viewport_t *port,
                           const double x,
@@ -237,25 +272,6 @@ static void _preview_pipe_zoom_correction(dt_develop_t *dev, float *cx, float *c
 
   *cx = zoom_x_vp - zoom_x_full;
   *cy = zoom_y_vp - zoom_y_full;
-}
-
-static void _get_zoom_pos_bnd(dt_dev_viewport_t *port,
-                              const double x,
-                              const double y,
-                              float zbound_x,
-                              float zbound_y,
-                              float *zoom_x,
-                              float *zoom_y,
-                              float *zoom_scale)
-{
-  if(zbound_x == FLT_MAX)
-  {
-    dt_dev_get_pointer_zoom_pos(port, x, y, zoom_x, zoom_y, zoom_scale);
-  }
-  else
-  {
-    dt_dev_get_pointer_zoom_pos_from_bounds(port, x, y, zbound_x, zbound_y, zoom_x, zoom_y, zoom_scale);
-  }
 }
 
 void init(dt_view_t *self)
@@ -851,20 +867,15 @@ void expose(dt_view_t *self,
 
   // adjust scroll bars
   float zoom_x, zoom_y, boxw, boxh;
-  float zbound_x = FLT_MAX, zbound_y = 0.0f;
   if(!dt_dev_get_zoom_bounds(port, &zoom_x, &zoom_y, &boxw, &boxh))
   {
     // get_zoom_bounds reports no scrollable bounds at fit / when the image
-    // fits the viewport, but the viewport may still be panned off-centre to
-    // reach mask nodes outside the image. Use the actual stored centre (0
-    // when not panned) so that pan is rendered; the box spans the full image.
+    // fits the viewport, but the viewport may still be panned off-center to
+    // reach mask nodes outside the image or clear a floating overlay panel.
+    // Use the actual stored center (0 when not panned) so that pan is
+    // rendered; the box spans the full image.
     dt_dev_get_viewport_params(port, NULL, NULL, &zoom_x, &zoom_y);
     boxw = boxh = 1.0f;
-  }
-  else
-  {
-    zbound_x = zoom_x;
-    zbound_y = zoom_y;
   }
   /* If boxw and boxh very closely match the zoomed size in the
       darktable window we might have resizing with every expose
@@ -872,47 +883,24 @@ void expose(dt_view_t *self,
       force a resizing in next expose.  So we disable in cases close
       to full.
 
-      The scrollbar always gets this near-fit centring (sb_zoom_*). The real
-      zoom_x/zoom_y feeding the overlay coordinate frame below are kept
-      un-centred ONLY while a mask is being edited: there the user may
-      deliberately pan off-canvas below the fit zoom to reach mask handles
-      outside the image, and zeroing them would pin the overlay at the image
-      centre while the image itself (and raster mask overlay) follow the pan,
-      breaking alignment. When no mask is being edited we centre them exactly
-      as darktable did before the off-canvas panning was added, so guides,
-      colour pickers and the crop module's dimming can't drift off the image
-      on a nonzero stored viewport centre -- e.g. entering the crop module
-      shows the uncropped image, reprojecting port->zoom_x against the larger
-      processed size into a nonzero centre that would otherwise shift the crop
-      overlay into a grey band beside the picture.
+      This near-fit centering applies only to the scrollbars (sb_zoom_*).
+      dt_view_paint_surface() and dt_dev_get_pointer_zoom_pos() always use the
+      real viewport center (zoom_x, zoom_y), which can legitimately be nonzero
+      even when boxw >= 1 or boxh >= 1 (for off-canvas mask panning or panning
+      past a floating overlay panel via occlusion_hold_left/right); zeroing
+      zoom_x or zoom_y here would detach all overlays from the painted image
+      and from pointer coordinates.
   */
-  // Mask editing (including creation) is the only state that relaxes the pan
-  // clamp to allow the viewport past the image; it is disabled while the crop
-  // overlay is active, so form_visible is NULL there. The import menu's
-  // preview draws shapes in the same frame, whatever the module shows
-  const gboolean mask_editing = dev->form_visible != NULL
-    || (dev->form_gui && dev->form_gui->import_preview);
-
   float sb_zoom_x = zoom_x, sb_zoom_y = zoom_y, sb_boxw = boxw, sb_boxh = boxh;
   if(boxw > 0.95f)
   {
     sb_zoom_x = .0f;
     sb_boxw = 1.01f;
-    // the image still pans a little while it only nearly fits, so the
-    // overlay center is only pinned once it really fits; pinning it from
-    // 0.95 made pickers jump off the image when the zoom crossed that
-    if(!mask_editing && boxw >= 1.0f)
-      zoom_x = .0f;
   }
   if(boxh > 0.95f)
   {
     sb_zoom_y = .0f;
     sb_boxh = 1.01f;
-    // the image still pans a little while it only nearly fits, so the
-    // overlay center is only pinned once it really fits; pinning it from
-    // 0.95 made pickers jump off the image when the zoom crossed that
-    if(!mask_editing && boxh >= 1.0f)
-      zoom_y = .0f;
   }
 
   dt_view_set_scrollbar(self,
@@ -1087,7 +1075,7 @@ void expose(dt_view_t *self,
 
   cairo_save(cri);
 
-  float pzx = FLT_MAX, pzy = 0.0f;
+  float pzx = 0.0f, pzy = 0.0f;
   float zoom_scale = dt_dev_get_zoom_scale(&dev->full, port->zoom, 1 << port->closeup, TRUE);
 
   // Compute viewport center through the preview pipe. port->zoom_x is in full-pipe input
@@ -1210,7 +1198,8 @@ void expose(dt_view_t *self,
     // reminder, we want this to be exposed always for guidings
     if(dev->proxy.rotate && dev->proxy.rotate->gui_post_expose)
     {
-      _get_zoom_pos_bnd(&dev->full, pointerx, pointery, zbound_x, zbound_y, &pzx, &pzy, &zoom_scale);
+      dt_dev_get_pointer_zoom_pos_from_bounds(&dev->full, pointerx, pointery,
+                                              zoom_x, zoom_y, &pzx, &pzy, &zoom_scale);
       _module_gui_post_expose(dev->proxy.rotate, cri, wd, ht, pzx, pzy, zoom_scale);
     }
   }
@@ -1233,7 +1222,8 @@ void expose(dt_view_t *self,
                       width, height, pointerx, pointery);
         if(dev->cropping.exposer && dev->cropping.exposer->gui_post_expose)
         {
-          _get_zoom_pos_bnd(&dev->full, pointerx, pointery, zbound_x, zbound_y, &pzx, &pzy, &zoom_scale);
+          dt_dev_get_pointer_zoom_pos_from_bounds(&dev->full, pointerx, pointery,
+                                                  zoom_x, zoom_y, &pzx, &pzy, &zoom_scale);
           _module_gui_post_expose(dev->cropping.exposer, cri, wd, ht, pzx, pzy, zoom_scale);
         }
         guides = FALSE;
@@ -1248,7 +1238,8 @@ void expose(dt_view_t *self,
                       DT_DEVICE_NONE, NULL, NULL,
                       "%dx%d, px=%d py=%d",
                       width, height, pointerx, pointery);
-        _get_zoom_pos_bnd(&dev->full, pointerx, pointery, zbound_x, zbound_y, &pzx, &pzy, &zoom_scale);
+        dt_dev_get_pointer_zoom_pos_from_bounds(&dev->full, pointerx, pointery,
+                                                zoom_x, zoom_y, &pzx, &pzy, &zoom_scale);
         _module_gui_post_expose(dmod, cri, wd, ht, pzx, pzy, zoom_scale);
         // avoid drawing later if we just did via post_expose
         if(dmod->flags() & IOP_FLAGS_GUIDES_SPECIAL_DRAW)
@@ -1720,15 +1711,9 @@ static gboolean _dev_load_requested_image(gpointer user_data)
   if(active_plugin)
   {
     gboolean valid = FALSE;
-    for(const GList *modules = dev->iop; modules; modules = g_list_next(modules))
-    {
-      dt_iop_module_t *module = modules->data;
-      if(dt_iop_module_is(module, active_plugin))
-      {
-        valid = TRUE;
-        dt_iop_request_focus(expanded ? module : NULL);
-      }
-    }
+    dt_iop_module_t *target = _find_focus_instance(dev, active_plugin, &valid);
+    if(target)
+      dt_iop_request_focus(expanded ? target : NULL);
     if(!valid)
     {
       dt_conf_set_string("plugins/darkroom/active", "");
@@ -4056,12 +4041,9 @@ void enter(dt_view_t *self)
   if(active_plugin)
   {
     const gboolean expanded = _darkroom_iop_expanded(active_plugin);
-    for(const GList *modules = dev->iop; modules; modules = g_list_next(modules))
-    {
-      dt_iop_module_t *module = modules->data;
-      if(dt_iop_module_is(module, active_plugin))
-        dt_iop_request_focus(expanded ? module : NULL);
-    }
+    dt_iop_module_t *target = _find_focus_instance(dev, active_plugin, NULL);
+    if(target)
+      dt_iop_request_focus(expanded ? target : NULL);
   }
   _expand_focused_instance(dev);
   // an always-on mask panel is up from the start, even with no module focused

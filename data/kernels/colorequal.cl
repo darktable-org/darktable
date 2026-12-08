@@ -37,7 +37,7 @@ typedef enum dt_iop_colorequal_channel_t
 
 static inline float _get_satweight(const float sat, global float *weights)
 {
-  const float isat = (float)SATSIZE * (1.0f + clamp(sat, -1.0f, 1.0f - (1.0f / SATSIZE)));
+  const float isat = SATSIZE * (1.0f + clamp(sat, -1.0f, 1.0f - (1.0f / SATSIZE)));
   const float base = floor(isat);
   const int i = (int)base;
   return weights[i] + (isat - base) * (weights[i+1] - weights[i]);
@@ -47,7 +47,7 @@ static inline float gamut_map_HSB(const float4 HSB, global float *gamut_LUT, con
 {
   const float4 JCH = dt_UCS_HSB_to_JCH(HSB);
   const float max_colorfulness = lookup_gamut(gamut_LUT, JCH.z);
-  const float max_chroma = 15.932993652962535f * pow(JCH.x * L_white, 0.6523997524738018f) * fp32_div(pow(max_colorfulness, 0.6007557017508491f), L_white);
+  const float max_chroma = fp32_div((15.932993652962535f * pow(JCH.x * L_white, 0.6523997524738018f)) * pow(max_colorfulness, 0.6007557017508491f), L_white);
   const float4 JCH_gamut_boundary = { JCH.x, max_chroma, JCH.z, 0.0f };
   const float4 HSB_gamut_boundary = dt_UCS_JCH_to_HSB(JCH_gamut_boundary);
 
@@ -272,7 +272,7 @@ __kernel void sample_input(__read_only image2d_t dev_in,
   const float dmin = fmin(pix_in.x, fmin(pix_in.y, pix_in.z));
   const float dmax = fmax(pix_in.x, fmax(pix_in.y, pix_in.z));
   const float delta = dmax - dmin;
-  saturation[k] = (dmax > NORM_MIN && delta > NORM_MIN) ? delta / dmax : 0.0f;
+  saturation[k] = (dmax > NORM_MIN && delta > NORM_MIN) ? fp32_div(delta, dmax) : 0.0f;
 
   const float4 M[3] = { mat[0], mat[1], mat[2] };
   const float4 XYZ_D65 = matrix_dot(pix_in, M);

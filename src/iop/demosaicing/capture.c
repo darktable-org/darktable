@@ -769,8 +769,7 @@ static void _modify_blend(float *blend,
                           const int height)
 {
   const float threshold = 0.6f * sqrf(dthresh);
-  const float tscale = 200.0f;
-  const float offset = -2.5f + tscale * threshold / 2.0f;
+  const float offset = -2.5f + 100.0f * threshold;
   DT_OMP_FOR()
   for(int irow = 0; irow < height; irow++)
   {
@@ -801,12 +800,12 @@ static void _modify_blend(float *blend,
         sum_sq += delta*delta;
       }
       // we don't have to count locations as it's always 21
-      const float mean_delta = sum / 21.0f;
+      const float mean_delta = sum * 0x1.861862p-5f; // / 21.0f; see below
       const float mean = MAX(NORM_MIN, reference + mean_delta);
-      const float variance = MAX(0.0f, sum_sq / 21.0f - mean_delta * mean_delta);
+      const float variance = MAX(0.0f, sum_sq * 0x1.861862p-5f - mean_delta * mean_delta);
       const float modified_coef_variation = sqrtf(variance / mean);
       const float t = logf(1.0f + modified_coef_variation);
-      const float weight = 1.0f / (1.0f + expf(offset - tscale * t));
+      const float weight = 1.0f / (1.0f + expf(offset - 200.0f * t));
       blend[k] = CLIP(blend[k] * 1.01011f * (weight - 0.01f));
       luminance[k] = Yold[k];
     }

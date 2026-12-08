@@ -2959,9 +2959,10 @@ int button_released(dt_iop_module_t *self,
 
 gboolean canvas_overlay_active(dt_iop_module_t *self)
 {
-  // the color checker overlay and its handles
+  // only while hovering or dragging one of the color checker's corner handles
   const dt_iop_channelmixer_rgb_gui_data_t *g = self->gui_data;
-  return self->enabled && g && g->is_profiling_started;
+  return self->enabled && g && g->is_profiling_started
+         && (g->drag_drop || g->is_cursor_close);
 }
 
 void gui_post_expose(dt_iop_module_t *self,

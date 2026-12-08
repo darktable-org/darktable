@@ -663,6 +663,23 @@ void dt_dev_pixelpipe_unlock_all(dt_develop_t *dev)
   dt_pthread_mutex_unlock(&dev->preview_pipe->mutex);
 }
 
+static gboolean _dev_distort_transform_locked(dt_develop_t *dev,
+                                              dt_dev_pixelpipe_t *pipe,
+                                              const gboolean back,
+                                              const double iop_order,
+                                              const dt_dev_transform_direction_t transf_direction,
+                                              float *points,
+                                              const size_t points_count);
+
+static void _dev_clamp_zoom_occlusion(const dt_develop_t *dev,
+                                      dt_dev_viewport_t *port,
+                                      const int procw,
+                                      const int proch,
+                                      const float scale,
+                                      float *zoom_x,
+                                      float *zoom_y,
+                                      const gboolean use_mask_overlay);
+
 static void _dev_zoom_move(dt_dev_viewport_t *port,
                            dt_dev_zoom_t zoom,
                            float scale,
@@ -670,7 +687,8 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
                            const float x,
                            const float y,
                            const gboolean constrain,
-                           const gboolean use_mask_overlay);
+                           const gboolean from_worker,
+                           const gboolean center_fit);
 
 void dt_dev_process_image_job(dt_develop_t *dev,
                               dt_dev_viewport_t *port,
@@ -845,12 +863,11 @@ restart:
     const gboolean mask_overlay_shown =
       port == &dev->full && dev->form_visible && dev->form_gui;
 
-    /* if just changed to an image with a different aspect ratio or
-        altered image orientation, the prior zoom xy could now be beyond
-        the image boundary.
-        dt_dev_zoom_move() possibly leaves port->pipe->changed DT_DEV_PIPE_ZOOMED;
-        and might redraw the widgets as a side effect
-    */
+    // if just changed to an image with a different aspect ratio or
+    // altered image orientation, the prior zoom xy could now be beyond
+    // the image boundary. Worker-side _dev_zoom_move() updates port in place
+    // right before the viewport parameters are read below, without marking
+    // DT_DEV_PIPE_ZOOMED or queuing a widget redraw
     if(port->restore_zoom && port_loading && pipe->processed_width && pipe->processed_height)
     {
       /* An image switch just happened. port->zoom_x/zoom_y are in input pixel
@@ -873,7 +890,7 @@ restart:
                     rx,
                     ry);
       // Worker validation must not traverse GUI-owned mask overlay arrays.
-      _dev_zoom_move(port, DT_ZOOM_POSITION, 0.0f, 0, rx, ry, TRUE, FALSE);
+      _dev_zoom_move(port, DT_ZOOM_POSITION, 0.0f, 0, rx, ry, TRUE, TRUE, TRUE);
     }
     else if(port_loading || (require_zoom_test && !mask_overlay_shown))
     {
@@ -881,7 +898,7 @@ restart:
         port_loading ? "port_loading " : "",
         require_zoom_test ? "required_test" : "");
       // Clamp to image geometry only; mask overlays are mutable GUI state.
-      _dev_zoom_move(port, DT_ZOOM_MOVE, 0.0f, 0, 0.0f, 0.0f, TRUE, FALSE);
+      _dev_zoom_move(port, DT_ZOOM_MOVE, 0.0f, 0, 0.0f, 0.0f, TRUE, TRUE, port_loading);
     }
 
     // determine scale according to current dimensions
@@ -1190,12 +1207,45 @@ void dt_dev_set_occlusion(dt_dev_viewport_t *port,
 {
   if(!port) return;
 
+  dt_develop_t *dev = port->dev ? port->dev : darktable.develop;
+
+  dt_pthread_mutex_lock(&darktable.control->global_mutex);
+
+  const gboolean unchanged = port->occlusion_left == left && port->occlusion_right == right;
   port->occlusion_left = left;
   port->occlusion_right = right;
   // the allowance grows at once, as the covered strip must be reachable now;
   // the clamp shrinks it (see occlusion_hold_left). The layout stays as it is
   port->occlusion_hold_left = MAX(port->occlusion_hold_left, left);
   port->occlusion_hold_right = MAX(port->occlusion_hold_right, right);
+
+  // if the overlay shrank or hid, drop any excess allowance the current
+  // viewport position is not actually using
+  if(!unchanged && (port->occlusion_hold_left > left || port->occlusion_hold_right > right))
+  {
+    if(dev && port->pipe && port->pipe->processed_width && port->pipe->processed_height)
+    {
+      dt_pthread_mutex_lock(&dev->history_mutex);
+      const int procw = port->pipe->processed_width;
+      const int proch = port->pipe->processed_height;
+      float pts[2] = { port->zoom_x, port->zoom_y };
+      _dev_distort_transform_locked(dev, port->pipe, FALSE, 0.0f,
+                                    DT_DEV_TRANSFORM_DIR_ALL_GEOMETRY, pts, 1);
+      float zoom_x = pts[0] / (float)procw - 0.5f;
+      float zoom_y = pts[1] / (float)proch - 0.5f;
+      const float scale = dt_dev_get_zoom_scale(port, port->zoom, 1 << port->closeup, FALSE);
+      _dev_clamp_zoom_occlusion(dev, port, procw, proch, scale,
+                                &zoom_x, &zoom_y, TRUE);
+      dt_pthread_mutex_unlock(&dev->history_mutex);
+    }
+    else
+    {
+      port->occlusion_hold_left = left;
+      port->occlusion_hold_right = right;
+    }
+  }
+
+  dt_pthread_mutex_unlock(&darktable.control->global_mutex);
 }
 
 // helper used to synch a single history item with db
@@ -1290,8 +1340,8 @@ static void _dev_auto_save(dt_develop_t *dev)
   }
 }
 
-static void _dev_auto_module_label(dt_develop_t *dev,
-                                   dt_iop_module_t *module)
+static gboolean _dev_auto_module_label_locked(dt_develop_t *dev,
+                                            dt_iop_module_t *module)
 {
   // adjust the label to match presets if possible or otherwise the default
   // multi_name for this module.
@@ -1320,9 +1370,17 @@ static void _dev_auto_module_label(dt_develop_t *dev,
 
     g_free(preset_name);
 
-    if(dev->gui_attached)
-      dt_iop_gui_update_header(module);
+    return dev->gui_attached;
   }
+
+  return FALSE;
+}
+
+static void _dev_auto_module_label(dt_develop_t *dev,
+                                   dt_iop_module_t *module)
+{
+  if(_dev_auto_module_label_locked(dev, module))
+    dt_iop_gui_update_header(module);
 }
 
 static void _dev_add_history_item_ext(dt_develop_t *dev,
@@ -1634,27 +1692,36 @@ void dt_dev_add_new_history_item(dt_develop_t *dev,
   _dev_add_history_item(dev, module, enable, TRUE, NULL);
 }
 
-void dt_dev_add_masks_history_item_ext(dt_develop_t *dev,
-                                       dt_iop_module_t *_module,
-                                       const gboolean _enable,
-                                       const gboolean no_image)
+static void _dev_add_masks_history_item_ext(dt_develop_t *dev,
+                                            dt_iop_module_t *_module,
+                                            const gboolean _enable,
+                                            const gboolean no_image,
+                                            const gboolean auto_name_module)
 {
   dt_iop_module_t *module = _module;
   gboolean enable = _enable;
 
   // no module means that is called from the mask manager, so find the iop
-  if (module == NULL)
+  if(module == NULL)
   {
     module = dt_iop_get_module("mask_manager");
     enable = FALSE;
   }
   if(module)
   {
-    _dev_add_history_item_ext(dev, module, enable, FALSE, no_image, TRUE, TRUE);
+    _dev_add_history_item_ext(dev, module, enable, FALSE, no_image, TRUE, auto_name_module);
   }
   else
     dt_print(DT_DEBUG_ALWAYS,
              "[dt_dev_add_masks_history_item_ext] can't find mask manager module");
+}
+
+void dt_dev_add_masks_history_item_ext(dt_develop_t *dev,
+                                       dt_iop_module_t *_module,
+                                       const gboolean _enable,
+                                       const gboolean no_image)
+{
+  _dev_add_masks_history_item_ext(dev, _module, _enable, no_image, TRUE);
 }
 
 void dt_dev_pipe_synch_all(dt_develop_t *dev)
@@ -1694,19 +1761,30 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   const gboolean need_end_record =
     _dev_undo_start_record_target(dev, target);
 
+  gboolean need_header_update = FALSE;
   if(dev->gui_attached)
   {
-    dt_dev_add_masks_history_item_ext(dev, module, enable, FALSE);
+    // auto-label under history_mutex so pixelpipe replay cannot overwrite
+    // module->blend_params concurrently, and refresh the GTK header after
+    // unlocking so GUI work does not run under the lock
+    if(module)
+      need_header_update = _dev_auto_module_label_locked(dev, module);
+
+    _dev_add_masks_history_item_ext(dev, module, enable, FALSE, FALSE);
   }
 
   // invalidate buffers and force redraw of darkroom
   dt_dev_pipe_synch_all(dev);
   dt_dev_invalidate_all(dev);
 
+  dt_pthread_mutex_unlock(&dev->history_mutex);
+
+  if(need_header_update)
+    dt_iop_gui_update_header(module);
+
+  // signal after releasing history_mutex, matching _dev_add_history_item
   if(need_end_record)
     dt_dev_undo_end_record(dev);
-
-  dt_pthread_mutex_unlock(&dev->history_mutex);
 
   if(dev->gui_attached)
   {
@@ -1763,7 +1841,7 @@ void dt_dev_reload_history_items(dt_develop_t *dev)
 
         /* add module to right panel */
         dt_iop_gui_set_expander(module);
-        dt_iop_gui_set_expanded(module, TRUE, FALSE);
+        dt_iop_gui_update_expanded(module);
 
         dt_iop_reload_defaults(module);
         dt_iop_gui_update_blending(module);
@@ -3374,6 +3452,38 @@ static void _clamp_zoom_to_mask(const dt_develop_t *dev,
   *used1 = fmaxf(0.0f, *zoom_x - basex1);
 }
 
+// clamp (zoom_x, zoom_y) to the editable canvas (mask overlay and held
+// occlusion allowance) and shrink occlusion_hold_left/right to what the
+// settled position still leans on. Caller holds global_mutex and history_mutex
+static void _dev_clamp_zoom_occlusion(const dt_develop_t *dev,
+                                      dt_dev_viewport_t *port,
+                                      const int procw,
+                                      const int proch,
+                                      const float scale,
+                                      float *zoom_x,
+                                      float *zoom_y,
+                                      const gboolean use_mask_overlay)
+{
+  const float pw = (float)procw * scale;
+  const float ph = (float)proch * scale;
+  if(pw <= 0.0f || ph <= 0.0f) return;
+
+  const float boxw = port->width / pw;
+  const float boxh = port->height / ph;
+  const float occl0 = port->occlusion_hold_left / pw;
+  const float occl1 = port->occlusion_hold_right / pw;
+  float used0 = 0.0f, used1 = 0.0f;
+  _clamp_zoom_to_mask(dev, boxw, boxh, occl0, occl1, &used0, &used1,
+                      zoom_x, zoom_y, use_mask_overlay);
+
+  // give back whatever the settled position no longer leans on, but never
+  // below what is covered right now
+  port->occlusion_hold_left =
+    MAX(port->occlusion_left, MIN(port->occlusion_hold_left, (int32_t)ceilf(used0 * pw)));
+  port->occlusion_hold_right =
+    MAX(port->occlusion_right, MIN(port->occlusion_hold_right, (int32_t)ceilf(used1 * pw)));
+}
+
 static void _dev_zoom_move(dt_dev_viewport_t *port,
                            dt_dev_zoom_t zoom,
                            float scale,
@@ -3381,7 +3491,8 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
                            const float x,
                            const float y,
                            const gboolean constrain,
-                           const gboolean use_mask_overlay)
+                           const gboolean from_worker,
+                           const gboolean center_fit)
 {
   // Use the viewport's own develop, or fall back to global
   dt_develop_t *dev = port->dev ? port->dev : darktable.develop;
@@ -3522,14 +3633,17 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
     port->zoom = zoom;
   }
 
-  if(zoom == DT_ZOOM_FIT || !procw || !proch)
+  const gboolean use_mask_overlay = !from_worker;
+  const gboolean fit_center = zoom == DT_ZOOM_FIT || (center_fit && port->zoom == DT_ZOOM_FIT);
+  if(fit_center || !procw || !proch)
+  {
     zoom_x = zoom_y = 0.0f;
+    port->occlusion_hold_left = port->occlusion_left;
+    port->occlusion_hold_right = port->occlusion_right;
+  }
   else
   {
     const float new_scale = dt_dev_get_zoom_scale(port, port->zoom, 1<<port->closeup, FALSE);
-
-    const float boxw = port->width / (procw * new_scale);
-    const float boxh = port->height / (proch * new_scale);
 
     if(x >= 0.0f && y >= 0.0f)
     {
@@ -3540,23 +3654,8 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
       zoom_y += mouse_off_y / cur_scale - mouse_off_y / new_scale;
     }
 
-    // While editing a mask, allow panning beyond the canvas to reach
-    // handles that lie outside the image (see helper for the details).
-    // the held allowance, not the raw occlusion: an overlay that has just been
-    // hidden still has its allowance until the view stops needing it
-    const float pw = procw * new_scale;
-    const float occl0 = pw > 0.0f ? port->occlusion_hold_left / pw : 0.0f;
-    const float occl1 = pw > 0.0f ? port->occlusion_hold_right / pw : 0.0f;
-    float used0 = 0.0f, used1 = 0.0f;
-    _clamp_zoom_to_mask(dev, boxw, boxh, occl0, occl1, &used0, &used1,
-                        &zoom_x, &zoom_y, use_mask_overlay);
-
-    // give back whatever the settled position no longer leans on, but never
-    // below what is covered right now
-    port->occlusion_hold_left =
-      MAX(port->occlusion_left, MIN(port->occlusion_hold_left, (int32_t)ceilf(used0 * pw)));
-    port->occlusion_hold_right =
-      MAX(port->occlusion_right, MIN(port->occlusion_hold_right, (int32_t)ceilf(used1 * pw)));
+    _dev_clamp_zoom_occlusion(dev, port, procw, proch, new_scale,
+                              &zoom_x, &zoom_y, use_mask_overlay);
   }
 
   pts[0] = (zoom_x + 0.5f) * procw;
@@ -3566,7 +3665,7 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
   // pipeline changes (e.g., crop module toggled). At high zoom levels, even a 0.5-pixel
   // clamp in pipeline-output space backward-transforms to a 1-pixel shift in input space,
   // which appears as a visible mask/image shift after the crop is removed.
-  const float moved_threshold = (zoom == DT_ZOOM_MOVE && !x && !y) ? 3.0f : 0.5f;
+  const float moved_threshold = (zoom == DT_ZOOM_MOVE && !x && !y && !fit_center) ? 3.0f : 0.5f;
   const gboolean has_moved = fabsf(pts[0] - old_pts0) + fabsf(pts[1] - old_pts1) > moved_threshold
     || (zoom == DT_ZOOM_MOVE && (x || y));
   if(has_moved)
@@ -3584,6 +3683,18 @@ static void _dev_zoom_move(dt_dev_viewport_t *port,
      && old_zoom == port->zoom
      && old_closeup == port->closeup)
     return;
+
+  if(from_worker)
+  {
+    // the worker is about to read the updated viewport and run
+    // dt_dev_pixelpipe_process() immediately: setting DT_DEV_PIPE_ZOOMED
+    // here would make _dev_pixelpipe_early_exit() abort this run (and
+    // loop forever while pipe->loading is set if distort round-trip
+    // error exceeds moved_threshold)
+    if(port == &dev->full)
+      dt_control_navigation_redraw();
+    return;
+  }
 
   dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_CONTROL | DT_DEBUG_VERBOSE,
     "dt_dev_zoom_move", port->pipe, NULL, DT_DEVICE_NONE, NULL, NULL,
@@ -3613,8 +3724,9 @@ void dt_dev_zoom_move(dt_dev_viewport_t *port,
 {
   // Public callers are GUI/input paths and retain off-image mask-handle
   // panning. Worker-side viewport validation calls _dev_zoom_move() directly
-  // with use_mask_overlay=FALSE.
-  _dev_zoom_move(port, zoom, scale, closeup, x, y, constrain, TRUE);
+  // with from_worker=TRUE so it updates port in place without setting
+  // DT_DEV_PIPE_ZOOMED.
+  _dev_zoom_move(port, zoom, scale, closeup, x, y, constrain, FALSE, FALSE);
 }
 
 void dt_dev_get_pointer_zoom_pos(dt_dev_viewport_t *port,

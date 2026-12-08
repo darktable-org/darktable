@@ -99,6 +99,7 @@ typedef enum dt_opencl_tilemode_t
   DT_OPENCL_NO_TILING,
   DT_OPENCL_FAST_TILING,
   DT_OPENCL_TILING,
+  DT_OPENCL_FALLBACK,
 } dt_opencl_tilemode_t;
 
 /**
@@ -456,6 +457,8 @@ int dt_opencl_copy_image_to_host(const int devid,
                                   const int height,
                                   const int bpp);
 
+/** read a 2D image; blocking partial/strided reads stage the full image before copying rows
+ * nonblocking reads remain direct and require the host buffer to live until completion */
 int dt_opencl_read_host_from_image_raw(const int devid,
                                         void *host,
                                         cl_mem image,
@@ -549,22 +552,7 @@ int dt_opencl_write_buffer_to_device(const int devid,
 void *dt_opencl_alloc_device_buffer(const int devid,
                                     const size_t size);
 
-void *dt_opencl_alloc_device_buffer_with_flags(const int devid,
-                                               const size_t size,
-                                               const int flags);
-
 void dt_opencl_release_mem_object(cl_mem mem);
-
-void *dt_opencl_map_buffer(const int devid,
-                           cl_mem buffer,
-                           const gboolean blocking,
-                           const int flags,
-                           const size_t offset,
-                           const size_t size);
-
-int dt_opencl_unmap_mem_object(const int devid,
-                               cl_mem mem_object,
-                               void *mapped_ptr);
 
 size_t dt_opencl_get_mem_object_size(const cl_mem mem);
 
@@ -589,6 +577,7 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
                                                  const int32_t ibpp,
                                                  const int32_t obpp,
                                                  const float factor,
+                                                 const float cpu_factor,
                                                  const size_t overhead,
                                                  const int overlap);
 /** get available memory for the device */

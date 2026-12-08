@@ -18,10 +18,14 @@
 
 #pragma once
 
+#ifdef __SSE__
+#include <xmmintrin.h>
+#endif
+
 #include <stddef.h>
 #include <math.h>
 #include <stdint.h>
-#include "common/sse.h"		// also includes darktable.h
+#include "common/darktable.h"
 
 #define LUT_ELEM 512 // gamut LUT number of elements:
 
@@ -814,11 +818,7 @@ static inline void dt_vector_sin(const dt_aligned_pixel_t arg,
                                  dt_aligned_pixel_t sine)
 {
   static const dt_aligned_pixel_t pi = { M_PI_F, M_PI_F, M_PI_F, M_PI_F };
-  static const dt_aligned_pixel_t a
-    = { 4 / (M_PI_F * M_PI_F),
-        4 / (M_PI_F * M_PI_F),
-        4 / (M_PI_F * M_PI_F),
-        4 / (M_PI_F * M_PI_F) };
+  static const dt_aligned_pixel_t a = { 0x1.9f02f4p-2f, 0x1.9f02f4p-2f, 0x1.9f02f4p-2f, 0x1.9f02f4p-2f }; // each 4 / (M_PI_F * M_PI_F),
   static const dt_aligned_pixel_t p = { 0.225f,  0.225f, 0.225f, 0.225f };
   static const dt_aligned_pixel_t one = { 1.0f, 1.0f, 1.0f, 1.0f };
 
