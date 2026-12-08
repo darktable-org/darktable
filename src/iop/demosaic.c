@@ -226,16 +226,10 @@ typedef struct dt_iop_demosaic_global_data_t
   int kernel_markesteijn_recalculate_green;
   int kernel_markesteijn_red_and_blue;
   int kernel_markesteijn_interpolate_twoxtwo;
-  int kernel_markesteijn_convert_yuv;
   int kernel_markesteijn_differentiate;
   int kernel_markesteijn_homo_threshold;
-  int kernel_markesteijn_homo_set;
   int kernel_markesteijn_homo_sum;
-  int kernel_markesteijn_homo_max;
-  int kernel_markesteijn_homo_max_corr;
-  int kernel_markesteijn_homo_quench;
   int kernel_markesteijn_accu;
-  int kernel_markesteijn_final;
   int kernel_rcd_populate;
   int kernel_rcd_write_output;
   int kernel_rcd_step_1;
@@ -663,6 +657,10 @@ static gboolean _tiling_requirements(dt_iop_module_t *self,
   // green equilibration
   if(greens) avail -= psize;
 
+  // the OpenCL Markesteijn code works in internal bands using about this much for its buffers
+  if(gpu && (method == DT_IOP_DEMOSAIC_MARKESTEIJN || method == DT_IOP_DEMOSAIC_MARKESTEIJN_3))
+    avail -= (int64_t)256 * DT_MEGA;
+
   int64_t untiled_avail = avail;
   if(dual) untiled_avail -= psize * 5;
 
@@ -671,11 +669,12 @@ static gboolean _tiling_requirements(dt_iop_module_t *self,
   switch(method)
   {
     case DT_IOP_DEMOSAIC_MARKESTEIJN_3:
-      perpix = 48;
+      // the OpenCL code bands internally, see process_markesteijn_cl()
+      perpix = gpu ? 4 : 48;
       border = 18;
       break;
     case DT_IOP_DEMOSAIC_MARKESTEIJN:
-      perpix = 25;
+      perpix = gpu ? 4 : 25;
       border = 12;
       break;
     case DT_IOP_DEMOSAIC_FDC:
@@ -1569,16 +1568,10 @@ void init_global(dt_iop_module_so_t *self)
   gd->kernel_markesteijn_recalculate_green = dt_opencl_create_kernel(markesteijn, "markesteijn_recalculate_green");
   gd->kernel_markesteijn_red_and_blue = dt_opencl_create_kernel(markesteijn, "markesteijn_red_and_blue");
   gd->kernel_markesteijn_interpolate_twoxtwo = dt_opencl_create_kernel(markesteijn, "markesteijn_interpolate_twoxtwo");
-  gd->kernel_markesteijn_convert_yuv = dt_opencl_create_kernel(markesteijn, "markesteijn_convert_yuv");
   gd->kernel_markesteijn_differentiate = dt_opencl_create_kernel(markesteijn, "markesteijn_differentiate");
   gd->kernel_markesteijn_homo_threshold = dt_opencl_create_kernel(markesteijn, "markesteijn_homo_threshold");
-  gd->kernel_markesteijn_homo_set = dt_opencl_create_kernel(markesteijn, "markesteijn_homo_set");
   gd->kernel_markesteijn_homo_sum = dt_opencl_create_kernel(markesteijn, "markesteijn_homo_sum");
-  gd->kernel_markesteijn_homo_max = dt_opencl_create_kernel(markesteijn, "markesteijn_homo_max");
-  gd->kernel_markesteijn_homo_max_corr = dt_opencl_create_kernel(markesteijn, "markesteijn_homo_max_corr");
-  gd->kernel_markesteijn_homo_quench = dt_opencl_create_kernel(markesteijn, "markesteijn_homo_quench");
   gd->kernel_markesteijn_accu = dt_opencl_create_kernel(markesteijn, "markesteijn_accu");
-  gd->kernel_markesteijn_final = dt_opencl_create_kernel(markesteijn, "markesteijn_final");
 
   const int rcd = 31; // from programs.conf
   gd->kernel_rcd_populate = dt_opencl_create_kernel(rcd, "rcd_populate");
@@ -1668,16 +1661,10 @@ void cleanup_global(dt_iop_module_so_t *self)
   dt_opencl_free_kernel(gd->kernel_markesteijn_recalculate_green);
   dt_opencl_free_kernel(gd->kernel_markesteijn_red_and_blue);
   dt_opencl_free_kernel(gd->kernel_markesteijn_interpolate_twoxtwo);
-  dt_opencl_free_kernel(gd->kernel_markesteijn_convert_yuv);
   dt_opencl_free_kernel(gd->kernel_markesteijn_differentiate);
   dt_opencl_free_kernel(gd->kernel_markesteijn_homo_threshold);
-  dt_opencl_free_kernel(gd->kernel_markesteijn_homo_set);
   dt_opencl_free_kernel(gd->kernel_markesteijn_homo_sum);
-  dt_opencl_free_kernel(gd->kernel_markesteijn_homo_max);
-  dt_opencl_free_kernel(gd->kernel_markesteijn_homo_max_corr);
-  dt_opencl_free_kernel(gd->kernel_markesteijn_homo_quench);
   dt_opencl_free_kernel(gd->kernel_markesteijn_accu);
-  dt_opencl_free_kernel(gd->kernel_markesteijn_final);
   dt_opencl_free_kernel(gd->kernel_rcd_populate);
   dt_opencl_free_kernel(gd->kernel_rcd_write_output);
   dt_opencl_free_kernel(gd->kernel_rcd_step_1);
