@@ -635,6 +635,12 @@ changes (where available).
   exported once into each person's folder rather than into one
   "John,Jane" folder.
 
+- Export filename patterns gained `$(FILE.BASE_NAME)`, the file name
+  without its extension, and `$(EXPORT.EXTENSION)`, the extension of
+  the export format. An extension already in the pattern is no longer
+  added twice, so `$(FILE.BASE_NAME).$(EXPORT.EXTENSION^^)` gives
+  `IMG_1234.JPG`.
+
 - Import filename patterns gained `$(CONFLICT[n])`, a counter that is
   empty unless the file name is already taken, so burst shots named by
   capture time no longer clash.
