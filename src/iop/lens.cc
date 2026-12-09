@@ -1686,6 +1686,7 @@ static int _process_cl_lf(dt_iop_module_t *self,
   int modflags;
   int ldkernel = -1;
   const dt_interpolation_t *interpolation = dt_interpolation_new(DT_INTERPOLATION_USERPREF_WARP);
+  const int show_mask = (piece->pipe->mask_display & DT_DEV_PIXELPIPE_DISPLAY_MASK) != 0;
 
   if(!d->lens || !d->lens->Maker || d->crop <= 0.0f)
   {
@@ -1754,7 +1755,7 @@ static int _process_cl_lf(dt_iop_module_t *self,
          CLARG(iwidth), CLARG(iheight),
          CLARG(roi_in_x), CLARG(roi_in_y),
          CLARG(dev_coords), CLARG((d->do_nan_checks)),
-         CLARG(coord_step), CLARG(coord_gwidth));
+         CLARG(coord_step), CLARG(coord_gwidth), CLARG(show_mask));
       if(err != CL_SUCCESS) goto error;
     }
     else
@@ -1811,7 +1812,7 @@ static int _process_cl_lf(dt_iop_module_t *self,
          CLARG(iwidth), CLARG(iheight),
          CLARG(roi_in_x), CLARG(roi_in_y),
          CLARG(dev_coords), CLARG((d->do_nan_checks)),
-         CLARG(coord_step), CLARG(coord_gwidth));
+         CLARG(coord_step), CLARG(coord_gwidth), CLARG(show_mask));
     }
     else
     {
