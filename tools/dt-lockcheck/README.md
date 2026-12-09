@@ -543,8 +543,13 @@ Seven causes of false positives come up often:
 
 The tool also has these limits:
 
-- It tracks lock depth lexically, so an early `leave_critical_section()` on one
-  branch makes later code on other branches look unlocked.
+- It tracks lock state line by line, not path by path. After a block that
+  every path leaves through a `return`, such as an early exit that releases
+  the lock and returns, it restores the state from before the block. It does
+  not recognize a block that contains a `break`, `continue` or `goto`, or
+  whose last statement is not a plain `return`, such as a `switch` case that
+  releases the lock and returns. An unlock in such a block still makes later
+  code on other branches look unlocked.
 - Thread inference uses function names, call-graph propagation within one
   file, and the [address-taken rules](#which-thread-is-this-on) above. A
   function it still cannot label gets thread `?`.
@@ -765,16 +770,16 @@ trees with every rule and prints the findings that differ.
 
 Each finding is `new`, `gone` or `changed`, and lists only the sites whose
 count changed, with the line numbers on each side. For example, one of the
-four findings reported for 31b2dacaf0, the commit that added demosaic's
+two findings reported for 31b2dacaf0, the commit that added demosaic's
 capture-sharpen auto-tune:
 
 ```
 new      demosaic  g->new_radius  (float)  violation  [newly reported]
+    locked    _ui_pipe_done[gtk]  0 -> 2   head: 1766, 1770
     locked    process[pipe]  0 -> 1   head: 775
     locked    process_cl[pipe]  0 -> 1   head: 1088
-    locked    reload_defaults[gtk]  0 -> 1   head: 1573
-    unlocked  _ui_pipe_done[gtk]  0 -> 2   head: 1766, 1770
-    unlocked  gui_update[gtk]  0 -> 1   head: 1699
+    locked    reload_defaults[gtk]  0 -> 1   head: 1572
+    unlocked  gui_update[gtk]  0 -> 1   head: 1698
 ```
 
 ### How findings are matched
