@@ -73,6 +73,10 @@ changes (where available).
   RawSpeed can't decode, are now loaded with LibRaw if darktable is
   built with LibRaw 0.23 (snapshot 202611) or newer.
 
+- 3-colour LinearRaw and monochrome DNGs which RawSpeed can't decode,
+  e.g. Apple ProRAW with lossless JPEG predictor 7, are now loaded
+  with LibRaw.
+
 ## Bug Fixes
 
 - N/A
@@ -157,8 +161,7 @@ changes (where available).
 
 ### Missing Compression Mode Support
 
-- Apple ProRAW DNGs
-- DNG 1.7 using JPEG XL (Adobe enhanced, Samsung Expert RAW)
+- DNG 1.7 using JPEG XL (Adobe enhanced, Apple ProRAW, Samsung Expert RAW, etc.)
 - Nikon high efficiency NEFs, except from the Z6 III, Z8, Z9 and Z f
   with LibRaw 0.23 or newer
 - Phase One other than IIQ L

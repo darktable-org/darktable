@@ -388,8 +388,6 @@ typedef struct dt_libraw_fallback_t
                               // supports too: only fall back for cameras
                               // RawSpeed knows (failing on the mode, not the
                               // camera), don't take over new cameras
-  gboolean sraw;              // the decoder outputs demosaiced RGB, not
-                              // CFA data (like Canon sRAW)
   const char *const *models;  // NULL-terminated Exif models, NULL = all
   const char *description;
 } dt_libraw_fallback_t;
@@ -398,35 +396,36 @@ static const dt_libraw_fallback_t _fallbacks[] =
 {
 #if LIBRAW_COMPILE_CHECK_VERSION_NOTLESS(0, 23)
   { "nikon_he_load_raw()",
-    LIBRAW_MAKE_VERSION(0, 23, 0), FALSE, FALSE, _nikon_he_models,
+    LIBRAW_MAKE_VERSION(0, 23, 0), FALSE, _nikon_he_models,
     "Nikon HE/HE*" },
   { "sony_arw6_load_raw()",
-    LIBRAW_MAKE_VERSION(0, 23, 0), FALSE, FALSE, NULL,
+    LIBRAW_MAKE_VERSION(0, 23, 0), FALSE, NULL,
     "Sony ARW 6 compressed / compressed HQ" },
   // lossless compressed M and S sizes: the camera stores demosaiced,
   // downscaled YCbCr, LibRaw converts it to RGB. 0.22 decodes them too,
   // but without as_shot_wb_corr the white balance cannot be undone
   { "sony_ycbcr_load_raw()",
-    LIBRAW_MAKE_VERSION(0, 23, 0), FALSE, TRUE, NULL,
+    LIBRAW_MAKE_VERSION(0, 23, 0), FALSE, NULL,
     "Sony lossless compressed M/S (YCbCr)" },
 #endif
 #if LIBRAW_COMPILE_CHECK_VERSION_NOTLESS(0, 21)
   { "fuji_compressed_load_raw()",
-    LIBRAW_MAKE_VERSION(0, 21, 0), TRUE, FALSE, NULL,
+    LIBRAW_MAKE_VERSION(0, 21, 0), TRUE, NULL,
     "Fujifilm compressed (lossy)" },
   // DNGs RawSpeed fails on; regular DNGs stay with RawSpeed:
   // JPEG compressed: lossless JPEG with predictors RawSpeed doesn't
-  // support (e.g. 6 in Blackmagic and DJI CinemaDNG, 7) and Blackmagic
-  // lossy 12-bit JPEG (3:1, 4:1), LibRaw decodes both with this decoder
+  // support (e.g. 6 in Blackmagic and DJI CinemaDNG, 7 in Apple ProRAW)
+  // and Blackmagic lossy 12-bit JPEG (3:1, 4:1), LibRaw decodes both
+  // with this decoder
   { "lossless_dng_load_raw()",
-    LIBRAW_MAKE_VERSION(0, 21, 0), TRUE, FALSE, NULL,
+    LIBRAW_MAKE_VERSION(0, 21, 0), TRUE, NULL,
     "DNG JPEG (lossless or Blackmagic lossy)" },
   // uncompressed with inconsistent strip sizes (e.g. DJI Mavic 3)
   { "packed_dng_load_raw()",
-    LIBRAW_MAKE_VERSION(0, 21, 0), TRUE, FALSE, NULL,
+    LIBRAW_MAKE_VERSION(0, 21, 0), TRUE, NULL,
     "DNG uncompressed" },
 #endif
-  { NULL, 0, FALSE, FALSE, NULL, NULL }
+  { NULL, 0, FALSE, NULL, NULL }
 };
 
 static gboolean _in_list(const char *const *list, const char *value)
@@ -449,10 +448,10 @@ static const dt_libraw_fallback_t *_find_fallback(libraw_data_t *raw,
   {
     if(strcmp(decoder, f->decoder))
       continue;
-    // the loader handles CFA data (Bayer, X-Trans) and the RGB output of
-    // the sraw decoders only, not e.g. LinearRaw DNGs: leave those to the
-    // regular loader chain
-    if(!raw->idata.filters && !f->sraw)
+    // the loader handles CFA data (Bayer, X-Trans), 3-colour RGB data
+    // (Sony YCbCr, LinearRaw DNG) and monochrome data, anything else is
+    // left to the regular loader chain
+    if(!raw->idata.filters && raw->idata.colors != 3 && raw->idata.colors != 1)
       return NULL;
     // the LibRaw found at runtime may be older than its headers
     if(libraw_versionNumber() < f->min_version)
@@ -607,8 +606,9 @@ static void _apply_vendor_crop(dt_image_t *img, const libraw_data_t *raw)
   img->p_height = crop->cheight;
 }
 
-// copy the RGB output of the sraw decoders the way the RawSpeed loader
-// stores sRAW: 4 channels float, values / 65535, rawprepare applies the
+// copy 3-colour RGB or monochrome data the way the RawSpeed loader
+// stores sRAW: 4 channels float, values / 65535, monochrome copied to
+// R, G and B, rawprepare applies the
 // black and white levels. LibRaw flags white balance the camera applied
 // to the data (LIBRAW_ASWB_APPLIED). Undo it as LibRaw's scale_colors()
 // does, so the data is camera RGB and white balance and the color matrix
@@ -641,18 +641,22 @@ static void _copy_sraw(float *const restrict out,
   const float scale = 1.0f / UINT16_MAX;
   const int width = raw->rawdata.sizes.raw_width;
   const int height = raw->rawdata.sizes.raw_height;
-  const size_t pitch = raw->rawdata.sizes.raw_pitch / sizeof(*raw->rawdata.color4_image);
-  const ushort(*const restrict in)[4] = raw->rawdata.color4_image;
+  const gboolean mono = raw->idata.colors == 1;
+  const int cpp = mono ? 1 : 4;
+  const size_t pitch = raw->rawdata.sizes.raw_pitch / sizeof(ushort);
+  const ushort *const restrict in = mono
+    ? raw->rawdata.raw_image
+    : (const ushort *)raw->rawdata.color4_image;
 
   DT_OMP_FOR()
   for(int j = 0; j < height; j++)
   {
     for(int i = 0; i < width; i++)
     {
-      const ushort *const pin = in[(size_t)j * pitch + i];
+      const ushort *const pin = in + (size_t)j * pitch + (size_t)cpp * i;
       float *const pout = out + 4 * ((size_t)j * width + i);
       for(int c = 0; c < 3; c++)
-        pout[c] = ((pin[c] - black) * undo[c] + black) * scale;
+        pout[c] = ((pin[mono ? 0 : c] - black) * undo[c] + black) * scale;
       pout[3] = 0.0f;
     }
   }
@@ -699,7 +703,7 @@ static dt_imageio_retval_t _open_libraw(dt_image_t *img,
       if(mapped) g_mapped_file_unref(mapped);
       return DT_IMAGEIO_UNSUPPORTED_FORMAT;
     }
-    sraw = f->sraw;
+    sraw = !raw->idata.filters && (raw->idata.colors == 3 || raw->idata.colors == 1);
     dt_print(DT_DEBUG_IMAGEIO,
              "[libraw_open] `%s': %s, loading via LibRaw", img->filename, f->description);
   }
@@ -717,7 +721,7 @@ static dt_imageio_retval_t _open_libraw(dt_image_t *img,
   // are not populated into libraw structure, or image is not of CFA type.
   if(raw->rawdata.color.cam_mul[0] == 0.0f
      || dt_isnan(raw->rawdata.color.cam_mul[0])
-     || (sraw ? !raw->rawdata.color4_image : !raw->rawdata.raw_image))
+     || (sraw && raw->idata.colors == 3 ? !raw->rawdata.color4_image : !raw->rawdata.raw_image))
   {
     dt_print(DT_DEBUG_ALWAYS,
              "[libraw_open] detected unsupported image `%s'", img->filename);
@@ -740,8 +744,8 @@ static dt_imageio_retval_t _open_libraw(dt_image_t *img,
 
   // Copy white level (all linear_max[] equal single
   // SpecularWhiteLevel for CR3, we can skip min or mean). linear_max is
-  // the sensor level of the CFA data, the sraw decoders set maximum for
-  // the scale of their RGB output
+  // the sensor level of the CFA data, LibRaw sets maximum for the scale
+  // of 3-colour RGB data
   img->raw_white_point = raw->rawdata.color.linear_max[0] && !sraw
     ? raw->rawdata.color.linear_max[0]
     :raw->rawdata.color.maximum;
@@ -883,6 +887,8 @@ static dt_imageio_retval_t _open_libraw(dt_image_t *img,
     img->flags &= ~DT_IMAGE_LDR;
     img->flags &= ~DT_IMAGE_RAW;
     img->flags |= DT_IMAGE_S_RAW;
+    if(raw->idata.colors == 1)
+      img->flags |= DT_IMAGE_MONOCHROME;
     img->buf_dsc.channels = 4;
     img->buf_dsc.datatype = TYPE_FLOAT;
   }
