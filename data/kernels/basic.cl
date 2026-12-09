@@ -3396,32 +3396,6 @@ overexposed (read_only image2d_t in,
       pixel.xyz = lower_color.xyz;
 
   }
-  else if(mode == DT_CLIPPING_PREVIEW_GAMUT && use_work_profile)
-  {
-    const float luminance = get_rgb_matrix_luminance(pixel_tmp, profile_info, profile_info->matrix_in, lut);
-
-    if(luminance >= upper_luminance)
-    {
-      pixel.xyz = upper_color.xyz;
-    }
-    else if(luminance <= lower)
-    {
-      pixel.xyz = lower_color.xyz;
-    }
-    else
-    {
-      float4 saturation = { 0.f, 0.f, 0.f, 0.f};
-      saturation = pixel_tmp - (float4)luminance;
-      saturation = dtcl_sqrt(saturation * saturation / ((float4)(luminance * luminance) + pixel_tmp * pixel_tmp));
-
-      if(saturation.x > upper || saturation.y > upper || saturation.z > upper ||
-         pixel_tmp.x >= upper_signal || pixel_tmp.y >= upper_signal || pixel_tmp.z >= upper_signal)
-        pixel.xyz = upper_color.xyz;
-
-      else if(pixel_tmp.x <= lower && pixel_tmp.y <= lower && pixel_tmp.z <= lower)
-        pixel.xyz = lower_color.xyz;
-    }
-  }
   else if(mode == DT_CLIPPING_PREVIEW_LUMINANCE && use_work_profile)
   {
     const float luminance = get_rgb_matrix_luminance(pixel_tmp, profile_info, profile_info->matrix_in, lut);
@@ -3432,20 +3406,27 @@ overexposed (read_only image2d_t in,
     else if(luminance <= lower)
       pixel.xyz = lower_color.xyz;
   }
-  else if(mode == DT_CLIPPING_PREVIEW_SATURATION && use_work_profile)
+  else if(use_work_profile)
   {
-    const float luminance = get_rgb_matrix_luminance(pixel_tmp, profile_info, profile_info->matrix_in, lut);
+    const float4 light = apply_trc_in(pixel_tmp, profile_info, lut);
+    const float luminance = matrix_product(light, profile_info->matrix_in).y;
 
-    if(luminance < upper_luminance && luminance > lower)
+    if(luminance >= upper_luminance)
     {
-      float4 saturation = { 0.f, 0.f, 0.f, 0.f};
-      saturation = pixel_tmp - (float4)luminance;
-      saturation = dtcl_sqrt(saturation * saturation / ((float4)(luminance * luminance) + pixel_tmp * pixel_tmp));
+      if(mode == DT_CLIPPING_PREVIEW_GAMUT) pixel.xyz = upper_color.xyz;
+    }
+    else if(luminance <= lower)
+    {
+      if(mode == DT_CLIPPING_PREVIEW_GAMUT) pixel.xyz = lower_color.xyz;
+    }
+    else
+    {
+      const float4 delta = light - luminance;
+      const float4 saturation = dtcl_sqrt(delta * delta / (luminance * luminance + light * light));
 
       if(saturation.x > upper || saturation.y > upper || saturation.z > upper ||
          pixel_tmp.x >= upper_signal || pixel_tmp.y >= upper_signal || pixel_tmp.z >= upper_signal)
         pixel.xyz = upper_color.xyz;
-
       else if(pixel_tmp.x <= lower && pixel_tmp.y <= lower && pixel_tmp.z <= lower)
         pixel.xyz = lower_color.xyz;
     }

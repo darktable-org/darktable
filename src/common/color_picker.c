@@ -576,6 +576,53 @@ void dt_color_picker_helper(const dt_iop_buffer_dsc_t *dsc,
            dt_get_lap_time(&start_time.clock), dt_get_lap_utime(&start_time.user));
 }
 
+// reduce each representation after converting the pixels. the two-pixel
+// border supplies the B-spline taps when denoising an area or point
+gboolean dt_color_picker_rgb_stats(const dt_iop_buffer_dsc_t *dsc,
+                                   const float *const input,
+                                   const dt_iop_roi_t *roi_in,
+                                   const int *const box,
+                                   dt_colorpicker_sample_t *sample,
+                                   const dt_iop_order_iccprofile_info_t *const display_profile,
+                                   const dt_iop_order_iccprofile_info_t *const scope_profile)
+{
+  const int reach = sample->denoise ? 2 : 0;
+  const int x0 = MAX(box[0] - reach, 0), y0 = MAX(box[1] - reach, 0);
+  const int x1 = MIN(box[2] + reach, roi_in->width), y1 = MIN(box[3] + reach, roi_in->height);
+  const dt_iop_roi_t roi = { .width = x1 - x0, .height = y1 - y0, .scale = roi_in->scale };
+  const int crop[4] = { box[0] - x0, box[1] - y0, box[2] - x0, box[3] - y0 };
+  const size_t npixels = (size_t)roi.width * roi.height;
+
+  float *const pixels = dt_alloc_align_float(4 * npixels);
+  if(!pixels) return FALSE;
+  for(int y = 0; y < roi.height; y++)
+    memcpy(pixels + (size_t)4 * y * roi.width,
+           input + (size_t)4 * ((size_t)(y0 + y) * roi_in->width + x0),
+           sizeof(float) * 4 * roi.width);
+  dt_color_picker_helper(dsc, pixels, &roi, crop, sample->denoise, sample->display,
+                         IOP_CS_RGB, IOP_CS_RGB, display_profile);
+  if(display_profile && scope_profile)
+  {
+    if(display_profile == scope_profile)
+      memcpy(sample->scope, sample->display, sizeof(sample->scope));
+    else
+    {
+      dt_ioppr_transform_image_colorspace_rgb(pixels, pixels, roi.width, roi.height,
+                                              display_profile, scope_profile, "picker scope");
+      dt_color_picker_helper(dsc, pixels, &roi, crop, sample->denoise, sample->scope,
+                             IOP_CS_RGB, IOP_CS_RGB, scope_profile);
+    }
+    sample->scope_profile = scope_profile;
+    DT_OMP_FOR()
+    for(size_t k = 0; k < 4 * npixels; k += 4)
+      dt_ioppr_decode_rgb(pixels + k, pixels + k, scope_profile);
+    dt_color_picker_helper(dsc, pixels, &roi, crop, sample->denoise, sample->light,
+                           IOP_CS_RGB, IOP_CS_RGB, scope_profile);
+  }
+  dt_free_align(pixels);
+  return TRUE;
+}
+
 #ifdef HAVE_OPENCL
 dt_color_picker_cl_global_t *dt_color_picker_init_cl_global(void)
 {

@@ -55,6 +55,14 @@ void dt_color_picker_helper(const struct dt_iop_buffer_dsc_t *dsc,
                             const enum dt_iop_colorspace_type_t picker_cst,
                             const dt_iop_order_iccprofile_info_t *const profile);
 
+gboolean dt_color_picker_rgb_stats(const struct dt_iop_buffer_dsc_t *dsc,
+                                   const float *const input,
+                                   const dt_iop_roi_t *roi_in,
+                                   const int *const box,
+                                   dt_colorpicker_sample_t *sample,
+                                   const dt_iop_order_iccprofile_info_t *const display_profile,
+                                   const dt_iop_order_iccprofile_info_t *const scope_profile);
+
 #ifdef HAVE_OPENCL
 typedef struct dt_color_picker_cl_global_t
 {

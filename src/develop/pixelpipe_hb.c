@@ -1383,42 +1383,6 @@ error:
 }
 #endif
 
-// RGB%'s light, picked from the light of the pixels: the mean light is
-// not the light of the mean code. only the box is decoded, with the 2
-// pixels around it that denoise's B-spline reads (bspline.h)
-static gboolean _pick_light(const dt_iop_buffer_dsc_t *dsc,
-                            const float *const input,
-                            const dt_iop_roi_t *roi_in,
-                            const int *const box,
-                            const gboolean denoise,
-                            lib_colorpicker_stats light,
-                            const dt_iop_order_iccprofile_info_t *const display_profile,
-                            const dt_iop_order_iccprofile_info_t *const histogram_profile)
-{
-  const int reach = denoise ? 2 : 0;
-  const int x0 = MAX(box[0] - reach, 0), y0 = MAX(box[1] - reach, 0);
-  const int x1 = MIN(box[2] + reach, roi_in->width), y1 = MIN(box[3] + reach, roi_in->height);
-  const dt_iop_roi_t roi = { .width = x1 - x0, .height = y1 - y0, .scale = roi_in->scale };
-  const int crop[4] = { box[0] - x0, box[1] - y0, box[2] - x0, box[3] - y0 };
-  const size_t npixels = (size_t)roi.width * roi.height;
-
-  float *const pixels = dt_alloc_align_float(4 * npixels);
-  if(!pixels) return FALSE;
-  for(int y = 0; y < roi.height; y++)
-    memcpy(pixels + (size_t)4 * y * roi.width,
-           input + (size_t)4 * ((size_t)(y0 + y) * roi_in->width + x0),
-           sizeof(float) * 4 * roi.width);
-  dt_ioppr_transform_image_colorspace_rgb(pixels, pixels, roi.width, roi.height,
-                                          display_profile, histogram_profile, "picker light");
-  DT_OMP_FOR()
-  for(size_t k = 0; k < 4 * npixels; k += 4)
-    dt_ioppr_decode_rgb(pixels + k, pixels + k, histogram_profile);
-  dt_color_picker_helper(dsc, pixels, &roi, crop, denoise, light,
-                         IOP_CS_RGB, IOP_CS_RGB, histogram_profile);
-  dt_free_align(pixels);
-  return TRUE;
-}
-
 static void _pixelpipe_pick_samples(dt_develop_t *dev,
                                     dt_dev_pixelpipe_t *pipe,
                                     dt_iop_module_t *module,
@@ -1453,7 +1417,7 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
     samples = &primary;
   }
 
-  while(samples)
+  for(; samples; samples = g_slist_next(samples))
   {
     int box[4];
     dt_colorpicker_sample_t *sample = samples->data;
@@ -1469,9 +1433,8 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
                       : "",
                     box[0], box[1], box[2], box[3]);
 
-      dt_color_picker_helper(dsc, input, roi_in, box, sample->denoise,
-                             sample->display,
-                             IOP_CS_RGB, IOP_CS_RGB, display_profile);
+      if(!dt_color_picker_rgb_stats(dsc, input, roi_in, box, sample, display_profile, histogram_profile))
+        continue;
 
       // NOTE: conversions assume that dt_aligned_pixel_t[x] has no
       // padding, e.g. is equivalent to float[x*4], and that on failure
@@ -1480,17 +1443,6 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
       dt_ioppr_transform_image_colorspace(module, sample->display[0], sample->lab[0], 3, 1,
                                           IOP_CS_RGB, IOP_CS_LAB, &converted_cst,
                                           display_profile);
-      if(display_profile && histogram_profile)
-      {
-        dt_ioppr_transform_image_colorspace_rgb(sample->display[0], sample->scope[0], 3, 1,
-                                                display_profile, histogram_profile,
-                                                "primary picker");
-        sample->scope_profile = histogram_profile;
-        if(!_pick_light(dsc, input, roi_in, box, sample->denoise, sample->light,
-                        display_profile, histogram_profile))
-          for(int s = 0; s < DT_PICK_N; s++)
-            dt_ioppr_decode_rgb(sample->scope[s], sample->light[s], histogram_profile);
-      }
       if(display_profile && gtk_profile && gtk_profile != display_profile)
       {
         lib_colorpicker_stats picked;
@@ -1500,7 +1452,6 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
                                                 "picker swatch");
       }
     }
-    samples = g_slist_next(samples);
   }
 }
 

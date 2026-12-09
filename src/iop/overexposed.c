@@ -208,56 +208,6 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     }
   }
 
-  else if(dev->overexposed.mode == DT_CLIPPING_PREVIEW_GAMUT && work_profile)
-  {
-    // Gamut is out of bounds
-    DT_OMP_FOR()
-    for(size_t k = 0; k < (size_t)ch * roi_out->width * roi_out->height; k += ch)
-    {
-      const float luminance = dt_ioppr_rgb_luminance(img_tmp + k, work_profile);
-
-      // luminance is out of bounds
-      if(luminance >= upper_luminance)
-      {
-        copy_pixel(out + k, upper_color);
-      }
-      else if(luminance <= lower)
-      {
-        copy_pixel(out + k, lower_color);
-      }
-      // luminance is ok, so check for saturation
-      else
-      {
-        dt_aligned_pixel_t saturation = { 0.f };
-
-        for_each_channel(c,aligned(saturation, img_tmp : 64))
-        {
-          saturation[c] = (img_tmp[k + c] - luminance);
-          saturation[c] = sqrtf(saturation[c] * saturation[c] / (luminance * luminance + img_tmp[k + c] * img_tmp[k + c]));
-        }
-
-        // we got over-saturation, relatively to luminance or absolutely over RGB
-        if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper ||
-          img_tmp[k + 0] >= upper_signal || img_tmp[k + 1] >= upper_signal || img_tmp[k + 2] >= upper_signal)
-        {
-          copy_pixel(out + k, upper_color);
-        }
-
-        // saturation is fine but we got out-of-bounds RGB
-        else if(img_tmp[k + 0] <= lower && img_tmp[k + 1] <= lower && img_tmp[k + 2] <= lower)
-        {
-          copy_pixel(out + k, lower_color);
-        }
-
-        // evererything is fine
-        else
-        {
-          copy_pixel(out + k, in + k);
-        }
-      }
-    }
-  }
-
   else if(dev->overexposed.mode == DT_CLIPPING_PREVIEW_LUMINANCE && work_profile)
   {
     // Luminance channel is out of bounds
@@ -282,43 +232,42 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     }
   }
 
-  else if(dev->overexposed.mode == DT_CLIPPING_PREVIEW_SATURATION && work_profile)
+  else
   {
-    // Show saturation out of bounds where luminance is valid
+    const gboolean show_luminance = dev->overexposed.mode == DT_CLIPPING_PREVIEW_GAMUT;
     DT_OMP_FOR()
     for(size_t k = 0; k < (size_t)ch * roi_out->width * roi_out->height; k += ch)
     {
-      const float luminance = dt_ioppr_rgb_luminance(img_tmp + k, work_profile);
-      if(luminance < upper_luminance && luminance > lower)
+      const float *const signal = img_tmp + k;
+      dt_aligned_pixel_t light;
+      dt_ioppr_decode_rgb(signal, light, work_profile);
+      const float luminance = scalar_product(light, work_profile->matrix_in[1]);
+
+      const float *color = in + k;
+      if(luminance >= upper_luminance)
       {
-        dt_aligned_pixel_t saturation = { 0.f };
-
-        for_each_channel(c,aligned(saturation, img_tmp : 64))
-        {
-          saturation[c] = (img_tmp[k + c] - luminance);
-          saturation[c] = sqrtf(saturation[c] * saturation[c] / (luminance * luminance + img_tmp[k + c] * img_tmp[k + c]));
-        }
-
-        // we got over-saturation, relatively to luminance or absolutely over RGB
-        if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper ||
-           img_tmp[k + 0] >= upper_signal || img_tmp[k + 1] >= upper_signal || img_tmp[k + 2] >= upper_signal)
-        {
-          copy_pixel(out + k, upper_color);
-        }
-        else if(img_tmp[k + 0] <= lower && img_tmp[k + 1] <= lower && img_tmp[k + 2] <= lower)
-        {
-          copy_pixel(out + k, lower_color);
-        }
-        else
-        {
-          copy_pixel(out + k, in + k);
-        }
+        if(show_luminance) color = upper_color;
       }
-
+      else if(luminance <= lower)
+      {
+        if(show_luminance) color = lower_color;
+      }
       else
       {
-        copy_pixel(out + k, in + k);
+        dt_aligned_pixel_t saturation;
+        for_three_channels(c)
+        {
+          const float delta = light[c] - luminance;
+          saturation[c] = sqrtf(delta * delta / (luminance * luminance + light[c] * light[c]));
+        }
+
+        if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper
+           || signal[0] >= upper_signal || signal[1] >= upper_signal || signal[2] >= upper_signal)
+          color = upper_color;
+        else if(signal[0] <= lower && signal[1] <= lower && signal[2] <= lower)
+          color = lower_color;
       }
+      copy_pixel(out + k, color);
     }
   }
 
