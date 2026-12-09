@@ -48,8 +48,8 @@
    every a*b+c in this file into a single-rounding mad/fma. The host side is
    not fused the same way (and on some builds not at all), so each fused
    expression lands a fraction of an ULP away from its CPU twin. That is
-   normally invisible, but grain_poisson()'s accept/reject loop compares prod
-   against limit, so a fraction of an ULP anywhere upstream of the grain
+   normally invisible, but grain_poisson()'s inverse-CDF loop compares u
+   against cdf, so a fraction of an ULP anywhere upstream of the grain
    sampler occasionally moves a draw by a whole integer -- which is what the
    remaining CPU/GPU pixel differences look like: isolated single pixels,
    evenly scattered, uncorrelated with image structure.
@@ -254,7 +254,7 @@ static float3 sf_pchip3d(__global const float *lut, __global const float *sx,
    log2()/exp2() are not usable either, for the reason that governs
    grain_exp_neg: OpenCL specs both to <=3 ULP and most GPUs implement them in
    hardware, while glibc rounds correctly. That gap lands in the film density
-   feeding grain_layer_particle, and grain_poisson's accept/reject loop turns it
+   feeding grain_layer_particle, and grain_poisson's inverse-CDF loop turns it
    into whole-integer grain draws on isolated pixels. The grain_exp2f/grain_log2f
    these call come from grain.h, the single copy the host compiles
    too, so both sides agree bit-for-bit by construction. */
