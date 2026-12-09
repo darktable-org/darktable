@@ -292,12 +292,17 @@ EITHER = {
 #                 _dev_load_requested_image().  Its name matches no GTK_RE
 #                 pattern, so without this entry it stays unlabelled in a
 #                 module that does not also call it from gui_init()
+#   canvas_overlay_active  only the masking panel's edge halo in
+#                 src/gui/gtk.c calls it, from motion and draw handlers and
+#                 a g_timeout_add() poll.  Its name matches no GTK_RE
+#                 pattern either
 GTK = {
     "gui_init", "gui_update", "gui_cleanup", "gui_changed", "gui_focus",
     "gui_reset", "gui_post_expose", "gui_moved", "gui_button_pressed",
     "gui_button_released", "gui_scrolled", "gui_key_pressed",
     "mouse_moved", "button_pressed", "button_released", "scrolled",
     "reload_defaults", "color_picker_apply", "init_presets", "change_image",
+    "canvas_overlay_active",
 }
 # Name-based labelling, applied before any propagation.  (^|_)action_process is
 # darktable's shortcut dispatch (dt_action_def_t.process).  darktable registers
