@@ -172,9 +172,13 @@ KNOWN FALSE-POSITIVE CAUSES (check these before you report a finding upstream)
   * A finding that rests only on an `either` site.  See WHICH THREAD above.
 
 KNOWN LIMITS
-  * The script tracks lock depth lexically, so an early
-    `leave_critical_section()` on one branch makes later code in other branches
-    look unlocked.
+  * The script tracks lock state line by line, not path by path.  After a
+    block that every path leaves through a return, such as an early exit that
+    releases the lock and returns, it restores the state from before the
+    block.  It does not recognize a block that contains a break, continue or
+    goto, or whose last statement is not a plain return, such as a switch case
+    that releases the lock and returns.  An unlock in such a block still makes
+    later code on other branches look unlocked.
   * Defects that need dataflow inside a function are out of reach.  One example
     is a pointer copied under the lock and dereferenced after the lock is
     released.  pointer_share finds the pattern that allows that, by asking
@@ -348,6 +352,14 @@ MUTEX_UNLOCK = re.compile(r"\b(?:g_mutex_unlock|pthread_mutex_unlock|dt_pthread_
 # such a call as an unsynchronised write, and analyse() records the access under
 # `callee_lock`.
 LOCK_ARG = re.compile(r"&\s*\w+\s*->\s*gui_lock")
+
+# What _ends_every_path() asks of a block.  Its last statement is a return
+# that runs on every path into the block; a return after `)` or `else` is the
+# body of an unbraced if, else or loop.  And it holds no break, continue or
+# goto, any of which could lead out of it.  A path that enters the block
+# through a label still ends at its return.
+RETURN_LAST = re.compile(r"(?:^|[;}])\s*return\b[^;{}]*;\s*$")
+JUMP = re.compile(r"\b(?:break|continue|goto)\b")
 
 
 @functools.lru_cache(maxsize=None)
@@ -561,6 +573,31 @@ def gui_fields(text, module):
             fields[names[-1]] = (ty + " " + stars) if stars else ty
     return fields
 
+def _ends_every_path(lines, ln0, col0, ln1, col1):
+    """True if no path through a block reaches the code after it.
+
+    The block runs from the `{` at (ln0, col0) to the `}` at (ln1, col1).  The
+    lock state after such a block is the state before it, because only the
+    paths that skipped the block get there.  Without this, the early return in
+
+        lock(&g->m);
+        if(!valid)
+        {
+          unlock(&g->m);
+          return;
+        }
+        g->x = 1;
+        unlock(&g->m);
+
+    would make `g->x` look unlocked.  The pattern is common in src/iop.
+    """
+    if ln0 == ln1:
+        text = lines[ln0][col0 + 1:col1]
+    else:
+        text = "\n".join([lines[ln0][col0 + 1:]] + lines[ln0 + 1:ln1]
+                         + [lines[ln1][:col1]])
+    return bool(RETURN_LAST.search(text)) and not JUMP.search(text)
+
 def _module_of(path):
     """The module name behind a source path.  Some IOPs are .cc, not .c."""
     return re.sub(r"\.cc?$", "", os.path.basename(path))
@@ -592,6 +629,7 @@ def analyse(path):
         if decls and not any(d.endswith("_gui_data_t") for d in decls):
             continue
         held = []
+        blocks = []        # (held before the block, line, column of its `{`)
         for ln in range(s, e):
             src = lines[ln]
             for c in CALL_RE.findall(src):
@@ -609,25 +647,45 @@ def analyse(path):
             for ref in ESCAPE_RE.findall(src):
                 if ref in fnames and ref != fn:
                     escaped.add(ref)
-            if ENTER in src:
-                held.append("gui_lock")
-            for mm in MUTEX_LOCK.finditer(src):
-                held.append(mm.group(1))
+            # an access is locked if the lock is held when its line starts or
+            # is taken anywhere on the line
+            at_line = (held + (["gui_lock"] if ENTER in src else [])
+                       + [mm.group(1) for mm in MUTEX_LOCK.finditer(src)])
             # sorted, not in set order, because CPython randomises string
             # hashing per process.  An unsorted set here would put --format json
             # and lemmalog output in a different order on every run, and two
             # runs could not be diffed.
             for f in sorted(set(FIELD_RE.findall(src))):
                 if f in fields:
-                    lock = held[-1] if held else "none"
+                    lock = at_line[-1] if at_line else "none"
                     if lock == "none" and LOCK_ARG.search(src):
                         lock = "callee_lock"
                     mode = "w" if is_write(src, f) else "r"
                     accesses.append((fn, f, lock, ln + 1, mode))
-            if LEAVE in src:
-                if held and held[-1] == "gui_lock": held.pop()
-            for mm in MUTEX_UNLOCK.finditer(src):
-                if mm.group(1) in held: held.remove(mm.group(1))
+            # The state for the next line, from this line's lock calls and
+            # braces in the order they appear.  A brace has to be ordered with
+            # the calls, because `{ unlock(&g->m); return; }` fits on one line.
+            events = sorted([(m.start(), m.group(0), None) for m in re.finditer(r"[{}]", src)]
+                            + [(m.start(), "enter", None) for m in re.finditer(ENTER, src)]
+                            + [(m.start(), "leave", None) for m in re.finditer(LEAVE, src)]
+                            + [(m.start(), "lock", m.group(1)) for m in MUTEX_LOCK.finditer(src)]
+                            + [(m.start(), "unlock", m.group(1)) for m in MUTEX_UNLOCK.finditer(src)])
+            for col, kind, name in events:
+                if kind == "{":
+                    blocks.append((list(held), ln, col))
+                elif kind == "}":
+                    if blocks:
+                        before, ln0, col0 = blocks.pop()
+                        if _ends_every_path(lines, ln0, col0, ln, col):
+                            held = before
+                elif kind == "enter":
+                    held.append("gui_lock")
+                elif kind == "lock":
+                    held.append(name)
+                elif kind == "leave":
+                    if held and held[-1] == "gui_lock": held.pop()
+                elif name in held:
+                    held.remove(name)
     # A function that initialises many fields inside one critical section
     # establishes no per-field convention.  The lock is there for the batch,
     # not because any one of these fields needs it.  Mark those sites so that

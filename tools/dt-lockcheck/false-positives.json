@@ -388,54 +388,6 @@
     },
     {
       "confirmed": "2026-11-07",
-      "field": "auto_detect_pending",
-      "key": "d0212cb0cff8",
-      "module": "colorharmonizer",
-      "reason": "Every runtime access is under gui_lock.  The scan reports three sites as unlocked, the reads of histogram_valid and hue_histogram and the write of auto_detect_pending in _auto_detect_callback().  They are on the fall-through path of a critical section that the function opens before them and closes after them.  Its early-exit branch leaves the section and returns.  The scan tracks lock depth lexically, so it counts the lock as released for the rest of the function.  That is a documented limit of the extractor, not a discipline gap.  Every other access takes the same lock.  These are the preview pipe's histogram update in _update_histogram() (reached from process() and process_cl(), and only for the preview pipe), the idle callback _auto_detect_button_enable_idle(), gui_update(), change_image() and gui_cleanup().  The gui_init() writes happen before any pipe run.  Re-check if the early return in _auto_detect_callback() is restructured, or if any of the three fields gains an access outside gui_lock.",
-      "rule": "violation",
-      "sites": [
-        "_update_histogram:302[pipe](gui_lock)",
-        "gui_update:1171[gtk](gui_lock)",
-        "_auto_detect_button_enable_idle:1400[gtk](gui_lock)",
-        "_auto_detect_button_enable_idle:1402[gtk](gui_lock)",
-        "_auto_detect_callback:1427[gtk](gui_lock)",
-        "_auto_detect_callback:1436[gtk](none)",
-        "gui_init:1622[gtk](none)",
-        "change_image:1741[gtk](gui_lock)",
-        "gui_cleanup:1755[gtk](gui_lock)"
-      ]
-    },
-    {
-      "confirmed": "2026-11-07",
-      "field": "histogram_valid",
-      "key": "a2dc6a163e74",
-      "module": "colorharmonizer",
-      "reason": "Every runtime access is under gui_lock.  The scan reports three sites as unlocked, the reads of histogram_valid and hue_histogram and the write of auto_detect_pending in _auto_detect_callback().  They are on the fall-through path of a critical section that the function opens before them and closes after them.  Its early-exit branch leaves the section and returns.  The scan tracks lock depth lexically, so it counts the lock as released for the rest of the function.  That is a documented limit of the extractor, not a discipline gap.  Every other access takes the same lock.  These are the preview pipe's histogram update in _update_histogram() (reached from process() and process_cl(), and only for the preview pipe), the idle callback _auto_detect_button_enable_idle(), gui_update(), change_image() and gui_cleanup().  The gui_init() writes happen before any pipe run.  Re-check if the early return in _auto_detect_callback() is restructured, or if any of the three fields gains an access outside gui_lock.",
-      "rule": "violation",
-      "sites": [
-        "_update_histogram:299[pipe](gui_lock)",
-        "_update_histogram:301[pipe](gui_lock)",
-        "_auto_detect_button_enable_idle:1400[gtk](gui_lock)",
-        "_auto_detect_callback:1432[gtk](none)",
-        "gui_init:1621[gtk](none)",
-        "change_image:1740[gtk](gui_lock)"
-      ]
-    },
-    {
-      "confirmed": "2026-11-07",
-      "field": "hue_histogram",
-      "key": "4647fac979ac",
-      "module": "colorharmonizer",
-      "reason": "Every runtime access is under gui_lock.  The scan reports three sites as unlocked, the reads of histogram_valid and hue_histogram and the write of auto_detect_pending in _auto_detect_callback().  They are on the fall-through path of a critical section that the function opens before them and closes after them.  Its early-exit branch leaves the section and returns.  The scan tracks lock depth lexically, so it counts the lock as released for the rest of the function.  That is a documented limit of the extractor, not a discipline gap.  Every other access takes the same lock.  These are the preview pipe's histogram update in _update_histogram() (reached from process() and process_cl(), and only for the preview pipe), the idle callback _auto_detect_button_enable_idle(), gui_update(), change_image() and gui_cleanup().  The gui_init() writes happen before any pipe run.  Re-check if the early return in _auto_detect_callback() is restructured, or if any of the three fields gains an access outside gui_lock.",
-      "rule": "violation",
-      "sites": [
-        "_update_histogram:300[pipe](gui_lock)",
-        "_auto_detect_button_enable_idle:1403[gtk](gui_lock)",
-        "_auto_detect_callback:1434[gtk](none)"
-      ]
-    },
-    {
-      "confirmed": "2026-11-07",
       "field": "black",
       "key": "5fb21b37f84a",
       "module": "exposure",
