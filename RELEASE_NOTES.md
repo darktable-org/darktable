@@ -705,6 +705,10 @@ changes (where available).
 
 ## Bug Fixes
 
+- Fixed inaccurate delta E reports, overlay markers, and delta E
+  calibration optimization in color calibration's color checker tool,
+  most noticeably on blue, purple, cyan, and magenta patches.
+
 - Fixed specks of saturated color in deep shadows with color mapping,
   where pixels mapped to black kept their color.
 

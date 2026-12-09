@@ -1400,23 +1400,20 @@ static inline void _compute_patches_delta_E(const float *const restrict patches,
 
     // Compute delta E 2000 to make your computer heat
     // ref: https://en.wikipedia.org/wiki/Color_difference#CIEDE2000
-    // note : it will only be luck if I didn't mess-up the computation somewhere
-    const float DL = Lab_ref[0] - Lab_test[0];
+    const float DL = Lab_test[0] - Lab_ref[0];
     const float L_avg = (Lab_ref[0] + Lab_test[0]) / 2.f;
     const float C_ref = dt_fast_hypotf(Lab_ref[1], Lab_ref[2]);
     const float C_test = dt_fast_hypotf(Lab_test[1], Lab_test[2]);
     const float C_avg = (C_ref + C_test) / 2.f;
-    float C_avg_7 = C_avg * C_avg; // C_avg²
-    C_avg_7 *= C_avg_7;            // C_avg⁴
-    C_avg_7 *= C_avg_7;            // C_avg⁸
-    C_avg_7 /= C_avg;              // C_avg⁷
+    const float C_avg_2 = C_avg * C_avg;
+    const float C_avg_7 = C_avg_2 * C_avg_2 * C_avg_2 * C_avg;
     // 25⁷ = 6103515625
     const float C_avg_7_ratio_sqrt = sqrtf(C_avg_7 / (C_avg_7 + 6103515625.f));
     const float a_ref_prime = Lab_ref[1] * (1.f + 0.5f * (1.f - C_avg_7_ratio_sqrt));
     const float a_test_prime = Lab_test[1] * (1.f + 0.5f * (1.f - C_avg_7_ratio_sqrt));
     const float C_ref_prime = dt_fast_hypotf(a_ref_prime, Lab_ref[2]);
     const float C_test_prime = dt_fast_hypotf(a_test_prime, Lab_test[2]);
-    const float DC_prime = C_ref_prime - C_test_prime;
+    const float DC_prime = C_test_prime - C_ref_prime;
     const float C_avg_prime = (C_ref_prime + C_test_prime) / 2.f;
     float h_ref_prime = atan2f(Lab_ref[2], a_ref_prime);
     float h_test_prime = atan2f(Lab_test[2], a_test_prime);
@@ -1427,15 +1424,15 @@ static inline void _compute_patches_delta_E(const float *const restrict patches,
 
     // Get the hue angles from [-pi ; pi] back to [0 ; 2 pi],
     // again, to comply with specifications
-    if(h_ref_prime < 0.f) h_ref_prime = DT_2PI_F - h_ref_prime;
-    if(h_test_prime < 0.f) h_test_prime = DT_2PI_F - h_test_prime;
+    if(h_ref_prime < 0.f) h_ref_prime += DT_2PI_F;
+    if(h_test_prime < 0.f) h_test_prime += DT_2PI_F;
 
     // Convert to degrees, again to comply with specs
     h_ref_prime = rad2degf(h_ref_prime);
     h_test_prime = rad2degf(h_test_prime);
 
     float Dh_prime = h_test_prime - h_ref_prime;
-    float Dh_prime_abs = fabsf(Dh_prime);
+    const float Dh_prime_abs = fabsf(Dh_prime);
     if(C_test_prime == 0.f || C_ref_prime == 0.f)
       Dh_prime = 0.f;
     else if(Dh_prime_abs <= 180.f)
@@ -1444,9 +1441,6 @@ static inline void _compute_patches_delta_E(const float *const restrict patches,
       Dh_prime += 360.f;
     else if(Dh_prime_abs > 180.f && (h_test_prime > h_ref_prime))
       Dh_prime -= 360.f;
-
-    // update abs(Dh_prime) for later
-    Dh_prime_abs = fabsf(Dh_prime);
 
     const float DH_prime =
       2.f * sqrtf(C_test_prime * C_ref_prime) * sinf(deg2radf(Dh_prime) / 2.f);
@@ -1470,7 +1464,11 @@ static inline void _compute_patches_delta_E(const float *const restrict patches,
     const float S_L = 1.f + (0.015f * sqf(L_avg - 50.f)) / sqrtf(20.f + sqf(L_avg - 50.f));
     const float S_C = 1.f + 0.045f * C_avg_prime;
     const float S_H = 1.f + 0.015f * C_avg_prime * T;
-    const float R_T = -2.f * C_avg_7_ratio_sqrt
+    const float C_avg_prime_2 = C_avg_prime * C_avg_prime;
+    const float C_avg_prime_7 = C_avg_prime_2 * C_avg_prime_2 * C_avg_prime_2 * C_avg_prime;
+    const float C_avg_prime_7_ratio_sqrt =
+      sqrtf(C_avg_prime_7 / (C_avg_prime_7 + 6103515625.f));
+    const float R_T = -2.f * C_avg_prime_7_ratio_sqrt
                       * sinf(deg2radf(60.f) * expf(-sqf((H_avg_prime - 275.f) / 25.f)));
 
     // roll the drum, here goes the Delta E, finally…
