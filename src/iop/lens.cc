@@ -1103,10 +1103,9 @@ static float _get_autoscale_lf(dt_iop_module_t *self,
 
 // lensfun is asked only at every step-th pixel, and the pixels in between
 // are interpolated bilinearly, on the CPU and in OpenCL alike. This removes
-// the per-pixel lensfun work and upload of the OpenCL path, and the up to
-// ~0.3 px error of lensfun's row calls on x86. The step is halved while the
-// interpolation misses lensfun's own values at sampled cell centers by more
-// than the tolerance.
+// the per-pixel lensfun work and upload of the OpenCL path. The step is
+// halved while the interpolation misses lensfun's own values at sampled cell
+// centers by more than the tolerance.
 #define LENS_GRID_STEP 8
 #define LENS_GRID_TOL_COORD 0.01f
 #define LENS_GRID_TOL_VIG 1e-4f
@@ -1130,7 +1129,10 @@ static inline void _lens_grid_eval(const lfModifier *modifier,
     for(int k = 0; k < 4 * n; k++) out[k] *= 2.0f;
   }
   else
-    modifier->ApplySubpixelGeometryDistortion(x, y, n, 1, out);
+    // lensfun's coordinates for a whole row are off by up to ~0.3 px from
+    // the ones it gives for single pixels, so ask for one pixel at a time
+    for(int k = 0; k < n; k++)
+      modifier->ApplySubpixelGeometryDistortion(x + k, y, 1, 1, out + 6 * k);
 }
 
 static inline gboolean _lens_coords_finite(const lfModifier *modifier,
@@ -1686,6 +1688,7 @@ static int _process_cl_lf(dt_iop_module_t *self,
   int modflags;
   int ldkernel = -1;
   const dt_interpolation_t *interpolation = dt_interpolation_new(DT_INTERPOLATION_USERPREF_WARP);
+  const int show_mask = (piece->pipe->mask_display & DT_DEV_PIXELPIPE_DISPLAY_MASK) != 0;
 
   if(!d->lens || !d->lens->Maker || d->crop <= 0.0f)
   {
@@ -1754,7 +1757,7 @@ static int _process_cl_lf(dt_iop_module_t *self,
          CLARG(iwidth), CLARG(iheight),
          CLARG(roi_in_x), CLARG(roi_in_y),
          CLARG(dev_coords), CLARG((d->do_nan_checks)),
-         CLARG(coord_step), CLARG(coord_gwidth));
+         CLARG(coord_step), CLARG(coord_gwidth), CLARG(show_mask));
       if(err != CL_SUCCESS) goto error;
     }
     else
@@ -1811,7 +1814,7 @@ static int _process_cl_lf(dt_iop_module_t *self,
          CLARG(iwidth), CLARG(iheight),
          CLARG(roi_in_x), CLARG(roi_in_y),
          CLARG(dev_coords), CLARG((d->do_nan_checks)),
-         CLARG(coord_step), CLARG(coord_gwidth));
+         CLARG(coord_step), CLARG(coord_gwidth), CLARG(show_mask));
     }
     else
     {
