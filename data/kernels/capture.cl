@@ -267,8 +267,8 @@ __kernel void modify_blend(global float *blend,
   const float variance = fmax(0.0f, sum_sq * 0x1.861862p-5f - mean_delta * mean_delta);
   const float modified_coef_variation = sqrt_refined(fp32_div(variance, mean));
 
-  const float t = log(1.0f + modified_coef_variation);
-  const float weight = dtcl_recip(1.0f + exp(offset - 200.0f * t));
+  const float t = fastlog(1.0f + modified_coef_variation);
+  const float weight = dtcl_recip(1.0f + dt_fast_expf(offset - 200.0f * t));
   const int k = mad24(irow, width, icol);
   blend[k] = clipf(blend[k] * 1.01011f * (weight - 0.01f));
   luminance[k] = Yold[k];

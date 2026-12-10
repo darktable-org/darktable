@@ -804,8 +804,8 @@ static void _modify_blend(float *blend,
       const float mean = MAX(NORM_MIN, reference + mean_delta);
       const float variance = MAX(0.0f, sum_sq * 0x1.861862p-5f - mean_delta * mean_delta);
       const float modified_coef_variation = sqrtf(variance / mean);
-      const float t = logf(1.0f + modified_coef_variation);
-      const float weight = 1.0f / (1.0f + expf(offset - 200.0f * t));
+      const float t = fastlog(1.0f + modified_coef_variation);
+      const float weight = 1.0f / (1.0f + dt_fast_expf(offset - 200.0f * t));
       blend[k] = CLIP(blend[k] * 1.01011f * (weight - 0.01f));
       luminance[k] = Yold[k];
     }
