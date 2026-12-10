@@ -434,6 +434,11 @@ int set_params(dt_lib_module_t *self,
   /* update ui */
   _lib_collect_gui_update(self);
 
+  // a preset is an explicit search choice, unlike text restored at startup, so
+  // let its strings filter the tree and list as if they had been typed
+  for(uint32_t i = 0; i < p->rules && i < MAX_RULES; i++)
+    d->rule[i].skip_display_filter = FALSE;
+
   /* update view */
   dt_collection_update_query(darktable.collection,
                              DT_COLLECTION_CHANGE_NEW_QUERY,
@@ -2902,9 +2907,10 @@ static void _lib_collect_gui_update(dt_lib_module_t *self)
       g_signal_handlers_block_matched(d->rule[i].text,
                                       G_SIGNAL_MATCH_FUNC, 0, 0, NULL,
                                       entry_changed, NULL);
-      // content loaded from settings (restart) was not typed in this session, so
-      // it must not filter the display; unchanged content keeps its provenance so
-      // a darkroom roundtrip preserves the filter on typed text
+      // content replaced from settings (import, history) was not typed, so it
+      // must not filter the display; gui_init() and set_params() override this
+      // for a restored or preset search. Unchanged content keeps its provenance
+      // so a darkroom roundtrip preserves the filter on typed text
       if(g_strcmp0(gtk_entry_get_text(GTK_ENTRY(d->rule[i].text)), text) != 0)
         d->rule[i].skip_display_filter = TRUE;
       gtk_entry_set_text(GTK_ENTRY(d->rule[i].text), text);
@@ -4311,6 +4317,16 @@ GtkWidget *gui_tool_box(dt_lib_module_t *self)
   return sortb;
 }
 
+// a row selection writes a plain value, or a node path with a `*` or `|%`
+// suffix; a `%` anywhere else can only have been typed
+static gboolean _is_typed_search(const char *text)
+{
+  if(!text) return FALSE;
+  size_t len = strlen(text);
+  if(g_str_has_suffix(text, "|%")) len -= 2;
+  return memchr(text, '%', len) != NULL;
+}
+
 void gui_init(dt_lib_module_t *self)
 {
   dt_lib_collect_t *d = self->data = calloc(1, sizeof(dt_lib_collect_t));
@@ -4450,6 +4466,16 @@ void gui_init(dt_lib_module_t *self)
   darktable.view_manager->proxy.module_collect.update = _lib_collect_gui_update;
 
   _lib_collect_gui_update(self);
+
+  // filling the entries from settings marks every rule as auto-filled; a
+  // restored search must still filter, while a restored row selection must not
+  char confname[200] = { 0 };
+  for(int i = 0; i < d->nb_rules; i++)
+  {
+    snprintf(confname, sizeof(confname), "plugins/lighttable/collect/string%1d", i);
+    d->rule[i].skip_display_filter =
+      !_is_typed_search(dt_conf_get_string_const(confname));
+  }
 
   if(_combo_get_active_collection(d->rule[0].combo) == DT_COLLECTION_PROP_TAG)
   {
