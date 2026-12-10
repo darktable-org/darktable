@@ -1877,22 +1877,15 @@ interpolation_func_lanczos(float width, float t)
 #endif
 
 
-// the taps of _maketaps_bilinear(), _maketaps_bicubic() and _maketaps_lanczos()
-// in src/common/interpolation.c, by the dt_interpolation_type of the interpolator
-static inline float _interpolation_tap(const int type, const float width, const float t)
-{
-  if(type == 0) return 1.0f - fabs(t);
-  if(type == 1)
-  {
-    const float ta = fabs(t);
-    return ta <= 1.0f ? 0.5f * (ta * (3.0f * ta * ta - 5.0f * ta) + 2.0f)
-                      : 0.5f * (ta * (-ta * ta + 5.0f * ta - 8.0f) + 4.0f);
-  }
-  return interpolation_func_lanczos(width, t);
-}
+// keep in sync with the defines in src/common/interpolation.c. The maketaps
+// functions write taps in groups of 4, so the 6 lanczos3 taps need 8 floats
+#define MAX_HALF_FILTER_WIDTH 3
+#define MAX_KERNEL_REQ ((2 * (MAX_HALF_FILTER_WIDTH) + 3) & (~3))
 
-// one pixel by dt_interpolation_compute_pixel4c() at (px, py): the interpolator's
-// taps and norm, mirrored borders and zero outside the image
+float compute_upsampling_taps(const int itor_mode, const int itor_width, float *taps, float tt);
+
+// one output pixel as dt_interpolation_compute_pixel4c() does on the CPU: separable taps from
+// compute_upsampling_taps(), horizontal sum first, then vertical, mirrored borders, zero outside
 static inline float4 _interpolation_pixel4(read_only image2d_t in,
                                            const float px,
                                            const float py,
@@ -1907,22 +1900,12 @@ static inline float4 _interpolation_pixel4(read_only image2d_t in,
   if(ix < -1 || iy < -1 || ix >= in_width || iy >= in_height)
     return (float4)0.0f;
 
+  float kh[MAX_KERNEL_REQ], kv[MAX_KERNEL_REQ];
+  const float normh = compute_upsampling_taps(itype, iwidth, kh, px);
+  const float normv = compute_upsampling_taps(itype, iwidth, kv, py);
+
   const int fx = ix - iwidth + 1;
   const int fy = iy - iwidth + 1;
-  const float tx = px - (float)fx;
-  const float ty = py - (float)fy;
-
-  float kh[6], kv[6];
-  float normh = 0.0f, normv = 0.0f;
-  for(int k = 0; k < 2 * iwidth; k++)
-  {
-    kh[k] = _interpolation_tap(itype, iwidth, tx - k);
-    kv[k] = _interpolation_tap(itype, iwidth, ty - k);
-    normh += kh[k];
-    normv += kv[k];
-  }
-  // the CPU kernels report a norm of 1 for bilinear and bicubic
-  if(itype < 2) normh = normv = 1.0f;
 
   float4 pixel = (float4)0.0f;
   for(int i = 0; i < 2 * iwidth; i++)
@@ -2426,10 +2409,6 @@ static inline float _get_image_channel(read_only image2d_t in,
   return pixel.w;
 }
 
-// Keep in sync with defines in interpolation
-#define MAX_HALF_FILTER_WIDTH 3
-#define MAX_KERNEL_REQ ((2 * (MAX_HALF_FILTER_WIDTH) + 3) & (~3))
-
 static float _compute_single(read_only image2d_t in,
                              const int itor_mode,
                              const int itor_width,
@@ -2469,9 +2448,6 @@ static float _compute_single(read_only image2d_t in,
   }
   return s;
 }
-
-#undef MAX_KERNEL_REQ
-#undef MAX_HALF_FILTER_WIDTH
 
 /* lens plugin: the lensfun values of pixel (x, y), interpolated bilinearly
    from a grid of every step-th pixel, gwidth points to a row and stride floats
@@ -2616,43 +2592,6 @@ lens_distort_lanczos3(read_only image2d_t in, write_only image2d_t out, const in
                 step, gwidth, show_mask, 3, 3);
 }
 
-// one output pixel as dt_interpolation_compute_pixel4c() does on the CPU: separable taps from
-// compute_upsampling_taps(), horizontal sum first, then vertical, mirrored borders, zero outside
-static inline float4 ashift_interpolate(read_only image2d_t in,
-                                        const float rx,
-                                        const float ry,
-                                        const int iwidth,
-                                        const int iheight,
-                                        const int itor_mode,
-                                        const int itor_width)
-{
-  const int ix = (int)floor(rx);
-  const int iy = (int)floor(ry);
-
-  if(ix < -1 || iy < -1 || ix >= iwidth || iy >= iheight)
-    return (float4)0.0f;
-
-  float kernelh[8], kernelv[8];
-  const float normh = compute_upsampling_taps(itor_mode, itor_width, kernelh, rx);
-  const float normv = compute_upsampling_taps(itor_mode, itor_width, kernelv, ry);
-  const float oonorm = dtcl_recip(normh * normv);
-
-  const int fx = ix - itor_width + 1;
-  const int fy = iy - itor_width + 1;
-
-  float4 pixel = (float4)0.0f;
-  for(int i = 0; i < 2 * itor_width; i++)
-  {
-    const int yy = clip_mirror(fy + i, iheight - 1);
-    float4 h = (float4)0.0f;
-    for(int j = 0; j < 2 * itor_width; j++)
-      h += kernelh[j] * Areadpixel(in, clip_mirror(fx + j, iwidth - 1), yy);
-    pixel += kernelv[i] * h;
-  }
-  return pixel * oonorm;
-}
-
-
 /* kernel for the ashift module: bilinear interpolation */
 kernel void
 ashift_bilinear(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
@@ -2690,7 +2629,7 @@ ashift_bilinear(read_only image2d_t in, write_only image2d_t out, const int widt
   const float rx = pin[0];
   const float ry = pin[1];
 
-  write_ipixel(out, (int2)(x, y), ashift_interpolate(in, rx, ry, iwidth, iheight, 0, 1));
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, rx, ry, iwidth, iheight, 0, 1));
 }
 
 /* kernel for the ashift module: bicubic interpolation */
@@ -2736,7 +2675,7 @@ ashift_bicubic (read_only image2d_t in,
   pin[0] -= roi_in.x;
   pin[1] -= roi_in.y;
 
-  write_ipixel(out, (int2)(x, y), ashift_interpolate(in, pin[0], pin[1], iwidth, iheight, 1, 2));
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, pin[0], pin[1], iwidth, iheight, 1, 2));
 }
 
 /* kernel for the ashift module: lanczos2 interpolation */
@@ -2782,7 +2721,7 @@ ashift_lanczos2(read_only image2d_t in,
   pin[0] -= roi_in.x;
   pin[1] -= roi_in.y;
 
-  write_ipixel(out, (int2)(x, y), ashift_interpolate(in, pin[0], pin[1], iwidth, iheight, 2, 2));
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, pin[0], pin[1], iwidth, iheight, 2, 2));
 }
 
 
@@ -2829,7 +2768,7 @@ ashift_lanczos3(read_only image2d_t in,
   pin[0] -= roi_in.x;
   pin[1] -= roi_in.y;
 
-  write_ipixel(out, (int2)(x, y), ashift_interpolate(in, pin[0], pin[1], iwidth, iheight, 3, 3));
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, pin[0], pin[1], iwidth, iheight, 3, 3));
 }
 
 float _calc_vignette_spline(const float radius,
