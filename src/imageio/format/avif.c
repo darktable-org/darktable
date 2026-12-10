@@ -35,7 +35,7 @@
 
 #define AVIF_MIN_TILE_SIZE 512
 #define AVIF_MAX_TILE_SIZE 3072
-#define AVIF_DEFAULT_TILE_SIZE AVIF_MIN_TILE_SIZE * 2
+#define AVIF_DEFAULT_TILE_SIZE (AVIF_MIN_TILE_SIZE * 2)
 
 DT_MODULE(2)
 
@@ -267,6 +267,7 @@ int write_image(struct dt_imageio_module_data_t *data,
   avifEncoder *encoder = NULL;
   uint8_t *icc_profile_data = NULL;
   avifResult result = AVIF_RESULT_OK;
+  avifRWData output = AVIF_DATA_EMPTY;
   int rc;
 
   const size_t width = d->global.width;
@@ -651,19 +652,19 @@ int write_image(struct dt_imageio_module_data_t *data,
       size_t height_tile_size = AVIF_DEFAULT_TILE_SIZE;
       size_t max_threads;
 
-      if(width >= 6144)
+      if(width >= 8192)
       {
-        width_tile_size = AVIF_MIN_TILE_SIZE * 4;
-      }
-      else if(width >= 8192) {
         width_tile_size = AVIF_MAX_TILE_SIZE;
       }
-      if(height >= 6144)
-      {
-        height_tile_size = AVIF_MIN_TILE_SIZE * 4;
+      else if(width >= 6144) {
+        width_tile_size = AVIF_MIN_TILE_SIZE * 4;
       }
-      else if(height >= 8192) {
+      if(height >= 8192)
+      {
         height_tile_size = AVIF_MAX_TILE_SIZE;
+      }
+      else if(height >= 6144) {
+        height_tile_size = AVIF_MIN_TILE_SIZE * 4;
       }
 
       encoder->tileColsLog2 = floor_log2(width / width_tile_size) / 2;
@@ -690,8 +691,6 @@ int write_image(struct dt_imageio_module_data_t *data,
            encoder->tileColsLog2,
            encoder->tileRowsLog2,
            encoder->maxThreads);
-
-  avifRWData output = AVIF_DATA_EMPTY;
 
   result = avifEncoderWrite(encoder, image, &output);
   if(result != AVIF_RESULT_OK)
