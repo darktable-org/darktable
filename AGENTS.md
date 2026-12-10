@@ -238,6 +238,15 @@ declarative comments age better anyway.
 
 ## Pixelpipe code
 
+**Reuse shared code before writing your own.**
+  Search `src/common/`
+  (`colorspaces_inline_conversions.h`, `math.h`, `imagebuf.h`,
+  `iop_profile.h`, `darktable.h`) for the C path, and `data/kernels/`
+  (`common.h`, `colorspace.h`, `color_conversion.h`, `rgb_norms.h`,
+  `noise_generator.h`) for OpenCL. Do not re-implement colour conversions,
+  clamping, norms, matrix multiplies, noise or buffer copies inline. If a
+  shared function does not fit, say why in the PR
+
 Read [`dev-doc/IOP_Module_API.md`](dev-doc/IOP_Module_API.md) and
 [`dev-doc/pixelpipe_architecture.md`](dev-doc/pixelpipe_architecture.md) first;
 [`dev-doc/New_Module_Guide.md`](dev-doc/New_Module_Guide.md) walks through
