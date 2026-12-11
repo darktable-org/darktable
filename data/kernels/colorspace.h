@@ -331,6 +331,16 @@ static inline float4 HSV_2_RGB(const float4 HSV)
 }
 
 
+static inline float srgb_to_linear(const float x)
+{
+  return x <= 0.04045f ? fp32_div(x, 12.92f) : dtcl_pow(fp32_div(x + 0.055f, 1.055f), 2.4f);
+}
+
+static inline float linear_to_srgb(const float x)
+{
+  return x <= 0.0031308f ? 12.92f * x : 1.055f * dtcl_pow(x, 1.0f / 2.4f) - 0.055f;
+}
+
 // XYZ -> sRGB matrix, D65
 static inline float4 XYZ_to_sRGB(float4 XYZ)
 {
