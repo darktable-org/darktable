@@ -434,14 +434,17 @@ static void _mx_fft2(const mx_fft_t *fw, const mx_fft_t *fh, mx_cplxf *buf, cons
   }
 }
 
-// the spectrum of the window at (ox, oy) of the mosaic under the curve
-static void _mx_spectrum(const float *const mc, const mx_geom_t *const g, const mx_fft_t *fw,
-                         const mx_fft_t *fh, const int ox, const int oy, mx_cplxf *spec)
+// the spectrum of the window at (ox, oy) of a plane; one in light is put under the curve
+static void _mx_spectrum(const float *const plane, const gboolean light, const mx_geom_t *const g,
+                         const mx_fft_t *fw, const mx_fft_t *fh, const int ox, const int oy, mx_cplxf *spec)
 {
   DT_OMP_FOR()
   for(int y = 0; y < g->th; y++)
     for(int x = 0; x < g->tw; x++)
-      spec[(size_t)y * g->tw + x] = _mx_sample(mc, g, ox + x, oy + y);
+    {
+      const float v = _mx_sample(plane, g, ox + x, oy + y);
+      spec[(size_t)y * g->tw + x] = light ? _mx_srgb(v) : v;
+    }
   _mx_fft2(fw, fh, spec, FALSE);
 }
 
@@ -664,10 +667,10 @@ static double _mx_cost(const mx_samples_t *s, const double z[7], const mx_prior_
   return -_mx_evidence(s, &p) + hold + MX_EXPONENTS_HOLD * between * between;
 }
 
-/* the prior the mosaic under the curve is most probable under, from four starts; balance
-   is what red and blue were multiplied by, and the power of it their noise has is searched
+/* the prior the mosaic in, put under the curve, is most probable under, from four starts;
+   balance is what red and blue were multiplied by, and the power of it their noise has is searched
    with the rest */
-static mx_prior_t _mx_fit_prior(const float *const mc, const mx_geom_t *const geo,
+static mx_prior_t _mx_fit_prior(const float *const in, const mx_geom_t *const geo,
                                 const uint8_t (*const xtrans)[6], const double balance[2])
 {
   const mx_prior_t start = { 3.0, 3.0, 0.01, { 0.05, 0.05 }, 1e-4, 0.3, { balance[0], balance[1] }, 0, 0.0, 0.0 };
@@ -706,7 +709,7 @@ static mx_prior_t _mx_fit_prior(const float *const mc, const mx_geom_t *const ge
   _mx_fft_plan(&fh, th);
   for(int w = 0; w < s.n; w++)
   {
-    _mx_spectrum(mc, geo, &fw, &fh, px[w % nx] - MX_MARGIN, py[w / nx] - MX_MARGIN, spec);
+    _mx_spectrum(in, TRUE, geo, &fw, &fh, px[w % nx] - MX_MARGIN, py[w / nx] - MX_MARGIN, spec);
     for(int iv = 0; iv < nv; iv++)
       for(int iu = 0; iu < nu; iu++)
         for(int i = 0; i < 36; i++)
@@ -1367,13 +1370,7 @@ static gboolean mimizan_xtrans_prior(mx_prior_t *found,
 {
   mx_geom_t geo;
   if(!_mx_geometry(&geo, xtrans, width, height)) return FALSE;
-  const size_t npix = (size_t)width * height;
-  float *mc = dt_alloc_align_float(npix);
-  if(!mc) return FALSE;
-  DT_OMP_FOR()
-  for(size_t k = 0; k < npix; k++) mc[k] = _mx_srgb(in[k]);
-  *found = _mx_fit_prior(mc, &geo, xtrans, balance);
-  dt_free_align(mc);
+  *found = _mx_fit_prior(in, &geo, xtrans, balance);
   dt_print(DT_DEBUG_PIPE, "[demosaic] Mimizan prior alpha=%.3f alpha_c=%.3f chroma=%.3g,%.3g noise=%.3g lens=%.3f"
            " noise_rb=%.3f,%.3f", found->alpha, found->alpha_c, found->chroma[0], found->chroma[1], found->noise,
            found->lens, found->noise_rb[0], found->noise_rb[1]);
@@ -1448,7 +1445,7 @@ static gboolean mimizan_xtrans_demosaic(float *const out,
 
   for(int wy = 0; wy < geo.nwy; wy++)
     for(int wx = 0; wx < geo.nwx; wx++)
-      _mx_spectrum(rest, &geo, &fw, &fh, wx * geo.sx - MX_MARGIN, wy * geo.sy - MX_MARGIN,
+      _mx_spectrum(rest, FALSE, &geo, &fw, &fh, wx * geo.sx - MX_MARGIN, wy * geo.sy - MX_MARGIN,
                    specs + wpix * (wy * geo.nwx + wx));
 
   for(int q = 0; q < MX_PRIORS; q++)
