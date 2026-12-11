@@ -601,8 +601,6 @@ static _overlay_geometry_t _overlay_compute_geometry(const dt_iop_overlay_data_t
 // its pixels go, and flip maps its input frame onto its output frame, so its
 // lowest transformed corner is that shift. the modules between flip and this
 // one carry it on (a crop moves it along, a rotation turns it).
-// flip is asked at this run's scale: its processed_roi_out keeps the scale of
-// the run that last computed it, not of one served from the pixelpipe cache.
 // the preview pipe is left alone: there flip's transform mirrors points about
 // the full pipe's image, not its own pixels (see _mirror() in flip.c)
 static void _picture_shift(const dt_dev_pixelpipe_iop_t *piece,
@@ -636,10 +634,8 @@ static void _picture_shift(const dt_dev_pixelpipe_iop_t *piece,
     }
     if(!dt_iop_module_is(p->module, "flip") || p->iscale > 1.0f) continue;
 
-    dt_dev_pixelpipe_iop_t at = *p;
-    at.processed_roi_out.scale = scale;
     float DT_ALIGNED_ARRAY c[4] = { 0.0f, 0.0f, p->buf_in.width - 1.0f, p->buf_in.height - 1.0f };
-    p->module->distort_transform(p->module, &at, c, 2);
+    p->module->distort_transform(p->module, p, c, 2);
     const float sx = MIN(c[0], c[2]);
     const float sy = MIN(c[1], c[3]);
     if(sx == 0.0f && sy == 0.0f) return;
