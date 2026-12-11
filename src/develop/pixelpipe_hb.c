@@ -565,6 +565,7 @@ void dt_dev_pixelpipe_create_nodes(dt_dev_pixelpipe_t *pipe,
                                                 g_direct_equal, NULL, dt_free_align_ptr);
     memset(&piece->processed_roi_in, 0, sizeof(piece->processed_roi_in));
     memset(&piece->processed_roi_out, 0, sizeof(piece->processed_roi_out));
+    memset(&piece->current_roi_out, 0, sizeof(piece->current_roi_out));
     dt_iop_init_pipe(piece->module, pipe, piece);
     pipe->nodes = g_list_append(pipe->nodes, piece);
   }
@@ -2306,6 +2307,28 @@ static inline gboolean _skip_piece_on_tags(const dt_dev_pixelpipe_iop_t *piece)
           && dt_pipe_is_basic(piece->pipe);
 }
 
+// a cache hit ends the recursion before this module and those before it are
+// reached. walk them as the recursion would, so current_roi_out describes this
+// run for every piece, as flip's distort_transform() needs it
+static void _set_current_rois(GList *modules,
+                              GList *pieces,
+                              const dt_iop_roi_t *roi_out)
+{
+  dt_iop_roi_t roi = *roi_out;
+  for(; modules && pieces;
+      modules = g_list_previous(modules), pieces = g_list_previous(pieces))
+  {
+    dt_iop_module_t *module = modules->data;
+    dt_dev_pixelpipe_iop_t *piece = pieces->data;
+    if(_skip_piece_on_tags(piece)) continue;
+
+    dt_iop_roi_t roi_in = roi;
+    module->modify_roi_in(module, piece, &roi, &roi_in);
+    piece->current_roi_out = roi;
+    roi = roi_in;
+  }
+}
+
 static inline gboolean _dev_pixelpipe_early_exit(const dt_develop_t *dev,
                                                  const dt_dev_pixelpipe_t *pipe)
 {
@@ -2399,6 +2422,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
     dt_print_pipe(DT_DEBUG_PIPE,
                   "pipe data: cache HIT",
                   pipe, module, DT_DEVICE_NONE, &roi_in, NULL);
+    _set_current_rois(modules, pieces, roi_out);
     // we're done! as colorpicker/scopes only work on gamma iop
     // input -- which is unavailable via cache -- there's no need to
     // run these
@@ -2591,6 +2615,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
 
   piece->processed_roi_in = roi_in;
   piece->processed_roi_out = *roi_out;
+  piece->current_roi_out = *roi_out;
 
   if(_dev_pixelpipe_process_rec(pipe, dev, &input, &cl_mem_input, &input_format, &roi_in,
                                 g_list_previous(modules),

@@ -102,6 +102,9 @@ typedef struct dt_dev_pixelpipe_iop_t
   dt_iop_roi_t buf_out;
   dt_iop_roi_t processed_roi_in;  // the actual roi that was used for processing the piece
   dt_iop_roi_t processed_roi_out;
+  dt_iop_roi_t current_roi_out;   // this run's roi_out, also when a cache hit
+                                  // skipped the piece (processed_roi_* stay at
+                                  // the last run that processed it)
   gboolean process_cl_ready;      // set this to FALSE in commit_params to temporarily disable the use of process_cl
   gboolean process_tiling_ready;  // set this to FALSE in commit_params to temporarily disable tiling
 
