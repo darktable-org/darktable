@@ -1351,6 +1351,15 @@ changes (where available).
   processing, and in downscaled exports. Sharp mask edges showed a thin
   outline there.
 
+- Fixed the composite module's image sitting up to a pixel off the
+  picture on rotated or flipped images when the darkroom is zoomed out
+  without high quality processing, and in downscaled exports.
+
+- Fixed the composite module's image on images rotated by 90 degrees
+  coming out softer and half a pixel off, and the outermost row and
+  column of its image being only half applied, which showed as a thin
+  line along its edges.
+
 ## Lua
 
 ### API Version
