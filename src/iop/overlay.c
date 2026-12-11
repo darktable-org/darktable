@@ -593,6 +593,71 @@ static _overlay_geometry_t _overlay_compute_geometry(const dt_iop_overlay_data_t
   return geo;
 }
 
+// how far, in output pixels, the picture under this overlay sits from where
+// the overlay is placed. at a reduced scale the orientation module copies the
+// scaled pixels mirrored about the last scaled pixel, which is not the full
+// size image's last pixel: on a mirrored axis the picture comes out up to a
+// pixel away from the full size render scaled down. flip's transform says where
+// its pixels go, and flip maps its input frame onto its output frame, so its
+// lowest transformed corner is that shift. the modules between flip and this
+// one carry it on (a crop moves it along, a rotation turns it).
+// flip is asked at this run's scale: its processed_roi_out keeps the scale of
+// the run that last computed it, not of one served from the pixelpipe cache.
+// the preview pipe is left alone: there flip's transform mirrors points about
+// the full pipe's image, not its own pixels (see _mirror() in flip.c)
+static void _picture_shift(const dt_dev_pixelpipe_iop_t *piece,
+                           const float scale,
+                           float *dx,
+                           float *dy)
+{
+  *dx = *dy = 0.0f;
+  if(!piece->pipe) return;
+
+  // a point of flip's output and the same point moved by the shift, in the
+  // full size coordinates of the transforms (aligned: several modules'
+  // distort_transform() assume it)
+  float DT_ALIGNED_ARRAY v[4] = { 0.0f };
+  gboolean found = FALSE;
+  for(const GList *l = piece->pipe->nodes; l; l = g_list_next(l))
+  {
+    dt_dev_pixelpipe_iop_t *p = l->data;
+    if(p == piece) break;
+    // past finalscale the pipe runs at another scale than flip did
+    if(found && p->enabled && dt_iop_module_is_finalscale(p->module)) return;
+    // the same pieces as _dev_distort_transform_locked() in develop.c
+    if(!p->enabled || !p->data || !p->module->distort_transform
+       || (dt_pipe_is_basic(piece->pipe) && dt_iop_module_is_skipped(p->module->dev, p->module)))
+      continue;
+
+    if(found)
+    {
+      p->module->distort_transform(p->module, p, v, 2);
+      continue;
+    }
+    if(!dt_iop_module_is(p->module, "flip") || p->iscale > 1.0f) continue;
+
+    dt_dev_pixelpipe_iop_t at = *p;
+    at.processed_roi_out.scale = scale;
+    float DT_ALIGNED_ARRAY c[4] = { 0.0f, 0.0f, p->buf_in.width - 1.0f, p->buf_in.height - 1.0f };
+    p->module->distort_transform(p->module, &at, c, 2);
+    const float sx = MIN(c[0], c[2]);
+    const float sy = MIN(c[1], c[3]);
+    if(sx == 0.0f && sy == 0.0f) return;
+
+    v[0] = 0.5f * p->buf_out.width;
+    v[1] = 0.5f * p->buf_out.height;
+    v[2] = v[0] + sx;
+    v[3] = v[1] + sy;
+    found = TRUE;
+  }
+
+  if(found)
+  {
+    *dx = (v[2] - v[0]) * scale;
+    *dy = (v[3] - v[1]) * scale;
+  }
+}
+
 /* Composite the overlay into a straight-alpha float RGBA buffer at roi_out
  * dimensions, in the host pipe's scene-referred linear working RGB.
  *
@@ -727,14 +792,17 @@ static float *_get_overlay_rgba_f(dt_iop_module_t *self,
   const int src_stride = (int)(sw * 4);
   const float fsw = (float)sw;
   const float fsh = (float)sh;
+  // follow the picture where flip put it, see _picture_shift()
+  float shx, shy;
+  _picture_shift(piece, roi_out->scale, &shx, &shy);
 
   DT_OMP_FOR(collapse(2))
   for(int y = 0; y < oh; y++)
     for(int x = 0; x < ow; x++)
     {
       // device → pre-scale frame (inverse translate/rotate)
-      const float dvx = (float)x + (float)roi_in->x - t2x - cX;
-      const float dvy = (float)y + (float)roi_in->y - t2y - cY;
+      const float dvx = (float)x + (float)roi_in->x - t2x - cX - shx;
+      const float dvy = (float)y + (float)roi_in->y - t2y - cY - shy;
       const float rx = ca * dvx + sa * dvy; // inverse rotation (by -angle)
       const float ry = -sa * dvx + ca * dvy;
       // → full-res source coordinates → mip coordinates
