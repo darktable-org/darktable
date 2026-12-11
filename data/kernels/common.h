@@ -428,6 +428,24 @@ static inline float4 dt_mix4(const float4 x,
   return fma(y - x, (float4)a, x);
 }
 
+static inline float fastlog2(float x)
+{
+  union { float f; unsigned int i; } vx = { x };
+  union { unsigned int i; float f; } mx = { (vx.i & 0x007FFFFF) | 0x3f000000 };
+
+  float y = vx.i;
+
+  y *= 1.1920928955078125e-7f;
+
+  return y - 124.22551499f
+    - 1.498030302f * mx.f
+    - fp32_div(1.72587999f, 0.3520887068f + mx.f);
+}
+
+static inline float fastlog(float x)
+{
+  return M_LN2f * fastlog2(x);
+}
 
 static inline int
 FC(const int row, const int col, const unsigned int filters)
@@ -490,7 +508,7 @@ atomic_add_f(
 #endif
 }
 
-float fast_mexp2f(const float x)
+static inline float fast_mexp2f(const float x)
 {
   const float i1 = (float)0x3f800000u; // 2^0
   const float i2 = (float)0x3f000000u; // 2^-1

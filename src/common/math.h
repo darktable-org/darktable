@@ -457,8 +457,7 @@ static inline float scharr_gradient(const float *p, const int w)
 }
 
 // fast approximation of expf()
-/****** if you change this function, you need to make the same change
- * in data/kernels/{basecurve,basic}.cl ***/
+// Note: if you change this function, you need to make the same change in data/kernels/common.h
 DT_OMP_DECLARE_SIMD()
 static inline float dt_fast_expf(const float x)
 {

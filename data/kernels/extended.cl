@@ -1026,27 +1026,6 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
   write_imagef (out, (int2)(x, y), RGB);
 }
 
-
-/* helpers and kernel for the colorchecker module */
-float fastlog2(float x)
-{
-  union { float f; unsigned int i; } vx = { x };
-  union { unsigned int i; float f; } mx = { (vx.i & 0x007FFFFF) | 0x3f000000 };
-
-  float y = vx.i;
-
-  y *= 1.1920928955078125e-7f;
-
-  return y - 124.22551499f
-    - 1.498030302f * mx.f
-    - 1.72587999f / (0.3520887068f + mx.f);
-}
-
-float fastlog(float x)
-{
-  return M_LN2f * fastlog2(x);
-}
-
 float thinplate(const float4 x, const float4 y)
 {
   const float r2 =
