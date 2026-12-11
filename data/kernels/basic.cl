@@ -2938,40 +2938,29 @@ kernel void md_lens_correction(read_only image2d_t in,
 #undef MAXKNOTS
 
 
-/* kernel for flip */
+/* kernel for flip, see _axis() in src/iop/flip.c. the input edge is read
+   again where the mirror axis lies past it */
 __kernel void
 flip(read_only image2d_t in,
      write_only image2d_t out,
-     const int width,
-     const int height,
      const int owidth,
      const int oheight,
-     const int orientation)
+     const int iwidth,
+     const int iheight,
+     const int swap,
+     const int bx,
+     const int sx,
+     const int by,
+     const int sy)
 {
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
+  const int i = get_global_id(0);
+  const int j = get_global_id(1);
 
-  if(x >= width || y >= height) return;
+  if(i >= owidth || j >= oheight) return;
 
-  // ORIENTATION_FLIP_X = 2
-  int ox = (orientation & 2) ? width - x - 1 : x;
-
-  // ORIENTATION_FLIP_Y = 1
-  int oy = (orientation & 1) ? height - y - 1 : y;
-
-  // ORIENTATION_SWAP_XY = 4
-  if(orientation & 4)
-  {
-     const int tmp = ox;
-     ox = oy;
-     oy = tmp;
-  }
-
-  if(ox >= 0 && oy >= 0 && ox < owidth && oy < oheight)
-  {
-    const float4 pixel = readpixel(in, x, y);
-    write_imagef(out, (int2)(ox, oy), pixel);
-  }
+  const int x = clamp(bx + sx * (swap ? j : i), 0, iwidth - 1);
+  const int y = clamp(by + sy * (swap ? i : j), 0, iheight - 1);
+  write_imagef(out, (int2)(i, j), Areadpixel(in, x, y));
 }
 
 float
