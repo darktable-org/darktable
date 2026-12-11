@@ -71,12 +71,6 @@ typedef struct dt_iop_relight_data_t
   float width;  // the width expressed in zones
 } dt_iop_relight_data_t;
 
-typedef struct dt_iop_relight_global_data_t
-{
-  int kernel_relight;
-} dt_iop_relight_global_data_t;
-
-
 const char *name()
 {
   return _("fill light");
@@ -143,43 +137,6 @@ void process(dt_iop_module_t *self,
     copy_pixel_nontemporal(out, pixel);
   }
   dt_omploop_sfence();
-}
-
-
-#ifdef HAVE_OPENCL
-int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_in, cl_mem dev_out,
-               const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
-{
-  dt_iop_relight_data_t *data = piece->data;
-  dt_iop_relight_global_data_t *gd = self->global_data;
-
-  const int devid = piece->pipe->devid;
-  const int width = roi_in->width;
-  const int height = roi_in->height;
-
-  const float center = data->center;
-  const float wings = data->width;
-  const float ev = data->ev;
-
-  return dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_relight, width, height,
-    CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(center), CLARG(wings), CLARG(ev));
-}
-#endif
-
-void init_global(dt_iop_module_so_t *self)
-{
-  const int program = 8; // extended.cl, from programs.conf
-  dt_iop_relight_global_data_t *gd = malloc(sizeof(dt_iop_relight_global_data_t));
-  self->data = gd;
-  gd->kernel_relight = dt_opencl_create_kernel(program, "relight");
-}
-
-void cleanup_global(dt_iop_module_so_t *self)
-{
-  dt_iop_relight_global_data_t *gd = self->data;
-  dt_opencl_free_kernel(gd->kernel_relight);
-  free(self->data);
-  self->data = NULL;
 }
 
 static void center_callback(GtkDarktableGradientSlider *slider, dt_iop_module_t *self)

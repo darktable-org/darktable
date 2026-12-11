@@ -63,12 +63,6 @@ typedef struct dt_iop_zonesystem_data_t
   float zonemap_scale[MAX_ZONE_SYSTEM_SIZE];
 } dt_iop_zonesystem_data_t;
 
-typedef struct dt_iop_zonesystem_global_data_t
-{
-  int kernel_zonesystem;
-} dt_iop_zonesystem_global_data_t;
-
-
 typedef struct dt_iop_zonesystem_gui_data_t
 {
   guchar *in_preview_buffer;
@@ -286,67 +280,6 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
 
   process_common_cleanup(self, piece, ivoid, ovoid, roi_in, roi_out);
 }
-
-#ifdef HAVE_OPENCL
-int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_in, cl_mem dev_out,
-               const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
-{
-  dt_iop_zonesystem_data_t *data = piece->data;
-  dt_iop_zonesystem_global_data_t *gd = self->global_data;
-  cl_mem dev_zmo, dev_zms = NULL;
-  cl_int err = DT_OPENCL_DEFAULT_ERROR;
-
-  const int devid = piece->pipe->devid;
-  const int width = roi_in->width;
-  const int height = roi_in->height;
-
-  /* calculate zonemap */
-  const int size = data->params.size;
-  float zonemap[MAX_ZONE_SYSTEM_SIZE] = { -1 };
-  float zonemap_offset[ROUNDUP(MAX_ZONE_SYSTEM_SIZE, 16)] = { -1 };
-  float zonemap_scale[ROUNDUP(MAX_ZONE_SYSTEM_SIZE, 16)] = { -1 };
-
-  _iop_zonesystem_calculate_zonemap(&(data->params), zonemap);
-
-  /* precompute scale and offset */
-  for(int k = 0; k < size - 1; k++) zonemap_scale[k] = (zonemap[k + 1] - zonemap[k]) * (size - 1);
-  for(int k = 0; k < size - 1; k++) zonemap_offset[k] = 100.0f * ((k + 1) * zonemap[k] - k * zonemap[k + 1]);
-
-  dev_zmo = dt_opencl_copy_host_to_device_constant(devid, sizeof(float) * ROUNDUP(MAX_ZONE_SYSTEM_SIZE, 16),
-                                                   zonemap_offset);
-  if(dev_zmo == NULL) goto error;
-  dev_zms = dt_opencl_copy_host_to_device_constant(devid, sizeof(float) * ROUNDUP(MAX_ZONE_SYSTEM_SIZE, 16),
-                                                   zonemap_scale);
-  if(dev_zms == NULL) goto error;
-
-  err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_zonesystem, width, height,
-    CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(size), CLARG(dev_zmo), CLARG(dev_zms));
-
-error:
-  dt_opencl_release_mem_object(dev_zmo);
-  dt_opencl_release_mem_object(dev_zms);
-  return err;
-}
-#endif
-
-
-
-void init_global(dt_iop_module_so_t *self)
-{
-  const int program = 2; // basic.cl, from programs.conf
-  dt_iop_zonesystem_global_data_t *gd = malloc(sizeof(dt_iop_zonesystem_global_data_t));
-  self->data = gd;
-  gd->kernel_zonesystem = dt_opencl_create_kernel(program, "zonesystem");
-}
-
-void cleanup_global(dt_iop_module_so_t *self)
-{
-  dt_iop_zonesystem_global_data_t *gd = self->data;
-  dt_opencl_free_kernel(gd->kernel_zonesystem);
-  free(self->data);
-  self->data = NULL;
-}
-
 
 void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_t *pipe,
                    dt_dev_pixelpipe_iop_t *piece)

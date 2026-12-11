@@ -146,13 +146,6 @@ typedef struct dt_iop_filmic_nodes_t
   float x[5];
 } dt_iop_filmic_nodes_t;
 
-typedef struct dt_iop_filmic_global_data_t
-{
-  int kernel_filmic;
-  int kernel_filmic_log;
-} dt_iop_filmic_global_data_t;
-
-
 const char *name()
 {
   return _("filmic");
@@ -546,48 +539,6 @@ void process(dt_iop_module_t *self,
   }
   dt_omploop_sfence();
 }
-
-#ifdef HAVE_OPENCL
-int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_in, cl_mem dev_out,
-               const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
-{
-  dt_iop_filmic_data_t *d = piece->data;
-  dt_iop_filmic_global_data_t *gd = self->global_data;
-
-  cl_int err = DT_OPENCL_DEFAULT_ERROR;
-  const int devid = piece->pipe->devid;
-  const int width = roi_in->width;
-  const int height = roi_in->height;
-
-
-  cl_mem dev_table = NULL;
-  cl_mem diff_table = NULL;
-
-  dev_table = dt_opencl_copy_host_to_image(devid, d->table, 256, 256, sizeof(float));
-  if(dev_table == NULL) goto error;
-
-  diff_table = dt_opencl_copy_host_to_image(devid, d->grad_2, 256, 256, sizeof(float));
-  if(diff_table == NULL) goto error;
-
-  const float dynamic_range = d->dynamic_range;
-  const float shadows_range = d->black_source;
-  const float grey = d->grey_source;
-  const float contrast = d->contrast;
-  const float power = d->output_power;
-  const int preserve_color = d->preserve_color;
-  const float saturation = d->global_saturation / 100.0f;
-
-  err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_filmic, width, height,
-    CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(dynamic_range), CLARG(shadows_range),
-    CLARG(grey), CLARG(dev_table), CLARG(diff_table), CLARG(contrast), CLARG(power), CLARG(preserve_color),
-    CLARG(saturation));
-
-error:
-  dt_opencl_release_mem_object(dev_table);
-  dt_opencl_release_mem_object(diff_table);
-  return err;
-}
-#endif
 
 static void sanitize_latitude(dt_iop_filmic_params_t *p, dt_iop_filmic_gui_data_t *g)
 {
@@ -1311,23 +1262,6 @@ void init(dt_iop_module_t *self)
                                  .interpolator        = CUBIC_SPLINE, //interpolator
                                  .preserve_color      = 0, // run the saturated variant
                               };
-}
-
-void init_global(dt_iop_module_so_t *self)
-{
-  const int program = 22; // filmic.cl, from programs.conf
-  dt_iop_filmic_global_data_t *gd = malloc(sizeof(dt_iop_filmic_global_data_t));
-
-  self->data = gd;
-  gd->kernel_filmic = dt_opencl_create_kernel(program, "filmic");
-}
-
-void cleanup_global(dt_iop_module_so_t *self)
-{
-  dt_iop_filmic_global_data_t *gd = self->data;
-  dt_opencl_free_kernel(gd->kernel_filmic);
-  free(self->data);
-  self->data = NULL;
 }
 
 void gui_reset(dt_iop_module_t *self)

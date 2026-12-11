@@ -88,45 +88,6 @@ colorize (read_only image2d_t in, write_only image2d_t out, const int width, con
   write_imagef (out, (int2)(x, y), pixel);
 }
 
-
-float
-GAUSS(float center, float wings, float x)
-{
-  const float b = -1.0f + center * 2.0f;
-  const float c = (wings / 10.0f) * 0.5f;
-  return exp(-(x-b)*(x-b)/(c*c));
-}
-
-
-__kernel void
-relight (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
-         const float center, const float wings, const float ev)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  if(x >= width || y >= height) return;
-
-  float4 pixel = Areadpixel(in, x, y);
-
-  const float lightness = pixel.x/100.0f;
-  const float value = -1.0f+(lightness*2.0f);
-  float gauss = GAUSS(center, wings, value);
-
-  if(isnan(gauss) || isinf(gauss))
-    gauss = 0.0f;
-
-  float relight = dtcl_recip(exp2(-ev * clipf(gauss)));
-
-  if(isnan(relight) || isinf(relight))
-    relight = 1.0f;
-
-  pixel.x = 100.0f * clipf(lightness*relight);
-
-  write_imagef (out, (int2)(x, y), pixel);
-}
-
-
 typedef enum _channelmixer_operation_mode_t
 {
   OPERATION_MODE_RGB = 0,
@@ -250,28 +211,6 @@ colorcontrast (read_only image2d_t in, write_only image2d_t out, const int width
   pixel.xyz = (pixel * scale + offset).xyz;
   pixel.y = unbound ? pixel.y : clamp(pixel.y, -128.0f, 128.0f);
   pixel.z = unbound ? pixel.z : clamp(pixel.z, -128.0f, 128.0f);
-
-  write_imagef (out, (int2)(x, y), pixel);
-}
-
-
-__kernel void
-vibrance (read_only image2d_t in, write_only image2d_t out, const int width, const int height, const float amount)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  if(x >= width || y >= height) return;
-
-  float4 pixel = Areadpixel(in, x, y);
-
-  const float sw = dt_fast_hypot(pixel.y, pixel.z)/256.0f;
-  const float ls = 1.0f - amount * sw * 0.25f;
-  const float ss = 1.0f + amount * sw;
-
-  pixel.x *= ls;
-  pixel.y *= ss;
-  pixel.z *= ss;
 
   write_imagef (out, (int2)(x, y), pixel);
 }

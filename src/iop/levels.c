@@ -101,12 +101,6 @@ typedef struct dt_iop_levels_data_t
   float lut[0x10000];
 } dt_iop_levels_data_t;
 
-typedef struct dt_iop_levels_global_data_t
-{
-  int kernel_levels;
-} dt_iop_levels_global_data_t;
-
-
 const char *deprecated_msg()
 {
   return _("this module is deprecated. please use the RGB levels module instead.");
@@ -436,38 +430,6 @@ void process(dt_iop_module_t *self,
   }
 }
 
-#ifdef HAVE_OPENCL
-int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_in, cl_mem dev_out,
-               const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
-{
-  dt_iop_levels_data_t *d = piece->data;
-  dt_iop_levels_global_data_t *gd = self->global_data;
-
-  if(d->mode == LEVELS_MODE_AUTOMATIC)
-  {
-    commit_params_late(self, piece);
-  }
-
-  cl_mem dev_lut = NULL;
-  cl_int err = DT_OPENCL_DEFAULT_ERROR;
-  const int devid = piece->pipe->devid;
-
-  const int width = roi_out->width;
-  const int height = roi_out->height;
-
-  dev_lut = dt_opencl_copy_host_to_image(devid, d->lut, 256, 256, sizeof(float));
-  if(dev_lut == NULL) goto error;
-
-  err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_levels, width, height,
-    CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(dev_lut), CLARG(d->levels[0]),
-    CLARG(d->levels[2]), CLARG(d->in_inv_gamma));
-
-error:
-  dt_opencl_release_mem_object(dev_lut);
-  return err;
-}
-#endif
-
 // void init_presets (dt_iop_module_so_t *self)
 //{
 //  dt_iop_levels_params_t p;
@@ -592,22 +554,6 @@ void init(dt_iop_module_t *self)
   d->levels[0] = 0.0f;
   d->levels[1] = 0.5f;
   d->levels[2] = 1.0f;
-}
-
-void init_global(dt_iop_module_so_t *self)
-{
-  const int program = 2; // basic.cl, from programs.conf
-  dt_iop_levels_global_data_t *gd = malloc(sizeof(dt_iop_levels_global_data_t));
-  self->data = gd;
-  gd->kernel_levels = dt_opencl_create_kernel(program, "levels");
-}
-
-void cleanup_global(dt_iop_module_so_t *self)
-{
-  dt_iop_levels_global_data_t *gd = self->data;
-  dt_opencl_free_kernel(gd->kernel_levels);
-  free(self->data);
-  self->data = NULL;
 }
 
 void gui_init(dt_iop_module_t *self)

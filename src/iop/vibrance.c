@@ -49,11 +49,6 @@ typedef struct dt_iop_vibrance_data_t
   float amount;
 } dt_iop_vibrance_data_t;
 
-typedef struct dt_iop_vibrance_global_data_t
-{
-  int kernel_vibrance;
-} dt_iop_vibrance_global_data_t;
-
 const char *deprecated_msg()
 {
   return _("this module is deprecated. please use the vibrance slider in the color balance rgb module instead.");
@@ -125,43 +120,6 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
       out[k + c] = in[k + c] * weights[c];
     }
   }
-}
-
-
-#ifdef HAVE_OPENCL
-int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_in, cl_mem dev_out,
-               const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
-{
-  dt_iop_vibrance_data_t *data = piece->data;
-  dt_iop_vibrance_global_data_t *gd = self->global_data;
-
-  const int devid = piece->pipe->devid;
-  const int width = roi_in->width;
-  const int height = roi_in->height;
-
-  const float amount = data->amount * 0.01f;
-
-  return dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_vibrance, width, height,
-    CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(amount));
- }
-#endif
-
-
-
-void init_global(dt_iop_module_so_t *self)
-{
-  const int program = 8; // extended.cl, from programs.conf
-  dt_iop_vibrance_global_data_t *gd = malloc(sizeof(dt_iop_vibrance_global_data_t));
-  self->data = gd;
-  gd->kernel_vibrance = dt_opencl_create_kernel(program, "vibrance");
-}
-
-void cleanup_global(dt_iop_module_so_t *self)
-{
-  dt_iop_vibrance_global_data_t *gd = self->data;
-  dt_opencl_free_kernel(gd->kernel_vibrance);
-  free(self->data);
-  self->data = NULL;
 }
 
 void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_t *pipe,

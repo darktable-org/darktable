@@ -309,14 +309,6 @@ typedef struct dt_iop_clipping_data_t
   float enlarge_x, enlarge_y;
 } dt_iop_clipping_data_t;
 
-typedef struct dt_iop_clipping_global_data_t
-{
-  int kernel_clip_rotate_bilinear;
-  int kernel_clip_rotate_bicubic;
-  int kernel_clip_rotate_lanczos2;
-  int kernel_clip_rotate_lanczos3;
-} dt_iop_clipping_global_data_t;
-
 static void commit_box(dt_iop_module_t *self, dt_iop_clipping_gui_data_t *g, dt_iop_clipping_params_t *p);
 
 
@@ -1065,107 +1057,6 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     }
   }
 }
-
-
-
-#ifdef HAVE_OPENCL
-int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_in, cl_mem dev_out,
-               const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
-{
-  const dt_iop_clipping_data_t *d = piece->data;
-  const dt_iop_clipping_global_data_t *gd = self->global_data;
-
-  cl_int err = DT_OPENCL_DEFAULT_ERROR;
-  const int devid = piece->pipe->devid;
-
-  const int width = roi_out->width;
-  const int height = roi_out->height;
-
-  // only crop, no rot fast and sharp path:
-  if(!d->flags && d->angle == 0.0 && d->all_off && roi_in->width == roi_out->width
-     && roi_in->height == roi_out->height)
-  {
-    const size_t region[2] = { width, height };
-    err = dt_opencl_enqueue_copy_image(devid, dev_in, dev_out, CLIMG_ORIGIN, CLIMG_ORIGIN, region);
-    if(err != CL_SUCCESS) goto error;
-  }
-  else
-  {
-    int crkernel = -1;
-
-    const dt_interpolation_t *interpolation = dt_interpolation_new(DT_INTERPOLATION_USERPREF_WARP);
-
-    switch(interpolation->id)
-    {
-      case DT_INTERPOLATION_BILINEAR:
-        crkernel = gd->kernel_clip_rotate_bilinear;
-        break;
-      case DT_INTERPOLATION_BICUBIC:
-        crkernel = gd->kernel_clip_rotate_bicubic;
-        break;
-      case DT_INTERPOLATION_LANCZOS2:
-        crkernel = gd->kernel_clip_rotate_lanczos2;
-        break;
-      case DT_INTERPOLATION_LANCZOS3:
-        crkernel = gd->kernel_clip_rotate_lanczos3;
-        break;
-      default:
-        return err;
-    }
-
-    const int roi[2] = { roi_in->x, roi_in->y };
-    const float roo[2] = { roi_out->x - roi_out->scale * d->enlarge_x + roi_out->scale * d->cix,
-                     roi_out->y - roi_out->scale * d->enlarge_y + roi_out->scale * d->ciy };
-    const float t[2] = { d->tx, d->ty };
-    const float k[2] = { d->k_h, d->k_v };
-    const float m[4] = { d->m[0], d->m[1], d->m[2], d->m[3] };
-
-    const float k_sizes[2] = { piece->buf_in.width * roi_in->scale, piece->buf_in.height * roi_in->scale };
-    const dt_boundingbox_t k_space = { d->k_space[0] * k_sizes[0], d->k_space[1] * k_sizes[1],
-                                       d->k_apply ? d->k_space[2] * k_sizes[0] : 0.0f,
-                                       d->k_space[3] * k_sizes[1] };
-    float ma, mb, md, me, mg, mh;
-    keystone_get_matrix(k_space, d->kxa * k_sizes[0], d->kxb * k_sizes[0], d->kxc * k_sizes[0],
-                        d->kxd * k_sizes[0], d->kya * k_sizes[1], d->kyb * k_sizes[1], d->kyc * k_sizes[1],
-                        d->kyd * k_sizes[1], &ma, &mb, &md, &me, &mg, &mh);
-    const float ka[2] = { d->kxa * k_sizes[0], d->kya * k_sizes[1] };
-    const float maa[4] = { ma, mb, md, me };
-    const float mbb[2] = { mg, mh };
-
-    err = dt_opencl_enqueue_kernel_2d_args(devid, crkernel, width, height,
-      CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height),
-      CLARG(roi_in->width), CLARG(roi_in->height), CLARG(roi), CLARG(roo), CLARG(roi_in->scale), CLARG(roi_out->scale),
-      CLARG(d->flip), CLARG(t), CLARG(k), CLARG(m), CLARG(k_space), CLARG(ka), CLARG(maa), CLARG(mbb));
-  }
-
-error:
-  return err;
-}
-#endif
-
-void init_global(dt_iop_module_so_t *self)
-{
-  const int program = 2; // basic.cl from programs.conf
-  dt_iop_clipping_global_data_t *gd = malloc(sizeof(dt_iop_clipping_global_data_t));
-  self->data = gd;
-  gd->kernel_clip_rotate_bilinear = dt_opencl_create_kernel(program, "clip_rotate_bilinear");
-  gd->kernel_clip_rotate_bicubic = dt_opencl_create_kernel(program, "clip_rotate_bicubic");
-  gd->kernel_clip_rotate_lanczos2 = dt_opencl_create_kernel(program, "clip_rotate_lanczos2");
-  gd->kernel_clip_rotate_lanczos3 = dt_opencl_create_kernel(program, "clip_rotate_lanczos3");
-}
-
-
-void cleanup_global(dt_iop_module_so_t *self)
-{
-  const dt_iop_clipping_global_data_t *gd = self->data;
-  dt_opencl_free_kernel(gd->kernel_clip_rotate_bilinear);
-  dt_opencl_free_kernel(gd->kernel_clip_rotate_bicubic);
-  dt_opencl_free_kernel(gd->kernel_clip_rotate_lanczos2);
-  dt_opencl_free_kernel(gd->kernel_clip_rotate_lanczos3);
-  free(self->data);
-  self->data = NULL;
-}
-
 
 void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_t *pipe,
                    dt_dev_pixelpipe_iop_t *piece)
