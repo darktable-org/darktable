@@ -149,7 +149,7 @@ kernel void colorharmonizer_apply(write_only image2d_t  out,
   const float2 corr = corrections[k];
 
   const float t             = protect_neutral;
-  const float cutoff        = t * t * t * 0.03f;
+  const float cutoff        = fcube(t) * 0.03f;
   const float chroma_weight = fp32_div(chroma, chroma + cutoff + 1.0e-5f);
 
   float4 JCH;

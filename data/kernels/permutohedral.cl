@@ -257,7 +257,7 @@ permutohedral_insert(read_only image2d_t in, global uint *slots, global uint *ke
 
   int vk[(PL_D + 1) * PL_D];
   float w[PL_D + 1];
-  _simplex(x, y, read_imagef(in, sampleri, (int2)(x, y)), prm, vk, w);
+  _simplex(x, y, readpixel(in, x, y), prm, vk, w);
   for(int r = 0; r <= PL_D; r++)
     _insert(vk + r * PL_D, slots, keys, counters, capacity, max_entries, round);
 }
@@ -271,7 +271,7 @@ permutohedral_splat(read_only image2d_t in, global const uint *slots, global con
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
 
-  const float4 p = read_imagef(in, sampleri, (int2)(x, y));
+  const float4 p = readpixel(in, x, y);
   int vk[(PL_D + 1) * PL_D];
   float w[PL_D + 1];
   _simplex(x, y, p, prm, vk, w);
@@ -348,7 +348,7 @@ permutohedral_slice(read_only image2d_t in, write_only image2d_t out, global con
 
   int vk[(PL_D + 1) * PL_D];
   float w[PL_D + 1];
-  _simplex(x, y, read_imagef(in, sampleri, (int2)(x, y)), prm, vk, w);
+  _simplex(x, y, readpixel(in, x, y), prm, vk, w);
   float4 col = (float4)(0.0f);
   for(int r = 0; r <= PL_D; r++)
   {
@@ -372,7 +372,7 @@ bilateral_direct(read_only image2d_t in, write_only image2d_t out, global const 
   const int y = get_global_id(1);
   if(x >= width || y >= height) return;
 
-  const float4 pixel = read_imagef(in, sampleri, (int2)(x, y));
+  const float4 pixel = readpixel(in, x, y);
   if(y < rad || y >= height - rad || x < rad || x >= width - rad)
   {
     write_imagef(out, (int2)(x, y), pixel);
@@ -386,7 +386,7 @@ bilateral_direct(read_only image2d_t in, write_only image2d_t out, global const 
   {
     for(int k = -rad; k <= rad; k++)
     {
-      const float4 inp = read_imagef(in, sampleri, (int2)(x + k, y + l));
+      const float4 inp = readpixel(in, x + k, y + l);
       const float4 chandiff = (pixel - inp) * (pixel - inp) * isig2col;
       const float diff = chandiff.x + chandiff.y + chandiff.z;
       const float pix_weight = weights[(l + rad) * wd + k + rad] * exp(-diff);

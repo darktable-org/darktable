@@ -209,8 +209,8 @@ diffuse_pde(read_only image2d_t HF, read_only image2d_t LF,
     for(int ii = 0; ii < 3; ii++)
       for(int jj = 0; jj < 3; jj++)
       {
-        neighbour_pixel_HF[3 * ii + jj] = read_imagef(HF, samplerA, (int2)(j_neighbours[ii], i_neighbours[jj]));
-        neighbour_pixel_LF[3 * ii + jj] = read_imagef(LF, samplerA, (int2)(j_neighbours[ii], i_neighbours[jj]));
+        neighbour_pixel_HF[3 * ii + jj] = Areadpixel(HF, j_neighbours[ii], i_neighbours[jj]);
+        neighbour_pixel_LF[3 * ii + jj] = Areadpixel(LF, j_neighbours[ii], i_neighbours[jj]);
       }
 
     // build the local anisotropic convolution filters for gradients and laplacians
@@ -279,17 +279,17 @@ diffuse_pde(read_only image2d_t HF, read_only image2d_t LF,
     // compute the update
     float4 acc = (float4)0.f;
     for(int k = 0; k < 4; k++) acc += derivatives[k] * ((float *)&ABCD)[k];
-    float4 hf = read_imagef(HF, samplerA, (int2)(x, y));
+    float4 hf = Areadpixel(HF, x, y);
     acc = (hf * strength + acc / variance);
 
     // update the solution
-    float4 lf = read_imagef(LF, samplerA, (int2)(x, y));
+    float4 lf = Areadpixel(LF, x, y);
     out = fmax(acc + lf, 0.f);
   }
   else
   {
-    float4 hf = read_imagef(HF, samplerA, (int2)(x, y));
-    float4 lf = read_imagef(LF, samplerA, (int2)(x, y));
+    float4 hf = Areadpixel(HF, x, y);
+    float4 lf = Areadpixel(LF, x, y);
     out = hf + lf;
   }
 

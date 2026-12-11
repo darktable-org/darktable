@@ -1527,7 +1527,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     // saturation
     if(process_saturation_vibrance)
     {
-      const float average = (out[k] + out[k+1] + out[k+2]) / 3;
+      const float average = (out[k] + out[k+1] + out[k+2]) * DT_ONE_THIRD;
       const float delta = sqrtf( (average-out[k])*(average-out[k])+(average-out[k+1])*(average-out[k+1])+(average-out[k+2])*(average-out[k+2]));
       const float P = vibrance * (1 - powf(delta, fabsf(vibrance)));
 

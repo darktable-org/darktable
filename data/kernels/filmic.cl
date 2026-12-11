@@ -173,7 +173,7 @@ static inline float get_pixel_norm(const float4 pixel, const dt_iop_filmicrgb_me
   switch(variant)
   {
     case DT_FILMIC_METHOD_MAX_RGB:
-      return fmax(fmax(pixel.x, pixel.y), pixel.z);
+      return fmax3(pixel);
 
     case DT_FILMIC_METHOD_LUMINANCE:
       return (use_work_profile) ? get_rgb_matrix_luminance(pixel, profile_info, profile_info->matrix_in, lut)
@@ -484,7 +484,7 @@ static inline float4 gamut_check_RGB(constant const float *const matrix_in, cons
   // Heuristic: if there are negatives, calculate the amount (luminance) of white light that
   // would need to be mixed in to bring the pixel back in gamut.
   float4 RGB_brightened = Ych_to_pipe_RGB(Ych_in, matrix_out);
-  const float min_pix = fmin(fmin(RGB_brightened.x, RGB_brightened.y), RGB_brightened.z);
+  const float min_pix = fmin3(RGB_brightened);
   const float black_offset = fmax(-min_pix, 0.f);
   RGB_brightened += black_offset;
   const float4 Ych_brightened = pipe_RGB_to_Ych(RGB_brightened, matrix_in);
@@ -877,7 +877,7 @@ static inline float4 filmic_chroma_v1(const float4 i,
   float4 o = i / (float4)norm;
 
   // Sanitize the ratios
-  const float min_ratios = fmin(fmin(o.x, o.y), o.z);
+  const float min_ratios = fmin3(o);
   if(min_ratios < 0.0f) o -= (float4)min_ratios;
 
   // Log tonemapping
@@ -919,7 +919,7 @@ static inline float4 filmic_chroma_v2_v3(const float4 i,
   float4 ratios = i / (float4)norm;
 
   // Sanitize the ratios
-  const float min_ratios = fmin(fmin(ratios.x, ratios.y), ratios.z);
+  const float min_ratios = fmin3(ratios);
   if(min_ratios < 0.0f) ratios -= (float4)min_ratios;
 
   // Log tonemapping

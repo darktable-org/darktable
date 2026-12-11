@@ -269,8 +269,8 @@ __kernel void sample_input(__read_only image2d_t dev_in,
 
   const float4 pix_in = Areadpixel(dev_in, col, row);
   // calc saturation from input data
-  const float dmin = fmin(pix_in.x, fmin(pix_in.y, pix_in.z));
-  const float dmax = fmax(pix_in.x, fmax(pix_in.y, pix_in.z));
+  const float dmin = fmin3(pix_in);
+  const float dmax = fmax3(pix_in);
   const float delta = dmax - dmin;
   saturation[k] = (dmax > NORM_MIN && delta > NORM_MIN) ? fp32_div(delta, dmax) : 0.0f;
 

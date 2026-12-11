@@ -840,7 +840,7 @@ void process(dt_iop_module_t *self,
           col[c] = unbound ? col[c] : CLIP(col[c]);
 
         // apply saturation
-        const float mv = (col[0] + col[1] + col[2]) / 3.0f;
+        const float mv = (col[0] + col[1] + col[2]) * DT_ONE_THIRD;
         const float wss = weight * saturation;
         for_each_channel(c)
         {

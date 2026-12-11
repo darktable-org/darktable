@@ -79,17 +79,17 @@ static inline void _agx_compress_into_gamut(float4 *pixel)
 
   float4 opponent_rgb = max_rgb - (*pixel);
   const float opponent_y = opponent_rgb.x * luminance_coeffs[0] + opponent_rgb.y * luminance_coeffs[1] + opponent_rgb.z * luminance_coeffs[2];
-  const float max_opponent = fmax(opponent_rgb.x, fmax(opponent_rgb.y, opponent_rgb.z));
+  const float max_opponent = fmax3(opponent_rgb);
   const float y_compensate_negative = max_opponent - opponent_y + input_y;
 
   const float min_rgb = fmin(pixel->x, fmin(pixel->y, pixel->z));
   const float offset = fmax(-min_rgb, 0.0f);
   float4 rgb_offset = (*pixel) + (float4)(offset, offset, offset, 0.0f);
 
-  const float max_of_rgb_offset = fmax(rgb_offset.x, fmax(rgb_offset.y, rgb_offset.z));
+  const float max_of_rgb_offset = fmax3(rgb_offset);
   float4 opponent_rgb_offset = max_of_rgb_offset - rgb_offset;
 
-  const float max_inverse_rgb_offset = fmax(opponent_rgb_offset.x, fmax(opponent_rgb_offset.y, opponent_rgb_offset.z));
+  const float max_inverse_rgb_offset = fmax3(opponent_rgb_offset);
   const float y_inverse_rgb_offset = opponent_rgb_offset.x * luminance_coeffs[0] + opponent_rgb_offset.y * luminance_coeffs[1] + opponent_rgb_offset.z * luminance_coeffs[2];
   float y_new = rgb_offset.x * luminance_coeffs[0] + rgb_offset.y * luminance_coeffs[1] + rgb_offset.z * luminance_coeffs[2];
   y_new = max_inverse_rgb_offset - y_inverse_rgb_offset + y_new;

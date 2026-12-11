@@ -460,7 +460,7 @@ lowpass_mix(read_only image2d_t in, write_only image2d_t out, unsigned int width
 
   if(x >= width || y >= height) return;
 
-  float4 i = read_imagef(in, sampleri, (int2)(x, y));
+  float4 i = readpixel(in, x, y);
   float4 o;
 
   const float4 Labmin = unbound ? (float4)(-INFINITY, -INFINITY, -INFINITY, -INFINITY) : (float4)(0.0f, -128.0f, -128.0f, 0.0f);

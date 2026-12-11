@@ -61,10 +61,10 @@ static float _gainmap_gain(read_only image2d_t map, const int2 map_size, const f
   const int2 i0 = min(convert_int2(pt), map_size - 1);
   const int2 i1 = min(i0 + 1, map_size - 1);
   const float2 frac = pt - convert_float2(i0);
-  const float top = (1.0f - frac.x) * read_imagef(map, sampleri, (int2)(i0.x, i0.y)).x
-                    + frac.x * read_imagef(map, sampleri, (int2)(i1.x, i0.y)).x;
-  const float bottom = (1.0f - frac.x) * read_imagef(map, sampleri, (int2)(i0.x, i1.y)).x
-                       + frac.x * read_imagef(map, sampleri, (int2)(i1.x, i1.y)).x;
+  const float top = (1.0f - frac.x) * readsingle(map, i0.x, i0.y)
+                    + frac.x * readsingle(map, i1.x, i0.y);
+  const float bottom = (1.0f - frac.x) * readsingle(map, i0.x, i1.y)
+                       + frac.x * readsingle(map, i1.x, i1.y);
   return (1.0f - frac.y) * top + frac.y * bottom;
 }
 
@@ -123,7 +123,7 @@ rawprepare_1f_unnormalized(read_only image2d_t in, write_only image2d_t out,
 
   if(x >= width  || y >= height) return;
 
-  const float pix = read_imagef(in, sampleri, (int2)(x + cx, y + cy)).x;
+  const float pix = readsingle(in, x + cx, y + cy);
   const int id = BL(ry+cy+y, rx+cx+x);
   const float n = pix - sub[id];
   const float q = n * rdiv[id];
@@ -149,7 +149,7 @@ rawprepare_1f_unnormalized_gainmap(read_only image2d_t in, write_only image2d_t 
 
   if(x >= width  || y >= height) return;
 
-  const float pix = read_imagef(in, sampleri, (int2)(x + cx, y + cy)).x;
+  const float pix = readsingle(in, x + cx, y + cy);
   const int id = BL(ry+cy+y, rx+cx+x);
   const float n = pix - sub[id];
   const float q = n * rdiv[id];
@@ -224,7 +224,7 @@ invert_4f(read_only image2d_t in, write_only image2d_t out, const int width, con
   pixel.x = color[0] - pixel.x;
   pixel.y = color[1] - pixel.y;
   pixel.z = color[2] - pixel.z;
-  pixel.xyz = clamp(pixel.xyz, 0.0f, 1.0f);
+  pixel.xyz = clip4(pixel).xyz;
 
   write_imagef (out, (int2)(x, y), pixel);
 }
@@ -1012,7 +1012,7 @@ guide_laplacians(read_only image2d_t HF,
 
   if(x >= width || y >= height) return;
 
-  const float alpha = read_imagef(mask, sampleri, (int2)(x, y)).w;
+  const float alpha = readpixel(mask, x, y).w;
   const float alpha_comp = 1.f - alpha;
 
   float4 high_frequency = readpixel(HF, x, y);
@@ -1027,17 +1027,17 @@ guide_laplacians(read_only image2d_t HF,
 
     // fetch non-local pixels and store them locally and contiguously
     float4 neighbour_pixel_HF[9];
-    neighbour_pixel_HF[3 * 0 + 0] = read_imagef(HF, samplerA, (int2)(j_neighbours[0], i_neighbours[0]));
-    neighbour_pixel_HF[3 * 0 + 1] = read_imagef(HF, samplerA, (int2)(j_neighbours[1], i_neighbours[0]));
-    neighbour_pixel_HF[3 * 0 + 2] = read_imagef(HF, samplerA, (int2)(j_neighbours[2], i_neighbours[0]));
+    neighbour_pixel_HF[3 * 0 + 0] = Areadpixel(HF, j_neighbours[0], i_neighbours[0]);
+    neighbour_pixel_HF[3 * 0 + 1] = Areadpixel(HF, j_neighbours[1], i_neighbours[0]);
+    neighbour_pixel_HF[3 * 0 + 2] = Areadpixel(HF, j_neighbours[2], i_neighbours[0]);
 
-    neighbour_pixel_HF[3 * 1 + 0] = read_imagef(HF, samplerA, (int2)(j_neighbours[0], i_neighbours[1]));
-    neighbour_pixel_HF[3 * 1 + 1] = read_imagef(HF, samplerA, (int2)(j_neighbours[1], i_neighbours[1]));
-    neighbour_pixel_HF[3 * 1 + 2] = read_imagef(HF, samplerA, (int2)(j_neighbours[2], i_neighbours[1]));
+    neighbour_pixel_HF[3 * 1 + 0] = Areadpixel(HF, j_neighbours[0], i_neighbours[1]);
+    neighbour_pixel_HF[3 * 1 + 1] = Areadpixel(HF, j_neighbours[1], i_neighbours[1]);
+    neighbour_pixel_HF[3 * 1 + 2] = Areadpixel(HF, j_neighbours[2], i_neighbours[1]);
 
-    neighbour_pixel_HF[3 * 2 + 0] = read_imagef(HF, samplerA, (int2)(j_neighbours[0], i_neighbours[2]));
-    neighbour_pixel_HF[3 * 2 + 1] = read_imagef(HF, samplerA, (int2)(j_neighbours[1], i_neighbours[2]));
-    neighbour_pixel_HF[3 * 2 + 2] = read_imagef(HF, samplerA, (int2)(j_neighbours[2], i_neighbours[2]));
+    neighbour_pixel_HF[3 * 2 + 0] = Areadpixel(HF, j_neighbours[0], i_neighbours[2]);
+    neighbour_pixel_HF[3 * 2 + 1] = Areadpixel(HF, j_neighbours[1], i_neighbours[2]);
+    neighbour_pixel_HF[3 * 2 + 2] = Areadpixel(HF, j_neighbours[2], i_neighbours[2]);
 
     // Compute the linear fit of the laplacian of chromaticity against the laplacian of the norm
     // that is the chromaticity filter guided by the norm
@@ -1138,7 +1138,7 @@ guide_laplacians(read_only image2d_t HF,
   else
   {
     // just accumulate HF
-    out = read_imagef(output_r, sampleri, (int2)(x, y)) + high_frequency;
+    out = readpixel(output_r, x, y) + high_frequency;
   }
 
   if(scale & LAST_SCALE)
@@ -1210,17 +1210,17 @@ diffuse_color(read_only image2d_t HF,
 
     // fetch non-local pixels and store them locally and contiguously
     float4 neighbour_pixel_HF[9];
-    neighbour_pixel_HF[3 * 0 + 0] = read_imagef(HF, samplerA, (int2)(j_neighbours[0], i_neighbours[0]));
-    neighbour_pixel_HF[3 * 0 + 1] = read_imagef(HF, samplerA, (int2)(j_neighbours[1], i_neighbours[0]));
-    neighbour_pixel_HF[3 * 0 + 2] = read_imagef(HF, samplerA, (int2)(j_neighbours[2], i_neighbours[0]));
+    neighbour_pixel_HF[3 * 0 + 0] = Areadpixel(HF, j_neighbours[0], i_neighbours[0]);
+    neighbour_pixel_HF[3 * 0 + 1] = Areadpixel(HF, j_neighbours[1], i_neighbours[0]);
+    neighbour_pixel_HF[3 * 0 + 2] = Areadpixel(HF, j_neighbours[2], i_neighbours[0]);
 
-    neighbour_pixel_HF[3 * 1 + 0] = read_imagef(HF, samplerA, (int2)(j_neighbours[0], i_neighbours[1]));
-    neighbour_pixel_HF[3 * 1 + 1] = read_imagef(HF, samplerA, (int2)(j_neighbours[1], i_neighbours[1]));
-    neighbour_pixel_HF[3 * 1 + 2] = read_imagef(HF, samplerA, (int2)(j_neighbours[2], i_neighbours[1]));
+    neighbour_pixel_HF[3 * 1 + 0] = Areadpixel(HF, j_neighbours[0], i_neighbours[1]);
+    neighbour_pixel_HF[3 * 1 + 1] = Areadpixel(HF, j_neighbours[1], i_neighbours[1]);
+    neighbour_pixel_HF[3 * 1 + 2] = Areadpixel(HF, j_neighbours[2], i_neighbours[1]);
 
-    neighbour_pixel_HF[3 * 2 + 0] = read_imagef(HF, samplerA, (int2)(j_neighbours[0], i_neighbours[2]));
-    neighbour_pixel_HF[3 * 2 + 1] = read_imagef(HF, samplerA, (int2)(j_neighbours[1], i_neighbours[2]));
-    neighbour_pixel_HF[3 * 2 + 2] = read_imagef(HF, samplerA, (int2)(j_neighbours[2], i_neighbours[2]));
+    neighbour_pixel_HF[3 * 2 + 0] = Areadpixel(HF, j_neighbours[0], i_neighbours[2]);
+    neighbour_pixel_HF[3 * 2 + 1] = Areadpixel(HF, j_neighbours[1], i_neighbours[2]);
+    neighbour_pixel_HF[3 * 2 + 2] = Areadpixel(HF, j_neighbours[2], i_neighbours[2]);
 
     float4 update = 0.f;
 
@@ -1644,7 +1644,7 @@ colorin_rgb (read_only image2d_t in, write_only image2d_t out, const int width, 
     for(int i = 0; i < 3; i++) linear[j] += cmat[3*j+i] * cam[i];
   if(clipping)
   {
-    float4 clipped = clamp(linear, 0.0f, 1.0f);
+    float4 clipped = clip4(linear);
     linear = (float4)(0.0f);
     for(int j = 0; j < 3; j++)
       for(int i = 0; i < 3; i++) linear[j] += lmat[3*j+i] * clipped[i];
@@ -3845,7 +3845,7 @@ static inline float4 _picker_denoised(read_only image2d_t in, const int x, const
     const int xx = clamp(x + ii - 2, 0, width - 1);
     float4 v = (float4)0.0f;
     for(int jj = 0; jj < 5; jj++)
-      v += filter[jj] * read_imagef(in, sampleri, (int2)(xx, clamp(y + jj - 2, 0, height - 1)));
+      v += filter[jj] * readpixel(in, xx, clamp(y + jj - 2, 0, height - 1));
     acc += filter[ii] * v;
   }
   return acc;
@@ -3899,7 +3899,7 @@ color_picker_stats_4ch(read_only image2d_t in,
     for(int x = x0; x < x1; x++)
     {
       const float4 p = denoise ? _picker_denoised(in, x, y, width, height)
-                               : read_imagef(in, sampleri, (int2)(x, y));
+                               : readpixel(in, x, y);
       float4 pick = p;
       if(mode != DT_PICK_PLAIN)
       {
@@ -3952,7 +3952,7 @@ color_picker_stats_mosaic(read_only image2d_t in,
     for(int x = x0; x < x1; x++)
     {
       const int c = fcol(y + ry, x + rx, filters, xtrans);
-      const float v = read_imagef(in, sampleri, (int2)(x, y)).x;
+      const float v = readsingle(in, x, y);
       sum[c] += v;
       low[c] = fmin(low[c], v);
       high[c] = fmax(high[c], v);
@@ -4106,7 +4106,7 @@ histogram_collect(read_only image2d_t in,
 
   if(x < x1 && y < y1)
   {
-    const float4 p = read_imagef(in, sampleri, (int2)(x, y));
+    const float4 p = readpixel(in, x, y);
     const float max_bin = bins_count - 1;
     float4 b;
     if(mode == DT_HISTOGRAM_RGB)

@@ -54,7 +54,7 @@ highpass_hblur(read_only image2d_t in, write_only image2d_t out, global float *m
     const int l = mad24(n, lsz, lid + 1);
     if(l > rad) continue;
     const int xx = mad24((int)get_group_id(0), lsz, -l);
-    buffer[rad - l] = read_imagef(in, sampleri, (int2)(xx, y)).x;
+    buffer[rad - l] = readsingle(in, xx, y);
   }
     
   /* right wing of buffer */
@@ -63,7 +63,7 @@ highpass_hblur(read_only image2d_t in, write_only image2d_t out, global float *m
     const int r = mad24(n, lsz, lsz - lid);
     if(r > rad) continue;
     const int xx = mad24((int)get_group_id(0), lsz, lsz - 1 + r);
-    buffer[rad + lsz - 1 + r] = read_imagef(in, sampleri, (int2)(xx, y)).x;
+    buffer[rad + lsz - 1 + r] = readsingle(in, xx, y);
   }
 
   barrier(CLK_LOCAL_MEM_FENCE);
@@ -105,7 +105,7 @@ highpass_vblur(read_only image2d_t in, write_only image2d_t out, global float *m
     const int l = mad24(n, lsz, lid + 1);
     if(l > rad) continue;
     const int yy = mad24((int)get_group_id(1), lsz, -l);
-    buffer[rad - l] = read_imagef(in, sampleri, (int2)(x, yy)).x;
+    buffer[rad - l] = readsingle(in, x, yy);
   }
     
   /* right wing of buffer */
@@ -114,7 +114,7 @@ highpass_vblur(read_only image2d_t in, write_only image2d_t out, global float *m
     const int r = mad24(n, lsz, lsz - lid);
     if(r > rad) continue;
     const int yy = mad24((int)get_group_id(1), lsz, lsz - 1 + r);
-    buffer[rad + lsz - 1 + r] = read_imagef(in, sampleri, (int2)(x, yy)).x;
+    buffer[rad + lsz - 1 + r] = readsingle(in, x, yy);
   }
 
   barrier(CLK_LOCAL_MEM_FENCE);

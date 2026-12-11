@@ -563,6 +563,16 @@ static inline float fmax3(const float4 o)
   return fmax(fmax(o.x, o.y), o.z);
 }
 
+static inline float mean3(const float4 o)
+{
+  return (o.x + o.y + o.z) * DT_ONE_THIRD;
+}
+
+static inline float fmin3(const float4 o)
+{
+  return fmin(fmin(o.x, o.y), o.z);
+}
+
 static inline int clip_mirror(int i, const int max)
 {
   if(i < 0)

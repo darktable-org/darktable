@@ -70,15 +70,15 @@ kernel void toneequal_luminance_mask(read_only image2d_t in,
     case TONEEQ_LIGHTNESS:
     {
       // (max(RGB) + min(RGB)) / 2 is equivalent to HSL lightness
-      const float max_rgb = fmax(fmax(pixel.x, pixel.y), pixel.z);
-      const float min_rgb = fmin(fmin(pixel.x, pixel.y), pixel.z);
+      const float max_rgb = fmax3(pixel);
+      const float min_rgb = fmin3(pixel);
       lum = exposure_boost * (max_rgb + min_rgb) * 0.5f;
       break;
     }
 
     case TONEEQ_VALUE:
       // max(RGB) is equivalent to HSV value
-      lum = exposure_boost * fmax(fmax(pixel.x, pixel.y), pixel.z);
+      lum = exposure_boost * fmax3(pixel);
       break;
 
     case TONEEQ_NORM_1:
@@ -207,7 +207,7 @@ kernel void toneequal_display_mask(read_only image2d_t in,
     dtcl_sqrt(fmin(fmax(lum - 0.00390625f, 0.0f) / 0.99609375f, 1.0f));
 
   // set gray level for the mask, copy alpha channel
-  const float4 pixel = read_imagef(in, samplerA, (int2)(xin, yin));
+  const float4 pixel = Areadpixel(in, xin, yin);
   write_imagef(out, (int2)(x, y),
                (float4)(intensity, intensity, intensity, pixel.w));
 }

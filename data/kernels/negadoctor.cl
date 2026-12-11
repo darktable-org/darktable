@@ -29,7 +29,7 @@ negadoctor (read_only image2d_t in, write_only image2d_t out, int width, int hei
 
   if(x >= width || y >= height) return;
 
-  float4 i = read_imagef(in, sampleri, (int2)(x, y));
+  float4 i = readpixel(in, x, y);
   float4 o;
 
   // Convert transmission to density using Dmin as a fulcrum

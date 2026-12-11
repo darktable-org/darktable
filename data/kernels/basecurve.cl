@@ -91,8 +91,8 @@ basecurve_compute_features(read_only image2d_t in, write_only image2d_t out, con
 
   float4 value = Areadpixel(in, x, y);
 
-  const float ma = fmax(value.x, fmax(value.y, value.z));
-  const float mi = fmin(value.x, fmin(value.y, value.z));
+  const float ma = fmax3(value);
+  const float mi = fmin3(value);
 
   const float sat = 0.1f + fp32_div(0.1f * (ma - mi), fmax(1.0e-4f, ma));
   value.w = sat;
@@ -130,7 +130,7 @@ basecurve_blur_h(read_only image2d_t in, write_only image2d_t out,
   for (int i = -rad; i <= rad; i++)
   {
     const int xx = min(max(-x - i, x + i), width - (x + i - width + 1));
-    sum += read_imagef(in, sampleri, (int2)(xx, y)) * w[i];
+    sum += readpixel(in, xx, y) * w[i];
   }
 
   write_imagef (out, (int2)(x, y), sum);
@@ -155,7 +155,7 @@ basecurve_blur_v(read_only image2d_t in, write_only image2d_t out,
   for (int i = -rad; i <= rad; i++)
   {
     const int yy = min(max(-y - i, y + i), height - (y + i - height + 1));
-    sum += read_imagef(in, sampleri, (int2)(x, yy)) * w[i];
+    sum += readpixel(in, x, yy) * w[i];
   }
 
   write_imagef (out, (int2)(x, y), sum);
@@ -170,7 +170,7 @@ basecurve_expand(read_only image2d_t in, write_only image2d_t out, const int wid
   if(x >= width || y >= height) return;
 
   // fill numbers in even pixels, zero odd ones
-  float4 pixel = (x % 2 == 0 && y % 2 == 0) ? 4.0f * read_imagef(in, sampleri, (int2)(x / 2, y / 2)) : (float4)0.0f;
+  float4 pixel = (x % 2 == 0 && y % 2 == 0) ? 4.0f * readpixel(in, x / 2, y / 2) : (float4)0.0f;
 
   write_imagef (out, (int2)(x, y), pixel);
 }
@@ -183,7 +183,7 @@ basecurve_reduce(read_only image2d_t in, write_only image2d_t out, const int wid
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = read_imagef(in, sampleri, (int2)(2 * x, 2 * y));
+  float4 pixel = readpixel(in, 2 * x, 2 * y);
 
   write_imagef (out, (int2)(x, y), pixel);
 }

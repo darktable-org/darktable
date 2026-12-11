@@ -498,7 +498,7 @@ static float sf_cl_grain_curve_inverse(__global const float *arr, int n, int str
   const float v0 = arr[lo * stride], v1 = arr[hi * stride];
   const float denom = v1 - v0;
   float frac = (fabs(denom) > 1e-9f) ? fp32_div(target - v0, denom) : 0.0f;
-  frac = clamp(frac, 0.0f, 1.0f);
+  frac = clipf(frac);
   return (float)lo + frac;
 }
 
@@ -572,7 +572,7 @@ __kernel void spektrafilm_grain_gen_raw_sl(__global const float4 *dens, __global
   const int gx = x + roi_x, gy = y + roi_y;
   float4 r = (float4)(0.f, 0.f, 0.f, 0.f);
   if(mono)
-    r.x = sf_cl_grain_sample((d4.x + d4.y + d4.z) * DT_ONE_THIRD, gx, gy, 1, 0, sl_idx, nle, max_sub,
+    r.x = sf_cl_grain_sample(mean3(d4), gx, gy, 1, 0, sl_idx, nle, max_sub,
                              unif1, npart_scale, salt, layer_dmax, layer_npart, layer_dmin,
                              layer_curve_total, layer_curve);
   else
@@ -619,7 +619,7 @@ __kernel void spektrafilm_grain_finalize(__global float4 *grain,
   const float4 a = grain[k];
   if(mono)
   {
-    const float density = (d4.x + d4.y + d4.z) * DT_ONE_THIRD;
+    const float density = mean3(d4);
     const float g = a.x - dmin1;
     const float delta = (g - density) * amount;
     grain[k] = (float4)(delta, delta, delta, 0.f);
