@@ -30,7 +30,7 @@ bloom_threshold(read_only image2d_t in, write_only image2d_t out, const int widt
 
   if(x >= width || y >= height) return;
 
-  float4 pixel = read_imagef(in, sampleri, (int2)(x, y));
+  float4 pixel = readpixel(in, x, y);
 
   float L = pixel.x*scale;
 
@@ -52,7 +52,7 @@ bloom_hblur(read_only image2d_t in, write_only image2d_t out, const int rad,
   float pixel = 0.0f;
 
   /* read pixel and fill center part of buffer */
-  pixel = read_imagef(in, sampleri, (int2)(x, y)).x;
+  pixel = readsingle(in, x, y);
   buffer[rad + lid] = pixel;
 
   /* left wing of buffer */
@@ -61,7 +61,7 @@ bloom_hblur(read_only image2d_t in, write_only image2d_t out, const int rad,
     const int l = mad24(n, lsz, lid + 1);
     if(l > rad) continue;
     const int xx = mad24((int)get_group_id(0), lsz, -l);
-    buffer[rad - l] = read_imagef(in, sampleri, (int2)(xx, y)).x;
+    buffer[rad - l] = readsingle(in, xx, y);
   }
     
   /* right wing of buffer */
@@ -70,7 +70,7 @@ bloom_hblur(read_only image2d_t in, write_only image2d_t out, const int rad,
     const int r = mad24(n, lsz, lsz - lid);
     if(r > rad) continue;
     const int xx = mad24((int)get_group_id(0), lsz, lsz - 1 + r);
-    buffer[rad + lsz - 1 + r] = read_imagef(in, sampleri, (int2)(xx, y)).x;
+    buffer[rad + lsz - 1 + r] = readsingle(in, xx, y);
   }
 
   barrier(CLK_LOCAL_MEM_FENCE);
@@ -103,7 +103,7 @@ bloom_vblur(read_only image2d_t in, write_only image2d_t out, const int rad,
   float pixel = 0.0f;
 
   /* read pixel and fill center part of buffer */
-  pixel = read_imagef(in, sampleri, (int2)(x, y)).x;
+  pixel = readsingle(in, x, y);
   buffer[rad + lid] = pixel;
 
   /* left wing of buffer */
@@ -112,7 +112,7 @@ bloom_vblur(read_only image2d_t in, write_only image2d_t out, const int rad,
     const int l = mad24(n, lsz, lid + 1);
     if(l > rad) continue;
     const int yy = mad24((int)get_group_id(1), lsz, -l);
-    buffer[rad - l] = read_imagef(in, sampleri, (int2)(x, yy)).x;
+    buffer[rad - l] = readsingle(in, x, yy);
   }
     
   /* right wing of buffer */
@@ -121,7 +121,7 @@ bloom_vblur(read_only image2d_t in, write_only image2d_t out, const int rad,
     const int r = mad24(n, lsz, lsz - lid);
     if(r > rad) continue;
     const int yy = mad24((int)get_group_id(1), lsz, lsz - 1 + r);
-    buffer[rad + lsz - 1 + r] = read_imagef(in, sampleri, (int2)(x, yy)).x;
+    buffer[rad + lsz - 1 + r] = readsingle(in, x, yy);
   }
 
   barrier(CLK_LOCAL_MEM_FENCE);
@@ -151,8 +151,8 @@ bloom_mix(read_only image2d_t in_a, read_only image2d_t in_b, write_only image2d
 
   if(x >= width || y >= height) return;
 
-  float4 pixel  = read_imagef(in_a, sampleri, (int2)(x, y));
-  float processed = read_imagef(in_b, sampleri, (int2)(x, y)).x;
+  float4 pixel  = readpixel(in_a, x, y);
+  float processed = readsingle(in_b, x, y);
 
   pixel.x = 100.0f-(((100.0f-pixel.x)*(100.0f-processed))/100.0f); // Screen blend
 

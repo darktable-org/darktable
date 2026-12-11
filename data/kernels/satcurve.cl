@@ -347,7 +347,7 @@ satcurve_prepare_perceptual_guide(read_only image2d_t in, write_only image2d_t o
 
 static inline float smoothstep01_cl(const float edge0, const float edge1, const float x)
 {
-  const float t = clamp((x - edge0) / fmax(edge1 - edge0, 1e-6f), 0.0f, 1.0f);
+  const float t = clipf((x - edge0) / fmax(edge1 - edge0, 1e-6f));
   return t * t * (3.0f - 2.0f * t);
 }
 

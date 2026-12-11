@@ -217,8 +217,8 @@ velvia (read_only image2d_t in, write_only image2d_t out, const int width, const
   float4 pixel = Areadpixel(in, x, y);
 
   // calculate vibrance, and apply boost velvia saturation at least saturated pixels
-  const float pmax = fmax(pixel.x, fmax(pixel.y, pixel.z));     // max value in RGB set
-  const float pmin = fmin(pixel.x, fmin(pixel.y, pixel.z));     // min value in RGB set
+  const float pmax = fmax3(pixel);     // max value in RGB set
+  const float pmin = fmin3(pixel);     // min value in RGB set
   const float plum = (pmax + pmin) * 0.5f;                // pixel luminocity
   const float psat = (plum <= 0.5f) ? (pmax-pmin)/(1e-5f + pmax+pmin) : (pmax-pmin)/(1e-5f + fmax(0.0f, 2.0f-pmax-pmin));
 
@@ -367,14 +367,14 @@ vignette (read_only image2d_t in, write_only image2d_t out, const int width, con
 
     pixel.xyz = (brightness < 0.0f ? pixel * falloff + dith : pixel + falloff + dith).xyz;
 
-    pixel.xyz = unbound ? pixel.xyz : clamp(pixel, (float4)0.0f, (float4)1.0f).xyz;
+    pixel.xyz = unbound ? pixel.xyz : clip4(pixel).xyz;
 
-    const float mv = (pixel.x + pixel.y + pixel.z) / 3.0f;
+    const float mv = mean3(pixel);
     const float wss = weight * saturation;
 
     pixel.xyz = (pixel - (mv - pixel)* wss).xyz,
 
-    pixel.xyz = unbound ? pixel.xyz : clamp(pixel, (float4)0.0f, (float4)1.0f).xyz;
+    pixel.xyz = unbound ? pixel.xyz : clip4(pixel).xyz;
   }
 
   write_imagef (out, (int2)(x, y), pixel);
@@ -405,7 +405,7 @@ splittoning (read_only image2d_t in, write_only image2d_t out, const int width, 
 
     float4 mixrgb = HSL_2_RGB(hsl);
 
-    pixel.xyz = clamp(pixel * (1.0f - ra) + mixrgb * ra, (float4)0.0f, (float4)1.0f).xyz;
+    pixel.xyz = clip4(pixel * (1.0f - ra) + mixrgb * ra).xyz;
   }
 
   write_imagef (out, (int2)(x, y), pixel);
@@ -424,7 +424,7 @@ pixelmax_first (read_only image2d_t in, const int width, const int height, globa
 
   const int l = ylid * xlsz + xlid;
 
-  buffer[l] = (x < width && y < height) ? read_imagef(in, sampleri, (int2)(x, y)).x : -INFINITY;
+  buffer[l] = (x < width && y < height) ? readsingle(in, x, y) : -INFINITY;
 
   barrier(CLK_LOCAL_MEM_FENCE);
 

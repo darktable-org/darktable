@@ -175,7 +175,7 @@ kernel void hazeremoval_dark_channel(const int width,
   if(x >= width || y >= height) return;
 
   const float4 pixel = Areadpixel(in, x, y);
-  write_imagef(out, (int2)(x, y), fmin(fmin(pixel.x, pixel.y), pixel.z));
+  write_imagef(out, (int2)(x, y), fmin3(pixel));
 }
 
 

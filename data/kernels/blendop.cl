@@ -601,7 +601,7 @@ blendop_Lab(__read_only image2d_t in_a, __read_only image2d_t in_b, __read_only 
 
     case DEVELOP_BLEND_DIFFERENCE2:
       to = fabs(a - b) / fabs(max - min);
-      to.x = fmax(to.x, fmax(to.y, to.z));
+      to.x = fmax3(to);
       o = clamp(la * (1.0f - opacity) + to * opacity, lmin, lmax);
       o.y = o.z = 0.0f;
       break;

@@ -82,7 +82,7 @@ static void _pixel_channel_order(const float *pix_in, dt_iop_sigmoid_value_order
 static inline float4 _desaturate_negative_values(const float4 i)
 {
   const float pixel_average = fmax(DT_ONE_THIRD * (i.x + i.y + i.z), 0.0f);
-  const float min_value = fmin(fmin(i.x, i.y), i.z);
+  const float min_value = fmin3(i);
   const float saturation_factor = min_value < 0.0f ? fp32_div(-pixel_average, min_value - pixel_average) : 1.0f;
 
   return pixel_average + saturation_factor * (i - pixel_average);
@@ -262,8 +262,8 @@ sigmoid_loglogistic_rgb_ratio(read_only image2d_t in,
   }
 
   // get min an max;
-  const float pixel_min = fmin(fmin(i.x, i.y), i.z);
-  const float pixel_max = fmax(fmax(i.x, i.y), i.z);
+  const float pixel_min = fmin3(i);
+  const float pixel_max = fmax3(i);
 
   // Chroma relative display gamut and scene "mapping" gamut.
 

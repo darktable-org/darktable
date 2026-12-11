@@ -41,14 +41,9 @@ typedef enum dt_adaptation_t
 #define TRUE 1
 #define FALSE 0
 
-static inline float sqf(const float x)
-{
-  return x * x;
-}
-
 static inline float euclidean_norm(const float4 input)
 {
-  return fmax(sqrt_refined(sqf(input.x) + sqf(input.y) + sqf(input.z)), NORM_MIN);
+  return fmax(sqrt_refined(fsquare(input.x) + fsquare(input.y) + fsquare(input.z)), NORM_MIN);
 }
 
 /* x * y + ... over the first three channels, summed left to right as
@@ -76,7 +71,7 @@ static inline float4 gamut_mapping(const float4 input, const float compression, 
   // Get the chromaticity difference with white point uv
   const float2 D50 = { 0.20915914598542354f, 0.488075320769787f };
   const float2 delta = D50 - uvY.xy;
-  const float Delta = Y * (sqf(delta.x) + sqf(delta.y));
+  const float Delta = Y * (fsquare(delta.x) + fsquare(delta.y));
 
   // Compress chromaticity (move toward white point)
   // compression 1 is the default and must not go through pow()
@@ -120,7 +115,7 @@ static inline float4 luma_chroma(const float4 input, const float4 saturation, co
 
   // Compute euclidean norm
   float norm = euclidean_norm(input);
-  const float avg = fmax((input.x + input.y + input.z) * DT_ONE_THIRD, NORM_MIN);
+  const float avg = fmax(mean3(input), NORM_MIN);
 
   if(norm > 0.f && avg > 0.f)
   {
@@ -140,9 +135,9 @@ static inline float4 luma_chroma(const float4 input, const float4 saturation, co
 
     if(version == CHANNELMIXERRGB_V_1)
     {
-      coeff_ratio += sqf(1.0f - output.x) * saturation.x;
-      coeff_ratio += sqf(1.0f - output.y) * saturation.y;
-      coeff_ratio += sqf(1.0f - output.z) * saturation.z;
+      coeff_ratio += fsquare(1.0f - output.x) * saturation.x;
+      coeff_ratio += fsquare(1.0f - output.y) * saturation.y;
+      coeff_ratio += fsquare(1.0f - output.z) * saturation.z;
     }
     else
       coeff_ratio = _scalar_product(output, saturation) * DT_ONE_THIRD;

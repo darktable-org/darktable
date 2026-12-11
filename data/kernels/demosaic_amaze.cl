@@ -119,7 +119,7 @@ float _ulim(float x, float y, float z)
 float _clampnan(float x)
 {
   if(isnan(x)) return 0.5f;
-  return isinf(x) ? clamp(x, 0.0f, 1.0f) : x;
+  return isinf(x) ? clipf(x) : x;
 }
 
 // the gradient based directional weights, computed where they are read
