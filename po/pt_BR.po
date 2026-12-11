@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 20:48-0300\n"
-"PO-Revision-Date: 2026-12-08 21:03-0300\n"
+"POT-Creation-Date: 2026-12-10 22:00-0300\n"
+"PO-Revision-Date: 2026-12-10 22:00-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@gmail.com>\n"
 "Language-Team: Portuguese <darktable-dev@lists.darktable.org>\n"
 "Language: pt_BR\n"
@@ -1965,8 +1965,12 @@ msgid ""
 "change descriptor signatures between exposures and cause mis-alignment, so "
 "it is off by default."
 msgstr ""
-"recortar o limite da melhoria do contraste local (CLAHE) aplicado antes da detecção de features. 0 desabilita\n"
-"habiltar (p. ex. 2.0) ajuda a detectar features em quadros extremamente sub-expostos, mas em texturas repetitivas (fachadas, trilhos, folhagem) pode mudar as assinaturas de descritores entre exposições e causar desalinhamento, por isso é desligado por padrão."
+"recortar o limite da melhoria do contraste local (CLAHE) aplicado antes da "
+"detecção de features. 0 desabilita\n"
+"habiltar (p. ex. 2.0) ajuda a detectar features em quadros extremamente sub-"
+"expostos, mas em texturas repetitivas (fachadas, trilhos, folhagem) pode "
+"mudar as assinaturas de descritores entre exposições e causar "
+"desalinhamento, por isso é desligado por padrão."
 
 #: ../build/bin/preferences_gen.h:3856
 msgid "feature budget per frame (keypoints)"
@@ -2956,7 +2960,7 @@ msgstr "outono"
 #: ../src/gui/gtk.c:6712 ../src/gui/preferences.c:522
 #: ../src/gui/preferences.c:547 ../src/gui/preferences.c:570
 #: ../src/iop/bilateral.cc:617 ../src/iop/channelmixer.c:611
-#: ../src/iop/channelmixer.c:631 ../src/iop/channelmixerrgb.c:5064
+#: ../src/iop/channelmixer.c:631 ../src/iop/channelmixerrgb.c:5062
 #: ../src/iop/colorequal.c:3743 ../src/iop/colorzones.c:2507
 #: ../src/iop/temperature.c:2094 ../src/iop/temperature.c:2326
 #: ../src/libs/collect.c:2197 ../src/libs/filters/colors.c:317
@@ -3087,7 +3091,7 @@ msgstr "genérico"
 #: ../src/gui/gtk.c:6711 ../src/gui/guides.c:856 ../src/gui/preferences.c:521
 #: ../src/gui/preferences.c:546 ../src/gui/preferences.c:569
 #: ../src/iop/bilateral.cc:612 ../src/iop/channelmixer.c:610
-#: ../src/iop/channelmixer.c:625 ../src/iop/channelmixerrgb.c:5063
+#: ../src/iop/channelmixer.c:625 ../src/iop/channelmixerrgb.c:5061
 #: ../src/iop/colorequal.c:3741 ../src/iop/colorzones.c:2505
 #: ../src/iop/temperature.c:2074 ../src/iop/temperature.c:2092
 #: ../src/iop/temperature.c:2325 ../src/libs/collect.c:2197
@@ -3164,7 +3168,7 @@ msgstr "roxo"
 #: ../src/develop/blend_gui.c:3644 ../src/develop/lightroom.c:1236
 #: ../src/gui/gtk.c:6710 ../src/gui/guides.c:855 ../src/iop/bilateral.cc:607
 #: ../src/iop/channelmixer.c:609 ../src/iop/channelmixer.c:619
-#: ../src/iop/channelmixerrgb.c:5062 ../src/iop/colorequal.c:3738
+#: ../src/iop/channelmixerrgb.c:5060 ../src/iop/colorequal.c:3738
 #: ../src/iop/colorzones.c:2502 ../src/iop/temperature.c:2090
 #: ../src/iop/temperature.c:2324 ../src/libs/collect.c:2197
 #: ../src/libs/filters/colors.c:314 ../src/libs/histogram.c:48
@@ -3244,7 +3248,7 @@ msgstr "inclinação"
 #: ../build/lib/darktable/plugins/introspection_agx.c:529
 #: ../build/lib/darktable/plugins/introspection_retouch.c:285
 #: ../build/lib/darktable/plugins/introspection_retouch.c:426
-#: ../src/iop/basicadj.c:643 ../src/iop/channelmixerrgb.c:5070
+#: ../src/iop/basicadj.c:643 ../src/iop/channelmixerrgb.c:5068
 #: ../src/iop/colisa.c:272 ../src/iop/colorequal.c:3890
 #: ../src/iop/lowpass.c:575 ../src/iop/soften.c:379 ../src/iop/vignette.c:1054
 #: ../src/libs/history.c:1142
@@ -3544,7 +3548,7 @@ msgstr "inclinação diagonal"
 #: ../build/lib/darktable/plugins/introspection_ashift.c:148
 #: ../build/lib/darktable/plugins/introspection_ashift.c:291
 #: ../src/common/collection.c:635 ../src/gui/preferences.c:1162
-#: ../src/gui/presets.c:666 ../src/iop/lens.cc:4904 ../src/libs/camera.c:736
+#: ../src/gui/presets.c:666 ../src/iop/lens.cc:4907 ../src/libs/camera.c:736
 #: ../src/libs/metadata_view.c:161
 msgid "focal length"
 msgstr "distância focal"
@@ -3568,7 +3572,7 @@ msgstr "ajuste de proporção"
 #. lens selector
 #: ../build/lib/darktable/plugins/introspection_ashift.c:172
 #: ../build/lib/darktable/plugins/introspection_ashift.c:307
-#: ../src/iop/lens.cc:4891
+#: ../src/iop/lens.cc:4894
 msgid "lens model"
 msgstr "modelo da lente"
 
@@ -3592,7 +3596,7 @@ msgstr "específico"
 #: ../src/external/lua-scripts/official/auto_straighten.lua:141
 #: ../src/gui/accelerators.c:156 ../src/gui/accelerators.c:166
 #: ../src/gui/accelerators.c:312 ../src/gui/color_picker_proxy.c:379
-#: ../src/imageio/format/avif.c:1006 ../src/imageio/format/j2k.c:713
+#: ../src/imageio/format/avif.c:1005 ../src/imageio/format/j2k.c:713
 #: ../src/libs/live_view.c:425
 msgid "off"
 msgstr "desligado"
@@ -3648,7 +3652,7 @@ msgstr "preservar cores"
 #: ../src/common/colorspaces.c:2066 ../src/dtgtk/stylemenu.c:135
 #: ../src/gui/guides.c:836 ../src/gui/preferences.c:518
 #: ../src/gui/preferences.c:543 ../src/gui/preferences.c:568
-#: ../src/iop/basecurve.c:2110 ../src/iop/channelmixerrgb.c:5113
+#: ../src/iop/basecurve.c:2110 ../src/iop/channelmixerrgb.c:5111
 #: ../src/iop/clipping.c:1915 ../src/iop/clipping.c:2097
 #: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:500
 #: ../src/libs/collect.c:2393 ../src/libs/colorpicker.c:53
@@ -3784,7 +3788,7 @@ msgstr "linearidade"
 #: ../build/lib/darktable/plugins/introspection_overlay.c:256
 #: ../build/lib/darktable/plugins/introspection_watermark.c:136
 #: ../build/lib/darktable/plugins/introspection_watermark.c:265
-#: ../src/develop/blend_gui.c:5641 ../src/iop/ashift.c:6051
+#: ../src/develop/blend_gui.c:5641 ../src/iop/ashift.c:6006
 msgid "rotation"
 msgstr "rotação"
 
@@ -3888,8 +3892,8 @@ msgstr "base"
 #: ../build/lib/darktable/plugins/introspection_borders.c:349
 #: ../build/lib/darktable/plugins/introspection_borders.c:355
 #: ../src/gui/preferences.c:1169 ../src/gui/preferences_ai.c:439
-#: ../src/imageio/format/avif.c:1059 ../src/imageio/format/heif.c:828
-#: ../src/imageio/format/jpeg.c:597 ../src/iop/ashift.c:6227
+#: ../src/imageio/format/avif.c:1058 ../src/imageio/format/heif.c:828
+#: ../src/imageio/format/jpeg.c:597 ../src/iop/ashift.c:6182
 #: ../src/iop/basicadj.c:653 ../src/iop/flip.c:474 ../src/iop/levels.c:648
 #: ../src/iop/rgblevels.c:1068 ../src/iop/spektrafilm.c:4398
 msgid "auto"
@@ -4312,8 +4316,8 @@ msgstr "elevação, gama, ganho (sRGB)"
 #: ../build/lib/darktable/plugins/introspection_colorbalancergb.c:501
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:256
 #: ../src/develop/blend_gui.c:3622 ../src/develop/blend_gui.c:3670
-#: ../src/iop/atrous.c:1782 ../src/iop/channelmixerrgb.c:4930
-#: ../src/iop/channelmixerrgb.c:5018 ../src/iop/colorbalancergb.c:1844
+#: ../src/iop/atrous.c:1782 ../src/iop/channelmixerrgb.c:4928
+#: ../src/iop/channelmixerrgb.c:5016 ../src/iop/colorbalancergb.c:1844
 #: ../src/iop/colorzones.c:2649 ../src/iop/denoiseprofile.c:3676
 #: ../src/iop/nlmeans.c:450
 msgid "chroma"
@@ -4337,7 +4341,7 @@ msgstr "croma"
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:142
 #: ../src/develop/blend_gui.c:3581 ../src/develop/blend_gui.c:3615
 #: ../src/develop/blend_gui.c:3677 ../src/iop/channelmixer.c:606
-#: ../src/iop/channelmixerrgb.c:4924 ../src/iop/channelmixerrgb.c:5011
+#: ../src/iop/channelmixerrgb.c:4922 ../src/iop/channelmixerrgb.c:5009
 #: ../src/iop/colorbalance.c:1828 ../src/iop/colorequal.c:3854
 #: ../src/iop/colorize.c:344 ../src/iop/colorreconstruction.c:1220
 #: ../src/iop/colorzones.c:2650
@@ -4662,7 +4666,7 @@ msgid "range extent"
 msgstr "extensão da faixa"
 
 #: ../build/lib/darktable/plugins/introspection_colorreconstruction.c:154
-#: ../src/iop/channelmixerrgb.c:5115
+#: ../src/iop/channelmixerrgb.c:5113
 msgid "saturated colors"
 msgstr "cores saturadas"
 
@@ -4687,7 +4691,7 @@ msgstr "modo de processamento"
 
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:255
 #: ../src/develop/blend_gui.c:3560 ../src/iop/channelmixer.c:608
-#: ../src/iop/channelmixerrgb.c:5003 ../src/iop/colorchecker.c:1575
+#: ../src/iop/channelmixerrgb.c:5001 ../src/iop/colorchecker.c:1575
 #: ../src/iop/colorize.c:363 ../src/iop/colorzones.c:2648
 #: ../src/iop/exposure.c:1358
 msgid "lightness"
@@ -5380,7 +5384,7 @@ msgstr "habilitar reconstrução de realces"
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:372
 #: ../src/common/variables.c:229 ../src/common/variables.c:932
 #: ../src/develop/imageop_gui.c:171 ../src/gui/preferences_ai.c:282
-#: ../src/imageio/format/avif.c:993 ../src/imageio/format/pdf.c:653
+#: ../src/imageio/format/avif.c:992 ../src/imageio/format/pdf.c:653
 #: ../src/imageio/format/pdf.c:672 ../src/imageio/format/tiff.c:919
 #: ../src/libs/export.c:1603 ../src/libs/export.c:1611
 #: ../src/libs/export.c:1619 ../src/libs/metadata_view.c:726
@@ -5707,7 +5711,7 @@ msgstr "modo"
 
 #: ../build/lib/darktable/plugins/introspection_lens.cc:238
 #: ../build/lib/darktable/plugins/introspection_lens.cc:433
-#: ../src/iop/lens.cc:4951
+#: ../src/iop/lens.cc:4954
 msgid "target geometry"
 msgstr "geometria alvo"
 
@@ -6400,9 +6404,8 @@ msgstr "exposição do filme"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:484
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:957
-#, fuzzy
 msgid "print exposure compensation"
-msgstr "compensação de exposição da máscara"
+msgstr "compensação de exposição para impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:490
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:961
@@ -6412,9 +6415,8 @@ msgstr "duas exposições"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:496
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:965
-#, fuzzy
 msgid "print gamma"
-msgstr "gama alvo"
+msgstr "gama de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:502
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:969
@@ -6461,9 +6463,8 @@ msgstr "inibição em entre camadas"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:550
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1001
-#, fuzzy
 msgid "preflash exposure"
-msgstr "exposiçào de leitura"
+msgstr "exposição pré-flash"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:556
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1005
@@ -6757,9 +6758,8 @@ msgid "pro-mist"
 msgstr ""
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1250
-#, fuzzy
 msgid "cinebloom"
-msgstr "luz suave"
+msgstr "cinebloom"
 
 #: ../build/lib/darktable/plugins/introspection_temperature.c:87
 #: ../build/lib/darktable/plugins/introspection_temperature.c:150
@@ -7058,7 +7058,7 @@ msgstr "nem tantos botões"
 #: ../src/bauhaus/bauhaus.c:4648 ../src/develop/blend_gui.c:192
 #: ../src/develop/masks_gui_panel_host.c:329 ../src/gui/accelerators.c:155
 #: ../src/gui/accelerators.c:165 ../src/gui/accelerators.c:312
-#: ../src/gui/color_picker_proxy.c:379 ../src/imageio/format/avif.c:1006
+#: ../src/gui/color_picker_proxy.c:379 ../src/imageio/format/avif.c:1005
 #: ../src/libs/live_view.c:426
 msgid "on"
 msgstr "ligado"
@@ -7639,7 +7639,7 @@ msgstr "ISO"
 
 #. aperture
 #: ../src/common/collection.c:639 ../src/gui/preferences.c:1156
-#: ../src/gui/presets.c:649 ../src/iop/lens.cc:4911 ../src/libs/camera.c:731
+#: ../src/gui/presets.c:649 ../src/iop/lens.cc:4914 ../src/libs/camera.c:731
 #: ../src/libs/camera.c:733 ../src/libs/metadata_view.c:154
 msgid "aperture"
 msgstr "abertura"
@@ -7790,7 +7790,7 @@ msgstr[1] "<b>%d</b> imagens selecionadas de <b>%d</b>"
 
 #: ../src/common/color_vocabulary.c:38 ../src/develop/blend_gui.c:3590
 #: ../src/develop/blend_gui.c:3638 ../src/gui/guides.c:854
-#: ../src/iop/channelmixerrgb.c:5073 ../src/iop/levels.c:678
+#: ../src/iop/channelmixerrgb.c:5071 ../src/iop/levels.c:678
 #: ../src/iop/rgblevels.c:955 ../src/iop/rgblevels.c:1065
 msgid "gray"
 msgstr "cinza"
@@ -8089,7 +8089,9 @@ msgstr "limpar"
 msgid ""
 "the display profile now comes from the system's color settings: %s is no "
 "longer used. a profile file can replace it in preferences > miscellaneous"
-msgstr "o perfil de monitor agora vem da configuração de cor do sistema: %s não é mais usado. um aqruivo de perfil pode substituir em preferências > miscelânea"
+msgstr ""
+"o perfil de monitor agora vem da configuração de cor do sistema: %s não é "
+"mais usado. um aqruivo de perfil pode substituir em preferências > miscelânea"
 
 #: ../src/common/colorspaces.c:1762 ../src/common/colorspaces.c:2104
 msgid "work profile"
@@ -8222,7 +8224,8 @@ msgstr "só embarcado"
 #, c-format
 msgid ""
 "display profile file `%s' is unusable, using the system's display profile"
-msgstr "perfil de monitor `%s' não é usável, usando o perfil de monitor do sistema"
+msgstr ""
+"perfil de monitor `%s' não é usável, usando o perfil de monitor do sistema"
 
 #: ../src/common/cups_print.c:447
 #, c-format
@@ -9131,7 +9134,7 @@ msgstr "RawSpeed"
 msgid "Netpbm"
 msgstr "Netpbm"
 
-#: ../src/common/image.h:245 ../src/imageio/format/avif.c:893
+#: ../src/common/image.h:245 ../src/imageio/format/avif.c:892
 msgid "AVIF"
 msgstr "AVIF"
 
@@ -9219,12 +9222,12 @@ msgstr "perfil ICC de trabalho '%s' está faltando"
 msgid "input icc profile '%s' missing"
 msgstr "perfil ICC de entrada '%s' está faltando"
 
-#: ../src/common/iop_profile.c:855
+#: ../src/common/iop_profile.c:868
 #, c-format
 msgid "output icc profile '%s' missing"
 msgstr "perfil ICC de saída '%s' está faltando"
 
-#: ../src/common/iop_profile.c:1126
+#: ../src/common/iop_profile.c:1139
 #, c-format
 msgid ""
 "darktable loads %s from\n"
@@ -9336,7 +9339,7 @@ msgstr ""
 msgid "building OpenCL program %s for %s"
 msgstr "construindo programa OpenCL %s para %s"
 
-#: ../src/common/pdf.h:89 ../src/iop/lens.cc:4497
+#: ../src/common/pdf.h:89 ../src/iop/lens.cc:4500
 #: ../src/libs/filters/focal.c:73 ../src/libs/print_settings.c:96
 msgid "mm"
 msgstr "mm"
@@ -9539,7 +9542,7 @@ msgstr "sem informação"
 
 #: ../src/common/variables.c:229 ../src/common/variables.c:930
 #: ../src/develop/imageop_gui.c:172 ../src/gui/preferences_ai.c:282
-#: ../src/imageio/format/avif.c:993 ../src/imageio/format/pdf.c:653
+#: ../src/imageio/format/avif.c:992 ../src/imageio/format/pdf.c:653
 #: ../src/imageio/format/pdf.c:672 ../src/imageio/format/tiff.c:919
 #: ../src/libs/export.c:1603 ../src/libs/export.c:1611
 #: ../src/libs/export.c:1619 ../src/libs/metadata_view.c:726
@@ -10002,7 +10005,9 @@ msgstr "imagens devem ter o mesmo tamanho e a mesma orientação!"
 msgid ""
 "HDR merge aborted: `%s' is not a raw exposure (already merged HDR, "
 "monochrome or non-raw image)"
-msgstr "mesclagem HDR abortada: '%s' não é exposição raw (HDR já mesclada, monocromática ou imagem não-raw)"
+msgstr ""
+"mesclagem HDR abortada: '%s' não é exposição raw (HDR já mesclada, "
+"monocromática ou imagem não-raw)"
 
 #: ../src/control/jobs/control_jobs.c:730
 #, c-format
@@ -10889,6 +10894,12 @@ msgid ""
 "\n"
 "shapes still used by earlier steps can only be removed this way."
 msgstr ""
+"isto comprime a pilha do histórico, eliminando todos os passos anteriores e "
+"qualquer coisa que você pudesse refazer, então remove todas as formas que "
+"nenhum módulo usa.\n"
+"\n"
+"as formas ainda usadas por passos anteriores só podem ser removidas desta "
+"maneira."
 
 #: ../src/develop/blend_gui.c:1337
 msgid "history compressed and unused shapes removed"
@@ -11166,7 +11177,6 @@ msgid "scroll down to increase mask parameters"
 msgstr "deslize para baixo para aumentar os parâmetros da máscara"
 
 #: ../src/develop/blend_gui.c:3100
-#, fuzzy
 msgid ""
 "when using the mouse scroll wheel to change mask parameters,\n"
 "scroll down to increase the mask size, feather size, opacity,\n"
@@ -11176,7 +11186,8 @@ msgstr ""
 "quando usar o scroll do mouse para mudar os parâmetros da máscara, deslize "
 "para baixo para aumentar o tamanho da máscara, o tamanho do enevoamento, a "
 "opacidade, a dureza do pincel e a curvatura do gradiente\n"
-"por padrão deslizar para cima aumenta esses parâmetros"
+"quando desabilitao (que é o padrão), deslizar para cima aumenta esses "
+"parâmetros"
 
 #: ../src/develop/blend_gui.c:3166
 msgid "instance settings"
@@ -11256,7 +11267,7 @@ msgid "add a parametric element selecting by gray (g)"
 msgstr "adicionar um elemento paramétrico selecionado por cinza (g)"
 
 #: ../src/develop/blend_gui.c:3591 ../src/develop/blend_gui.c:3639
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5062
+#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5060
 #: ../src/iop/denoiseprofile.c:3668 ../src/iop/rawdenoise.c:987
 #: ../src/iop/rgbcurve.c:1491 ../src/iop/rgblevels.c:1031
 #: ../src/libs/filters/colors.c:190
@@ -11268,7 +11279,7 @@ msgid "add a parametric element selecting by red (R)"
 msgstr "adicionar um elemento paramétrico selecionado por vermelho (R)"
 
 #: ../src/develop/blend_gui.c:3597 ../src/develop/blend_gui.c:3645
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5063
+#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5061
 #: ../src/iop/denoiseprofile.c:3669 ../src/iop/rawdenoise.c:988
 #: ../src/iop/rgbcurve.c:1492 ../src/iop/rgblevels.c:1032
 #: ../src/libs/filters/colors.c:196
@@ -11280,7 +11291,7 @@ msgid "add a parametric element selecting by green (G)"
 msgstr "adicionar um elemento paramétrico selecionado por verde (G)"
 
 #: ../src/develop/blend_gui.c:3603 ../src/develop/blend_gui.c:3651
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5064
+#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5062
 #: ../src/iop/denoiseprofile.c:3670 ../src/iop/rawdenoise.c:989
 #: ../src/iop/rgbcurve.c:1493 ../src/iop/rgblevels.c:1033
 #: ../src/libs/filters/colors.c:199
@@ -11450,7 +11461,7 @@ msgstr ""
 
 #. compression
 #. Compression method combo box
-#: ../src/develop/blend_gui.c:5645 ../src/imageio/format/avif.c:1014
+#: ../src/develop/blend_gui.c:5645 ../src/imageio/format/avif.c:1013
 #: ../src/imageio/format/exr.cc:631 ../src/imageio/format/heif.c:788
 #: ../src/imageio/format/pdf.c:693 ../src/imageio/format/png.c:770
 #: ../src/imageio/format/tiff.c:898 ../src/imageio/format/webp.c:416
@@ -11508,12 +11519,11 @@ msgstr "o valor de %s não pode ser mais baixo que %.2f%%"
 
 #: ../src/develop/blend_gui.c:5959
 msgid "shrink amount too large: the path would disappear"
-msgstr ""
+msgstr "quantidade do encolhimento muito grande: o caminho desapareceria"
 
 #: ../src/develop/blend_gui.c:6102 ../src/develop/blend_gui.c:6347
-#, fuzzy
 msgid "shrink or grow settings"
-msgstr "encolher ou aumentar"
+msgstr "encolher ou aumentar definições"
 
 #: ../src/develop/blend_gui.c:6113
 msgid "unit"
@@ -12166,36 +12176,38 @@ msgid ""
 "switched off: this range does not refine the mask.\n"
 "edit it to switch it back on"
 msgstr ""
+"desligado: esta faixa não refina a máscara.\n"
+"edite para ligar novamente"
 
 #: ../src/develop/blend_gui.c:15257
-#, fuzzy, c-format
+#, c-format
 msgid "output picker of %s armed"
-msgstr "perfil ICC de saída '%s' está faltando"
+msgstr "seletor de saída de '%s' armado"
 
 #: ../src/develop/blend_gui.c:15258
 #, c-format
 msgid "input picker of %s armed"
-msgstr ""
+msgstr "seletor de entrada de %s armado"
 
 #: ../src/develop/blend_gui.c:15261
 #, c-format
 msgid "output picker of %s unarmed"
-msgstr ""
+msgstr "seletor de saída de %s desarmado"
 
 #: ../src/develop/blend_gui.c:15262
 #, c-format
 msgid "input picker of %s unarmed"
-msgstr ""
+msgstr "seletor de entrada de %s desarmado"
 
 #: ../src/develop/blend_gui.c:15268
-#, fuzzy, c-format
+#, c-format
 msgid "color picker of %s armed"
-msgstr "seletor de cores"
+msgstr "seletor de cores de %s armado"
 
 #: ../src/develop/blend_gui.c:15270
-#, fuzzy, c-format
+#, c-format
 msgid "color picker of %s unarmed"
-msgstr "seletor de cores"
+msgstr "seletor de cores de %s desarmado"
 
 #: ../src/develop/blend_gui.c:15641
 msgid ""
@@ -12203,6 +12215,10 @@ msgid ""
 "ctrl+click: pick GUI color, shown on the sliders (point)\n"
 "ctrl+shift+click: pick GUI color (area)"
 msgstr ""
+"clique: determina a faixa de saída a partir de uma área selecionada na "
+"imagem\n"
+"ctrl+clique: seleciona cor da interface, mostrada nos deslizadores (ponto)\n"
+"ctrl+clique: seleciona cor da interface (área)"
 
 #: ../src/develop/blend_gui.c:15644
 msgid ""
@@ -12210,6 +12226,10 @@ msgid ""
 "ctrl+click: pick GUI color, shown on the sliders (point)\n"
 "ctrl+shift+click: pick GUI color (area)"
 msgstr ""
+"clique: determina a faixa de entrada a partir de uma área selecionada na "
+"imagem\n"
+"ctrl+clique: seleciona cor da interface, mostrada nos deslizadores (ponto)\n"
+"ctrl+clique: seleciona cor da interface (área)\""
 
 #: ../src/develop/blend_gui.c:15696 ../src/develop/blend_gui.c:19959
 #: ../src/iop/agx.c:1987 ../src/iop/agx.c:2224 ../src/iop/agx.c:2233
@@ -12254,9 +12274,9 @@ msgid "input slider"
 msgstr "deslizador de entrada"
 
 #: ../src/develop/blend_gui.c:16028
-#, fuzzy, c-format
+#, c-format
 msgid "focus %s and edit its mask on the canvas"
-msgstr "mostrar e editar formas na escala atual"
+msgstr "focar em %s e editar sua máscara na tela"
 
 #: ../src/develop/blend_gui.c:16080
 msgid "a group inside this group, shown below this row\n"
@@ -12267,32 +12287,32 @@ msgid "click to select, click again to deselect\n"
 msgstr "clique para selecionar, clique novamente para deselecionar\n"
 
 #: ../src/develop/blend_gui.c:16085
-#, fuzzy
 msgid "click its icon on the canvas to refine the selection\n"
-msgstr "clique para limitar a navegação à seleção."
+msgstr "clique no seu ícone na tela para refinar a seleção\n"
 
 #: ../src/develop/blend_gui.c:16086
 msgid "alt+click to rename\n"
 msgstr "alt+clique para renomear\n"
 
 #: ../src/develop/blend_gui.c:16087
-#, fuzzy
 msgid ""
 "ctrl/cmd+click to select it with others, shift+click to select a range\n"
 msgstr ""
-"clique simples para selecionar extensão\n"
-"ctr+clique para selecionar múltiplos valores"
+"ctrl/cmd+clique para selecionar com outros, shift+clique para selecionar uma "
+"faixa\n"
 
 #: ../src/develop/blend_gui.c:16091
-#, fuzzy, c-format
+#, c-format
 msgid "%s to delete it, once selected\n"
-msgstr "deletar selecionados"
+msgstr "%s para remove-lo, depois de selecionar\n"
 
 #: ../src/develop/blend_gui.c:16093 ../src/develop/blend_gui.c:16936
 msgid ""
 "drag to rearrange: drop it onto a group to put it inside, onto the group's "
 "top or bottom edge to put it beside"
 msgstr ""
+"arraste para rearrumar: solte em um grupo para colocá-lo dentro, na borda "
+"superior ou inferior para colocá-lo ao lado"
 
 #: ../src/develop/blend_gui.c:16187 ../src/develop/blend_gui.c:17021
 msgid "show/hide this group's members"
@@ -12338,29 +12358,30 @@ msgid ""
 msgstr ""
 
 #: ../src/develop/blend_gui.c:16923
-#, fuzzy, c-format
+#, c-format
 msgid "%s to reset the mask, once selected"
-msgstr "define a opacidade na forma selecionada"
+msgstr "%s para resetar a máscara, depois de selecionada"
 
 #: ../src/develop/blend_gui.c:16928
 msgid "empty group: select it, then draw a shape, or drop one here, to fill it"
 msgstr ""
+"grupo vazio: selecione-o, então desenhe uma forma, ou solte uma aqui, para "
+"preenchê-lo"
 
 #: ../src/develop/blend_gui.c:16930
-#, fuzzy
 msgid ""
 "click to select this group, click again to select the whole mask\n"
 "alt+click to rename"
 msgstr ""
-"clique para selecionar\n"
-"ctrl+clique para selecionar múltiplos valores"
+"clique para selecionar este grupo, clique novamente para selecionar a "
+"máscara toda\n"
+"alt+clique para renomear"
 
 #: ../src/develop/blend_gui.c:16933
-#, fuzzy
 msgid "ctrl/cmd+click to select it with others, shift+click to select a range"
 msgstr ""
-"clique simples para selecionar extensão\n"
-"ctr+clique para selecionar múltiplos valores"
+"ctrl/cmd+clique para selecioná-lo com outros, shift+clique para selecionar "
+"uma faixa"
 
 #: ../src/develop/blend_gui.c:16940
 #, c-format
@@ -12375,6 +12396,10 @@ msgid ""
 "click the eye to switch it back on\n"
 "click to change the operator"
 msgstr ""
+"operador de máscara: %s (desabilitado)\n"
+"a máscara mantém seus membros, mas contribui em nada\n"
+"clique o olho para ligar novamente\n"
+"clique para mudar o operador"
 
 #: ../src/develop/blend_gui.c:16957
 #, c-format
@@ -12383,6 +12408,9 @@ msgid ""
 "how the mask combines its members, from the bottom one up\n"
 "click to change the operator"
 msgstr ""
+"operador de máscara: %s\n"
+"como a máscara combina seus membros, do mais ao fundo para cima\n"
+"clique para mudar o operador"
 
 #: ../src/develop/blend_gui.c:16961
 #, c-format
@@ -12393,6 +12421,10 @@ msgid ""
 "click the eye to switch it back on\n"
 "click to change the operator"
 msgstr ""
+"operador de grupo: %s (desabilitado)\n"
+"este grupo mantém seus membros e seu lugar, mas contribui em nada\n"
+"clique o olho para ligar novamente\n"
+"clique para mudar o operador<"
 
 #: ../src/develop/blend_gui.c:16966
 #, c-format
@@ -12401,10 +12433,13 @@ msgid ""
 "how this group combines its members, from the bottom one up\n"
 "click to change the operator"
 msgstr ""
+"operador de grupo: %s\n"
+"como a grupo combina seus membros, do mais ao fundo para cima\n"
+"clique para mudar o operador<"
 
 #: ../src/develop/blend_gui.c:17036
 msgid "this group has no members to show"
-msgstr ""
+msgstr "este grupo não tem membros para mostrar"
 
 #: ../src/develop/blend_gui.c:17539
 #, c-format
@@ -12480,7 +12515,7 @@ msgstr ""
 
 #: ../src/develop/blend_gui.c:18569
 msgid "only a group can be simplified"
-msgstr ""
+msgstr "somente um grupo pode ser simplificado"
 
 #: ../src/develop/blend_gui.c:18573
 msgid "restructure"
@@ -12657,23 +12692,20 @@ msgid ""
 msgstr ""
 
 #: ../src/develop/blend_gui.c:19087
-#, fuzzy
 msgid "edit on canvas"
-msgstr "editar localização"
+msgstr "editar na tela"
 
 #: ../src/develop/blend_gui.c:19088
-#, fuzzy
 msgid "edit on canvas in restricted mode (no moving or resizing of shapes)"
-msgstr ""
-"mostrar e editar no modo restrito (sem mover/mudar o tamanho de formas)"
+msgstr "editar na tela no modo restrito (sem mover/mudar o tamanho de formas)"
 
 #: ../src/develop/blend_gui.c:19093
-#, fuzzy
 msgid ""
 "edit drawn mask elements on canvas\n"
 "ctrl+click for restricted mode (no moving or resizing of shapes)"
 msgstr ""
-"mostrar e editar no modo restrito (sem mover/mudar o tamanho de formas)"
+"editar máscaras desenhadas na tela\n"
+"ctrl+clique para restrito (sem mover/mudar o tamanho de formas)"
 
 #: ../src/develop/blend_gui.c:19104 ../src/iop/retouch.c:2452
 #: ../src/iop/spots.c:881
@@ -12769,7 +12801,6 @@ msgid "mask enabled"
 msgstr "máscara ativada"
 
 #: ../src/develop/blend_gui.c:19887
-#, fuzzy
 msgid "display mask"
 msgstr "mostrar máscara"
 
@@ -12983,9 +13014,8 @@ msgstr "alterna seção de ajuda"
 #. "mask consumers": the modules reading this one's raster mask, shown only
 #. while there are any (see _consumers_sync)
 #: ../src/develop/blend_gui.c:20319
-#, fuzzy
 msgid "mask consumers"
-msgstr "contraste da máscara"
+msgstr "consumidores da máscara"
 
 #: ../src/develop/blend_gui.c:20321
 msgid ""
@@ -12995,9 +13025,8 @@ msgid ""
 msgstr ""
 
 #: ../src/develop/blend_gui.c:20328
-#, fuzzy
 msgid "toggle mask consumers section"
-msgstr "alterna visualização da máscara"
+msgstr "alterna seção de consumidores da máscara"
 
 #: ../src/develop/develop.c:496
 msgid "unpin image"
@@ -13038,7 +13067,7 @@ msgstr ""
 #: ../src/develop/develop.c:2856
 #, c-format
 msgid "%s: module `%s' has unknown version %d, using default parameters"
-msgstr ""
+msgstr "%s: módulo `%s' tem versão desconhecida %d, usando parâmetros padrão"
 
 #: ../src/develop/develop.c:2878
 #, c-format
@@ -13357,13 +13386,13 @@ msgid "brush #%d"
 msgstr "pincel #%d"
 
 #: ../src/develop/masks/brush.c:3372
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>size</b>: scroll, <b>hardness</b>: shift+scroll\n"
 "<b>opacity</b>: ctrl+scroll (%d%%), <b>rotate</b>: ctrl+drag"
 msgstr ""
 "<b>tamanho</b>: scroll, <b>dureza</b>: shift+scroll\n"
-"<b>opacidade</b>: ctrl+scroll (%d%%)"
+"<b>opacidade</b>: ctrl+scroll (%d%%), <b>rotacionar</b>: ctrl+drag"
 
 #: ../src/develop/masks/brush.c:3378 ../src/develop/masks/brush.c:3393
 #: ../src/develop/masks/path.c:5922
@@ -13372,23 +13401,20 @@ msgstr "<b>girar ambos</b>: shoft+ctrl+arrastar"
 
 #: ../src/develop/masks/brush.c:3383 ../src/develop/masks/ellipse.c:2076
 #: ../src/develop/masks/path.c:5908
-#, fuzzy
 msgid ""
 "<b>move</b>: drag, <b>rotate source</b>: ctrl+drag, <b>rotate both</b>: "
 "shift+ctrl+drag"
 msgstr ""
-"<b>mover</b>: arrastar, <b>move verticalmente</b>: shift+arrastar, <b>move "
-"horizontalmente</b>: ctrl+arrastar\n"
-"<b>finalizar</b>: clique-duplo"
+"<b>mover</b>: arrastar, <b>rotacionar fonte</b>: ctrl+arrastar, "
+"<b>rotacionar ambos</b>: shift+ctrl+arrastar"
 
 #: ../src/develop/masks/brush.c:3389
-#, fuzzy
 msgid ""
 "<b>move segment</b>: drag, <b>add node</b>: shift+click\n"
 "<b>rotate</b>: ctrl+drag"
 msgstr ""
-"<b>mover segmento</b>: arrastar, <b>adicionar nó</b>:ctrl+clique\n"
-"<b>remover caminho</b>: clique-direito"
+"<b>mover segmento</b>: arrastar, <b>adicionar nó</b>:shift+clique\n"
+"<b>rotacionar</b>: ctrl+arrrastar"
 
 #: ../src/develop/masks/brush.c:3396
 msgid "<b>size</b>: scroll"
@@ -13397,18 +13423,17 @@ msgstr "<b>tamanho</b>: scroll"
 #: ../src/develop/masks/circle.c:136 ../src/develop/masks/circle.c:180
 #: ../src/develop/masks/ellipse.c:468 ../src/develop/masks/ellipse.c:528
 #: ../src/develop/masks/path.c:3535
-#, fuzzy, c-format
+#, c-format
 msgid "fade-out border: %3.2f%%"
-msgstr "dureza: %3.2f%%"
+msgstr "borda de esvanecimento: %3.2f%%"
 
 #: ../src/develop/masks/circle.c:1379
 msgid "[CIRCLE] change size"
 msgstr "[CÍRCULO] mudar tamanho"
 
 #: ../src/develop/masks/circle.c:1381
-#, fuzzy
 msgid "[CIRCLE] change fade-out border"
-msgstr "[CÍRCULO] muda tamanho do enevoamento"
+msgstr "[CÍRCULO] muda borda de esvanecimento"
 
 #: ../src/develop/masks/circle.c:1383
 msgid "[CIRCLE] change opacity"
@@ -13420,12 +13445,12 @@ msgid "circle #%d"
 msgstr "círculo #%d"
 
 #: ../src/develop/masks/circle.c:1407
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>size</b>: scroll, <b>fade-out border</b>: shift+scroll\n"
 "<b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
-"<b>tamanho</b>: scroll, <b>tamanho do enevoamento</b>: shift+scroll\n"
+"<b>tamanho</b>: scroll, <b>borda de esvanecimento</b>: shift+scroll\n"
 "<b>opacidade</b>: ctrl+scroll (%d%%)"
 
 #: ../src/develop/masks/ellipse.c:454 ../src/develop/masks/ellipse.c:512
@@ -13448,9 +13473,8 @@ msgid "[ELLIPSE] change size"
 msgstr "[ELIPSE] mudar tamanho"
 
 #: ../src/develop/masks/ellipse.c:2006
-#, fuzzy
 msgid "[ELLIPSE] change fade-out border"
-msgstr "[ELIPSE] muda tamanho do enevoamento"
+msgstr "[ELIPSE] muda orda de esvanecimento"
 
 #: ../src/develop/masks/ellipse.c:2009
 msgid "[ELLIPSE] rotate shape"
@@ -13814,9 +13838,8 @@ msgid "[PATH] resize"
 msgstr "[CAMINHO] mudar tamanho"
 
 #: ../src/develop/masks/path.c:5857
-#, fuzzy
 msgid "[PATH] change fade-out border"
-msgstr "[CAMINHO]  muda tamanho do enevoamento"
+msgstr "[CAMINHO]  muda borda de esvanecimento"
 
 #: ../src/develop/masks/path.c:5859
 msgid "[PATH] change opacity"
@@ -13960,9 +13983,8 @@ msgid "show module"
 msgstr "mostrar módulo"
 
 #: ../src/develop/masks_gui_panel_host.c:988
-#, fuzzy
 msgid "reset mask"
-msgstr "máscara rasterizada"
+msgstr "resetar máscara"
 
 #: ../src/develop/masks_gui_panel_host.c:1409
 msgid "the focused module does not support masks"
@@ -13981,15 +14003,14 @@ msgid "embedded within each module"
 msgstr "embutido em cada módulo"
 
 #: ../src/develop/masks_gui_panel_host.c:1581
-#, fuzzy
 msgid "utility module, left panel"
-msgstr "módulos utilitários"
+msgstr "módulos utilitários painel da esquerda"
 
 #. one entry, not one per side: it opens on the edge the user last opened
 #. it on
 #: ../src/develop/masks_gui_panel_host.c:1584
 msgid "separate panel, beside the canvas"
-msgstr ""
+msgstr "paienl separado, ao lado da tela"
 
 #: ../src/develop/masks_gui_panel_host.c:1589
 msgid "panel position"
@@ -14014,6 +14035,11 @@ msgid ""
 "and takes its room from the canvas instead of floating over it.\n"
 "hiding the left or right panel it is docked next to hides it too"
 msgstr ""
+"quando habilitado, o painel de máscaras permanece aberto para todos\n"
+"os módulos, com ou sem máscara, até você mesmo recolhê-lo, e toma\n"
+"espaço da tela ao invés de flutuar sobre ela.\n"
+"esconder o painel esquerdo ou direito no qual ela se encaixa também\n"
+"a esconde."
 
 #: ../src/develop/masks_gui_panel_host.c:1616
 #, fuzzy
@@ -14072,10 +14098,12 @@ msgid ""
 "the group drops every member it holds and becomes the preset, keeping its "
 "name"
 msgstr ""
+"o grupo perde todos os membros que mantinha e se torna a pré-definção, "
+"mantendo seu nome"
 
 #: ../src/develop/masks_gui_presets.c:433
 msgid "the mask starts over as the preset, every member in it removed"
-msgstr ""
+msgstr "a máscara começa como pré-definição, todos seus membros removidos"
 
 #: ../src/develop/masks_gui_presets.c:436
 msgid ""
@@ -14113,7 +14141,7 @@ msgstr "adicionar como subgrupo"
 
 #: ../src/develop/masks_gui_presets.c:896
 msgid "save mask layout preset"
-msgstr ""
+msgstr "salvar pré-definição de disposição da máscara"
 
 #: ../src/develop/masks_gui_presets.c:897
 msgid ""
@@ -14132,9 +14160,8 @@ msgid "cancel"
 msgstr "cancelar"
 
 #: ../src/develop/masks_gui_presets.c:900
-#, fuzzy
 msgid "save"
-msgstr "_salvar"
+msgstr "salvar"
 
 #: ../src/develop/masks_gui_presets.c:908
 msgid "please give the preset a name"
@@ -14143,7 +14170,7 @@ msgstr "favor nomear predefinição"
 #: ../src/develop/masks_gui_presets.c:910
 #, c-format
 msgid "`%s' is a reserved preset name, please pick another one"
-msgstr ""
+msgstr "`%s' é um nome reservado de pré-definção, por favor escolha outro nome"
 
 #: ../src/develop/masks_gui_presets.c:967 ../src/gui/presets.c:189
 #: ../src/gui/presets.c:414 ../src/libs/lib.c:254
@@ -14162,9 +14189,8 @@ msgstr "excluir esta predefinição"
 
 #: ../src/develop/masks_gui_presets.c:1074
 #: ../src/develop/masks_gui_presets.c:1075
-#, fuzzy
 msgid "group layout:"
-msgstr "disposição anterior"
+msgstr "disposição do grupo:"
 
 #: ../src/develop/masks_gui_presets.c:1144
 #, fuzzy
@@ -14172,9 +14198,8 @@ msgid "built-in presets"
 msgstr "ordenar predefinições nativas primeiro"
 
 #: ../src/develop/masks_gui_presets.c:1159
-#, fuzzy
 msgid "user defined presets"
-msgstr "renomear predefinição"
+msgstr "predefinições definidas pelo usuário"
 
 #: ../src/develop/masks_gui_presets.c:1170
 msgid "save this group's layout as preset..."
@@ -14240,7 +14265,7 @@ msgstr ""
 msgid "fatal input misalignment, please report on GitHub\n"
 msgstr "erro fatal de alinhamento, por favor reporte no GitHub\n"
 
-#: ../src/develop/pixelpipe_hb.c:3960
+#: ../src/develop/pixelpipe_hb.c:3959
 msgid ""
 "OpenCL errors encountered; disabling OpenCL for this session! some possible "
 "causes:\n"
@@ -14261,7 +14286,7 @@ msgstr ""
 "  - configuração de espaço muito pequeno com 'use toda a memória do "
 "dispositivo'."
 
-#: ../src/develop/pixelpipe_hb.c:4319
+#: ../src/develop/pixelpipe_hb.c:4318
 #, c-format
 msgid ""
 "module '%s' can't get raster mask from module\n"
@@ -14490,8 +14515,8 @@ msgid "grouped images"
 msgstr "imagens agrupadas"
 
 #: ../src/dtgtk/thumbnail.c:330 ../src/dtgtk/thumbnail.c:1648
-#: ../src/iop/ashift.c:6135 ../src/iop/ashift.c:6216 ../src/iop/ashift.c:6218
-#: ../src/iop/ashift.c:6220 ../src/libs/navigation.c:126
+#: ../src/iop/ashift.c:6090 ../src/iop/ashift.c:6171 ../src/iop/ashift.c:6173
+#: ../src/iop/ashift.c:6175 ../src/libs/navigation.c:126
 #: ../src/libs/navigation.c:264
 msgid "fit"
 msgstr "ajustar"
@@ -18350,7 +18375,7 @@ msgstr "selecione a pasta do script"
 #. a label that contains the name of the script
 #. a horizontal box that contains the button and the label
 #: ../src/external/lua-scripts/tools/script_manager.lua:1553
-#: ../src/iop/agx.c:2682 ../src/iop/channelmixerrgb.c:4868
+#: ../src/iop/agx.c:2682 ../src/iop/channelmixerrgb.c:4866
 #: ../src/iop/clipping.c:2091 ../src/iop/colorbalancergb.c:1822
 #: ../src/iop/colorequal.c:3797 ../src/iop/filmicrgb.c:4369
 #: ../src/iop/negadoctor.c:839 ../src/iop/satcurvergb.c:2137
@@ -18513,17 +18538,17 @@ msgstr "rolar"
 msgid "pan"
 msgstr "arrastar"
 
-#: ../src/gui/accelerators.c:96 ../src/iop/ashift.c:5775
-#: ../src/iop/ashift.c:5777 ../src/iop/ashift.c:5879 ../src/iop/ashift.c:5881
-#: ../src/iop/ashift.c:6219 ../src/iop/clipping.c:1917
+#: ../src/gui/accelerators.c:96 ../src/iop/ashift.c:5730
+#: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
+#: ../src/iop/ashift.c:6174 ../src/iop/clipping.c:1917
 #: ../src/iop/clipping.c:2098 ../src/iop/clipping.c:2114
 #: ../src/views/darkroom.c:3676 ../src/views/lighttable.c:1264
 msgid "horizontal"
 msgstr "horizontal"
 
-#: ../src/gui/accelerators.c:97 ../src/iop/ashift.c:5775
-#: ../src/iop/ashift.c:5777 ../src/iop/ashift.c:5879 ../src/iop/ashift.c:5881
-#: ../src/iop/ashift.c:6217 ../src/iop/clipping.c:1916
+#: ../src/gui/accelerators.c:97 ../src/iop/ashift.c:5730
+#: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
+#: ../src/iop/ashift.c:6172 ../src/iop/clipping.c:1916
 #: ../src/iop/clipping.c:2099 ../src/iop/clipping.c:2113
 #: ../src/views/darkroom.c:3680 ../src/views/lighttable.c:1275
 msgid "vertical"
@@ -19311,9 +19336,8 @@ msgid "fallback to move"
 msgstr "alternativo para mover"
 
 #: ../src/gui/accelerators.c:4187
-#, fuzzy
 msgid "no module is focused"
-msgstr "(nenhum perfil encontrado)"
+msgstr "nenhum módulo em foco"
 
 #: ../src/gui/accelerators.c:4267
 #, c-format
@@ -19631,14 +19655,13 @@ msgid "$(ROLL.NAME[n]) - roll of the input image, n: levels used"
 msgstr "$(ROLL.NAME[n]) - rolo da imagem de entrada, n: níveis usados"
 
 #: ../src/gui/gtkentry.c:40
-#, fuzzy
 msgid "$(FILE.BASE_NAME) - basename of the input image without extension"
-msgstr "$(FILE.NAME) - nome base do arquivo de entrada"
+msgstr ""
+"$(FILE.BASE_NAME) - nome base do arquivo da imagem de entrada sem extensão"
 
 #: ../src/gui/gtkentry.c:42
-#, fuzzy
 msgid "$(EXPORT.EXTENSION) - extension of the export format"
-msgstr "$(FILE.EXTENSION) - extensão do arquivo de entrada"
+msgstr "$(EXPORT.EXTENSION) - extensão do formato de exportação"
 
 #: ../src/gui/gtkentry.c:46
 msgid "$(JOBCODE) - job code for import"
@@ -19840,7 +19863,7 @@ msgstr "horizontalmente"
 msgid "vertically"
 msgstr "verticalmente"
 
-#: ../src/gui/guides.c:839 ../src/iop/ashift.c:6221 ../src/iop/clipping.c:2100
+#: ../src/gui/guides.c:839 ../src/iop/ashift.c:6176 ../src/iop/clipping.c:2100
 #: ../src/iop/colorbalance.c:1752
 msgid "both"
 msgstr "ambos"
@@ -20039,9 +20062,8 @@ msgid "use condensed module controls"
 msgstr "usar controle condensado de módulo"
 
 #: ../src/gui/preferences.c:492
-#, fuzzy
 msgid "rounded module headers"
-msgstr "módulo em foco '%s'"
+msgstr "cabeçalhos de módulos arredondados"
 
 #: ../src/gui/preferences.c:500
 msgid "use rounded module headers variant"
@@ -20076,14 +20098,12 @@ msgstr "seleciona cor da borda do módulo expandido"
 
 #. accent color
 #: ../src/gui/preferences.c:557
-#, fuzzy
 msgid "accent color"
-msgstr "cor alvo"
+msgstr "cor de destaque"
 
 #: ../src/gui/preferences.c:578
-#, fuzzy
 msgid "set the theme accent color for the interface"
-msgstr "define o tema para a interface de usuário"
+msgstr "define a cor de destaque para o tema da interface de usuário"
 
 #: ../src/gui/preferences.c:593 ../src/gui/preferences.c:600
 msgid "use system font size"
@@ -20225,14 +20245,12 @@ msgid "all files"
 msgstr "todos arquivos"
 
 #: ../src/gui/preferences.c:1585
-#, fuzzy
 msgid "shared memory"
-msgstr "memória"
+msgstr "memória compartilhada"
 
 #: ../src/gui/preferences.c:1586
-#, fuzzy
 msgid "dedicated memory"
-msgstr "memória ajustada da GPU"
+msgstr "memória dedicada"
 
 #: ../src/gui/preferences.c:1595
 msgid ""
@@ -20248,21 +20266,26 @@ msgid ""
 "switch off a second, slower device, such as an integrated GPU, so darktable "
 "only uses the faster one"
 msgstr ""
+"use este dispositivo OpenCL, tem efeito depois de reiniciar.\n"
+"desliga um segundo dispositivo, mais lento, como uma GPU integrada, para que "
+"o darktable use apenas o mais rápido"
 
 #: ../src/gui/preferences.c:1611
 #, c-format
 msgid "device %d headroom in MB"
-msgstr ""
+msgstr "reserva no dispositivo %d, em MB"
 
 #: ../src/gui/preferences.c:1622
 msgid ""
 "memory darktable leaves free on this device, only used with 'tuned GPU "
 "memory'"
 msgstr ""
+"memória que o darktable deixa livre neste dispositivo, somente usada com "
+"'memória GPU ajustada'"
 
 #: ../src/gui/preferences.c:1643
 msgid "only used with two or more OpenCL devices in use"
-msgstr ""
+msgstr "somente usado quando há dois ou mais dispositivos OpenCL em uso"
 
 #: ../src/gui/preferences_ai.c:171
 msgid "downloaded"
@@ -20354,14 +20377,12 @@ msgstr[1] ""
 "%d repositórios não puderam ser alcançados, então pode haver mais<"
 
 #: ../src/gui/preferences_ai.c:784
-#, fuzzy
 msgid "_later"
-msgstr "bilateral"
+msgstr "_mais tarde"
 
 #: ../src/gui/preferences_ai.c:785
-#, fuzzy
 msgid "_update now"
-msgstr "atualizar"
+msgstr "_atualizar agora"
 
 #: ../src/gui/preferences_ai.c:1051
 msgid "downloading AI model"
@@ -21219,14 +21240,19 @@ msgstr ""
 "se a escrita de XMP não estiver ativada, o trabalho de edição será perdido."
 
 #: ../src/gui/workspace.c:448
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "WARNING\n"
 "\n"
 "could not delete workspace '%s'.\n"
 "\n"
 "%s"
-msgstr "não foi possível criar a área de trabalho \"%s\""
+msgstr ""
+"ATENÇÃO\n"
+"\n"
+"não foi possível remover a área de trabalho '%s'.\n"
+"\n"
+"%s"
 
 #: ../src/gui/workspace.c:523 ../src/gui/workspace.c:534
 #: ../src/gui/workspace.c:548
@@ -21248,7 +21274,6 @@ msgstr ""
 "escolha um nome diferente."
 
 #: ../src/gui/workspace.c:535 ../src/libs/tools/global_toolbox.c:493
-#, fuzzy
 msgid ""
 "WARNING\n"
 "\n"
@@ -21257,9 +21282,10 @@ msgid ""
 "\n"
 "choose a different name."
 msgstr ""
-"CUIDADO\n"
+"ATENÇÃO\n"
 "\n"
-"os nomes \"default\" e \"memory\" são reservados.\n"
+"os caracteres / \\ < > : \" | * ? [ ] não são permitidos, nem os nomes \".\" "
+"\"\\\" e \"..\".\n"
 "\n"
 "escolha um nome diferente."
 
@@ -21330,7 +21356,7 @@ msgid "lossy"
 msgstr "com perdas"
 
 #. Bit depth combo box
-#: ../src/imageio/format/avif.c:969 ../src/imageio/format/exr.cc:621
+#: ../src/imageio/format/avif.c:968 ../src/imageio/format/exr.cc:621
 #: ../src/imageio/format/heif.c:784 ../src/imageio/format/jxl.c:598
 #: ../src/imageio/format/pdf.c:678 ../src/imageio/format/png.c:756
 #: ../src/imageio/format/tiff.c:878 ../src/imageio/format/xcf.c:358
@@ -21338,7 +21364,7 @@ msgstr "com perdas"
 msgid "bit depth"
 msgstr "profundidade de bits"
 
-#: ../src/imageio/format/avif.c:986
+#: ../src/imageio/format/avif.c:985
 msgid "color information stored in an image, higher is better"
 msgstr "informação de cores guardada na imagem, mais alto é melhor"
 
@@ -21346,11 +21372,11 @@ msgstr "informação de cores guardada na imagem, mais alto é melhor"
 #. * Color mode combo box
 #.
 #. shortfile option combo box
-#: ../src/imageio/format/avif.c:991 ../src/imageio/format/tiff.c:917
+#: ../src/imageio/format/avif.c:990 ../src/imageio/format/tiff.c:917
 msgid "B&W as grayscale"
 msgstr "P&B como escala de cinza"
 
-#: ../src/imageio/format/avif.c:992 ../src/imageio/format/tiff.c:918
+#: ../src/imageio/format/avif.c:991 ../src/imageio/format/tiff.c:918
 msgid "saving as grayscale will reduce the size for black & white images"
 msgstr ""
 "gravar como tons de cinza reduzirá o tamanho para imagens em preto e branco"
@@ -21358,11 +21384,11 @@ msgstr ""
 #.
 #. * Tiling combo box
 #.
-#: ../src/imageio/format/avif.c:1001
+#: ../src/imageio/format/avif.c:1000
 msgid "tiling"
 msgstr "ladrilhamento"
 
-#: ../src/imageio/format/avif.c:1002
+#: ../src/imageio/format/avif.c:1001
 msgid ""
 "tile an image into segments.\n"
 "\n"
@@ -21374,7 +21400,7 @@ msgstr ""
 "torna a codificação mais rápida, mas aumenta o tamanho do arquivo. a perda "
 "de qualidade na imagem é desprezível."
 
-#: ../src/imageio/format/avif.c:1022
+#: ../src/imageio/format/avif.c:1021
 msgid "the compression for the image"
 msgstr "a compressão para a imagem"
 
@@ -21383,23 +21409,23 @@ msgstr "a compressão para a imagem"
 #. step
 #. default
 #. digits
-#: ../src/imageio/format/avif.c:1036 ../src/imageio/format/heif.c:803
+#: ../src/imageio/format/avif.c:1035 ../src/imageio/format/heif.c:803
 #: ../src/imageio/format/j2k.c:707 ../src/imageio/format/jpeg.c:578
 #: ../src/imageio/format/jxl.c:624 ../src/imageio/format/webp.c:426
 #: ../src/libs/camera.c:750
 msgid "quality"
 msgstr "qualidade"
 
-#: ../src/imageio/format/avif.c:1039 ../src/imageio/format/heif.c:806
+#: ../src/imageio/format/avif.c:1038 ../src/imageio/format/heif.c:806
 msgid "the quality of an image, less quality means fewer details"
 msgstr "a qualidade de uma imagem, menos qualidade significa menos detalhes"
 
-#: ../src/imageio/format/avif.c:1051 ../src/imageio/format/heif.c:819
+#: ../src/imageio/format/avif.c:1050 ../src/imageio/format/heif.c:819
 #: ../src/imageio/format/jpeg.c:587
 msgid "chroma subsampling"
 msgstr "subamostragem de croma"
 
-#: ../src/imageio/format/avif.c:1052
+#: ../src/imageio/format/avif.c:1051
 msgid ""
 "chroma subsampling setting for AVIF encoder.\n"
 "auto - use subsampling determined by the quality value\n"
@@ -21416,17 +21442,17 @@ msgstr ""
 "4:2:0 - taxa de amostragem de cor dividida pela metade horizontalmente e "
 "verticalmente"
 
-#: ../src/imageio/format/avif.c:1059 ../src/imageio/format/heif.c:828
+#: ../src/imageio/format/avif.c:1058 ../src/imageio/format/heif.c:828
 #: ../src/imageio/format/jpeg.c:597
 msgid "4:4:4"
 msgstr "4:4:4"
 
-#: ../src/imageio/format/avif.c:1059 ../src/imageio/format/heif.c:828
+#: ../src/imageio/format/avif.c:1058 ../src/imageio/format/heif.c:828
 #: ../src/imageio/format/jpeg.c:597
 msgid "4:2:2"
 msgstr "4:2:2"
 
-#: ../src/imageio/format/avif.c:1059 ../src/imageio/format/heif.c:828
+#: ../src/imageio/format/avif.c:1058 ../src/imageio/format/heif.c:828
 #: ../src/imageio/format/jpeg.c:597
 msgid "4:2:0"
 msgstr "4:2:0"
@@ -21662,15 +21688,14 @@ msgid "paper size"
 msgstr "tamanho do papel"
 
 #: ../src/imageio/format/pdf.c:603
-#, fuzzy
 msgid ""
 "paper size of the PDF\n"
 "either one from the list or \"<width> [unit] x <height> <unit>\"\n"
 "example: 210 mm x 297 mm"
 msgstr ""
 "tamanho do papel do PDF\n"
-"um da lista ou \"<largura> [unit] x <comprimento> <unit>\n"
-"exemplo: 210 mm x 2.97 cm"
+"um da lista ou \"<largura> [unit] x <altura> <unit>\n"
+"exemplo: 210 mm x 297 mm"
 
 #. orientation
 #: ../src/imageio/format/pdf.c:617
@@ -22763,7 +22788,7 @@ msgstr "corretivo ou criativo"
 msgid "geometric, RGB"
 msgstr "geométrico, RGB"
 
-#: ../src/iop/ashift.c:1255 ../src/iop/clipping.c:912
+#: ../src/iop/ashift.c:1260 ../src/iop/clipping.c:912
 #, c-format
 msgid ""
 "module '%s' has insane data so it is bypassed for now. you should disable it "
@@ -22772,23 +22797,23 @@ msgstr ""
 "o módulo '%s' tem dados não sanos, porisso foi evitado por enquanto. você "
 "deveria desabilitá-lo ou mudar seus parâmetros\n"
 
-#: ../src/iop/ashift.c:2859
+#: ../src/iop/ashift.c:2864
 msgid "automatic cropping failed"
 msgstr "corte automático falhou"
 
-#: ../src/iop/ashift.c:3271 ../src/iop/ashift.c:3322 ../src/iop/ashift.c:3368
+#: ../src/iop/ashift.c:3276 ../src/iop/ashift.c:3327 ../src/iop/ashift.c:3373
 msgid "data pending - please repeat"
 msgstr "dados pendentes - por favor repita"
 
-#: ../src/iop/ashift.c:3279
+#: ../src/iop/ashift.c:3284
 msgid "could not detect structural data in image"
 msgstr "não foi possível detectar dados estruturais na imagem"
 
-#: ../src/iop/ashift.c:3291
+#: ../src/iop/ashift.c:3296
 msgid "could not run outlier removal"
 msgstr "não foi possível executar a remoção"
 
-#: ../src/iop/ashift.c:3466
+#: ../src/iop/ashift.c:3471
 #, c-format
 msgid ""
 "not enough structure for automatic correction\n"
@@ -22797,41 +22822,41 @@ msgstr ""
 "não há estrutura suficiente para correção automática\n"
 "no mínimo %d linhas em cada direção relevante"
 
-#: ../src/iop/ashift.c:3472
+#: ../src/iop/ashift.c:3477
 msgid "automatic correction failed, please correct manually"
 msgstr "a correção automática falhou, faça manualmente"
 
-#: ../src/iop/ashift.c:5042
+#: ../src/iop/ashift.c:4997
 #, c-format
 msgid "only %d lines can be saved in parameters"
 msgstr "somente %d linhas podem ser guardadas em parâmetros"
 
-#: ../src/iop/ashift.c:5121
+#: ../src/iop/ashift.c:5076
 #, c-format
 msgid "rotation adjusted by %3.2f° to %3.2f°"
 msgstr "rotação ajustada em %3.2f° para %3.2f°"
 
-#: ../src/iop/ashift.c:5775 ../src/iop/ashift.c:5777 ../src/iop/ashift.c:5879
-#: ../src/iop/ashift.c:5881
+#: ../src/iop/ashift.c:5730 ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834
+#: ../src/iop/ashift.c:5836
 #, c-format
 msgid "lens shift (%s)"
 msgstr "deslocamento da lente (%s)"
 
-#: ../src/iop/ashift.c:6069
+#: ../src/iop/ashift.c:6024
 msgid "manual perspective"
 msgstr "perspectiva manual"
 
-#: ../src/iop/ashift.c:6115
+#: ../src/iop/ashift.c:6070
 msgctxt "section"
 msgid "perspective"
 msgstr "perspectiva"
 
-#: ../src/iop/ashift.c:6121 ../src/iop/ashift.c:6222 ../src/iop/ashift.c:6224
-#: ../src/iop/ashift.c:6226
+#: ../src/iop/ashift.c:6076 ../src/iop/ashift.c:6177 ../src/iop/ashift.c:6179
+#: ../src/iop/ashift.c:6181
 msgid "structure"
 msgstr "estrutura"
 
-#: ../src/iop/ashift.c:6154
+#: ../src/iop/ashift.c:6109
 msgid ""
 "rotate image\n"
 "right-click and drag to define a horizontal or vertical line by drawing on "
@@ -22841,19 +22866,19 @@ msgstr ""
 "clique com o botão direito e arraste para definir uma linha horizontal ou "
 "vertical ao desenhar na imagem"
 
-#: ../src/iop/ashift.c:6157 ../src/iop/ashift.c:6159
+#: ../src/iop/ashift.c:6112 ../src/iop/ashift.c:6114
 msgid "apply lens shift correction in one direction"
 msgstr "aplica a correção de deslocamento de lente em somente uma direção"
 
-#: ../src/iop/ashift.c:6161
+#: ../src/iop/ashift.c:6116
 msgid "shear the image along one diagonal"
 msgstr "inclina a imagem ao longo de uma diagonal"
 
-#: ../src/iop/ashift.c:6162 ../src/iop/clipping.c:2121
+#: ../src/iop/ashift.c:6117 ../src/iop/clipping.c:2121
 msgid "automatically crop to avoid black edges"
 msgstr "corta automaticamente para evitar bordas pretas"
 
-#: ../src/iop/ashift.c:6163
+#: ../src/iop/ashift.c:6118
 msgid ""
 "lens model of the perspective correction: generic or according to the focal "
 "length"
@@ -22861,13 +22886,13 @@ msgstr ""
 "modelo de lente da correção de perspectiva: genérico ou de acordo com a "
 "distância focal"
 
-#: ../src/iop/ashift.c:6166
+#: ../src/iop/ashift.c:6121
 msgid "focal length of the lens, default value set from EXIF data if available"
 msgstr ""
 "distância focal da lente, valor padrão ajustado a partir dos dados EXIF, se "
 "disponíveis"
 
-#: ../src/iop/ashift.c:6169
+#: ../src/iop/ashift.c:6124
 msgid ""
 "crop factor of the camera sensor, default value set from EXIF data if "
 "available, manual setting is often required"
@@ -22875,7 +22900,7 @@ msgstr ""
 "fator de crop do sensor da câmera, o valor padrão é definido a partir dos "
 "dados EXIF se disponíveis, ajuste manual é usualmente necessário"
 
-#: ../src/iop/ashift.c:6173
+#: ../src/iop/ashift.c:6128
 msgid ""
 "the level of lens dependent correction, set to maximum for full lens "
 "dependency, set to zero for the generic case"
@@ -22883,12 +22908,12 @@ msgstr ""
 "o nível de correção dependente de lente, ajuste para o máximo para completa "
 "dependência da lente, e zero para o caso genérico"
 
-#: ../src/iop/ashift.c:6177
+#: ../src/iop/ashift.c:6132
 msgid "adjust aspect ratio of image by horizontal and vertical scaling"
 msgstr ""
 "ajusta a proporção da imagem mudando escala horizontalmente e verticalmente"
 
-#: ../src/iop/ashift.c:6179
+#: ../src/iop/ashift.c:6134
 msgid ""
 "automatically correct for vertical perspective distortion\n"
 "ctrl+click to only fit rotation\n"
@@ -22898,7 +22923,7 @@ msgstr ""
 "ctrl+clique para ajustar apenas rotação\n"
 "shift+clique para ajustar somente correção de lente"
 
-#: ../src/iop/ashift.c:6183
+#: ../src/iop/ashift.c:6138
 msgid ""
 "automatically correct for horizontal perspective distortion\n"
 "ctrl+click to only fit rotation\n"
@@ -22908,7 +22933,7 @@ msgstr ""
 "ctrl+clique para ajustar apenas rotação\n"
 "shift+clique para ajustar somente correção de lente"
 
-#: ../src/iop/ashift.c:6187
+#: ../src/iop/ashift.c:6142
 msgid ""
 "automatically correct for vertical and horizontal perspective distortions, "
 "fitting rotation, lens shift in both directions, and shear\n"
@@ -22922,7 +22947,7 @@ msgstr ""
 "shift+clique para ajustar somente correção de lente\n"
 "ctrl+shift+clique para ajustar somente rotação e correção de lente"
 
-#: ../src/iop/ashift.c:6194
+#: ../src/iop/ashift.c:6149
 msgid ""
 "automatically analyse line structure in image\n"
 "ctrl+click for an additional edge enhancement\n"
@@ -22934,43 +22959,43 @@ msgstr ""
 "shift+clique para melhoria adicional de detalhes\n"
 "ctrl+shift+clique para uma combinação dos dois métodos"
 
-#: ../src/iop/ashift.c:6199
+#: ../src/iop/ashift.c:6154
 msgid "manually define perspective rectangle"
 msgstr "definir manualmente o retângulo de prespectiva"
 
-#: ../src/iop/ashift.c:6200
+#: ../src/iop/ashift.c:6155
 msgid "manually draw structure lines"
 msgstr "desenhar manualmente as linhas estruturais"
 
-#: ../src/iop/ashift.c:6223
+#: ../src/iop/ashift.c:6178
 msgid "rectangle"
 msgstr "retângulo"
 
-#: ../src/iop/ashift.c:6225
+#: ../src/iop/ashift.c:6180
 msgid "lines"
 msgstr "linhas"
 
-#: ../src/iop/ashift.c:6251 ../src/iop/clipping.c:3332
+#: ../src/iop/ashift.c:6206 ../src/iop/clipping.c:3332
 #, c-format
 msgid "[%s] define/rotate horizon"
 msgstr "[%s] definir/rotacionar horizonte"
 
-#: ../src/iop/ashift.c:6254
+#: ../src/iop/ashift.c:6209
 #, c-format
 msgid "[%s on segment] select segment"
 msgstr "[%s no segmento] selecionar segmento"
 
-#: ../src/iop/ashift.c:6258
+#: ../src/iop/ashift.c:6213
 #, c-format
 msgid "[%s on segment] unselect segment"
 msgstr "[%s no segmento] deselecionar segmento"
 
-#: ../src/iop/ashift.c:6262
+#: ../src/iop/ashift.c:6217
 #, c-format
 msgid "[%s] select all segments from zone"
 msgstr "[%s] selecionar todos os segmentos de uma zona"
 
-#: ../src/iop/ashift.c:6266
+#: ../src/iop/ashift.c:6221
 #, c-format
 msgid "[%s] unselect all segments from zone"
 msgstr "[%s] de-selecionar todos os segmentos de uma zona"
@@ -24157,56 +24182,56 @@ msgstr "mapeamento de cor por área (ativo)"
 msgid "area color mapping"
 msgstr "mapeamento de cor por área"
 
-#: ../src/iop/channelmixerrgb.c:1554
+#: ../src/iop/channelmixerrgb.c:1552
 #, c-format
 msgid ""
 "exposure compensation: \t%+.2f EV\n"
 "black offset: \t%+.4f"
 msgstr ""
 
-#: ../src/iop/channelmixerrgb.c:1557
+#: ../src/iop/channelmixerrgb.c:1555
 msgid ""
 "not available: the fitted values\n"
 "cannot be set in exposure"
 msgstr ""
 
-#: ../src/iop/channelmixerrgb.c:1559
+#: ../src/iop/channelmixerrgb.c:1557
 msgid ""
 "not available: exposure has several\n"
 "instances, a mask or blending,\n"
 "or is in automatic mode"
 msgstr ""
 
-#: ../src/iop/channelmixerrgb.c:2072
+#: ../src/iop/channelmixerrgb.c:2070
 msgid "(daylight)"
 msgstr "(luz diurna)"
 
-#: ../src/iop/channelmixerrgb.c:2074
+#: ../src/iop/channelmixerrgb.c:2072
 msgid "(black body)"
 msgstr "(corpo negro)"
 
-#: ../src/iop/channelmixerrgb.c:2076
+#: ../src/iop/channelmixerrgb.c:2074
 msgid "(invalid)"
 msgstr "(inválido)"
 
-#: ../src/iop/channelmixerrgb.c:2080 ../src/iop/channelmixerrgb.c:2140
+#: ../src/iop/channelmixerrgb.c:2078 ../src/iop/channelmixerrgb.c:2138
 msgid "very good"
 msgstr "muito bom"
 
-#: ../src/iop/channelmixerrgb.c:2082 ../src/iop/channelmixerrgb.c:2142
+#: ../src/iop/channelmixerrgb.c:2080 ../src/iop/channelmixerrgb.c:2140
 msgid "good"
 msgstr "bom"
 
-#: ../src/iop/channelmixerrgb.c:2084 ../src/iop/channelmixerrgb.c:2144
+#: ../src/iop/channelmixerrgb.c:2082 ../src/iop/channelmixerrgb.c:2142
 msgid "passable"
 msgstr "passável"
 
-#: ../src/iop/channelmixerrgb.c:2086 ../src/iop/channelmixerrgb.c:2146
+#: ../src/iop/channelmixerrgb.c:2084 ../src/iop/channelmixerrgb.c:2144
 msgid "bad"
 msgstr "ruim"
 
-#: ../src/iop/channelmixerrgb.c:2095
-#, fuzzy, c-format
+#: ../src/iop/channelmixerrgb.c:2093
+#, c-format
 msgid ""
 "\n"
 "<b>Profile quality report: %s</b>\n"
@@ -24233,16 +24258,15 @@ msgstr ""
 "<b>Dados do perfil</b>\n"
 "iluminante:  \t%.0f K \t%s \n"
 "matriz no espaço de adaptação:\n"
-"<tt>%+.4f \t%+.4f \t%+.4f\n"
-"%+.4f \t%+.4f \t%+.4f\n"
-"%+.4f \t%+.4f \t%+.4f</tt>\n"
+"<tt>%+.4f \\t%+.4f \\t%+.4f\n"
+"%+.4f \\t%+.4f \\t%+.4f\n"
+"%+.4f \\t%+.4f \\t%+.4f</tt>\n"
 "\n"
 "<b>Valores de normalização</b>\n"
-"compensação de exposição: \t%+.2f EV\n"
-"desvio de preto: \t%+.4f"
+"%s"
 
-#: ../src/iop/channelmixerrgb.c:2153
-#, fuzzy, c-format
+#: ../src/iop/channelmixerrgb.c:2151
+#, c-format
 msgid ""
 "\n"
 "<b>Profile quality report: %s</b>\n"
@@ -24256,14 +24280,13 @@ msgstr ""
 "ΔE saída: \tméd. %.2f ; \tmax. %.2f\n"
 "\n"
 "<b>Valores de normalização</b>\n"
-"compensação de exposição: \t%+.2f EV\n"
-"desvio de preto: \t%+.4f"
+"%s"
 
-#: ../src/iop/channelmixerrgb.c:2214
+#: ../src/iop/channelmixerrgb.c:2212
 msgid "not prepared for color calibration's illuminant (<u>details</u>)"
 msgstr "não preparado para iluminante de calibração de cor (<u>detalhes</u>)"
 
-#: ../src/iop/channelmixerrgb.c:2215
+#: ../src/iop/channelmixerrgb.c:2213
 msgid ""
 "color calibration's 'from the white balance module' illuminant\n"
 "only follows this module if 'prepare data for color calibration'\n"
@@ -24281,12 +24304,12 @@ msgstr ""
 "tela D65 para substituir a referência da câmera, selecione\n"
 "outro iluminante em calibração de cor"
 
-#: ../src/iop/channelmixerrgb.c:2225
+#: ../src/iop/channelmixerrgb.c:2223
 msgid "white balance is not prepared for this illuminant (<u>details</u>)"
 msgstr ""
 "o balanço de branco não está preparado para este iluminante (<u>detalhes</u>)"
 
-#: ../src/iop/channelmixerrgb.c:2226
+#: ../src/iop/channelmixerrgb.c:2224
 msgid ""
 "this illuminant only follows white balance if 'prepare data\n"
 "for color calibration' is checked there. otherwise, it gives\n"
@@ -24302,11 +24325,11 @@ msgstr ""
 "tela D65 para substituir a referência da câmera, selecione\n"
 "outro iluminante aqui"
 
-#: ../src/iop/channelmixerrgb.c:2288
+#: ../src/iop/channelmixerrgb.c:2286
 msgid "double CAT applied"
 msgstr "TAC duplo aplicado"
 
-#: ../src/iop/channelmixerrgb.c:2289
+#: ../src/iop/channelmixerrgb.c:2287
 msgid ""
 "you have 2 instances or more of color calibration,\n"
 "all providing chromatic adaptation.\n"
@@ -24318,12 +24341,11 @@ msgstr ""
 "isto pode levar a inconsistências, a não ser que você\n"
 "as use com máscaras ou saiba o que está fazendo."
 
-#: ../src/iop/channelmixerrgb.c:2300
+#: ../src/iop/channelmixerrgb.c:2298
 msgid "white balance applied twice (<u>details</u>)"
 msgstr "balanço de branco aplicado duas vezes (<u>detalhes</u>)"
 
-#: ../src/iop/channelmixerrgb.c:2301
-#, fuzzy
+#: ../src/iop/channelmixerrgb.c:2299
 msgid ""
 "the color calibration module is enabled and already provides\n"
 "chromatic adaptation.\n"
@@ -24335,15 +24357,17 @@ msgid ""
 msgstr ""
 "o módulo de calibração de cor está ativado,\n"
 "e já está realizando adaptação cromática.\n"
+"verifique 'preparar dados para calibração de cor' aqui,\n"
 "defina o balanço de branco aqui para a referência da câmera (D65)\n"
-"ou desabilite a adaptação cromática na calibração de cor."
+"ou desabilite a adaptação cromática na calibração de cor.\n"
+"ignore isto se os coeficientes foram medidos em uma tela D65\n"
+"para substituir a referência da câmera"
 
-#: ../src/iop/channelmixerrgb.c:2311
+#: ../src/iop/channelmixerrgb.c:2309
 msgid "white balance module error (<u>details</u>)"
 msgstr "erro no módulo balanço de branco (<u>detalhes</u>)"
 
-#: ../src/iop/channelmixerrgb.c:2312
-#, fuzzy
+#: ../src/iop/channelmixerrgb.c:2310
 msgid ""
 "the white balance module is not using the camera\n"
 "reference illuminant, which will cause issues here\n"
@@ -24355,14 +24379,17 @@ msgid ""
 msgstr ""
 "o módulo balanço de branco não está usando o iluminante\n"
 "de referência da câmera, o que pode causar problemas aqui\n"
-"com a adaptação cromática. defina para referência ou\n"
-"desabilite a adaptação cromática aqui."
+"com a adaptação cromática. verifique 'preparar dados para\n"
+"calibração de cor' lá, ou defina para referência ou\n"
+"desabilite a adaptação cromática aqui.\n"
+"ignore isto se os coeficientes foram medidos em uma tela\n"
+"D65 para substituir a referência da câmera"
 
-#: ../src/iop/channelmixerrgb.c:2326 ../src/iop/channelmixerrgb.c:2334
+#: ../src/iop/channelmixerrgb.c:2324 ../src/iop/channelmixerrgb.c:2332
 msgid "white balance missing (<u>details</u>)"
 msgstr "balanço de branco faltando (<u>detalhes</u>)"
 
-#: ../src/iop/channelmixerrgb.c:2327
+#: ../src/iop/channelmixerrgb.c:2325
 msgid ""
 "this module is not providing a valid reference illuminant\n"
 "causing chromatic adaptation issues in color calibration.\n"
@@ -24374,7 +24401,7 @@ msgstr ""
 "habilite este módulo e o defina para referência, ou desabilite\n"
 "adaptação cromática em calibração de cores."
 
-#: ../src/iop/channelmixerrgb.c:2335
+#: ../src/iop/channelmixerrgb.c:2333
 msgid ""
 "the white balance module is not providing a valid reference\n"
 "illuminant causing issues with chromatic adaptation here.\n"
@@ -24386,20 +24413,20 @@ msgstr ""
 "cromática. habilite o balanço de branco e o defina para referência\n"
 "ou desabilite a adaptação cromática aqui."
 
-#: ../src/iop/channelmixerrgb.c:2477
+#: ../src/iop/channelmixerrgb.c:2475
 msgid "auto-detection of white balance completed"
 msgstr "auto-detecção de balanço de branco completada"
 
-#: ../src/iop/channelmixerrgb.c:2578
+#: ../src/iop/channelmixerrgb.c:2576
 msgid "channelmixerrgb works only on RGB input"
 msgstr "O misturador de canais RGB funciona somente com entrada RGB"
 
-#: ../src/iop/channelmixerrgb.c:4018
+#: ../src/iop/channelmixerrgb.c:4016
 #, c-format
 msgid "CCT: %.0f K (daylight)"
 msgstr "TCC: %.0f K (luz do dia)"
 
-#: ../src/iop/channelmixerrgb.c:4021
+#: ../src/iop/channelmixerrgb.c:4019
 msgid ""
 "approximated correlated color temperature.\n"
 "this illuminant can be accurately modeled by a daylight spectrum,\n"
@@ -24410,12 +24437,12 @@ msgstr ""
 "de luz diurna, então sua temperatura é relevante e faz sentido com\n"
 "um iluminante D."
 
-#: ../src/iop/channelmixerrgb.c:4027
+#: ../src/iop/channelmixerrgb.c:4025
 #, c-format
 msgid "CCT: %.0f K (black body)"
 msgstr "TCC: %.0f K (corpo negro)"
 
-#: ../src/iop/channelmixerrgb.c:4030
+#: ../src/iop/channelmixerrgb.c:4028
 msgid ""
 "approximated correlated color temperature.\n"
 "this illuminant can be accurately modeled by a black body spectrum,\n"
@@ -24426,12 +24453,12 @@ msgstr ""
 "de corpo negro, então sua temperatura é relevante e faz sentido\n"
 "com um iluminante Planckiano."
 
-#: ../src/iop/channelmixerrgb.c:4036
+#: ../src/iop/channelmixerrgb.c:4034
 #, c-format
 msgid "CCT: %.0f K (invalid)"
 msgstr "TCC: %.0f K (inválido)"
 
-#: ../src/iop/channelmixerrgb.c:4039
+#: ../src/iop/channelmixerrgb.c:4037
 msgid ""
 "approximated correlated color temperature.\n"
 "this illuminant cannot be accurately modeled by a daylight or black body "
@@ -24444,12 +24471,12 @@ msgstr ""
 "espectro de luz diurna ou de corpo negro, então sua temperatura\n"
 "não é relevante e você precisa usar um iluminante customizado."
 
-#: ../src/iop/channelmixerrgb.c:4048
+#: ../src/iop/channelmixerrgb.c:4046
 #, c-format
 msgid "CCT: undefined"
 msgstr "TCC: não definido"
 
-#: ../src/iop/channelmixerrgb.c:4051
+#: ../src/iop/channelmixerrgb.c:4049
 msgid ""
 "the approximated correlated color temperature\n"
 "cannot be computed at all so you need to use a custom illuminant."
@@ -24457,20 +24484,20 @@ msgstr ""
 "a temperatura de cor correlacionada aproximada não pôde\n"
 "ser calculada então você precisa usar um iluminante customizado."
 
-#: ../src/iop/channelmixerrgb.c:4412
+#: ../src/iop/channelmixerrgb.c:4410
 msgid "white balance successfully extracted from raw image"
 msgstr "balanço de branco extraído com sucesso da imagem RAW"
 
-#: ../src/iop/channelmixerrgb.c:4420
+#: ../src/iop/channelmixerrgb.c:4418
 msgid "white balance successfully extracted from white balance module"
 msgstr "balanço de branco extraído com sucesso do módulo de balanço de branco"
 
 #. We need to recompute only the full preview
-#: ../src/iop/channelmixerrgb.c:4427
+#: ../src/iop/channelmixerrgb.c:4425
 msgid "auto-detection of white balance started…"
 msgstr "auto-detecção de balanço de branco iniciada..."
 
-#: ../src/iop/channelmixerrgb.c:4540
+#: ../src/iop/channelmixerrgb.c:4538
 msgid ""
 "color calibration: the sum of the gray channel parameters is zero, "
 "normalization will be disabled."
@@ -24479,7 +24506,7 @@ msgstr ""
 "normalização será desabilitada."
 
 #. Write report in GUI
-#: ../src/iop/channelmixerrgb.c:4585
+#: ../src/iop/channelmixerrgb.c:4583
 #, c-format
 msgid ""
 "L: \t%.1f %%\n"
@@ -24491,19 +24518,19 @@ msgstr ""
 "c: \t%.1f"
 
 #. Page CAT
-#: ../src/iop/channelmixerrgb.c:4871
+#: ../src/iop/channelmixerrgb.c:4869
 msgid "CAT"
 msgstr "TAC"
 
-#: ../src/iop/channelmixerrgb.c:4872
+#: ../src/iop/channelmixerrgb.c:4870
 msgid "chromatic adaptation transform"
 msgstr "transformação de adaptação cromática"
 
-#: ../src/iop/channelmixerrgb.c:4874
+#: ../src/iop/channelmixerrgb.c:4872
 msgid "adaptation"
 msgstr "adaptação"
 
-#: ../src/iop/channelmixerrgb.c:4877
+#: ../src/iop/channelmixerrgb.c:4875
 msgid ""
 "choose the method to adapt the illuminant\n"
 "and the colorspace in which the module works: \n"
@@ -24524,7 +24551,7 @@ msgstr ""
 "De maneira geral, não é recomendado.\n"
 "• nenhuma desabilita qualquer adaptação e usa o RGB do pipeline."
 
-#: ../src/iop/channelmixerrgb.c:4894
+#: ../src/iop/channelmixerrgb.c:4892
 msgid ""
 "this is the color of the scene illuminant before chromatic adaptation\n"
 "this color will be turned into pure white by the adaptation."
@@ -24532,23 +24559,23 @@ msgstr ""
 "esta é a cor do iluminante da cena antes da adaptação cromática\n"
 "esta cor será transformada em branco puro pela adaptação."
 
-#: ../src/iop/channelmixerrgb.c:4901
+#: ../src/iop/channelmixerrgb.c:4899
 msgid "picker"
 msgstr "seletor"
 
-#: ../src/iop/channelmixerrgb.c:4903 ../src/iop/temperature.c:2226
+#: ../src/iop/channelmixerrgb.c:4901 ../src/iop/temperature.c:2226
 msgid "set white balance to detected from area"
 msgstr "define o balanço de branco para o detectado em uma área"
 
-#: ../src/iop/channelmixerrgb.c:4907 ../src/iop/negadoctor.c:948
+#: ../src/iop/channelmixerrgb.c:4905 ../src/iop/negadoctor.c:948
 msgid "illuminant"
 msgstr "iluminante"
 
-#: ../src/iop/channelmixerrgb.c:4913 ../src/iop/temperature.c:2277
+#: ../src/iop/channelmixerrgb.c:4911 ../src/iop/temperature.c:2277
 msgid "temperature"
 msgstr "temperatura"
 
-#: ../src/iop/channelmixerrgb.c:4954
+#: ../src/iop/channelmixerrgb.c:4952
 msgid ""
 "define a target chromaticity (hue and chroma) for a particular region of the "
 "image (the control sample), which you then match against the same target "
@@ -24562,17 +24589,17 @@ msgstr ""
 "crítica de seu objeto ou uma superfície que permameça estática (nos mesmos "
 "locais) e consistentemente iluminada em sua série de imagens"
 
-#: ../src/iop/channelmixerrgb.c:4961 ../src/iop/channelmixerrgb.c:4976
-#: ../src/iop/channelmixerrgb.c:5003 ../src/iop/channelmixerrgb.c:5011
-#: ../src/iop/channelmixerrgb.c:5018
+#: ../src/iop/channelmixerrgb.c:4959 ../src/iop/channelmixerrgb.c:4974
+#: ../src/iop/channelmixerrgb.c:5001 ../src/iop/channelmixerrgb.c:5009
+#: ../src/iop/channelmixerrgb.c:5016
 msgid "mapping"
 msgstr "mapeamento"
 
-#: ../src/iop/channelmixerrgb.c:4961 ../src/iop/exposure.c:1324
+#: ../src/iop/channelmixerrgb.c:4959 ../src/iop/exposure.c:1324
 msgid "area mode"
 msgstr "mode de área"
 
-#: ../src/iop/channelmixerrgb.c:4962
+#: ../src/iop/channelmixerrgb.c:4960
 msgid ""
 "\"correction\" automatically adjust the illuminant\n"
 "such that the input color is mapped to the target.\n"
@@ -24584,19 +24611,19 @@ msgstr ""
 "\"medida\" simplesmente mostra como uma cor de entrada é mapeada pelo CAT\n"
 "e pode ser usada para amostrar um alvo."
 
-#: ../src/iop/channelmixerrgb.c:4967 ../src/iop/exposure.c:1330
+#: ../src/iop/channelmixerrgb.c:4965 ../src/iop/exposure.c:1330
 msgid "correction"
 msgstr "correção"
 
-#: ../src/iop/channelmixerrgb.c:4968 ../src/iop/exposure.c:1331
+#: ../src/iop/channelmixerrgb.c:4966 ../src/iop/exposure.c:1331
 msgid "measure"
 msgstr "medição"
 
-#: ../src/iop/channelmixerrgb.c:4972
+#: ../src/iop/channelmixerrgb.c:4970
 msgid "take channel mixing into account"
 msgstr "levar mistura de canais em consideração"
 
-#: ../src/iop/channelmixerrgb.c:4979
+#: ../src/iop/channelmixerrgb.c:4977
 msgid ""
 "compute the target by taking the channel mixing into account.\n"
 "if disabled, only the CAT is considered."
@@ -24604,11 +24631,11 @@ msgstr ""
 "calcular o alvo levando em conta a mistura de canais.\n"
 "se desabilitado, somente o CAT é considerado."
 
-#: ../src/iop/channelmixerrgb.c:4987 ../src/iop/exposure.c:1339
+#: ../src/iop/channelmixerrgb.c:4985 ../src/iop/exposure.c:1339
 msgid "the input color that should be mapped to the target"
 msgstr "a cor de entrada que deveria ser mapeada no alvo"
 
-#: ../src/iop/channelmixerrgb.c:4991
+#: ../src/iop/channelmixerrgb.c:4989
 msgid ""
 "L: \tN/A\n"
 "h: \tN/A\n"
@@ -24618,113 +24645,113 @@ msgstr ""
 "h: \tN/A\n"
 "c: \tN/A"
 
-#: ../src/iop/channelmixerrgb.c:4994 ../src/iop/exposure.c:1346
+#: ../src/iop/channelmixerrgb.c:4992 ../src/iop/exposure.c:1346
 msgid "these LCh coordinates are computed from CIE Lab 1976 coordinates"
 msgstr ""
 "estas coordeanaas LCh são computadas a partir de coordenadas CIE Lab 1976"
 
-#: ../src/iop/channelmixerrgb.c:4999
+#: ../src/iop/channelmixerrgb.c:4997
 msgid "the desired target color after mapping"
 msgstr "a cor alvo desejada após o mapeamento"
 
-#: ../src/iop/channelmixerrgb.c:5026 ../src/iop/exposure.c:1365
+#: ../src/iop/channelmixerrgb.c:5024 ../src/iop/exposure.c:1365
 msgctxt "section"
 msgid "input"
 msgstr "entrada"
 
 #. spacer
-#: ../src/iop/channelmixerrgb.c:5029 ../src/iop/exposure.c:1368
+#: ../src/iop/channelmixerrgb.c:5027 ../src/iop/exposure.c:1368
 msgctxt "section"
 msgid "target"
 msgstr "alvo"
 
-#: ../src/iop/channelmixerrgb.c:5042
+#: ../src/iop/channelmixerrgb.c:5040
 msgid "input R"
 msgstr "entrada R"
 
-#: ../src/iop/channelmixerrgb.c:5047
+#: ../src/iop/channelmixerrgb.c:5045
 msgid "input G"
 msgstr "entrada G"
 
-#: ../src/iop/channelmixerrgb.c:5052
+#: ../src/iop/channelmixerrgb.c:5050
 msgid "input B"
 msgstr "entrada B"
 
-#: ../src/iop/channelmixerrgb.c:5062
+#: ../src/iop/channelmixerrgb.c:5060
 msgid "output R"
 msgstr "saída R"
 
-#: ../src/iop/channelmixerrgb.c:5063
+#: ../src/iop/channelmixerrgb.c:5061
 msgid "output G"
 msgstr "saída G"
 
-#: ../src/iop/channelmixerrgb.c:5064
+#: ../src/iop/channelmixerrgb.c:5062
 msgid "output B"
 msgstr "saída B"
 
-#: ../src/iop/channelmixerrgb.c:5066
+#: ../src/iop/channelmixerrgb.c:5064
 msgid "colorfulness"
 msgstr "saturação"
 
-#: ../src/iop/channelmixerrgb.c:5066
+#: ../src/iop/channelmixerrgb.c:5064
 msgid "output colorfulness"
 msgstr "saturação de saída"
 
-#: ../src/iop/channelmixerrgb.c:5070
+#: ../src/iop/channelmixerrgb.c:5068
 msgid "output brightness"
 msgstr "brilho de saída"
 
-#: ../src/iop/channelmixerrgb.c:5073
+#: ../src/iop/channelmixerrgb.c:5071
 msgid "output gray"
 msgstr "cinza de saída"
 
-#: ../src/iop/channelmixerrgb.c:5086
+#: ../src/iop/channelmixerrgb.c:5084
 msgid "calibrate with a color checker"
 msgstr "calibrar com um cartão de cores"
 
-#: ../src/iop/channelmixerrgb.c:5091
+#: ../src/iop/channelmixerrgb.c:5089
 msgid "use a color checker target to autoset CAT and channels"
 msgstr "usa uma tabela de cores para autodefinir TAC e canais"
 
-#: ../src/iop/channelmixerrgb.c:5096 ../src/iop/channelmixerrgb.c:5106
-#: ../src/iop/channelmixerrgb.c:5123 ../src/iop/channelmixerrgb.c:5140
-#: ../src/iop/channelmixerrgb.c:5151 ../src/iop/channelmixerrgb.c:5162
+#: ../src/iop/channelmixerrgb.c:5094 ../src/iop/channelmixerrgb.c:5104
+#: ../src/iop/channelmixerrgb.c:5121 ../src/iop/channelmixerrgb.c:5138
+#: ../src/iop/channelmixerrgb.c:5149 ../src/iop/channelmixerrgb.c:5160
 msgid "calibrate"
 msgstr "calibrar"
 
-#: ../src/iop/channelmixerrgb.c:5096
+#: ../src/iop/channelmixerrgb.c:5094
 msgid "chart"
 msgstr "cartão (tabela)"
 
-#: ../src/iop/channelmixerrgb.c:5097
+#: ../src/iop/channelmixerrgb.c:5095
 msgid "choose the vendor and the type of your chart"
 msgstr "seleciona a marca e o tipo da sua tabela"
 
-#: ../src/iop/channelmixerrgb.c:5099
+#: ../src/iop/channelmixerrgb.c:5097
 msgid "Xrite ColorChecker 24 pre-2014"
 msgstr "Xrite ColorChecker 24 pre-2014"
 
-#: ../src/iop/channelmixerrgb.c:5100
+#: ../src/iop/channelmixerrgb.c:5098
 msgid "Xrite/Calibrite ColorChecker 24 post-2014"
 msgstr "Xrite/Calibrite ColorChecker 24 post-2014"
 
-#: ../src/iop/channelmixerrgb.c:5101
+#: ../src/iop/channelmixerrgb.c:5099
 msgid "Datacolor SpyderCheckr 24"
 msgstr "Datacolor SpyderCheckr 24"
 
-#: ../src/iop/channelmixerrgb.c:5102
+#: ../src/iop/channelmixerrgb.c:5100
 msgid "Datacolor SpyderCheckr 48"
 msgstr "Datacolor SpyderCheckr 48"
 
-#: ../src/iop/channelmixerrgb.c:5103
+#: ../src/iop/channelmixerrgb.c:5101
 msgid "Datacolor SpyderCheckr Photo"
 msgstr "Datacolor SpyderCheckr Photo"
 
-#: ../src/iop/channelmixerrgb.c:5106
+#: ../src/iop/channelmixerrgb.c:5104
 msgid "optimize for"
 msgstr "otimizar para"
 
-#: ../src/iop/channelmixerrgb.c:5107
+#: ../src/iop/channelmixerrgb.c:5105
 msgid ""
 "choose the colors that will be optimized with higher priority.\n"
 "neutral colors gives the lowest average delta E but a high maximum delta E\n"
@@ -24741,35 +24768,35 @@ msgstr ""
 "nenhum é um meio-termo entre os dois\n"
 "os outros são comportamentos especiais para proteger algumas matizes"
 
-#: ../src/iop/channelmixerrgb.c:5114
+#: ../src/iop/channelmixerrgb.c:5112
 msgid "neutral colors"
 msgstr "cores neutras"
 
-#: ../src/iop/channelmixerrgb.c:5116
+#: ../src/iop/channelmixerrgb.c:5114
 msgid "skin and soil colors"
 msgstr "cores de pele e solo"
 
-#: ../src/iop/channelmixerrgb.c:5117
+#: ../src/iop/channelmixerrgb.c:5115
 msgid "foliage colors"
 msgstr "cores de folhagem"
 
-#: ../src/iop/channelmixerrgb.c:5118
+#: ../src/iop/channelmixerrgb.c:5116
 msgid "sky and water colors"
 msgstr "cores de céu e água"
 
-#: ../src/iop/channelmixerrgb.c:5119
+#: ../src/iop/channelmixerrgb.c:5117
 msgid "average delta E"
 msgstr "delta E médio"
 
-#: ../src/iop/channelmixerrgb.c:5120
+#: ../src/iop/channelmixerrgb.c:5118
 msgid "maximum delta E"
 msgstr "delta E máximo"
 
-#: ../src/iop/channelmixerrgb.c:5123
+#: ../src/iop/channelmixerrgb.c:5121
 msgid "patch scale"
 msgstr "escala do patch"
 
-#: ../src/iop/channelmixerrgb.c:5126
+#: ../src/iop/channelmixerrgb.c:5124
 msgid ""
 "reduce the radius of the patches to select the more or less central part.\n"
 "useful when the perspective correction is sloppy or\n"
@@ -24779,31 +24806,31 @@ msgstr ""
 "útil quando a correção de perspectiva não é boa ou\n"
 "a moldura fazem sombra sobre as bordas do patch."
 
-#: ../src/iop/channelmixerrgb.c:5134
+#: ../src/iop/channelmixerrgb.c:5132
 msgid "the delta E is using the CIE 2000 formula"
 msgstr "o delta E está usando a fórmula CIE 2000"
 
-#: ../src/iop/channelmixerrgb.c:5138
+#: ../src/iop/channelmixerrgb.c:5136
 msgid "accept the computed profile and set it in the module"
 msgstr "aceitar o perfil calculado e defini-lo no módulo"
 
-#: ../src/iop/channelmixerrgb.c:5141
+#: ../src/iop/channelmixerrgb.c:5139
 msgid "accept"
 msgstr "aceitar"
 
-#: ../src/iop/channelmixerrgb.c:5149
+#: ../src/iop/channelmixerrgb.c:5147
 msgid "recompute the profile"
 msgstr "recalcular o perfil"
 
-#: ../src/iop/channelmixerrgb.c:5152
+#: ../src/iop/channelmixerrgb.c:5150
 msgid "recompute"
 msgstr "recalcular"
 
-#: ../src/iop/channelmixerrgb.c:5160
+#: ../src/iop/channelmixerrgb.c:5158
 msgid "check the output delta E"
 msgstr "verificar a saída delta E"
 
-#: ../src/iop/channelmixerrgb.c:5163
+#: ../src/iop/channelmixerrgb.c:5161
 msgid "validate"
 msgstr "validar"
 
@@ -26734,10 +26761,8 @@ msgstr ""
 "contraste local|textura|claridade|melhoria de detalhes|realces e sombras"
 
 #: ../src/iop/contrastntexture.c:185
-#, fuzzy
 msgid "enhance local contrast and handle highlights and shadows"
-msgstr ""
-"contraste local|textura|claridade|melhoria de detalhes|realces e sombras"
+msgstr "melhorar contraste local e tratar realces e sombras"
 
 #: ../src/iop/contrastntexture.c:468
 msgid "contrast and texture failed to allocate memory, check your RAM settings"
@@ -27061,14 +27086,10 @@ msgstr ""
 "vez. use para predefinições"
 
 #: ../src/iop/demosaic.c:2191
-#, fuzzy
 msgid "calculate the capture sharpen radius from raw sensor data"
-msgstr ""
-"calcular o raio de ajuste de nitidez a partir dos dados do sensor.\n"
-"para melhores resultados evite cortar o fazer zoom"
+msgstr "calcular o raio de ajuste de nitidez a partir dos dados do sensor"
 
 #: ../src/iop/demosaic.c:2194
-#, fuzzy
 msgid ""
 "restrict capture sharpening to areas with high local contrast,\n"
 "increase to exclude flat areas in very dark or noisy images,\n"
@@ -27076,10 +27097,7 @@ msgid ""
 msgstr ""
 "restringir a captura de nitidez a áreas com alto contraste local,\n"
 "aumente para excluir áreas uniformes em imagens escuras ou com ruído,\n"
-"reduza para imagens bem expostas com baixo ruído\n"
-"\n"
-"Nota: o limiar em zero reinicializará aos defaults na próxima vez. use para "
-"predefinições"
+"reduza para imagens bem expostas com baixo ruído"
 
 #: ../src/iop/demosaic.c:2197
 msgid "visualize sharpened areas"
@@ -27158,9 +27176,8 @@ msgid "interpolated ISO %d"
 msgstr "interpolado ISO %d"
 
 #: ../src/iop/denoiseprofile.c:2930
-#, fuzzy
 msgid "DNG noise profile"
-msgstr "redução de ruído (perfilado)"
+msgstr "perfil de ruído DNG"
 
 #: ../src/iop/denoiseprofile.c:3675
 msgid "Y0"
@@ -27715,7 +27732,6 @@ msgid "diffusion spatiality"
 msgstr "espacialidade da difusão"
 
 #: ../src/iop/diffuse.c:1950
-#, fuzzy
 msgid ""
 "luminance threshold for the mask.\n"
 "0 disables the luminance masking and applies the module on the whole image.\n"
@@ -27872,15 +27888,12 @@ msgstr ""
 "isto é útil se você expôs a imagem à direita."
 
 #: ../src/iop/exposure.c:1251
-#, fuzzy
 msgid ""
 "remove the camera's hidden exposure bias in\n"
 "HDR / highlight preservation / dynamic range / HLG tone mode.\n"
 msgstr ""
-"se habilitado, reduz o ISO usado para remoção de ruído\n"
-"pelo fator do viés oculto de exposição da\n"
-"câmera usado em HDR / preservação de realces ;\n"
-"alcance dinâmico / modos de tom HLG"
+"remove o viés escondido de exposição da camera em\n"
+"HDR / preservação de realces / alcance dinâmico / modo de tom HLG.\n"
 
 #: ../src/iop/exposure.c:1260
 msgid "set the exposure adjustment using the selected area"
@@ -28821,7 +28834,7 @@ msgstr "remove neblina e névoa atmosférica das imagens"
 msgid "amount of haze reduction"
 msgstr "quantidade de redução de névoa"
 
-#: ../src/iop/hazeremoval.c:287 ../src/iop/lens.cc:4918
+#: ../src/iop/hazeremoval.c:287 ../src/iop/lens.cc:4921
 msgid "distance"
 msgstr "distância"
 
@@ -29097,7 +29110,7 @@ msgstr "corrige falhas óticas das lentes"
 msgid "geometric and reconstruction, RGB"
 msgstr "geométrico e reconstrução, RGB"
 
-#: ../src/iop/lens.cc:4119
+#: ../src/iop/lens.cc:4122
 msgid ""
 "this camera is not in the Lensfun database\n"
 "click to pick one manually"
@@ -29105,7 +29118,7 @@ msgstr ""
 "esta câmera não está na base de dados Lensfun.\n"
 "clique para escolher uma manualmente"
 
-#: ../src/iop/lens.cc:4121
+#: ../src/iop/lens.cc:4124
 msgid ""
 "no camera information found\n"
 "click to pick one manually"
@@ -29113,7 +29126,7 @@ msgstr ""
 "nenhuma informação da câmera encontrada\n"
 "clique para escolher uma manualmente"
 
-#: ../src/iop/lens.cc:4151
+#: ../src/iop/lens.cc:4154
 #, c-format
 msgid ""
 "maker:\t\t%s\n"
@@ -29126,7 +29139,7 @@ msgstr ""
 "montagem:\t\t%s\n"
 "fator de corte:\t%.1f"
 
-#: ../src/iop/lens.cc:4389
+#: ../src/iop/lens.cc:4392
 msgid ""
 "no matching lens in the Lensfun database\n"
 "click to pick one from the full list"
@@ -29134,7 +29147,7 @@ msgstr ""
 "nenhuma lente na base de dados Lensfun casa\n"
 "clique para escolher uma da lista completa"
 
-#: ../src/iop/lens.cc:4446
+#: ../src/iop/lens.cc:4449
 #, c-format
 msgid ""
 "maker:\t\t%s\n"
@@ -29153,19 +29166,19 @@ msgstr ""
 "tipo:\t\t\t%s\n"
 "montagem:\t\t%s"
 
-#: ../src/iop/lens.cc:4519
+#: ../src/iop/lens.cc:4522
 msgid "f/"
 msgstr "f/"
 
-#: ../src/iop/lens.cc:4534
+#: ../src/iop/lens.cc:4537
 msgid "d"
 msgstr "d"
 
-#: ../src/iop/lens.cc:4712
+#: ../src/iop/lens.cc:4715
 msgid "vignetting may be overcorrected"
 msgstr ""
 
-#: ../src/iop/lens.cc:4713
+#: ../src/iop/lens.cc:4716
 msgid ""
 "the camera's shading compensation already corrected vignetting\n"
 "in the raw data, and Lensfun corrects it again on top of that,\n"
@@ -29174,12 +29187,11 @@ msgid ""
 "compensation off in the camera for future shots"
 msgstr ""
 
-#: ../src/iop/lens.cc:4725
+#: ../src/iop/lens.cc:4728
 msgid "camera/lens not found"
 msgstr "câmera/lente não encontrados"
 
-#: ../src/iop/lens.cc:4726
-#, fuzzy
+#: ../src/iop/lens.cc:4729
 msgid ""
 "pick a camera or lens from the buttons below --\n"
 "the lens button lists the whole database when the body is unknown\n"
@@ -29187,72 +29199,74 @@ msgid ""
 "you might also want to check if your Lensfun database is up-to-date\n"
 "by running lensfun-update-data"
 msgstr ""
-"por favor selecione sua lente manualmente\n"
+"por favor selecione sua lente nos botões abaixo --\n"
+"o botào lente lista toda a base de dados quando o corpo é desconhecido\n"
+"escala, geometria alvo e o TCA sobrescrevem trabalho sem um perfil\n"
 "você pode querer também cerificar se sua base de dados Lensfun está "
 "atualizada\n"
 "executando lensfun-update-data"
 
 #. Lensfun widget
 #. camera selector
-#: ../src/iop/lens.cc:4879
+#: ../src/iop/lens.cc:4882
 msgid "camera model"
 msgstr "modelo da câmera"
 
-#: ../src/iop/lens.cc:4884
+#: ../src/iop/lens.cc:4887
 msgid "find camera"
 msgstr "encontrar câmera"
 
-#: ../src/iop/lens.cc:4896
+#: ../src/iop/lens.cc:4899
 msgid "find lens"
 msgstr "encontrar lentes"
 
-#: ../src/iop/lens.cc:4905
+#: ../src/iop/lens.cc:4908
 msgid "focal length (mm)"
 msgstr "distância focal (mm)"
 
-#: ../src/iop/lens.cc:4912
+#: ../src/iop/lens.cc:4915
 msgid "f-number (aperture)"
 msgstr "número f (abertura)"
 
-#: ../src/iop/lens.cc:4919
+#: ../src/iop/lens.cc:4922
 msgid "distance to subject"
 msgstr "distância do objeto"
 
 #. scale
 #. upscale page: scale factor selector
-#: ../src/iop/lens.cc:4954 ../src/iop/overlay.c:1519 ../src/iop/vignette.c:1052
+#: ../src/iop/lens.cc:4957 ../src/iop/overlay.c:1519 ../src/iop/vignette.c:1052
 #: ../src/iop/watermark.c:1512 ../src/libs/export.c:1582
 #: ../src/libs/neural_restore.c:4561
 msgid "scale"
 msgstr "escala"
 
-#: ../src/iop/lens.cc:4956
+#: ../src/iop/lens.cc:4959
 msgid "auto scale"
 msgstr "escalonamento automático"
 
-#: ../src/iop/lens.cc:4958
+#: ../src/iop/lens.cc:4961
 msgid "automatic scale to available image size due to Lensfun data"
 msgstr ""
 "mudar automaticamente a escala para o tamanho de imagem de acordo com dados "
 "lensfun"
 
-#: ../src/iop/lens.cc:4963
+#: ../src/iop/lens.cc:4966
 msgid "correct distortions or apply them"
 msgstr "corrige ou aplica distorções"
 
-#: ../src/iop/lens.cc:4971
+#: ../src/iop/lens.cc:4974
 msgid "transversal chromatic aberration red"
 msgstr "aberrações cromáticas transversais vermelho"
 
-#: ../src/iop/lens.cc:4976
+#: ../src/iop/lens.cc:4979
 msgid "transversal chromatic aberration blue"
 msgstr "aberrações cromáticas transversais azul"
 
-#: ../src/iop/lens.cc:4986
+#: ../src/iop/lens.cc:4989
 msgid "use latest algorithm"
 msgstr "usar o algoritmo mais recente"
 
-#: ../src/iop/lens.cc:4989
+#: ../src/iop/lens.cc:4992
 msgid ""
 "you're using an old version of the algorithm.\n"
 "once enabled, you won't be able to\n"
@@ -29262,40 +29276,40 @@ msgstr ""
 "uma vez que habilitá-lo, não poderá\n"
 "retornar ao algoritmo antigo."
 
-#: ../src/iop/lens.cc:5000
+#: ../src/iop/lens.cc:5003
 msgid "fine-tuning"
 msgstr "ajuste fino"
 
 #. DT_IOP_SECTION_FOR_PARAMS doesn't work in C++ so declare local first
-#: ../src/iop/lens.cc:5004
+#: ../src/iop/lens.cc:5007
 msgid "fine-tune"
 msgstr "realizar ajuste fino"
 
-#: ../src/iop/lens.cc:5012
+#: ../src/iop/lens.cc:5015
 msgid "tune the warp and chromatic aberration correction"
 msgstr "ajusta a correção de distorção e de aberração cromática"
 
-#: ../src/iop/lens.cc:5017
+#: ../src/iop/lens.cc:5020
 msgid "tune the vignette correction"
 msgstr "ajusta a correção da vinheta"
 
-#: ../src/iop/lens.cc:5022
+#: ../src/iop/lens.cc:5025
 msgid "tune the TCA red correction"
 msgstr "ajusta a correção dde TCA vermelho"
 
-#: ../src/iop/lens.cc:5027
+#: ../src/iop/lens.cc:5030
 msgid "tune the TCA blue correction"
 msgstr "ajusta a correção dde TCA azul"
 
-#: ../src/iop/lens.cc:5031
+#: ../src/iop/lens.cc:5034
 msgid "image scaling"
 msgstr "mudança de escala da imagem"
 
-#: ../src/iop/lens.cc:5033
+#: ../src/iop/lens.cc:5036
 msgid "automatic scale to available image size"
 msgstr "mudar automaticamente a escala para o tamanho de imagem disponível"
 
-#: ../src/iop/lens.cc:5043
+#: ../src/iop/lens.cc:5046
 msgid ""
 "select a correction mode either based on\n"
 " a) data and algorithms provided by the Lensfun project\n"
@@ -29305,46 +29319,46 @@ msgstr ""
 " a) dados e algoritmos providos pelo projeto lensfun\n"
 " b) metadados embarcados providos pela câmera ou por fornecedor de software"
 
-#: ../src/iop/lens.cc:5050
+#: ../src/iop/lens.cc:5053
 msgid "which corrections to apply"
 msgstr "quais correções aplicar"
 
 #. message box to inform user what corrections have been done. this
 #. is useful as depending on Lensfun's profile only some of the lens
 #. flaws can be corrected
-#: ../src/iop/lens.cc:5055
+#: ../src/iop/lens.cc:5058
 msgid "corrections done: "
 msgstr "correções feitas: "
 
-#: ../src/iop/lens.cc:5058
+#: ../src/iop/lens.cc:5061
 msgid "which corrections have actually been done"
 msgstr "quais correções foram realizadas efetivamente"
 
-#: ../src/iop/lens.cc:5075
+#: ../src/iop/lens.cc:5078
 msgid "manual vignette correction"
 msgstr "correção manual de vinheta"
 
-#: ../src/iop/lens.cc:5079
+#: ../src/iop/lens.cc:5082
 msgid "additional manually controlled optical vignetting correction"
 msgstr "correção adicional de vinheta manualmente controlada"
 
-#: ../src/iop/lens.cc:5082
+#: ../src/iop/lens.cc:5085
 msgid "vignette"
 msgstr "vinheta"
 
-#: ../src/iop/lens.cc:5086
+#: ../src/iop/lens.cc:5089
 msgid "amount of the applied optical vignetting correction"
 msgstr "quantidade aplicada de correção vinheta óptica"
 
-#: ../src/iop/lens.cc:5090
+#: ../src/iop/lens.cc:5093
 msgid "show applied optical vignette correction mask"
 msgstr "mostrar máscara aplicada de correção vinheta óptica"
 
-#: ../src/iop/lens.cc:5094
+#: ../src/iop/lens.cc:5097
 msgid "radius of uncorrected center"
 msgstr "raio do centro não corrigido"
 
-#: ../src/iop/lens.cc:5100
+#: ../src/iop/lens.cc:5103
 msgid "steepness of the correction effect outside of radius"
 msgstr "inclinação do efeito da correção fora do raio"
 
@@ -30925,13 +30939,12 @@ msgid "remap saturation and brilliance with curves"
 msgstr "remapear a saturação e a brilhância com curvas"
 
 #: ../src/iop/satcurvergb.c:864 ../src/iop/satcurvergb.c:968
-#, fuzzy
 msgid ""
 "saturation curve: guided filter failed to allocate memory, disabling it for "
 "this run"
 msgstr ""
-"o filtro fast guided não conseguiu alocar memória, verifique sua "
-"configuração de RAM"
+"curva de saturação: o filtro guiado falhou ao alocar memória, desabilitando "
+"para esta rodada"
 
 #: ../src/iop/satcurvergb.c:1472
 msgid "gentle saturation"
@@ -31426,9 +31439,9 @@ msgid ""
 msgstr ""
 
 #: ../src/iop/spektrafilm.c:4903
-#, fuzzy
 msgid "the data pack this edit was developed with is not installed"
-msgstr "a tabela com que esta edição foi desenvolvida não está instalada"
+msgstr ""
+"o pacote de dados com que esta edição foi desenvolvida não está instalada"
 
 #: ../src/iop/spektrafilm.c:4904
 msgid "no data pack installed -- the module's controls appear once one is"
@@ -31572,19 +31585,16 @@ msgid "look|glow"
 msgstr "aparência"
 
 #: ../src/iop/spektrafilm.c:5728
-#, fuzzy
 msgid "negative color"
-msgstr "neutralizar cores"
+msgstr "cor negativo"
 
 #: ../src/iop/spektrafilm.c:5729
-#, fuzzy
 msgid "negative monochrome"
-msgstr "monocromático"
+msgstr "monocromático negativo"
 
 #: ../src/iop/spektrafilm.c:5730
-#, fuzzy
 msgid "positive color"
-msgstr "destacar cor"
+msgstr "cor positivo"
 
 #: ../src/iop/spektrafilm.c:5731
 msgid "positive monochrome"
@@ -31676,7 +31686,9 @@ msgstr ""
 msgid ""
 "push (positive) or pull (negative) processing: an exposure shift\n"
 "compensated in development, which raises or lowers contrast."
-msgstr "empurrar (positivo) ou puxar (negativo) o tratamento: um deslocamento de exposição compensado no tratamento, que aumenta ou diminui o contraste."
+msgstr ""
+"empurrar (positivo) ou puxar (negativo) o tratamento: um deslocamento de "
+"exposição compensado no tratamento, que aumenta ou diminui o contraste."
 
 #: ../src/iop/spektrafilm.c:6326 ../src/iop/spektrafilm.c:6539
 msgctxt "section"
@@ -31699,7 +31711,8 @@ msgstr "contraste geral de tratamento (1.0 = tratamento normal)"
 
 #: ../src/iop/spektrafilm.c:6346
 msgid "contrast of the fastest (most light-sensitive) emulsion sub-layer only"
-msgstr "contraste da sub-camada de emulsão mais rápida (masi sensível a luz) apenas"
+msgstr ""
+"contraste da sub-camada de emulsão mais rápida (masi sensível a luz) apenas"
 
 #: ../src/iop/spektrafilm.c:6352
 msgid "contrast of the mid and slow emulsion sub-layers"
@@ -31804,9 +31817,8 @@ msgid "advanced"
 msgstr "avançado"
 
 #: ../src/iop/spektrafilm.c:6454
-#, fuzzy
 msgid "spectral upsampling"
-msgstr "subamostragem de croma"
+msgstr "sobreamostragem espectral"
 
 #: ../src/iop/spektrafilm.c:6457
 msgid ""
@@ -31897,10 +31909,9 @@ msgid "yellow enlarger filtration, Kodak CC units from neutral"
 msgstr ""
 
 #: ../src/iop/spektrafilm.c:6582
-#, fuzzy
 msgctxt "section"
 msgid "preflash"
-msgstr "flash"
+msgstr "pré-flash"
 
 #: ../src/iop/spektrafilm.c:6593
 msgid ""
@@ -32074,9 +32085,8 @@ msgstr ""
 
 #. ---- tab 5: scanner ----
 #: ../src/iop/spektrafilm.c:6788
-#, fuzzy
 msgid "scanner"
-msgstr "canal"
+msgstr "scanner"
 
 #. Pre-compression boost lives here, not in the header. It acts in the scan
 #. stage, immediately before the OkLCh gamut compressor -- the last thing the
@@ -32146,14 +32156,13 @@ msgid "black and white point"
 msgstr "pontos de preto e de branco"
 
 #: ../src/iop/spektrafilm.c:6850
-#, fuzzy
 msgid ""
 "set the darkest tone with black level below. off, the shadows\n"
 "stay where the film puts them, often short of black."
 msgstr ""
 "determinar o tom mais escuro da imagem como o nível de preto abaixo.\n"
 "se desligado, as sobras ficam como o filme as coloca, que usualmente\n"
-"é acima do preto."
+"faltando preto."
 
 #: ../src/iop/spektrafilm.c:6857
 msgid "lift (above 0) or crush (below 0) the shadows. 0 is true black."
@@ -32425,10 +32434,8 @@ msgid ""
 msgstr ""
 
 #: ../src/iop/temperature.c:2298
-#, fuzzy
 msgid "the white balance is controlled in the color calibration module"
-msgstr ""
-"este módulo está obsoleto. use o módulo de calibração de cor em seu lugar."
+msgstr "o balanço de branco é controlado no módulo de calibração de cor"
 
 #: ../src/iop/temperature.c:2304
 msgid ""
@@ -33082,7 +33089,6 @@ msgid "toggle view property in center view"
 msgstr "alterna propriedade da vista na vista central"
 
 #: ../src/libs/camera.c:182
-#, fuzzy
 msgid "unavailable"
 msgstr "não disponível"
 
@@ -33091,14 +33097,13 @@ msgid "connection with camera lost, exiting tethering mode"
 msgstr "perdida a conexão com a câmera, saindo modo acesso remoto"
 
 #: ../src/libs/camera.c:408
-#, fuzzy
 msgid "remove this property"
-msgstr "remover esta forma de ordenação"
+msgstr "remover esta propriedade"
 
 #: ../src/libs/camera.c:437
-#, fuzzy, c-format
+#, c-format
 msgid "cannot add camera property '%s'"
-msgstr "não pude acessar cópia local `%s'"
+msgstr "não foi possível adicionar propriedade da camera '%s'"
 
 #: ../src/libs/camera.c:518
 msgid "battery"
@@ -33423,24 +33428,20 @@ msgid "toggle collection sort order ascending/descending"
 msgstr "alternar critério de ordenação da coleção ascendente/descendente"
 
 #: ../src/libs/collect.c:4419
-#, fuzzy
 msgid "back"
-msgstr "alternativos"
+msgstr "voltar"
 
 #: ../src/libs/collect.c:4421
-#, fuzzy
 msgid "go back to the previous collection"
-msgstr "pula para coleção anterior"
+msgstr "voltar para coleção anterior"
 
 #: ../src/libs/collect.c:4425
-#, fuzzy
 msgid "forward"
-msgstr "próxima imagem"
+msgstr "próxima"
 
 #: ../src/libs/collect.c:4427
-#, fuzzy
 msgid "go forward to the next collection"
-msgstr "adicionar à coleção atual"
+msgstr "ir para a próxima coleção"
 
 #: ../src/libs/collect.c:4436 ../src/libs/filtering.c:2352
 msgid "revert to a previous set of rules"
@@ -33753,9 +33754,10 @@ msgid "create a duplicate of this image with same history stack"
 msgstr "cria uma duplicata desta imagem com o mesmo histórico"
 
 #: ../src/libs/duplicate.c:339
-#, fuzzy
 msgid "create a 'virgin' duplicate, discarding the source history stack"
-msgstr "cria uma duplicata desta imagem com o mesmo histórico"
+msgstr ""
+"cria uma duplicata 'virgem' desta imagem, descartando a pilha de histórico "
+"da fonte"
 
 #: ../src/libs/duplicate.c:348
 msgid "delete this duplicate"
@@ -33830,7 +33832,6 @@ msgid "file format"
 msgstr "formato do arquivo"
 
 #: ../src/libs/export.c:1493
-#, fuzzy
 msgid ""
 "images will be exported according to the format specified here\n"
 "\n"
@@ -33843,12 +33844,13 @@ msgid ""
 msgstr ""
 "as imagens serão exportadas de acordo com o formato especificado aqui\n"
 "\n"
-"quando exportando para AVIF, EXR, JPEG XL ou XCF, a seleção de medadados\n"
+"quando exportando para AVIF, EXR, HEIF, JPEG XL ou XCF, a seleção de "
+"medadados\n"
 "específicos não é atualmente possível\n"
 "\n"
-"para esses formatos, nenhum campo de metadados será incluído a não ser que o "
-"usuário selecione <b>todos</b> os botões de metadados nas preferências de "
-"exportação"
+"para esses formatos, nenhum campo de metadados será incluído\n"
+"a não ser que o usuário selecione <b>todos</b> os botões de metadados nas\n"
+"preferências de exportação"
 
 #: ../src/libs/export.c:1514
 msgid "set size"
@@ -34155,7 +34157,9 @@ msgstr "histórico de processamento"
 msgid ""
 "export darktable development data (recovery purpose in case of loss of "
 "database or XMP file)"
-msgstr "exportar dados de tratamento darktable (para recuperação em caso de perda da base de dados ou arquivo XMP)"
+msgstr ""
+"exportar dados de tratamento darktable (para recuperação em caso de perda da "
+"base de dados ou arquivo XMP)"
 
 #: ../src/libs/export_metadata.c:220
 msgid "redefined tag"
@@ -35039,9 +35043,8 @@ msgid ""
 msgstr ""
 
 #: ../src/libs/history.c:191
-#, fuzzy
 msgid "commit to history"
-msgstr "copiar histórico"
+msgstr "gravar definitivamente no histórico"
 
 #: ../src/libs/history.c:198
 msgid ""
@@ -35055,7 +35058,7 @@ msgstr ""
 
 #: ../src/libs/history.c:386
 msgid "compare the live edit with the image as it was at this step"
-msgstr ""
+msgstr "comparar a imagem sendo editada com a imagem como estava neste passo"
 
 #: ../src/libs/history.c:399 ../src/libs/history.c:1051
 msgid "always-on module"
@@ -35066,7 +35069,6 @@ msgid "deprecated module"
 msgstr "módulo descontinuado"
 
 #: ../src/libs/history.c:405
-#, fuzzy
 msgid "module turned off"
 msgstr "o módulo está desativado"
 
@@ -36559,12 +36561,11 @@ msgstr ""
 "redução de ruído em raw: imagem não está em formato suportado de sensor raw"
 
 #: ../src/libs/neural_restore.c:1542 ../src/libs/neural_restore.c:2920
-#, fuzzy
 msgid ""
 "raw denoise: this image is already demosaiced (sRaw / computational raw); "
 "results may be limited"
 msgstr ""
-"remoção re duído em raw: esta imagem já está interpolada (sRal / raw "
+"remoção de ruído em raw: esta imagem já está interpolada (sRal / raw "
 "computacional); os resultados podem ser limitados"
 
 #: ../src/libs/neural_restore.c:1560
@@ -36813,9 +36814,8 @@ msgid "maximum image per page reached"
 msgstr "máximo de imagens por página foi atingido"
 
 #: ../src/libs/print_settings.c:865
-#, fuzzy
 msgid "no settings context"
-msgstr "configurações de impressão"
+msgstr "sem contexto de configuração"
 
 #: ../src/libs/print_settings.c:897
 #, fuzzy
@@ -36841,9 +36841,8 @@ msgstr "não pode imprimir até um papel ser selecionado"
 #. not fatal — dt_win_print_file can fall back to driver
 #. defaults if print_ticket_data is NULL
 #: ../src/libs/print_settings.c:1032
-#, fuzzy
 msgid "printing with default printer settings"
-msgstr "imprime com configuração atual"
+msgstr "imprimindo com configuração padrão"
 
 #. in this case no need to release from cache what we couldn't get
 #: ../src/libs/print_settings.c:1052
@@ -37278,7 +37277,9 @@ msgstr "captura instantânea"
 msgid ""
 "take snapshot to compare with another image or the same image at another "
 "stage of development"
-msgstr "tira uma instantânea para comparar com outra imagem ou a mesma imagem em outro estágio de tratamento"
+msgstr ""
+"tira uma instantânea para comparar com outra imagem ou a mesma imagem em "
+"outro estágio de tratamento"
 
 #: ../src/libs/snapshots.c:1143
 msgid ""
@@ -38477,11 +38478,8 @@ msgid "soft proof"
 msgstr "prova digital"
 
 #: ../src/views/darkroom.c:1290
-#, fuzzy
 msgid "drop XMP sidecar files here to apply edits"
-msgstr ""
-"abre arquivo XMP auxiliar e\n"
-"aplica nas imagens selecionadas"
+msgstr "solte arquivos XMP auxiliares aqui para aplicar as edições"
 
 #. fail :(
 #: ../src/views/darkroom.c:1320 ../src/views/print.c:318
