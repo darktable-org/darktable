@@ -53,21 +53,6 @@ typedef struct dt_iop_flip_global_data_t
   int kernel_flip;
 } dt_iop_flip_global_data_t;
 
-// helper to count corners in for loops:
-static void get_corner(const int32_t *aabb, const int i, int32_t *p)
-{
-  for(int k = 0; k < 2; k++)
-    p[k] = aabb[2 * ((i >> k) & 1) + k];
-}
-
-static void adjust_aabb(const int32_t *p, int32_t *aabb)
-{
-  aabb[0] = MIN(aabb[0], p[0]);
-  aabb[1] = MIN(aabb[1], p[1]);
-  aabb[2] = MAX(aabb[2], p[0]);
-  aabb[3] = MAX(aabb[3], p[1]);
-}
-
 const char *name()
 {
   return _("orientation");
@@ -180,46 +165,59 @@ int legacy_params(dt_iop_module_t *self,
   return 1;
 }
 
-static void backtransform(const int32_t *x,
-                          int32_t *o,
-                          const dt_image_orientation_t orientation,
-                          int32_t iw,
-                          int32_t ih)
+// flip copies pixels, so at a reduced scale it can only mirror about whole
+// pixels of the scaled buffer, while the ideal axis, the last pixel of the
+// full resolution image, is at full * scale - 1. that is either w - 1 or w
+// with w the truncated size; pick the closer one. everything below (roi,
+// process, masks, points) uses this one axis. pixels read past the image
+// edge are replicated.
+static inline int _size(const float full, const float scale)
 {
-  if(orientation & ORIENTATION_SWAP_XY)
-  {
-    o[1] = x[0];
-    o[0] = x[1];
-    const int32_t tmp = iw;
-    iw = ih;
-    ih = tmp;
-  }
-  else
-  {
-    o[0] = x[0];
-    o[1] = x[1];
-  }
-
-  if(orientation & ORIENTATION_FLIP_X)
-  {
-    o[0] = iw - o[0] - 1;
-  }
-
-  if(orientation & ORIENTATION_FLIP_Y)
-  {
-    o[1] = ih - o[1] - 1;
-  }
+  // tolerance for scale = w / full evaluating slightly low in float
+  return MAX(1, (int)(full * scale * (1.0f + 2.0f * FLT_EPSILON)));
 }
 
-// process() mirrors pixel x of the scaled input to pixel w - 1 - x, w being
-// the truncated width modify_roi_in() works with, and pixel x stands for
-// point x / scale. points are mirrored the same way, or at a reduced scale
-// every mask lands up to two output pixels off the image.
-// the darkroom draws shapes through the preview pipe, whose input is
-// downscaled by iscale, over the full pipe's image. mirroring there to the
-// last pixel of the full resolution image keeps them on it at 100%
+static inline int _mirror_axis(const float full, const float scale)
+{
+  const int w = _size(full, scale);
+  return CLAMP((int)roundf(full * scale - 1.0f), w - 1, w);
+}
+
+// how one axis of the input is read: output pixel t along the output axis
+// that feeds it reads input pixel b + s * t, counted from position 0 of the
+// image. [lo, hi] is the input range read, clamped to the image.
+typedef struct _flip_axis_t
+{
+  int b, s, lo, hi, len, w;
+} _flip_axis_t;
+
+static void _axis(const dt_dev_pixelpipe_iop_t *const piece,
+                  const dt_image_orientation_t orientation,
+                  const dt_iop_roi_t *const roi_out,
+                  const gboolean is_x,
+                  _flip_axis_t *a)
+{
+  const gboolean swap = (orientation & ORIENTATION_SWAP_XY) != 0;
+  const gboolean mirrored =
+    (orientation & (is_x ? ORIENTATION_FLIP_X : ORIENTATION_FLIP_Y)) != 0;
+  const float full = is_x ? piece->buf_in.width : piece->buf_in.height;
+  // the output axis this input axis comes out on
+  const int o = (is_x != swap) ? roi_out->x : roi_out->y;
+  a->len = (is_x != swap) ? roi_out->width : roi_out->height;
+  a->w = _size(full, roi_out->scale);
+  a->s = mirrored ? -1 : 1;
+  a->b = mirrored ? _mirror_axis(full, roi_out->scale) - o : o;
+  const int e = a->b + a->s * (a->len - 1);
+  a->lo = CLAMP(MIN(a->b, e), 0, a->w - 1);
+  a->hi = CLAMP(MAX(a->b, e), 0, a->w - 1);
+}
+
+// the mirror axes in points, see distort_transform()
 static inline void _mirror(const dt_dev_pixelpipe_iop_t *const piece, float *mx, float *my)
 {
+  // the darkroom draws shapes through the preview pipe, whose input is downscaled
+  // by iscale, over the full pipe's image. mirroring there about the last pixel
+  // of the full resolution image keeps them on it
   if(piece->iscale > 1.0f)
   {
     *mx = piece->buf_in.width - 1.0f / piece->iscale;
@@ -227,8 +225,37 @@ static inline void _mirror(const dt_dev_pixelpipe_iop_t *const piece, float *mx,
     return;
   }
   const float scale = piece->processed_roi_out.scale > 0.0f ? piece->processed_roi_out.scale : 1.0f;
-  *mx = ((int32_t)(piece->buf_in.width * scale) - 1) / scale;
-  *my = ((int32_t)(piece->buf_in.height * scale) - 1) / scale;
+  *mx = _mirror_axis(piece->buf_in.width, scale) / scale;
+  *my = _mirror_axis(piece->buf_in.height, scale) / scale;
+}
+
+// out(i, j) from in through the axes, ch channels per pixel (4 in the pipe, 1 for masks)
+static void _gather(float *const restrict out,
+                    const float *const restrict in,
+                    const int ch,
+                    const dt_iop_roi_t *const roi_in,
+                    const dt_iop_roi_t *const roi_out,
+                    const gboolean swap,
+                    const _flip_axis_t *const ax,
+                    const _flip_axis_t *const ay)
+{
+  const int ow = roi_out->width;
+  const int oh = roi_out->height;
+  const int iw = roi_in->width;
+  const int ih = roi_in->height;
+  DT_OMP_FOR()
+  for(int j = 0; j < oh; j++)
+    for(int i = 0; i < ow; i++)
+    {
+      const int x = CLAMP(ax->b - roi_in->x + ax->s * (swap ? j : i), 0, iw - 1);
+      const int y = CLAMP(ay->b - roi_in->y + ay->s * (swap ? i : j), 0, ih - 1);
+      if(ch == 4)
+        copy_pixel_nontemporal(out + 4 * ((size_t)j * ow + i), in + 4 * ((size_t)y * iw + x));
+      else
+        for(int c = 0; c < ch; c++)
+          out[(size_t)ch * ((size_t)j * ow + i) + c] = in[(size_t)ch * ((size_t)y * iw + x) + c];
+    }
+  if(ch == 4) dt_omploop_sfence(); // nontemporal writes must complete before the output is read
 }
 
 gboolean distort_transform(dt_iop_module_t *self,
@@ -315,11 +342,12 @@ void distort_mask(dt_iop_module_t *self,
 {
   const dt_iop_flip_data_t *d = piece->data;
 
-  const int bpp = sizeof(float);
-  const int stride = bpp * roi_in->width;
+  _flip_axis_t ax, ay;
+  _axis(piece, d->orientation, roi_out, TRUE, &ax);
+  _axis(piece, d->orientation, roi_out, FALSE, &ay);
 
-  dt_imageio_flip_buffers((char *)out, (const char *)in, bpp, roi_in->width, roi_in->height,
-                          roi_in->width, roi_in->height, stride, d->orientation);
+  _gather(out, in, 1, roi_in, roi_out,
+          (d->orientation & ORIENTATION_SWAP_XY) != 0, &ax, &ay);
 }
 
 void modify_roi_out(dt_iop_module_t *self,
@@ -345,34 +373,15 @@ void modify_roi_in(dt_iop_module_t *self,
 {
   const dt_iop_flip_data_t *d = piece->data;
   *roi_in = *roi_out;
-  // transform aabb back to roi_in
 
-  // this aabb contains all valid points (thus the -1)
-  int32_t p[2], o[2];
-  int32_t aabb[4] = { roi_out->x,
-                      roi_out->y,
-                      roi_out->x + roi_out->width - 1,
-                      roi_out->y + roi_out->height - 1 };
+  _flip_axis_t ax, ay;
+  _axis(piece, d->orientation, roi_out, TRUE, &ax);
+  _axis(piece, d->orientation, roi_out, FALSE, &ay);
 
-  int32_t aabb_in[4] = { INT_MAX, INT_MAX, INT_MIN, INT_MIN };
-
-  for(int c = 0; c < 4; c++)
-  {
-    // get corner points of roi_out
-    get_corner(aabb, c, p);
-    // backtransform aabb
-    backtransform(p, o, d->orientation, piece->buf_out.width * roi_out->scale,
-                  piece->buf_out.height * roi_out->scale);
-    // transform to roi_in space, get aabb.
-    adjust_aabb(o, aabb_in);
-  }
-
-  // adjust roi_in to minimally needed region
-  roi_in->x = aabb_in[0];
-  roi_in->y = aabb_in[1];
-  // to convert valid points to widths, we need to add one
-  roi_in->width = aabb_in[2] - aabb_in[0] + 1;
-  roi_in->height = aabb_in[3] - aabb_in[1] + 1;
+  roi_in->x = ax.lo;
+  roi_in->y = ay.lo;
+  roi_in->width = ax.hi - ax.lo + 1;
+  roi_in->height = ay.hi - ay.lo + 1;
 }
 
 // 3rd (final) pass: you get this input region (may be different from
@@ -386,13 +395,12 @@ void process(dt_iop_module_t *self,
 {
   const dt_iop_flip_data_t *d = piece->data;
 
-  const int bpp = sizeof(float) * piece->colors;
-  const int stride = bpp * roi_in->width;
+  _flip_axis_t ax, ay;
+  _axis(piece, d->orientation, roi_out, TRUE, &ax);
+  _axis(piece, d->orientation, roi_out, FALSE, &ay);
 
-  dt_imageio_flip_buffers((char *)ovoid, (const char *)ivoid, bpp,
-                          roi_in->width, roi_in->height,
-                          roi_in->width, roi_in->height,
-                          stride, d->orientation);
+  _gather((float *)ovoid, (const float *)ivoid, piece->colors, roi_in, roi_out,
+          (d->orientation & ORIENTATION_SWAP_XY) != 0, &ax, &ay);
 }
 
 #ifdef HAVE_OPENCL
@@ -410,10 +418,18 @@ int process_cl(dt_iop_module_t *self,
   const int width = roi_in->width;
   const int height = roi_in->height;
 
-  return dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_flip, width, height,
+  _flip_axis_t ax, ay;
+  _axis(piece, data->orientation, roi_out, TRUE, &ax);
+  _axis(piece, data->orientation, roi_out, FALSE, &ay);
+
+  const int swap = (data->orientation & ORIENTATION_SWAP_XY) != 0;
+  const int bx = ax.b - roi_in->x;
+  const int by = ay.b - roi_in->y;
+  return dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_flip,
+    roi_out->width, roi_out->height,
     CLARG(dev_in), CLARG(dev_out),
-    CLARG(width), CLARG(height), CLARG(roi_out->width), CLARG(roi_out->height),
-    CLARG(data->orientation));
+    CLARG(roi_out->width), CLARG(roi_out->height), CLARG(width), CLARG(height),
+    CLARG(swap), CLARG(bx), CLARG(ax.s), CLARG(by), CLARG(ay.s));
 }
 #endif
 
