@@ -22,63 +22,6 @@
 #include "common/colorspaces.h"
 #include "common/dttypes.h"
 
-#ifdef __SSE2__
-static inline __m128 lab_f_inv_m(const __m128 x)
-{
-  const __m128 epsilon = _mm_set1_ps(0.20689655172413796f); // cbrtf(216.0f/24389.0f);
-  const __m128 kappa_rcp_x16 = _mm_set1_ps(16.0f * 27.0f / 24389.0f);
-  const __m128 kappa_rcp_x116 = _mm_set1_ps(116.0f * 27.0f / 24389.0f);
-
-  // x > epsilon
-  const __m128 res_big = x * x * x;
-  // x <= epsilon
-  const __m128 res_small = kappa_rcp_x116 * x - kappa_rcp_x16;
-
-  // blend results according to whether each component is > epsilon or not
-  const __m128 mask = _mm_cmpgt_ps(x, epsilon);
-  return _mm_or_ps(_mm_and_ps(mask, res_big), _mm_andnot_ps(mask, res_small));
-}
-
-/** Kept for reference purpose.
-    The approximation is not bad but differs too much from non-SSE platform.
-static inline __m128 lab_f_m_sse2(const __m128 x)
-{
-  const __m128 epsilon = _mm_set1_ps(216.0f / 24389.0f);
-  const __m128 kappa = _mm_set1_ps(24389.0f / 27.0f);
-
-  // calculate as if x > epsilon : result = cbrtf(x)
-  // approximate cbrtf(x):
-  const __m128 a = _mm_castsi128_ps(
-      _mm_add_epi32(_mm_cvtps_epi32(_mm_div_ps(_mm_cvtepi32_ps(_mm_castps_si128(x)), _mm_set1_ps(3.0f))),
-                    _mm_set1_epi32(709921077)));
-  const __m128 a3 = a * a * a;
-  const __m128 res_big = a * (a3 + x + x) / (a3 + a3 + x);
-
-  // calculate as if x <= epsilon : result = (kappa*x+16)/116
-  const __m128 res_small = (kappa * x + _mm_set1_ps(16.0f)) / _mm_set1_ps(116.0f);
-
-  // blend results according to whether each component is > epsilon or not
-  const __m128 mask = _mm_cmpgt_ps(x, epsilon);
-  return _mm_or_ps(_mm_and_ps(mask, res_big), _mm_andnot_ps(mask, res_small));
-}
-*/
-
-// As SSE2 does not have a packed cube-root instruction we go the hard and possibly slightly slower way.
-static inline __m128 lab_f_m_sse2(const __m128 x)
-{
-  const float epsilon = 216.0f / 24389.0f;
-  const float kappa = 24389.0f / 27.0f;
-  float lanes[4];
-
-  _mm_storeu_ps(lanes, x);
-  for(int i = 0; i < 4; i++)
-    lanes[i] = lanes[i] > epsilon
-                 ? cbrtf(lanes[i])
-                 : (kappa * lanes[i] + 16.0f) / 116.0f;
-  return _mm_loadu_ps(lanes);
-}
-#endif
-
 DT_OMP_DECLARE_SIMD(aligned(in,out : 16) aligned(matrix : 64))
 static inline void dt_apply_transposed_color_matrix(const dt_aligned_pixel_t in, const dt_colormatrix_t matrix,
                                                     dt_aligned_pixel_t out)
