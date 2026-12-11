@@ -354,8 +354,23 @@ static void _setup_overlay(dt_iop_module_t *self,
     // zoom-dependent target would change the output of scale-dependent
     // modules in the overlay's pipeline (sharpen, denoise, local contrast,
     // lens correction, ...) and break preview/export consistency.
-    const size_t width  = dev->image_storage.width;
-    const size_t height = dev->image_storage.height;
+    // the float path turns that box to match the overlay image's own
+    // orientation (portrait or landscape): on an image rotated by 90 degrees
+    // a portrait overlay would otherwise come out at two thirds of its size,
+    // softer, and up to a pixel narrower than the frame, while a landscape
+    // overlay keeps the landscape box. legacy keeps the box it always had
+    size_t width  = dev->image_storage.width;
+    size_t height = dev->image_storage.height;
+    if(!legacy && width != height)
+    {
+      int ow = 0, oh = 0;
+      dt_image_get_final_size(imgid, &ow, &oh);
+      if(ow > 0 && oh > 0 && ow != oh && (oh > ow) != (height > width))
+      {
+        width  = dev->image_storage.height;
+        height = dev->image_storage.width;
+      }
+    }
 
     dt_frame_t *frame = dt_dev_image(imgid,
                                      width,
@@ -674,6 +689,17 @@ static float *_get_overlay_rgba_f(dt_iop_module_t *self,
     }
   }
 
+  // the bicubic below reads 2 pixels either side, and its mirrored borders
+  // need a source at least that wide: a smaller one is not drawn
+  if(sw < 3 || sh < 3)
+  {
+    dt_pthread_mutex_unlock(&gd->overlay_threadsafe);
+    dt_free_align(mip);
+    if(!use_cache)
+      dt_free_align(cbuf);
+    return NULL;
+  }
+
   const int ow = roi_out->width;
   const int oh = roi_out->height;
   float *canvas = dt_alloc_align_float((size_t)4 * ow * oh);
@@ -719,9 +745,12 @@ static float *_get_overlay_rgba_f(dt_iop_module_t *self,
 
       float *const o = canvas + (size_t)4 * ((size_t)y * ow + x);
 
-      // antialiased rectangle coverage (~1px ramps at the source borders)
-      const float covu = CLAMP(mu + 0.5f, 0.0f, 1.0f) - CLAMP(mu - (fsw - 1.5f), 0.0f, 1.0f);
-      const float covv = CLAMP(mv + 0.5f, 0.0f, 1.0f) - CLAMP(mv - (fsh - 1.5f), 0.0f, 1.0f);
+      // antialiased rectangle coverage (~1px ramps at the source borders).
+      // source pixel k covers [k - 0.5, k + 0.5], so the source spans
+      // [-0.5, fsw - 0.5]: a pixel centered on the first or last source
+      // pixel is covered fully, not by half
+      const float covu = CLAMP(mu + 1.0f, 0.0f, 1.0f) - CLAMP(mu - (fsw - 1.0f), 0.0f, 1.0f);
+      const float covv = CLAMP(mv + 1.0f, 0.0f, 1.0f) - CLAMP(mv - (fsh - 1.0f), 0.0f, 1.0f);
       const float cov = covu * covv;
 
       if(cov <= 0.0f)
