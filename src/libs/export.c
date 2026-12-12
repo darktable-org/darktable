@@ -306,6 +306,8 @@ static void _scale_optim()
   g_free(canonical);
 }
 
+static void _scale_changed(GtkEntry *spin, dt_lib_export_t *d);
+
 static void _export_with_current_settings(dt_lib_module_t *self)
 {
   dt_lib_export_t *d = self->data;
@@ -416,8 +418,12 @@ static void _export_with_current_settings(dt_lib_module_t *self)
   g_free(icc_filename);
 
   _scale_optim();
+  // the sanitizer in _scale_changed() only round-trips plain decimals and
+  // fractions, so do not feed it the canonical value written above
+  g_signal_handlers_block_by_func(d->scale, _scale_changed, d);
   gtk_entry_set_text(GTK_ENTRY(d->scale),
                      dt_conf_get_string_const(CONFIG_PREFIX "resizing_factor"));
+  g_signal_handlers_unblock_by_func(d->scale, _scale_changed, d);
 }
 
 static void _export_with_preset(const gchar *preset_name, dt_lib_module_t *self)
@@ -488,11 +494,13 @@ static void _scale_changed(GtkEntry *spin,
   const char *validSign = ",.0123456789";
   const gchar *value = gtk_entry_get_text(spin);
 
-  const int len = sizeof(value);
+  const int len = strlen(value);
   int i, j = 0, idec = 0, idiv = 0, pdiv = 0;
-  char new_value[30] = "";
+  char new_value[64] = "";
 
-  for(i = 0; i < len; i++)
+  // bound j by the buffer: len is the whole entry now, not a pointer-sized
+  // fragment of it
+  for(i = 0; i < len && j < (int)sizeof(new_value) - 1; i++)
   {
     char *val = strchr(validSign, value[i]);
     if(val == NULL)
