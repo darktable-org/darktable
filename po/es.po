@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 00:04-0600\n"
-"PO-Revision-Date: 2026-12-11 00:56-0600\n"
+"POT-Creation-Date: 2026-12-11 13:41-0600\n"
+"PO-Revision-Date: 2026-12-11 20:33-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -813,10 +813,9 @@ msgstr "Basado en la escena (agx)"
 
 # dt•v5.8
 #: ../build/bin/conf_gen.h:5279
-#, fuzzy
 msgctxt "preferences"
 msgid "scene-referred (spektrafilm)"
-msgstr "Basado en la escena (película rgb)"
+msgstr "Basado en la escena (spektrafilm)"
 
 #: ../build/bin/conf_gen.h:5280
 msgctxt "preferences"
@@ -988,31 +987,26 @@ msgstr "dibujar formas o añadir objetos de IA aquí para ocultar una área"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:13
-#, fuzzy
 msgid "drawn (classic)"
-msgstr "trazar máscara"
+msgstr "trazar máscara (clásico)"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:14
-#, fuzzy
 msgid "drawn + parametric (classic)"
-msgstr "trazo + máscara paramétrica"
+msgstr "trazo + máscara paramétrica (clásica)"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:15
-#, fuzzy
 msgid "drawn + parametric"
 msgstr "trazo + máscara paramétrica"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:16
-#, fuzzy
 msgid "drawn + parametric, minus an area"
-msgstr "trazo + máscara paramétrica"
+msgstr "trazo + máscara paramétrica - área"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:17
-#, fuzzy
 msgid "drawn"
 msgstr "trazar máscara"
 
@@ -1050,14 +1044,12 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:21
-#, fuzzy
 msgid "parametric (classic)"
 msgstr "paramétrica (clásica)"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:22
 #: ../src/develop/blend_gui.c:15251 ../src/develop/masks/parametric.c:51
-#, fuzzy
 msgid "parametric"
 msgstr "paramétrica"
 
@@ -1996,7 +1988,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3720
-#, fuzzy
 msgid "HDR alignment"
 msgstr "alineación HDR"
 
@@ -2043,16 +2034,15 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3772
-#, fuzzy
 msgid "alignment detail (proxy scale)"
 msgstr "detalle de alineación (escala proxy)"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3785 ../build/bin/preferences_gen.h:3813
 #: ../build/bin/preferences_gen.h:3841
-#, fuzzy, c-format
+#, c-format
 msgid "double click to reset to `%.03f'"
-msgstr "doble clic para restablecer a `%.03f'"
+msgstr "Pulsación doble para restablecer a '%.03f'"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3787
@@ -3181,7 +3171,7 @@ msgstr "otoño"
 #: ../src/iop/channelmixer.c:631 ../src/iop/channelmixerrgb.c:5062
 #: ../src/iop/colorequal.c:3743 ../src/iop/colorzones.c:2507
 #: ../src/iop/temperature.c:2094 ../src/iop/temperature.c:2326
-#: ../src/libs/collect.c:2197 ../src/libs/filters/colors.c:317
+#: ../src/libs/collect.c:2202 ../src/libs/filters/colors.c:317
 #: ../src/libs/histogram.c:50
 msgid "blue"
 msgstr "azul"
@@ -3231,7 +3221,7 @@ msgstr "contraste y nitidez"
 msgid "cyan"
 msgstr "cian"
 
-#: ../build/bin/styles_string.h:14 ../src/libs/collect.c:4007
+#: ../build/bin/styles_string.h:14 ../src/libs/collect.c:4013
 #: ../src/libs/filtering.c:974 ../src/libs/filtering.c:1040
 #: ../src/libs/filtering.c:1730 ../src/libs/filtering.c:2039
 #: ../src/libs/tools/darktable.c:66
@@ -3326,7 +3316,7 @@ msgstr "genérico"
 #: ../src/iop/channelmixer.c:625 ../src/iop/channelmixerrgb.c:5061
 #: ../src/iop/colorequal.c:3741 ../src/iop/colorzones.c:2505
 #: ../src/iop/temperature.c:2074 ../src/iop/temperature.c:2092
-#: ../src/iop/temperature.c:2325 ../src/libs/collect.c:2197
+#: ../src/iop/temperature.c:2325 ../src/libs/collect.c:2202
 #: ../src/libs/filters/colors.c:316 ../src/libs/histogram.c:49
 msgid "green"
 msgstr "verde"
@@ -3385,7 +3375,7 @@ msgstr "pasteles"
 
 #: ../build/bin/styles_string.h:34 ../src/common/collection.c:1491
 #: ../src/common/color_vocabulary.c:339 ../src/common/colorlabels.c:385
-#: ../src/iop/colorzones.c:2508 ../src/libs/collect.c:2197
+#: ../src/iop/colorzones.c:2508 ../src/libs/collect.c:2202
 #: ../src/libs/filters/colors.c:318
 msgid "purple"
 msgstr "púrpura"
@@ -3406,7 +3396,7 @@ msgstr "púrpura"
 #: ../src/iop/channelmixer.c:609 ../src/iop/channelmixer.c:619
 #: ../src/iop/channelmixerrgb.c:5060 ../src/iop/colorequal.c:3738
 #: ../src/iop/colorzones.c:2502 ../src/iop/temperature.c:2090
-#: ../src/iop/temperature.c:2324 ../src/libs/collect.c:2197
+#: ../src/iop/temperature.c:2324 ../src/libs/collect.c:2202
 #: ../src/libs/filters/colors.c:314 ../src/libs/histogram.c:48
 msgid "red"
 msgstr "rojo"
@@ -3450,7 +3440,7 @@ msgstr "destacar color"
 #: ../src/gui/preferences.c:523 ../src/gui/preferences.c:548
 #: ../src/gui/preferences.c:571 ../src/iop/colorequal.c:3740
 #: ../src/iop/colorzones.c:2504 ../src/iop/temperature.c:2080
-#: ../src/libs/collect.c:2197 ../src/libs/filters/colors.c:315
+#: ../src/libs/collect.c:2202 ../src/libs/filters/colors.c:315
 msgid "yellow"
 msgstr "amarillo"
 
@@ -3919,7 +3909,7 @@ msgstr "preservar los colores"
 #: ../src/iop/basecurve.c:2110 ../src/iop/channelmixerrgb.c:5111
 #: ../src/iop/clipping.c:1915 ../src/iop/clipping.c:2097
 #: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:500
-#: ../src/libs/collect.c:2393 ../src/libs/colorpicker.c:53
+#: ../src/libs/collect.c:2398 ../src/libs/colorpicker.c:53
 #: ../src/libs/export.c:109 ../src/libs/export.c:1194
 #: ../src/libs/filters/module_order.c:164 ../src/libs/live_view.c:370
 #: ../src/libs/print_settings.c:1579 ../src/libs/print_settings.c:1597
@@ -4999,14 +4989,12 @@ msgstr "detalles medios"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_contrastntexture.c:87
 #: ../build/lib/darktable/plugins/introspection_contrastntexture.c:168
-#, fuzzy
 msgid "fine details"
 msgstr "detalles finos"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_contrastntexture.c:93
 #: ../build/lib/darktable/plugins/introspection_contrastntexture.c:172
-#, fuzzy
 msgid "base detail level"
 msgstr "nivel base de detalles"
 
@@ -5224,7 +5212,7 @@ msgstr "Monocromo"
 
 #. history
 #: ../build/lib/darktable/plugins/introspection_demosaic.c:376
-#: ../src/common/collection.c:1503 ../src/libs/collect.c:2138
+#: ../src/common/collection.c:1503 ../src/libs/collect.c:2143
 #: ../src/libs/filters/history.c:38
 msgid "basic"
 msgstr "básico"
@@ -6083,7 +6071,7 @@ msgstr "sólo viñeteado manual"
 #: ../src/dtgtk/range.c:1799 ../src/gui/accelerators.c:2902
 #: ../src/gui/accelerators.c:2974 ../src/gui/gtk.c:2323 ../src/gui/gtk.c:6709
 #: ../src/imageio/format/pdf.c:662 ../src/iop/denoiseprofile.c:3667
-#: ../src/iop/rawdenoise.c:986 ../src/libs/collect.c:4195
+#: ../src/iop/rawdenoise.c:986 ../src/libs/collect.c:4201
 #: ../src/libs/filtering.c:1572 ../src/libs/filters/colors.c:210
 #: ../src/libs/filters/colors.c:319 ../src/libs/filters/date.c:112
 #: ../src/libs/filters/date.c:125 ../src/libs/filters/rating.c:210
@@ -6195,7 +6183,6 @@ msgstr "simétrico"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_liquify.c:438
-#, fuzzy
 msgid "autosmooth"
 msgstr "suavizado automático"
 
@@ -6654,7 +6641,6 @@ msgstr "canales independientes RGB"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:155
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:262
-#, fuzzy
 msgid "filter radius"
 msgstr "radio del filtro"
 
@@ -6733,7 +6719,6 @@ msgstr "relación RGB"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:478
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:953
-#, fuzzy
 msgid "film exposure"
 msgstr "exposición de la película"
 
@@ -6761,16 +6746,14 @@ msgstr "imprimir gamma"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:502
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:969
-#, fuzzy
 msgid "filtration M"
-msgstr "filtración M"
+msgstr "filtrado M"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:508
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:973
-#, fuzzy
 msgid "filtration Y"
-msgstr "filtración Y"
+msgstr "filtrado A"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:514
@@ -6880,16 +6863,14 @@ msgstr "recuperación de luces"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:610
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1041
-#, fuzzy
 msgid "boost range"
-msgstr "fijar rango"
+msgstr "rango de realce"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:616
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1045
-#, fuzzy
 msgid "boost protect"
-msgstr "factor de intensidad"
+msgstr "protección de realce"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:622
@@ -6964,9 +6945,8 @@ msgstr "calor del halo de difusión en impresión"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:682
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1089
-#, fuzzy
 msgid "enable grain"
-msgstr "activar grano"
+msgstr "habilitar grano"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:688
@@ -7110,9 +7090,8 @@ msgstr "fuerza de agudización del escáner"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:808
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1173
-#, fuzzy
 msgid "viewing glare"
-msgstr "reflejo de visualización"
+msgstr "reflejo de observación"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:814
@@ -7126,7 +7105,6 @@ msgstr "tiempo de desarrollo"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:826
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1185
-#, fuzzy
 msgid "bandwidth adaptation"
 msgstr "adaptación de ancho de banda"
 
@@ -7161,7 +7139,6 @@ msgstr "gamma de impresión azul"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:880
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1221
-#, fuzzy
 msgid "black point correction"
 msgstr "corrección del punto negro"
 
@@ -7192,9 +7169,8 @@ msgstr "pro-mist"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1250
-#, fuzzy
 msgid "cinebloom"
-msgstr "resplandor"
+msgstr "CineBloom"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_temperature.c:87
@@ -7556,8 +7532,8 @@ msgstr "alternar"
 #: ../src/gui/presets.c:510 ../src/gui/styles_dialog.c:589
 #: ../src/gui/welcome.c:170 ../src/imageio/storage/disk.c:202
 #: ../src/imageio/storage/gallery.c:161 ../src/imageio/storage/latex.c:147
-#: ../src/iop/lut3d.c:1672 ../src/iop/rasterfile.c:427 ../src/libs/collect.c:481
-#: ../src/libs/collect.c:4025 ../src/libs/copy_history.c:114
+#: ../src/iop/lut3d.c:1672 ../src/iop/rasterfile.c:427 ../src/libs/collect.c:486
+#: ../src/libs/collect.c:4031 ../src/libs/copy_history.c:114
 #: ../src/libs/export_metadata.c:167 ../src/libs/geotagging.c:959
 #: ../src/libs/import.c:1834 ../src/libs/import.c:1945 ../src/libs/import.c:2039
 #: ../src/libs/metadata.c:874 ../src/libs/metadata_view.c:1434
@@ -7574,7 +7550,7 @@ msgid "_cancel"
 msgstr "_cancelar"
 
 #: ../src/chart/main.c:511 ../src/gui/preferences.c:1420
-#: ../src/gui/styles_dialog.c:590 ../src/libs/collect.c:4026
+#: ../src/gui/styles_dialog.c:590 ../src/libs/collect.c:4032
 #: ../src/libs/export_metadata.c:168 ../src/libs/metadata.c:875
 #: ../src/libs/metadata_view.c:1435 ../src/libs/recentcollect.c:248
 #: ../src/libs/styles.c:459 ../src/libs/styles.c:1025 ../src/libs/tagging.c:1927
@@ -7950,9 +7926,9 @@ msgstr "No se ha podido iniciar la descarga"
 
 # dt•v5.8
 #: ../src/common/ai_models.c:2100
-#, fuzzy, c-format
+#, c-format
 msgid "failed to open %s"
-msgstr "no se pudo abrir %s"
+msgstr "No se pudo abrir %s"
 
 # dt•v5.6
 #: ../src/common/ai_models.c:2146
@@ -7988,9 +7964,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/common/ai_models.c:2197
-#, fuzzy
 msgid "failed to finalize downloaded file"
-msgstr "No se ha podido iniciar la descarga"
+msgstr "No se ha podido finalizar la descarga"
 
 # dt•v5.6
 #: ../src/common/ai_models.c:2209
@@ -8011,9 +7986,9 @@ msgstr "no se pudo leer la lista de modelos publicada por %s (release %s)"
 
 # dt•v5.8
 #: ../src/common/camera_control.c:245
-#, fuzzy, c-format
+#, c-format
 msgid "camera error: %s"
-msgstr "error de la cámara: %s"
+msgstr "Error de la cámara: %s"
 
 #: ../src/common/camera_control.c:260
 #, c-format
@@ -8113,7 +8088,7 @@ msgstr "fecha de exportación"
 msgid "print time"
 msgstr "fecha (impresión)"
 
-#: ../src/common/collection.c:629 ../src/libs/collect.c:4434
+#: ../src/common/collection.c:629 ../src/libs/collect.c:4450
 #: ../src/libs/filtering.c:2351 ../src/libs/filtering.c:2371
 #: ../src/libs/filters/history.c:135 ../src/libs/history.c:123
 msgid "history"
@@ -8214,24 +8189,24 @@ msgstr "modo de disparo"
 msgid "metering mode"
 msgstr "modo de medición"
 
-#: ../src/common/collection.c:1509 ../src/libs/collect.c:2138
+#: ../src/common/collection.c:1509 ../src/libs/collect.c:2143
 #: ../src/libs/filters/history.c:38
 msgid "auto applied"
 msgstr "aplicado automático"
 
-#: ../src/common/collection.c:1515 ../src/libs/collect.c:2138
+#: ../src/common/collection.c:1515 ../src/libs/collect.c:2143
 #: ../src/libs/filters/history.c:38
 msgid "altered"
 msgstr "modificado"
 
 #: ../src/common/collection.c:1533 ../src/common/collection.c:1686
-#: ../src/libs/collect.c:1449 ../src/libs/collect.c:1659
-#: ../src/libs/collect.c:1685 ../src/libs/collect.c:1852
-#: ../src/libs/collect.c:3313
+#: ../src/libs/collect.c:1454 ../src/libs/collect.c:1664
+#: ../src/libs/collect.c:1690 ../src/libs/collect.c:1857
+#: ../src/libs/collect.c:3319
 msgid "not tagged"
 msgstr "sin etiquetar"
 
-#: ../src/common/collection.c:1534 ../src/libs/collect.c:1685
+#: ../src/common/collection.c:1534 ../src/libs/collect.c:1690
 #: ../src/libs/map_locations.c:753
 msgid "tagged"
 msgstr "etiquetado"
@@ -8241,12 +8216,12 @@ msgid "tagged*"
 msgstr "etiquetado*"
 
 #. local copy
-#: ../src/common/collection.c:1569 ../src/libs/collect.c:2160
+#: ../src/common/collection.c:1569 ../src/libs/collect.c:2165
 #: ../src/libs/filters/local_copy.c:38
 msgid "not copied locally"
 msgstr "sin copia local"
 
-#: ../src/common/collection.c:1574 ../src/libs/collect.c:2159
+#: ../src/common/collection.c:1574 ../src/libs/collect.c:2164
 #: ../src/libs/filters/local_copy.c:38
 msgid "copied locally"
 msgstr "copiar localmente"
@@ -8264,13 +8239,13 @@ msgstr "sólo los duplicados"
 #: ../src/common/collection.c:1658 ../src/common/collection.c:1770
 #: ../src/common/collection.c:1797 ../src/common/collection.c:1824
 #: ../src/common/collection.c:1850 ../src/common/collection.c:1876
-#: ../src/common/collection.c:2787 ../src/libs/collect.c:2585
-#: ../src/libs/collect.c:2586 ../src/libs/filters/misc.c:151
+#: ../src/common/collection.c:2787 ../src/libs/collect.c:2590
+#: ../src/libs/collect.c:2591 ../src/libs/filters/misc.c:151
 #: ../src/libs/filters/misc.c:153
 msgid "unnamed"
 msgstr "sin nombre"
 
-#: ../src/common/collection.c:2393 ../src/libs/collect.c:2460
+#: ../src/common/collection.c:2393 ../src/libs/collect.c:2465
 msgid "not defined"
 msgstr "sin definir"
 
@@ -9540,28 +9515,28 @@ msgstr[1] "añadir más imágenes"
 msgid "orphaned image"
 msgstr "imágenes huérfanas"
 
-#: ../src/common/image.c:1068
+#: ../src/common/image.c:1073
 #, c-format
 msgid "geo-location undone for %d image"
 msgid_plural "geo-location undone for %d images"
 msgstr[0] "Revertida la geolocalización para %d imagen"
 msgstr[1] "Revertida la geolocalización para %d imágenes"
 
-#: ../src/common/image.c:1070
+#: ../src/common/image.c:1075
 #, c-format
 msgid "geo-location re-applied to %d image"
 msgid_plural "geo-location re-applied to %d images"
 msgstr[0] "Se ha vuelto a fijar la geolocalización para %d imagen"
 msgstr[1] "Se ha vuelto a fijar la geolocalización para %d imágenes"
 
-#: ../src/common/image.c:1092
+#: ../src/common/image.c:1097
 #, c-format
 msgid "date/time undone for %d image"
 msgid_plural "date/time undone for %d images"
 msgstr[0] "Revertida la fecha/hora para %d imagen"
 msgstr[1] "Revertida la fecha/hora para %d imágenes"
 
-#: ../src/common/image.c:1094
+#: ../src/common/image.c:1099
 #, c-format
 msgid "date/time re-applied to %d image"
 msgid_plural "date/time re-applied to %d images"
@@ -9570,77 +9545,77 @@ msgstr[1] "Se ha vuelto a fijar la fecha/hora para %d imágenes"
 
 # dt•v5.4
 #. FIXME make GIMP handle duplicates
-#: ../src/common/image.c:1725
+#: ../src/common/image.c:1730
 msgid "can't create a duplicate in GIMP mode"
 msgstr "No es posible crear duplicado en el modo GIMP"
 
-#: ../src/common/image.c:2872
+#: ../src/common/image.c:2877
 #, c-format
 msgid "cannot access local copy `%s'"
 msgstr "No se puede acceder a la copia local «%s»"
 
-#: ../src/common/image.c:2879
+#: ../src/common/image.c:2884
 #, c-format
 msgid "cannot write local copy `%s'"
 msgstr "No se puede escribir la copia local «%s»"
 
-#: ../src/common/image.c:2886
+#: ../src/common/image.c:2891
 #, c-format
 msgid "error moving local copy `%s' -> `%s'"
 msgstr "Error al mover la copia local «%s» -> «%s»"
 
-#: ../src/common/image.c:2931
+#: ../src/common/image.c:2936
 #, c-format
 msgid "error moving `%s': file not found"
 msgstr "Error al mover «%s»: no se encuentra el archivo"
 
-#: ../src/common/image.c:2941
+#: ../src/common/image.c:2946
 #, c-format
 msgid "error moving `%s' -> `%s': file exists"
 msgstr "Error al mover «%s» -> «%s»: el archivo ya existe"
 
-#: ../src/common/image.c:2945 ../src/common/image.c:2954
+#: ../src/common/image.c:2950 ../src/common/image.c:2959
 #, c-format
 msgid "error moving `%s' -> `%s'"
 msgstr "Error al mover «%s» -> «%s»"
 
-#: ../src/common/image.c:3256
+#: ../src/common/image.c:3261
 msgid "cannot create local copy when the original file is not accessible."
 msgstr ""
 "La copia local no se puede crear cuando el archivo original no es accesible."
 
-#: ../src/common/image.c:3270
+#: ../src/common/image.c:3275
 msgid "cannot create local copy."
 msgstr "no se puede crear una copia local."
 
-#: ../src/common/image.c:3373 ../src/control/jobs/control_jobs.c:1130
+#: ../src/common/image.c:3378 ../src/control/jobs/control_jobs.c:1130
 msgid "cannot remove local copy when the original file is not accessible."
 msgstr ""
 "La copia local no se puede eliminar cuando el archivo original no es "
 "accesible."
 
 # dt•v5.8
-#: ../src/common/image.c:3403
+#: ../src/common/image.c:3408
 #, fuzzy
 msgid "cannot remove local copy: its raster masks could not be merged back"
 msgstr ""
 "no se puede eliminar la copia local: sus máscaras de píxeles no pudieron ser "
 "fusionadas nuevamente"
 
-#: ../src/common/image.c:3572
+#: ../src/common/image.c:3577
 #, c-format
 msgid "%d local copy has been synchronized"
 msgid_plural "%d local copies have been synchronized"
 msgstr[0] "%d copia local ha sido sincronizada"
 msgstr[1] "%d copias locales han sido sincronizadas"
 
-#: ../src/common/image.c:3770
+#: ../src/common/image.c:3775
 msgid "<b>WARNING</b>: camera is missing samples!"
 msgstr ""
 "<b>ADVERTENCIA</b>: No existen muestras de referencia para el modelo de "
 "cámara."
 
-#: ../src/common/image.c:3771
+#: ../src/common/image.c:3776
 msgid ""
 "You must provide samples in <a href='https://raw.pixls.us/'>https://"
 "raw.pixls.us/</a>"
@@ -9648,7 +9623,7 @@ msgstr ""
 "Deberá facilitar las muestras en <a href='https://raw.pixls.us/'>https://"
 "raw.pixls.us/</a>"
 
-#: ../src/common/image.c:3772
+#: ../src/common/image.c:3777
 #, c-format
 msgid ""
 "for `%s' `%s'\n"
@@ -9658,15 +9633,15 @@ msgstr ""
 "tantas como sean posibles en diferentes formatos/compresiones/profundidades "
 "de bits."
 
-#: ../src/common/image.c:3775
+#: ../src/common/image.c:3780
 msgid "or the <b>RAW won't be readable</b> in next version."
 msgstr ""
 "ya que para la siguiente versión <b>el archivo en bruto (RAW) no podrá "
 "leerse</b>."
 
 #: ../src/common/image.h:234 ../src/common/ratings.c:363
-#: ../src/imageio/format/avif.c:120 ../src/libs/collect.c:1783
-#: ../src/libs/collect.c:2568 ../src/libs/history.c:1005
+#: ../src/imageio/format/avif.c:120 ../src/libs/collect.c:1788
+#: ../src/libs/collect.c:2573 ../src/libs/history.c:1005
 #: ../src/libs/modulegroups.c:3171 ../src/libs/snapshots.c:1232
 msgid "unknown"
 msgstr "desconocido"
@@ -11465,7 +11440,6 @@ msgstr "trazar máscara paramétrica"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:172 ../src/develop/masks_gui_panel_host.c:101
-#, fuzzy
 msgid "flexi mask"
 msgstr "máscara flexible"
 
@@ -11503,9 +11477,8 @@ msgstr "entrada después del desenfoque"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1122
-#, fuzzy
 msgid "all shapes"
-msgstr "todas las formas"
+msgstr "todas las figuras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1198
@@ -11521,13 +11494,11 @@ msgstr "recientes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1216
-#, fuzzy
 msgid "by source module"
 msgstr "por módulo de origen"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1217
-#, fuzzy
 msgid "by type"
 msgstr "por tipo"
 
@@ -11608,19 +11579,16 @@ msgstr "copias independientes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1555
-#, fuzzy
 msgid "add raster mask"
-msgstr "máscara de matriz de pixeles"
+msgstr "añadir máscara de matriz de pixeles"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1559
-#, fuzzy
 msgid "nothing to import"
-msgstr "no hay nada que importar"
+msgstr "Nada para importar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1562
-#, fuzzy
 msgid "clean up unused shapes"
 msgstr "eliminar figuras no usadas"
 
@@ -11649,15 +11617,15 @@ msgstr "entrada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2166
-#, fuzzy, c-format
+#, c-format
 msgid "%s slider: %s scale"
-msgstr "deslizador de %s: escala %s"
+msgstr "Control deslizante de %s: escala %s"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2168
-#, fuzzy, c-format
+#, c-format
 msgid "%s slider: linear scale"
-msgstr "deslizador de %s: escala lineal"
+msgstr "Control deslizante de %s: escala lineal"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2187
@@ -11838,9 +11806,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3037
-#, fuzzy
 msgid "auto-fold runs"
-msgstr "ejecuciones automáticas"
+msgstr "secuencias de autopliegue"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3038
@@ -11864,15 +11831,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3049
-#, fuzzy
 msgid "runs of 3"
-msgstr "ejecuciones de 3"
+msgstr "secuencias de 3"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3051
-#, fuzzy
 msgid "runs of 5"
-msgstr "ejecuciones de 5"
+msgstr "secuencias de 5"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3058
@@ -12312,7 +12277,7 @@ msgstr ""
 
 #. Add opacity/scale sliders to table
 #: ../src/develop/blend_gui.c:5631 ../src/develop/blend_gui.c:12662
-#: ../src/develop/blend_gui.c:19968 ../src/iop/overlay.c:1508
+#: ../src/develop/blend_gui.c:19968 ../src/iop/overlay.c:1605
 #: ../src/iop/watermark.c:1501
 msgid "opacity"
 msgstr "opacidad"
@@ -12362,9 +12327,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5642
-#, fuzzy
 msgid "rotation of the shape"
-msgstr "rotación de la forma"
+msgstr "Rotación de la figura"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5644
@@ -12496,7 +12460,7 @@ msgstr "pixeles calientes"
 #: ../src/develop/blend_gui.c:6119
 #, fuzzy, c-format
 msgid "% of path size"
-msgstr "% del tamaño del camino"
+msgstr "% del tamaño de la ruta"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6123
@@ -12973,7 +12937,7 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10049
-#, fuzzy, c-format
+#, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
 msgstr[0] "%d elemento seleccionado"
@@ -13066,15 +13030,14 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11665
-#, fuzzy
 msgid ""
 "\n"
 "(the target is empty, so there is nothing to refine: deselect it to refine "
 "the whole mask)"
 msgstr ""
 "\n"
-"(el objetivo está vacío, por lo que no hay nada que refinarse: deselecciónalo "
-"para refinarse todo el máscara)"
+"(El destino está vacío, por lo que no hay nada que perfeccionar: deseleccione "
+"para refinar toda la máscara)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11693
@@ -13088,23 +13051,21 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11694
-#, fuzzy
 msgid ""
 "\n"
 "(added to the whole mask)"
 msgstr ""
 "\n"
-"(agregado a la máscara completa)"
+"(añadido a toda la máscara)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11705
-#, fuzzy
 msgid ""
 "\n"
 "rest the pointer here to preview this channel"
 msgstr ""
 "\n"
-"posicione el puntero aquí para previsualizar este canal"
+"Posicione el cursor aquí para previsualizar este canal"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11706 ../src/develop/blend_gui.c:11709
@@ -13118,23 +13079,22 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11722
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "\n"
 "(nested in %s)"
 msgstr ""
 "\n"
-"(nested en %s)"
+"(anidada en %s)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11723
-#, fuzzy
 msgid ""
 "\n"
 "(nested in the whole mask)"
 msgstr ""
 "\n"
-"(nested en la máscara completa)"
+"(anidada en toda la máscara)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11731 ../src/develop/blend_gui.c:19044
@@ -13175,9 +13135,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:12784
-#, fuzzy
 msgid "nothing to simplify"
-msgstr "no hay nada que simplificar"
+msgstr "No hay nada que simplificar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13496 ../src/develop/blend_gui.c:13507
@@ -13328,25 +13287,21 @@ msgstr "enfoca %s y muestra su panel de máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13971
-#, fuzzy
 msgid "circles"
 msgstr "círculos"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13971
-#, fuzzy
 msgid "circle"
 msgstr "círculo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13972
-#, fuzzy
 msgid "ellipses"
 msgstr "elipses"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13972
-#, fuzzy
 msgid "ellipse"
 msgstr "elipse"
 
@@ -13370,13 +13325,11 @@ msgstr "gradiente"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13975
-#, fuzzy
 msgid "brushes"
 msgstr "pinceles"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13975
-#, fuzzy
 msgid "brush"
 msgstr "pincel"
 
@@ -13394,13 +13347,11 @@ msgstr "máscara de matriz de pixeles"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13978
-#, fuzzy
 msgid "AI objects"
 msgstr "Objetos de IA"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13978
-#, fuzzy
 msgid "AI object"
 msgstr "Objeto de IA"
 
@@ -13569,9 +13520,8 @@ msgstr "Pulse para restringir la navegación a la selección de imágenes."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16086
-#, fuzzy
 msgid "alt+click to rename\n"
-msgstr "Pulsación doble para reiniciar"
+msgstr "Para renombrar pulse Alt+Clic\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16087
@@ -13777,11 +13727,11 @@ msgstr[1] "desdoblar %d elementos por debajo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:17988
-#, fuzzy, c-format
+#, c-format
 msgid "%d folded element"
 msgid_plural "%d folded elements"
-msgstr[0] "%d elemento doblado"
-msgstr[1] "%d elementos doblados"
+msgstr[0] "%d elemento plegado"
+msgstr[1] "%d elementos plegados"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18053
@@ -13791,9 +13741,8 @@ msgstr "este módulo no admite máscaras paramétricas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18413
-#, fuzzy
 msgid "reset the mask?"
-msgstr "reiniciar la máscara?"
+msgstr "¿Desea restablecer la máscara?"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18414
@@ -13871,7 +13820,6 @@ msgstr "sólo un grupo puede ser simplificado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18573
-#, fuzzy
 msgid "restructure"
 msgstr "reestructurar"
 
@@ -13884,19 +13832,17 @@ msgstr "la forma que se está dibujando aún no está en la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18719
-#, fuzzy
 msgid ""
 "restructure the selection: wrap it in a new group, compose it\n"
 "into a larger mask or, for a group, simplify it"
 msgstr ""
-"reestructurar la selección: envolverla en un nuevo grupo, componerla\n"
-"en una máscara más grande o, para un grupo, simplificarla"
+"Reorganiza la selección: la integrar en un grupo nuevo, la conformar\n"
+"en una máscara más grande o, si es un grupo, la reduce."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18721
-#, fuzzy
 msgid "nothing to restructure: this group cannot be restructured"
-msgstr "no hay nada que reestructurar: este grupo no puede ser reestructurado"
+msgstr "No hay nada que reorganizar: este grupo no puede ser reestructurado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18722
@@ -13992,15 +13938,13 @@ msgstr "controles"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18967
-#, fuzzy
 msgid "brush pressure"
-msgstr "presión del pincel"
+msgstr "presión de pincel"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18968
-#, fuzzy
 msgid "brush smoothing"
-msgstr "suavizado del pincel"
+msgstr "suavizado de pincel"
 
 #: ../src/develop/blend_gui.c:18970 ../src/develop/blend_gui.c:18971
 #: ../src/iop/borders.c:1057 ../src/iop/borders.c:1071
@@ -14033,9 +13977,8 @@ msgstr "mostrar/ocultar pestaña de máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18993
-#, fuzzy
 msgid "add group in selected group"
-msgstr "agregar grupo en grupo seleccionado"
+msgstr "agregar un grupo en un grupo seleccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18995
@@ -14099,7 +14042,6 @@ msgstr "opacidad de la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19024
-#, fuzzy
 msgid "channel overlay"
 msgstr "mezclador de canal"
 
@@ -14397,9 +14339,8 @@ msgstr ""
 #. either side of its title. Both go insensitive while there is nothing to
 #. reset or disable, which is what says there are no refinements
 #: ../src/develop/blend_gui.c:20071
-#, fuzzy
 msgid "refinements"
-msgstr "afinar máscara"
+msgstr "perfeccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20073
@@ -14637,7 +14578,7 @@ msgstr "este módulo tiene una máscara con 0 elementos (máscara uniforme)"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3428
-#, fuzzy, c-format
+#, c-format
 msgid "%d circle"
 msgid_plural "%d circles"
 msgstr[0] "%d círculo"
@@ -14645,7 +14586,7 @@ msgstr[1] "%d círculos"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3429
-#, fuzzy, c-format
+#, c-format
 msgid "%d ellipse"
 msgid_plural "%d ellipses"
 msgstr[0] "%d elipse"
@@ -14653,15 +14594,15 @@ msgstr[1] "%d elipses"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3430
-#, fuzzy, c-format
+#, c-format
 msgid "%d path"
 msgid_plural "%d paths"
-msgstr[0] "Trazar ruta"
-msgstr[1] "Trazar ruta"
+msgstr[0] "%d ruta"
+msgstr[1] "%d rutas"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3431
-#, fuzzy, c-format
+#, c-format
 msgid "%d gradient"
 msgid_plural "%d gradients"
 msgstr[0] "%d gradiente"
@@ -14669,7 +14610,7 @@ msgstr[1] "%d gradientes"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3432
-#, fuzzy, c-format
+#, c-format
 msgid "%d brush"
 msgid_plural "%d brushes"
 msgstr[0] "%d pincel"
@@ -14677,7 +14618,7 @@ msgstr[1] "%d pinceles"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3433
-#, fuzzy, c-format
+#, c-format
 msgid "%d AI object"
 msgid_plural "%d AI objects"
 msgstr[0] "%d objeto AI"
@@ -14685,11 +14626,11 @@ msgstr[1] "%d objetos AI"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3435
-#, fuzzy, c-format
+#, c-format
 msgid "%d raster mask"
 msgid_plural "%d raster masks"
-msgstr[0] "%d máscara raster"
-msgstr[1] "%d máscaras raster"
+msgstr[0] "%d máscara de matriz de pixeles"
+msgstr[1] "%d máscaras de matriz de pixeles"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3448
@@ -14876,9 +14817,8 @@ msgstr "Tamaño: %3.2f%%"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3331
-#, fuzzy
 msgid "[BRUSH on segment] add node"
-msgstr "[RUTA en el segmento] añadir nodo"
+msgstr "[PINCEL en el segmento] añadir nodo"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3335
@@ -14922,9 +14862,8 @@ msgstr ""
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3378 ../src/develop/masks/brush.c:3393
 #: ../src/develop/masks/path.c:5922
-#, fuzzy
 msgid ", <b>rotate both</b>: shift+ctrl+drag"
-msgstr "<b>Rotar</b>: Ctrl+Arrastre"
+msgstr ", <b>Rotar ambos</b>: Ctrl+Mayús+Arrastre"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3383 ../src/develop/masks/ellipse.c:2076
@@ -15359,19 +15298,18 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:2444
-#, fuzzy
 msgid "[OBJECT] edit shape"
-msgstr "[OBJETO] editar forma"
+msgstr "[OBJETO] editar figura"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:2451
-#, fuzzy, c-format
+#, c-format
 msgid "ai object #%d"
-msgstr "objeto AI #%d"
+msgstr "objeto IA #%d"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:3414
-#, fuzzy, c-format
+#, c-format
 msgid "resize: %+d %s"
 msgstr "redimensionar: %+d %s"
 
@@ -15423,7 +15361,6 @@ msgstr "[PATH] crecer/contruir"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5855
-#, fuzzy
 msgid "[PATH] resize"
 msgstr "[RUTA] redimensionar"
 
@@ -15599,9 +15536,8 @@ msgstr "Mostrar módulo"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:988
-#, fuzzy
 msgid "reset mask"
-msgstr "reiniciar máscara"
+msgstr "restablecer máscara"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1409
@@ -15657,7 +15593,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1606
-#, fuzzy
 msgid "always-on panel"
 msgstr "panel siempre visible"
 
@@ -15814,7 +15749,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:451
-#, fuzzy
 msgid "replace"
 msgstr "reemplazar"
 
@@ -15824,7 +15758,6 @@ msgstr "integrar"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:453
-#, fuzzy
 msgid "add as subgroup"
 msgstr "añadir como subgrupo"
 
@@ -21632,9 +21565,8 @@ msgstr "%s: máscara de mezcla - %s, haz clic para mostrar el panel aquí"
 
 # dt•v5.8
 #: ../src/gui/gtk.c:4574
-#, fuzzy
 msgid "active"
-msgstr "activado"
+msgstr "activo"
 
 # dt•v5.8
 #: ../src/gui/gtk.c:4577
@@ -22106,9 +22038,8 @@ msgstr "usar controles de módulo condensados"
 
 # dt•v5.8
 #: ../src/gui/preferences.c:492
-#, fuzzy
 msgid "rounded module headers"
-msgstr "encabezados de módulo redondeados"
+msgstr "Encabezados de módulo redondeados"
 
 # dt•v5.8
 #: ../src/gui/preferences.c:500
@@ -22156,9 +22087,8 @@ msgstr "establecer el color del borde del módulo expandido"
 # dt•v5.8
 #. accent color
 #: ../src/gui/preferences.c:557
-#, fuzzy
 msgid "accent color"
-msgstr "color destino"
+msgstr "color de realce"
 
 # dt•v5.8
 #: ../src/gui/preferences.c:578
@@ -22292,7 +22222,7 @@ msgstr "Seleccionar preajuste(s) para importar"
 
 #: ../src/gui/preferences.c:1380 ../src/gui/preferences_ai.c:1916
 #: ../src/gui/preferences_ai.c:2380 ../src/gui/welcome.c:170
-#: ../src/libs/collect.c:481 ../src/libs/copy_history.c:114
+#: ../src/libs/collect.c:486 ../src/libs/copy_history.c:114
 #: ../src/libs/geotagging.c:960 ../src/libs/import.c:1834
 #: ../src/libs/import.c:1945 ../src/libs/styles.c:597
 msgid "_open"
@@ -22505,9 +22435,8 @@ msgstr "retrieving the list of modelos…"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1343
-#, fuzzy
 msgid "nothing to install from here"
-msgstr "no hay nada que instalar desde aquí"
+msgstr "Nada que instalar desde aquí"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1365
@@ -22528,15 +22457,13 @@ msgstr "el repositorio oficial"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1439
-#, fuzzy
 msgid "a local install"
-msgstr "una instalación local"
+msgstr "instalación local"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1443
-#, fuzzy
 msgid "replace installed model?"
-msgstr "reemplazar el modelo instalado?"
+msgstr "¿Desea reemplazar el modelo instalado?"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1445
@@ -22564,9 +22491,8 @@ msgstr "el repositorio no es usable"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1489
-#, fuzzy
 msgid "add this repository?"
-msgstr "añadir este repositorio?"
+msgstr "¿Desea añadir este repositorio?"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1490
@@ -24174,7 +24100,7 @@ msgstr "No se puede crear el directorio «%s»"
 
 # dt•v5.8
 #: ../src/imageio/storage/clipboard.c:256
-#, fuzzy, c-format
+#, c-format
 msgid "%d/%d exported to clipboard"
 msgid_plural "%d/%d exported to clipboard"
 msgstr[0] "%d/%d exportado al portapapeles"
@@ -24182,7 +24108,7 @@ msgstr[1] "%d/%d exportados al portapapeles"
 
 # dt•v5.8
 #: ../src/imageio/storage/clipboard.c:405
-#, fuzzy, c-format
+#, c-format
 msgid "%d image copied to clipboard"
 msgid_plural "%d images copied to clipboard"
 msgstr[0] "%d imagen copiada al portapapeles"
@@ -26655,7 +26581,7 @@ msgstr "Deficiente"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:2093
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "\n"
 "<b>Profile quality report: %s</b>\n"
@@ -26691,7 +26617,7 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:2151
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "\n"
 "<b>Profile quality report: %s</b>\n"
@@ -28936,9 +28862,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/colorin.c:2564
-#, fuzzy
 msgid "blue mapping"
-msgstr "mapeo azul"
+msgstr "asignación del azul"
 
 # dt•v5.8
 #: ../src/iop/colorin.c:2565
@@ -29454,13 +29379,12 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1218
-#, fuzzy
 msgid ""
 "add bias to reduce shadow noise amplification.\n"
 "only affects dark parts of the image."
 msgstr ""
-"añadir sesgo para reducir el ruido de las sombras.\n"
-"esto solo afecta a las partes oscuras de la imagen."
+"Añadir sesgo para reducir el ruido de las sombras.\n"
+"Tiene efecto solo en las partes oscuras de la imagen."
 
 #: ../src/iop/crop.c:121
 msgid "crop"
@@ -29775,13 +29699,13 @@ msgstr ""
 "predeterminado"
 
 # dt•v5.8
-#: ../src/iop/demosaicing/capture.c:943
+#: ../src/iop/demosaicing/capture.c:951
 #, fuzzy
 msgid "capture sharpen failed: can't allocate buffer"
 msgstr "la afinación de captura falló: no se puede asignar búfer"
 
 # dt•v5.8
-#: ../src/iop/demosaicing/capture.c:1165
+#: ../src/iop/demosaicing/capture.c:1177
 #, fuzzy
 msgid "OpenCL capture sharpen failed"
 msgstr "nitidez de captura"
@@ -32013,7 +31937,7 @@ msgstr "Distancia al motivo principal"
 
 #. scale
 #. upscale page: scale factor selector
-#: ../src/iop/lens.cc:4957 ../src/iop/overlay.c:1519 ../src/iop/vignette.c:1052
+#: ../src/iop/lens.cc:4957 ../src/iop/overlay.c:1616 ../src/iop/vignette.c:1052
 #: ../src/iop/watermark.c:1512 ../src/libs/export.c:1582
 #: ../src/libs/neural_restore.c:4561
 msgid "scale"
@@ -32937,13 +32861,13 @@ msgstr ""
 "\n"
 "«%s»"
 
-#: ../src/iop/overlay.c:392
+#: ../src/iop/overlay.c:407
 #, c-format
 msgid "image %d does not exist"
 msgstr "No existe la imagen «%d»"
 
 #. TRANSLATORS: This text must be very narrow, check in the GUI that it is not truncated
-#: ../src/iop/overlay.c:1116
+#: ../src/iop/overlay.c:1213
 msgid ""
 "drop\n"
 "image\n"
@@ -32956,7 +32880,7 @@ msgstr ""
 "la tira de imágenes"
 
 # dt•v5.0
-#: ../src/iop/overlay.c:1414
+#: ../src/iop/overlay.c:1511
 #, c-format
 msgid ""
 "cannot use image %d as an overlay as it is using the current image as an "
@@ -32965,12 +32889,12 @@ msgstr ""
 "No es posible utilizar la misma imagen «%d» como capa superpuesta, ya que se "
 "está usando como tal directa o indirectamente."
 
-#: ../src/iop/overlay.c:1511 ../src/iop/watermark.c:1504
+#: ../src/iop/overlay.c:1608 ../src/iop/watermark.c:1504
 msgctxt "section"
 msgid "placement"
 msgstr "colocación"
 
-#: ../src/iop/overlay.c:1527
+#: ../src/iop/overlay.c:1624
 msgid ""
 "choose how to scale the overlay\n"
 "• image: scale overlay relative to whole image\n"
@@ -32989,33 +32913,33 @@ msgstr ""
 "• altura: ajusta la altura de la capa a la altura de la imagen\n"
 "• opciones avanzadas: elija las dimensiones de la capa de manera independiente"
 
-#: ../src/iop/overlay.c:1538
+#: ../src/iop/overlay.c:1635
 msgid "reference image dimension against which to scale the overlay"
 msgstr ""
 "Dimensión de la imagen de referencia con respecto a la cual se va a escalar "
 "la capa de imagen"
 
-#: ../src/iop/overlay.c:1542
+#: ../src/iop/overlay.c:1639
 msgid "overlay dimension to scale"
 msgstr ""
 "Referente de la dimensión de la capa de imagen con respecto a la cual se va a "
 "escalar"
 
-#: ../src/iop/overlay.c:1546 ../src/iop/watermark.c:1539
+#: ../src/iop/overlay.c:1643 ../src/iop/watermark.c:1539
 #: ../src/libs/print_settings.c:3310
 msgid "alignment"
 msgstr "alineación"
 
 #. Let's add some tooltips and hook up some signals...
-#: ../src/iop/overlay.c:1570
+#: ../src/iop/overlay.c:1667
 msgid "the opacity of the overlay"
 msgstr "Transparencia de la capa imagen"
 
-#: ../src/iop/overlay.c:1571
+#: ../src/iop/overlay.c:1668
 msgid "the scale of the overlay"
 msgstr "Dimensión de la capa de imagen"
 
-#: ../src/iop/overlay.c:1572
+#: ../src/iop/overlay.c:1669
 msgid "the rotation of the overlay"
 msgstr "Grados de rotación de la capa de imagen"
 
@@ -33191,7 +33115,7 @@ msgstr "falta en el sidecar"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:413
-#, fuzzy, c-format
+#, c-format
 msgid "folder: %s"
 msgstr "carpeta: %s"
 
@@ -33782,7 +33706,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:180
-#, fuzzy
 msgid "saturation curve"
 msgstr "curva de saturación"
 
@@ -33828,9 +33751,8 @@ msgstr "brillantez general"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:1492
-#, fuzzy
 msgid "bright mids, protect extremes"
-msgstr "brillo medios, proteger extremos"
+msgstr "brillo en los tonos medios, protege los extremos"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:1956
@@ -34197,10 +34119,9 @@ msgstr "La intensidad del efecto"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:553
-#, fuzzy
 msgctxt "section"
 msgid "still"
-msgstr "también"
+msgstr "fotograma"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:557
@@ -34222,9 +34143,8 @@ msgstr "spektrafilm"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:808
-#, fuzzy
 msgid "film simulation|analog|spectral|grain|halation|print"
-msgstr "simulación de película|analógica|espectral|grano|halación|impresión"
+msgstr "simulación de película|analógica|espectral|grano|halo|impresión"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:815
@@ -34353,9 +34273,9 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4396
-#, fuzzy, c-format
+#, c-format
 msgid "auto (%s)"
-msgstr "auto (%s)"
+msgstr "automático (%s)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4401
@@ -34508,7 +34428,7 @@ msgstr "no se puede renderizar"
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5112
 msgid "data mismatch"
-msgstr ""
+msgstr "Los datos no coinciden"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5287
@@ -34535,7 +34455,6 @@ msgstr "efecto retención de plata"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5397
-#, fuzzy
 msgid "film|cinema"
 msgstr "film|cinema"
 
@@ -34562,14 +34481,13 @@ msgstr "película|neutral"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5527
-#, fuzzy
 msgid "film|soft pastel"
-msgstr "película|"
+msgstr "película|pastel suave"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5549
 msgid "film|warm"
-msgstr ""
+msgstr "película|cálida"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5570
@@ -34578,9 +34496,8 @@ msgstr "película|retrato"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5587
-#, fuzzy
 msgid "film|portrait contrast"
-msgstr "película| contraste de retrato"
+msgstr "película|contraste para retrato"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5615
@@ -34655,21 +34572,18 @@ msgstr "ninguno (escanear la película)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5779
-#, fuzzy
 msgid "auto (follow film stock)"
-msgstr "auto (seguir rollo de película)"
+msgstr "auto (según película)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5798
-#, fuzzy
 msgid "(none)"
 msgstr "(ninguno)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6153 ../src/iop/spektrafilm.c:6184
-#, fuzzy
 msgid "reset only this section"
-msgstr "reiniciar solo esta sección"
+msgstr "Restablecer solamente esta sección"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6257
@@ -34707,7 +34621,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6285
-#, fuzzy
 msgid " mm"
 msgstr "mm"
 
@@ -34748,9 +34661,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6320
-#, fuzzy
 msgid " stops"
-msgstr " paradas"
+msgstr "pasos"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6323
@@ -34820,10 +34732,9 @@ msgstr ""
 #. rather than as colour -- enough of a group, and enough of a surprise, to
 #. want a heading naming it.
 #: ../src/iop/spektrafilm.c:6363
-#, fuzzy
 msgctxt "section"
 msgid "DIR couplers"
-msgstr "couplantes DIR"
+msgstr "acopladores DIR"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6367
@@ -34858,7 +34769,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6384 ../src/iop/spektrafilm.c:6392
-#, fuzzy
 msgid " µm"
 msgstr " µm"
 
@@ -35084,7 +34994,6 @@ msgstr "filtración"
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6571 ../src/iop/spektrafilm.c:6576
 #: ../src/iop/spektrafilm.c:6597 ../src/iop/spektrafilm.c:6603
-#, fuzzy
 msgid " CC"
 msgstr " CC"
 
@@ -35347,13 +35256,13 @@ msgstr "recuperación de luces"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6765
-#, fuzzy
 msgid ""
 "boosts the highlights above the protect threshold before any light\n"
 "spreads, so they bloom. independent of the halation toggle."
 msgstr ""
-"boostea los destellos por encima del umbral de protección antes de que la luz "
-"se extienda, para que se difuminen. independiente del interruptor de halación."
+"Realza las luces altas por encima del umbral de protección para que "
+"resplandezcan antes de que la luz se disperse.\n"
+"Es independiente de la activación de halo."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6772
@@ -35480,14 +35389,13 @@ msgstr "reflejo"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6840
-#, fuzzy
 msgid ""
 "viewing glare: light reflected off the print surface, in percent.\n"
 "lifts the deepest blacks. not applied without a print stage."
 msgstr ""
-"reflejo de vista: luz reflejada en la superficie del impresión, en "
-"porcentaje.\n"
-"suaviza los negros más profundos. No se aplica sin una etapa de impresión."
+"Reflejo superficial: porcentaje de luz ambiental reflejada en la superficie "
+"del papel fotográfico.\n"
+"Eleva los negros más profundos. No se aplica sin una etapa de positivado."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6843
@@ -36650,44 +36558,44 @@ msgstr ""
 "que se van a mostrar o a editar."
 
 # dt•v5.0
-#: ../src/libs/collect.c:479
+#: ../src/libs/collect.c:484
 msgid "update path to files"
 msgstr "Actualización de rutas de archivos"
 
-#: ../src/libs/collect.c:563
+#: ../src/libs/collect.c:568
 #, c-format
 msgid "problem selecting new path for the filmroll in %s"
 msgstr "problema seleccionando una nueva ruta para la sesión en %s"
 
 # dt•v5.0
-#: ../src/libs/collect.c:655
+#: ../src/libs/collect.c:660
 msgid "update path to files..."
 msgstr "actualizar rutas de archivos..."
 
-#: ../src/libs/collect.c:656
+#: ../src/libs/collect.c:661
 msgid "remove..."
 msgstr "eliminar..."
 
-#: ../src/libs/collect.c:1525
+#: ../src/libs/collect.c:1530
 msgid "uncategorized"
 msgstr "sin categoría"
 
-#: ../src/libs/collect.c:2540 ../src/libs/filters/rating_range.c:107
+#: ../src/libs/collect.c:2545 ../src/libs/filters/rating_range.c:107
 #: ../src/libs/filters/rating_range.c:133 ../src/libs/filters/rating_range.c:138
 #: ../src/libs/filters/rating_range.c:266
 msgid "rejected"
 msgstr "rechazado"
 
-#: ../src/libs/collect.c:2543 ../src/libs/filters/rating_range.c:109
+#: ../src/libs/collect.c:2548 ../src/libs/filters/rating_range.c:109
 #: ../src/libs/filters/rating_range.c:133 ../src/libs/filters/rating_range.c:267
 msgid "not rated"
 msgstr "sin puntuar"
 
-#: ../src/libs/collect.c:2793
+#: ../src/libs/collect.c:2798
 msgid "use <, <=, >, >=, <>, =, [;] as operators"
 msgstr "Utilice <, <=, >, >=, <>, =, [;] como operadores"
 
-#: ../src/libs/collect.c:2797
+#: ../src/libs/collect.c:2802
 msgid ""
 "use <, <=, >, >=, <>, =, [;] as operators\n"
 "star rating: 0-5\n"
@@ -36697,7 +36605,7 @@ msgstr ""
 "Para puntuar imágenes: 0-5\n"
 "Para rechazar imágenes: -1"
 
-#: ../src/libs/collect.c:2805
+#: ../src/libs/collect.c:2810
 msgid ""
 "use <, <=, >, >=, <>, =, [;] as operators\n"
 "type dates in the form: YYYY:MM:DD hh:mm:ss.sss (only the year is mandatory)"
@@ -36706,12 +36614,12 @@ msgstr ""
 "los formatos de fecha como: YYYY:MM:DD HH:MM:SS.SSS (solo el año es "
 "obligatorio)"
 
-#: ../src/libs/collect.c:2812
+#: ../src/libs/collect.c:2817
 #, no-c-format
 msgid "use `%' as wildcard and `,' to separate values"
 msgstr "Use '%' como comodín y ',' para separar los valores"
 
-#: ../src/libs/collect.c:2819
+#: ../src/libs/collect.c:2824
 #, no-c-format
 msgid ""
 "use `%' as wildcard\n"
@@ -36724,7 +36632,7 @@ msgstr ""
 "Use Mayús+Clic para incluir solamente la jerarquía actual (sin sufijo).\n"
 "Use Ctrl+Clic para incluir solamente las subjerarquías (sufijo '|%')."
 
-#: ../src/libs/collect.c:2829
+#: ../src/libs/collect.c:2834
 #, no-c-format
 msgid ""
 "use `%' as wildcard\n"
@@ -36737,7 +36645,7 @@ msgstr ""
 "Use Mayús+Clic para incluir solamente la ubicación actual (sin sufijo).\n"
 "Use Ctrl+Clic para incluir solamente las subregiones (sufijo '|%')."
 
-#: ../src/libs/collect.c:2839
+#: ../src/libs/collect.c:2844
 #, no-c-format
 msgid ""
 "use `%' as wildcard\n"
@@ -36750,51 +36658,51 @@ msgstr ""
 "Use Mayús+Clic para incluir solamente la carpeta actual (sin sufijo).\n"
 "Use Ctrl+Clic para incluir solamente las subcarpetas (sufijo '|%')."
 
-#: ../src/libs/collect.c:2847
+#: ../src/libs/collect.c:2852
 #, no-c-format
 msgid "use `%' as wildcard"
 msgstr "Use '%' como comodín"
 
-#: ../src/libs/collect.c:2923 ../src/libs/collect.c:2944
-#: ../src/libs/collect.c:3901
+#: ../src/libs/collect.c:2929 ../src/libs/collect.c:2950
+#: ../src/libs/collect.c:3907
 msgid "clear this rule"
 msgstr "Eliminar esta regla"
 
-#: ../src/libs/collect.c:2928
+#: ../src/libs/collect.c:2934
 msgid "clear this rule or add new rules"
 msgstr "Eliminar esta regla o añadir nuevas reglas"
 
-#: ../src/libs/collect.c:3909
+#: ../src/libs/collect.c:3915
 msgid "narrow down search"
 msgstr "reducir la búsqueda"
 
-#: ../src/libs/collect.c:3913
+#: ../src/libs/collect.c:3919
 msgid "add more images"
 msgstr "añadir más imágenes"
 
-#: ../src/libs/collect.c:3917
+#: ../src/libs/collect.c:3923
 msgid "exclude images"
 msgstr "excluir imágenes"
 
-#: ../src/libs/collect.c:3925
+#: ../src/libs/collect.c:3931
 msgid "change to: and"
 msgstr "cambiar a: y"
 
-#: ../src/libs/collect.c:3929
+#: ../src/libs/collect.c:3935
 msgid "change to: or"
 msgstr "cambiar a: o"
 
-#: ../src/libs/collect.c:3933
+#: ../src/libs/collect.c:3939
 msgid "change to: except"
 msgstr "cambiar a: excepto"
 
-#: ../src/libs/collect.c:3960 ../src/libs/filtering.c:929
+#: ../src/libs/collect.c:3966 ../src/libs/filtering.c:929
 #: ../src/libs/filtering.c:1003 ../src/libs/filtering.c:1693
 #: ../src/libs/filtering.c:2033
 msgid "files"
 msgstr "archivos"
 
-#: ../src/libs/collect.c:3965 ../src/libs/export_metadata.c:179
+#: ../src/libs/collect.c:3971 ../src/libs/export_metadata.c:179
 #: ../src/libs/filtering.c:936 ../src/libs/filtering.c:1008
 #: ../src/libs/filtering.c:1701 ../src/libs/filtering.c:2037
 #: ../src/libs/image.c:491 ../src/libs/image.c:594 ../src/libs/image.c:613
@@ -36802,74 +36710,73 @@ msgstr "archivos"
 msgid "metadata"
 msgstr "metadatos"
 
-#: ../src/libs/collect.c:3984 ../src/libs/filtering.c:946
+#: ../src/libs/collect.c:3990 ../src/libs/filtering.c:946
 #: ../src/libs/filtering.c:1016 ../src/libs/filtering.c:2035
 msgid "times"
 msgstr "periodos"
 
-#: ../src/libs/collect.c:3993 ../src/libs/filtering.c:957
+#: ../src/libs/collect.c:3999 ../src/libs/filtering.c:957
 #: ../src/libs/filtering.c:1025 ../src/libs/filtering.c:1712
 msgid "capture details"
 msgstr "detalles de la captura"
 
-#: ../src/libs/collect.c:4023
+#: ../src/libs/collect.c:4029
 msgid "collections settings"
 msgstr "Parámetros de las colecciones"
 
-#: ../src/libs/collect.c:4047 ../src/libs/export.c:1455
+#: ../src/libs/collect.c:4053 ../src/libs/export.c:1455
 #: ../src/libs/metadata.c:1107 ../src/libs/metadata_view.c:1547
 #: ../src/libs/recentcollect.c:315 ../src/libs/styles.c:1056
 #: ../src/libs/tagging.c:4100
 msgid "preferences..."
 msgstr "preferencias"
 
-#: ../src/libs/collect.c:4170 ../src/libs/filtering.c:1543
+#: ../src/libs/collect.c:4176 ../src/libs/filtering.c:1543
 msgid "AND"
 msgstr "Y"
 
-#: ../src/libs/collect.c:4175 ../src/libs/filtering.c:1548
+#: ../src/libs/collect.c:4181 ../src/libs/filtering.c:1548
 msgid "OR"
 msgstr "O"
 
 #. case DT_LIB_COLLECT_MODE_AND_NOT:
-#: ../src/libs/collect.c:4180 ../src/libs/filtering.c:1553
+#: ../src/libs/collect.c:4186 ../src/libs/filtering.c:1553
 msgid "BUT NOT"
 msgstr "EXCEPTO"
 
 # dt•v5.2
-#: ../src/libs/collect.c:4305
+#: ../src/libs/collect.c:4311
 msgid "toggle collection sort order ascending/descending"
 msgstr "Alternar el orden de la colección entre ascendente/descendente"
 
 # dt•v5.8
-#: ../src/libs/collect.c:4419
-#, fuzzy
+#: ../src/libs/collect.c:4435
 msgid "back"
-msgstr "regresar"
+msgstr "retroceder"
 
 # dt•v5.8
-#: ../src/libs/collect.c:4421
+#: ../src/libs/collect.c:4437
 #, fuzzy
 msgid "go back to the previous collection"
 msgstr "volver a la colección anterior"
 
 # dt•v5.8
-#: ../src/libs/collect.c:4425
+#: ../src/libs/collect.c:4441
 #, fuzzy
 msgid "forward"
 msgstr "avanzar"
 
 # dt•v5.8
-#: ../src/libs/collect.c:4427
+#: ../src/libs/collect.c:4443
 #, fuzzy
 msgid "go forward to the next collection"
 msgstr "avanzar a la siguiente colección"
 
-#: ../src/libs/collect.c:4436 ../src/libs/filtering.c:2352
+#: ../src/libs/collect.c:4452 ../src/libs/filtering.c:2352
 msgid "revert to a previous set of rules"
 msgstr "volver al conjunto de reglas previo"
 
-#: ../src/libs/collect.c:4491
+#: ../src/libs/collect.c:4517
 msgid "jump back to previous collection"
 msgstr "volver a la colección anterior"
 
@@ -37418,7 +37325,6 @@ msgstr "PQ pico"
 
 # dt•v5.8
 #: ../src/libs/export.c:1646
-#, fuzzy
 msgid " nits"
 msgstr "nits"
 
@@ -42719,9 +42625,8 @@ msgstr "mostrar/ocultar el panel de máscara de mezcla del módulo enfocado"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3643
-#, fuzzy
 msgid "blend mask panel"
-msgstr "máscara de fusión"
+msgstr "panel de máscara de fusión"
 
 #. Fullscreen preview key
 #: ../src/views/darkroom.c:3666
@@ -42846,9 +42751,8 @@ msgstr "crear duplicado"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3835
-#, fuzzy
 msgid "_replace history"
-msgstr "reemplazar al historial"
+msgstr "_reemplazar el historial"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3845 ../src/views/darkroom.c:3855
