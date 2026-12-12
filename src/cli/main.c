@@ -92,6 +92,7 @@ fprintf(stderr, "darktable %s\n"
                 "   --style-overwrite\n"
                 "   --out-ext <extension>, default from output destination or '.jpg'\n"
                 "                          if specified, takes preference over output\n"
+                "                          use uhdr for Ultra HDR JPEG with a PQ or HLG profile\n"
                 "   --import <file or dir> specify input file or dir, can be used'\n"
                 "                          multiple times instead of input file\n"
                 "   --library <path> read the history stack from library database\n"
@@ -775,7 +776,9 @@ int main(int argc, char *arg[])
   } else {
     // check and remove redundant file ext
     char *ext = strrchr(output_filename, '.');
-    if(ext && !strcmp(output_ext, ext+1))
+    if(ext && (!strcmp(output_ext, ext+1)
+               || (!strcmp(output_ext, "uhdr")
+                   && (!g_ascii_strcasecmp(ext, ".jpg") || !g_ascii_strcasecmp(ext, ".jpeg")))))
     {
       *ext = '\0';
     }
@@ -785,6 +788,12 @@ int main(int argc, char *arg[])
   {
     g_free(output_ext);
     output_ext = g_strdup("jpeg");
+  }
+
+  if(!strcmp(output_ext, "uhdr"))
+  {
+    g_free(output_ext);
+    output_ext = g_strdup("ultrahdr");
   }
 
   if(!strcmp(output_ext, "tif"))

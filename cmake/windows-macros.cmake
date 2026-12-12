@@ -366,6 +366,11 @@ if (WIN32 AND NOT BUILD_MSYS2_INSTALL)
       RENAME curl-ca-bundle.crt
       COMPONENT DTApplication)
 
+  if(USE_ULTRAHDR AND ULTRAHDR_FOUND)
+    file(GLOB TMP_SYSTEM_RUNTIME_LIBS ${MINGW_PATH}/libuhdr*.dll)
+    list(APPEND CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS ${TMP_SYSTEM_RUNTIME_LIBS})
+  endif()
+
   # Add libavif files
   if(libavif_FOUND)
     file(GLOB TMP_SYSTEM_RUNTIME_LIBS
