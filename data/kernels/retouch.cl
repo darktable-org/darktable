@@ -81,8 +81,8 @@ retouch_copy_buffer_to_image(global float4 *in,
   {
     // same rotation as the on-screen source outline, so the overlay marks the
     // region actually copied (see rt_copy_in_to_out in retouch.c)
-    const float c = dtcl_cos(angle);
-    const float s = dtcl_sin(angle);
+    const float c = cos(angle);
+    const float s = sin(angle);
     // (cx, cy) is the mask centroid (rotation pivot), in roi_out-local coords
     const float cx_source = cx + xoffs;
     const float cy_source = cy + yoffs;
@@ -148,8 +148,8 @@ retouch_copy_buffer_to_buffer(global float4 *in,
   {
     // same rotation as the on-screen source outline, so the overlay marks the
     // region actually copied (see rt_copy_in_to_out in retouch.c)
-    const float c = dtcl_cos(angle);
-    const float s = dtcl_sin(angle);
+    const float c = cos(angle);
+    const float s = sin(angle);
     // (cx, cy) is the mask centroid (rotation pivot), in roi_out-local coords
     const float cx_source = cx + xoffs;
     const float cy_source = cy + yoffs;

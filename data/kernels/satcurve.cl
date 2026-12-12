@@ -236,7 +236,7 @@ satcurvergb(read_only image2d_t in, write_only image2d_t out,
     const float Jz = fmax(jab.x, 0.f);
     const float Cz = hypot(jab.y, jab.z);
     const float h = atan2(jab.z, jab.y);
-    const float ch = dtcl_cos(h), sh = dtcl_sin(h);
+    const float ch = cos(h), sh = sin(h);
     const float gamut = fmax(satcurve_lookup_gamut_cl(gamut_lut, h), FLT_MIN);
     const float raw_s_in = (Jz > 0.f ? Cz / Jz : 0.f) / gamut;
 
@@ -339,9 +339,9 @@ satcurve_prepare_perceptual_guide(read_only image2d_t in, write_only image2d_t o
   const float4 xyz = matrix_product_float4(rgb, matrix_in);
   const float4 xyY = dt_D65_XYZ_to_xyY(xyz);
   const float4 JCH = xyY_to_dt_UCS_JCH(xyY, L_white);
-  const float4 guide = (float4)(JCH.x / fmax(L_white, 1e-6f),
-                                JCH.y * dtcl_cos(JCH.z) / fmax(L_white, 1e-6f),
-                                JCH.y * dtcl_sin(JCH.z) / fmax(L_white, 1e-6f), 0.f);
+  const float4 guide = (float4)(fp32_div(JCH.x, fmax(L_white, 1e-6f)),
+                                fp32_div(JCH.y * cos(JCH.z), fmax(L_white, 1e-6f)),
+                                fp32_div(JCH.y * sin(JCH.z), fmax(L_white, 1e-6f)), 0.f);
   write_imagef(out, (int2)(x, y), guide);
 }
 
@@ -412,7 +412,7 @@ satcurve_mask_from_control(read_only image2d_t raw, read_only image2d_t filtered
   const float weight = neutral_w * noise_w;
 
   const float value = clamp(raw_value + weight * (filtered_value - raw_value), 0.f, 1.f);
-  const float t = sqrt(value);
+  const float t = sqrt_refined(value);
   const float4 pixel = Areadpixel(in, x, y);
   write_imagef(out, (int2)(x, y), (float4)(1.f - .5f * t, 1.f - t, 1.f - .5f * t, pixel.w));
 }

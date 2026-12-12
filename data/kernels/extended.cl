@@ -93,7 +93,7 @@ float
 GAUSS(float center, float wings, float x)
 {
   const float b = -1.0f + center * 2.0f;
-  const float c = (wings / 10.0f) / 2.0f;
+  const float c = (wings / 10.0f) * 0.5f;
   return exp(-(x-b)*(x-b)/(c*c));
 }
 
@@ -219,7 +219,7 @@ velvia (read_only image2d_t in, write_only image2d_t out, const int width, const
   // calculate vibrance, and apply boost velvia saturation at least saturated pixels
   const float pmax = fmax(pixel.x, fmax(pixel.y, pixel.z));     // max value in RGB set
   const float pmin = fmin(pixel.x, fmin(pixel.y, pixel.z));     // min value in RGB set
-  const float plum = (pmax + pmin) / 2.0f;                // pixel luminocity
+  const float plum = (pmax + pmin) * 0.5f;                // pixel luminocity
   const float psat = (plum <= 0.5f) ? (pmax-pmin)/(1e-5f + pmax+pmin) : (pmax-pmin)/(1e-5f + fmax(0.0f, 2.0f-pmax-pmin));
 
   const float pweight = clipf(((1.0f- (1.5f*psat)) + ((1.0f+(fabs(plum-0.5f)*2.0f))*(1.0f-bias))) / (1.0f+(1.0f-bias))); // The weight of pixel
@@ -356,7 +356,7 @@ vignette (read_only image2d_t in, write_only image2d_t out, const int width, con
 
     dith = (weight <= 1.0f && weight >= 0.0f) ? dither * tpdf(tea_state[0]) : 0.0f;
 
-    weight = weight >= 1.0f ? 1.0f : (weight <= 0.0f ? 0.0f : 0.5f - dtcl_cos(M_PI_F * weight) / 2.0f);
+    weight = weight >= 1.0f ? 1.0f : (weight <= 0.0f ? 0.0f : 0.5f - cos(M_PI_F * weight) * 0.5f);
   }
 
   float4 pixel = readpixel(in, x, y);
@@ -877,8 +877,8 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
     // Note : O should be = (C * cosf(T) - J * sinf(T)) = 0 since S is the eigenvector,
     // so we add the chroma projected along the orthogonal axis to get some control value
     const float T = atan2(JC[1], JC[0]); // angle of the eigenvector over the hue plane
-    const float sin_T = dtcl_sin(T);
-    const float cos_T = dtcl_cos(T);
+    const float sin_T = sin(T);
+    const float cos_T = cos(T);
     const float M_rot_dir[2][2] = { {  cos_T,  sin_T },
                                     { -sin_T,  cos_T } };
     const float M_rot_inv[2][2] = { {  cos_T, -sin_T },
@@ -911,8 +911,8 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
     // Gamut-clip in Jch at constant hue and lightness,
     // e.g. find the max chroma available at current hue that doesn't
     // yield negative L'M'S' values, which will need to be clipped during conversion
-    const float cos_H = dtcl_cos(h);
-    const float sin_H = dtcl_sin(h);
+    const float cos_H = cos(h);
+    const float sin_H = sin(h);
 
     const float d0 = 1.6295499532821566e-11f;
     const float d = -0.56f;
@@ -1024,27 +1024,6 @@ colorbalancergb (read_only image2d_t in, write_only image2d_t out,
   }
 
   write_imagef (out, (int2)(x, y), RGB);
-}
-
-
-/* helpers and kernel for the colorchecker module */
-float fastlog2(float x)
-{
-  union { float f; unsigned int i; } vx = { x };
-  union { unsigned int i; float f; } mx = { (vx.i & 0x007FFFFF) | 0x3f000000 };
-
-  float y = vx.i;
-
-  y *= 1.1920928955078125e-7f;
-
-  return y - 124.22551499f
-    - 1.498030302f * mx.f
-    - 1.72587999f / (0.3520887068f + mx.f);
-}
-
-float fastlog(float x)
-{
-  return M_LN2f * fastlog2(x);
 }
 
 float thinplate(const float4 x, const float4 y)

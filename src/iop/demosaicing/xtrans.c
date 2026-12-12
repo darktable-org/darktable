@@ -1656,15 +1656,19 @@ static cl_int process_markesteijn_cl(const dt_iop_module_t *self,
   cl_mem dev_gminmax = NULL;
   cl_mem dev_allhex = NULL;
   cl_mem dev_aux = NULL;
-  cl_int err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
 
   cl_mem *dev_rgb = dev_rgbv;
 
   const int passes = ((data->demosaicing_method & ~DT_DEMOSAIC_DUAL) == DT_IOP_DEMOSAIC_MARKESTEIJN_3) ? 3 : 1;
   const int ndir = passes > 1 ? 8 : 4 ;
   const int pad_tile = (passes == 1) ? 12 : 17;
-  process_vng_cl(self, piece, dev_in, dev_out, dev_xtrans, xtrans, width, frame_height, 9u, pad_tile+2, TRUE);
+  cl_int err = process_vng_cl(self, piece, dev_in, dev_out, dev_xtrans, xtrans, width, frame_height, 9u, pad_tile+2, TRUE);
+  if(err != CL_SUCCESS) return err;
 
+  if(width <= pad_tile*2 || frame_height <= pad_tile*2)
+    return CL_SUCCESS;
+
+  err = CL_MEM_OBJECT_ALLOCATION_FAILURE;
   static const short orth[12] = { 1, 0, 0, 1, -1, 0, 0, -1, 1, 0, 0, 1 },
                      patt[2][16] = { { 0, 1, 0, -1, 2, 0, -1, 0, 1, 1, 1, -1, 0, 0, 0, 0 },
                                      { 0, 1, 0, -2, 1, 0, -2, 0, 1, 1, -2, -2, 1, -1, -1, 1 } };
@@ -1707,11 +1711,15 @@ static cl_int process_markesteijn_cl(const dt_iop_module_t *self,
     dev_allhex = dt_opencl_copy_host_to_device_constant(devid, sizeof(allhex), allhex);
     if(dev_allhex == NULL) goto error;
 
-    // process the frame in horizontal bands to bound the device memory needed. Bands overlap by pad_tile
-    // rows at both edges, which are discarded exactly like the frame border; a band starts at a
-    // multiple of 6 so the sensor pattern phase is the same as in the full frame
+    /** process the frame in horizontal bands to bound the device memory needed. Bands overlap by pad_tile
+        rows at both edges, which are discarded exactly like the frame border; a band starts at a
+        multiple of 6 so the sensor pattern phase is the same as in the full frame.
+        The used memory for a band is restricted by fast gpu memory access, currently
+        this is hardcoded to 1GB.
+    */
     const size_t bytes_per_row = (size_t)width * (ndir * 21 + 12);
-    int band_rows = (int)MAX((size_t)(256u << 20) / bytes_per_row, (size_t)(8 * pad_tile));
+    const size_t gpu_fast = DT_MEGA * 1024;
+    int band_rows = (int)MAX(gpu_fast / bytes_per_row, (size_t)(8 * pad_tile));
     band_rows -= (band_rows - 2 * pad_tile) % 6;
     if(band_rows >= frame_height) band_rows = frame_height;
 

@@ -72,7 +72,7 @@ kernel void toneequal_luminance_mask(read_only image2d_t in,
       // (max(RGB) + min(RGB)) / 2 is equivalent to HSL lightness
       const float max_rgb = fmax(fmax(pixel.x, pixel.y), pixel.z);
       const float min_rgb = fmin(fmin(pixel.x, pixel.y), pixel.z);
-      lum = exposure_boost * (max_rgb + min_rgb) / 2.0f;
+      lum = exposure_boost * (max_rgb + min_rgb) * 0.5f;
       break;
     }
 

@@ -1877,22 +1877,15 @@ interpolation_func_lanczos(float width, float t)
 #endif
 
 
-// the taps of _maketaps_bilinear(), _maketaps_bicubic() and _maketaps_lanczos()
-// in src/common/interpolation.c, by the dt_interpolation_type of the interpolator
-static inline float _interpolation_tap(const int type, const float width, const float t)
-{
-  if(type == 0) return 1.0f - fabs(t);
-  if(type == 1)
-  {
-    const float ta = fabs(t);
-    return ta <= 1.0f ? 0.5f * (ta * (3.0f * ta * ta - 5.0f * ta) + 2.0f)
-                      : 0.5f * (ta * (-ta * ta + 5.0f * ta - 8.0f) + 4.0f);
-  }
-  return interpolation_func_lanczos(width, t);
-}
+// keep in sync with the defines in src/common/interpolation.c. The maketaps
+// functions write taps in groups of 4, so the 6 lanczos3 taps need 8 floats
+#define MAX_HALF_FILTER_WIDTH 3
+#define MAX_KERNEL_REQ ((2 * (MAX_HALF_FILTER_WIDTH) + 3) & (~3))
 
-// one pixel by dt_interpolation_compute_pixel4c() at (px, py): the interpolator's
-// taps and norm, mirrored borders and zero outside the image
+float compute_upsampling_taps(const int itor_mode, const int itor_width, float *taps, float tt);
+
+// one output pixel as dt_interpolation_compute_pixel4c() does on the CPU: separable taps from
+// compute_upsampling_taps(), horizontal sum first, then vertical, mirrored borders, zero outside
 static inline float4 _interpolation_pixel4(read_only image2d_t in,
                                            const float px,
                                            const float py,
@@ -1907,22 +1900,12 @@ static inline float4 _interpolation_pixel4(read_only image2d_t in,
   if(ix < -1 || iy < -1 || ix >= in_width || iy >= in_height)
     return (float4)0.0f;
 
+  float kh[MAX_KERNEL_REQ], kv[MAX_KERNEL_REQ];
+  const float normh = compute_upsampling_taps(itype, iwidth, kh, px);
+  const float normv = compute_upsampling_taps(itype, iwidth, kv, py);
+
   const int fx = ix - iwidth + 1;
   const int fy = iy - iwidth + 1;
-  const float tx = px - (float)fx;
-  const float ty = py - (float)fy;
-
-  float kh[6], kv[6];
-  float normh = 0.0f, normv = 0.0f;
-  for(int k = 0; k < 2 * iwidth; k++)
-  {
-    kh[k] = _interpolation_tap(itype, iwidth, tx - k);
-    kv[k] = _interpolation_tap(itype, iwidth, ty - k);
-    normh += kh[k];
-    normv += kv[k];
-  }
-  // the CPU kernels report a norm of 1 for bilinear and bicubic
-  if(itype < 2) normh = normv = 1.0f;
 
   float4 pixel = (float4)0.0f;
   for(int i = 0; i < 2 * iwidth; i++)
@@ -2426,10 +2409,6 @@ static inline float _get_image_channel(read_only image2d_t in,
   return pixel.w;
 }
 
-// Keep in sync with defines in interpolation
-#define MAX_HALF_FILTER_WIDTH 3
-#define MAX_KERNEL_REQ ((2 * (MAX_HALF_FILTER_WIDTH) + 3) & (~3))
-
 static float _compute_single(read_only image2d_t in,
                              const int itor_mode,
                              const int itor_width,
@@ -2442,11 +2421,11 @@ static float _compute_single(read_only image2d_t in,
   float kernelh[MAX_KERNEL_REQ];
   float kernelv[MAX_KERNEL_REQ];
 
-  int ix = (int)x;
-  int iy = (int)y;
+  int ix = (int)floor(x);
+  int iy = (int)floor(y);
 
   float s = 0.0f;
-  if(ix >= 0 && iy >= 0 && ix < width && iy < height)
+  if(ix >= -1 && iy >= -1 && ix < width && iy < height)
   {
     // Compute both horizontal and vertical kernels
     float normh = compute_upsampling_taps(itor_mode, itor_width, kernelh, x);
@@ -2470,9 +2449,6 @@ static float _compute_single(read_only image2d_t in,
   return s;
 }
 
-#undef MAX_KERNEL_REQ
-#undef MAX_HALF_FILTER_WIDTH
-
 /* lens plugin: the lensfun values of pixel (x, y), interpolated bilinearly
    from a grid of every step-th pixel, gwidth points to a row and stride floats
    to a point. This is the OpenCL version of _lens_grid_row() in
@@ -2492,8 +2468,8 @@ static inline void _lens_grid_sample(global const float *grid, const int x, cons
   const int i = x / step;
   const int j = y / step;
   // for some steps like 3 we need a precise division
-  const float tx = fp32_div((float)(x - i * step), (float)step);
-  const float ty = fp32_div((float)(y - j * step), (float)step);
+  const float tx = precise_div((float)(x - i * step), (float)step);
+  const float ty = precise_div((float)(y - j * step), (float)step);
   global const float *p00 = grid + (j * gwidth + i) * stride;
   global const float *p01 = p00 + gwidth * stride;
   for(int n = 0; n < count; n++)
@@ -2516,20 +2492,34 @@ static inline float _lens_coord(const float v, const int offset, const int size)
   return fmax(fmin(v - (float)offset, (float)size - 1.0f), 0.0f);
 }
 
-/* kernels for the lens plugin: bilinear interpolation */
-kernel void
-lens_distort_bilinear (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
-               const int iwidth, const int iheight, const int roi_in_x, const int roi_in_y, global float *pi,
-               const int do_nan_checks, const int step, const int gwidth)
+/* lens plugin: samples each channel at its lensfun coordinate with the taps
+   and summation order of the CPU path, as md_lens_correction does, so that
+   both paths agree to rounding. As on the CPU, alpha is only sampled, at the
+   green coordinate, while a mask is displayed. The kernels below pass the
+   interpolator as constants, which lets the compiler unroll the taps.
+*/
+static inline void
+_lens_distort(read_only image2d_t in,
+              write_only image2d_t out,
+              const int width,
+              const int height,
+              const int iwidth,
+              const int iheight,
+              const int roi_in_x,
+              const int roi_in_y,
+              global float *pi,
+              const int do_nan_checks,
+              const int step,
+              const int gwidth,
+              const int show_mask,
+              const int itor_mode,
+              const int itor_width)
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
 
   if(x >= width || y >= height) return;
 
-  float4 pixel;
-
-  float rx, ry;
   float ppi[6];
   _lens_grid_sample(pi, x, y, step, gwidth, 6, 6, ppi);
 
@@ -2541,413 +2531,66 @@ lens_distort_bilinear (read_only image2d_t in, write_only image2d_t out, const i
 
     if(!valid)
     {
-      pixel = (float4)0.0f;
-      write_imagef (out, (int2)(x, y), pixel);
+      write_imagef(out, (int2)(x, y), (float4)0.0f);
       return;
     }
   }
 
-  rx = _lens_coord(ppi[0], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[1], roi_in_y, iheight);
-  {
-    const float fx = floor(rx);
-    const float fy = floor(ry);
-    const float dx = rx - fx;
-    const float dy = ry - fy;
-
-    const int x0 = clip_mirror((int)fx,     iwidth - 1);
-    const int x1 = clip_mirror((int)fx + 1, iwidth - 1);
-    const int y0 = clip_mirror((int)fy,     iheight - 1);
-    const int y1 = clip_mirror((int)fy + 1, iheight - 1);
-
-    const float4 px = (1.0f - dy) * ((1.0f - dx) * Areadpixel(in, x0, y0) + dx * Areadpixel(in, x1, y0))
-                    + dy  * ((1.0f - dx) * Areadpixel(in, x0, y1) + dx * Areadpixel(in, x1, y1));
-    pixel.x = px.x;
-  }
-
-  rx = _lens_coord(ppi[2], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[3], roi_in_y, iheight);
-  {
-    const float fx = floor(rx);
-    const float fy = floor(ry);
-    const float dx = rx - fx;
-    const float dy = ry - fy;
-
-    const int x0 = clip_mirror((int)fx,     iwidth - 1);
-    const int x1 = clip_mirror((int)fx + 1, iwidth - 1);
-    const int y0 = clip_mirror((int)fy,     iheight - 1);
-    const int y1 = clip_mirror((int)fy + 1, iheight - 1);
-
-    const float4 px = (1.0f - dy) * ((1.0f - dx) * Areadpixel(in, x0, y0) + dx * Areadpixel(in, x1, y0))
-                    + dy  * ((1.0f - dx) * Areadpixel(in, x0, y1) + dx * Areadpixel(in, x1, y1));
-    pixel.yw = px.yw;
-  }
-
-  rx = _lens_coord(ppi[4], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[5], roi_in_y, iheight);
-  {
-    const float fx = floor(rx);
-    const float fy = floor(ry);
-    const float dx = rx - fx;
-    const float dy = ry - fy;
-
-    const int x0 = clip_mirror((int)fx,     iwidth - 1);
-    const int x1 = clip_mirror((int)fx + 1, iwidth - 1);
-    const int y0 = clip_mirror((int)fy,     iheight - 1);
-    const int y1 = clip_mirror((int)fy + 1, iheight - 1);
-
-    const float4 px = (1.0f - dy) * ((1.0f - dx) * Areadpixel(in, x0, y0) + dx * Areadpixel(in, x1, y0))
-                    + dy  * ((1.0f - dx) * Areadpixel(in, x0, y1) + dx * Areadpixel(in, x1, y1));
-    pixel.z = px.z;
-  }
-
-  pixel = all(isfinite(pixel.xyz)) ? pixel : (float4)0.0f;
-
-  write_ipixel(out, (int2)(x, y), pixel);
-}
-
-/* kernels for the lens plugin: bicubic interpolation */
-kernel void
-lens_distort_bicubic (read_only image2d_t in,
-                      write_only image2d_t out,
-                      const int width,
-                      const int height,
-                      const int iwidth,
-                      const int iheight,
-                      const int roi_in_x,
-                      const int roi_in_y,
-                      global float *pi,
-                      const int do_nan_checks,
-                      const int step,
-                      const int gwidth)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  const int kwidth = 2;
-
-  if(x >= width || y >= height) return;
-
+  // channels spelled out, so that each image read picks a constant channel
   float4 pixel = (float4)0.0f;
-
-  float rx, ry;
-  int tx, ty;
-  float sum;
-  float2 sum2;
-  float ppi[6];
-  _lens_grid_sample(pi, x, y, step, gwidth, 6, 6, ppi);
-
-  if(do_nan_checks)
-  {
-    bool valid = true;
-
-    for(int i = 0; i < 6; i++) valid = valid && isfinite(ppi[i]);
-
-    if(!valid)
-    {
-      pixel = (float4)0.0f;
-      write_imagef (out, (int2)(x, y), pixel);
-      return;
-    }
-  }
-
-  rx = _lens_coord(ppi[0], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[1], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_bicubic((float)i - rx);
-    float wy = interpolation_func_bicubic((float)j - ry);
-    float w = wx * wy;
-
-    sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).x * w;
-  }
-  pixel.x = sum;
-
-  rx = _lens_coord(ppi[2], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[3], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum2 = (float2)0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_bicubic((float)i - rx);
-    float wy = interpolation_func_bicubic((float)j - ry);
-    float w = wx * wy;
-
-    sum2 += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).yw * w;
-  }
-  pixel.yw = sum2;
-
-  rx = _lens_coord(ppi[4], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[5], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_bicubic((float)i - rx);
-    float wy = interpolation_func_bicubic((float)j - ry);
-    float w = wx * wy;
-
-    sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).z * w;
-  }
-  pixel.z = sum;
+  pixel.x = _compute_single(in, itor_mode, itor_width, _lens_coord(ppi[0], roi_in_x, iwidth),
+                            _lens_coord(ppi[1], roi_in_y, iheight), iwidth, iheight, 0);
+  pixel.y = _compute_single(in, itor_mode, itor_width, _lens_coord(ppi[2], roi_in_x, iwidth),
+                            _lens_coord(ppi[3], roi_in_y, iheight), iwidth, iheight, 1);
+  pixel.z = _compute_single(in, itor_mode, itor_width, _lens_coord(ppi[4], roi_in_x, iwidth),
+                            _lens_coord(ppi[5], roi_in_y, iheight), iwidth, iheight, 2);
+  if(show_mask)
+    pixel.w = _compute_single(in, itor_mode, itor_width, _lens_coord(ppi[2], roi_in_x, iwidth),
+                              _lens_coord(ppi[3], roi_in_y, iheight), iwidth, iheight, 3);
 
   pixel = all(isfinite(pixel.xyz)) ? pixel : (float4)0.0f;
   write_ipixel(out, (int2)(x, y), pixel);
 }
 
-
-/* kernels for the lens plugin: lanczos2 interpolation */
 kernel void
-lens_distort_lanczos2 (read_only image2d_t in,
-                       write_only image2d_t out,
-                       const int width,
-                       const int height,
-                       const int iwidth,
-                       const int iheight,
-                       const int roi_in_x,
-                       const int roi_in_y,
-                       global float *pi,
-                       const int do_nan_checks,
-                       const int step,
-                       const int gwidth)
+lens_distort_bilinear(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
+                    const int iwidth, const int iheight, const int roi_in_x, const int roi_in_y,
+                    global float *pi, const int do_nan_checks, const int step, const int gwidth,
+                    const int show_mask)
 {
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  const int kwidth = 2;
-
-  if(x >= width || y >= height) return;
-
-  float4 pixel = (float4)0.0f;
-
-  float rx, ry;
-  int tx, ty;
-  float sum, weight;
-  float2 sum2;
-  float ppi[6];
-  _lens_grid_sample(pi, x, y, step, gwidth, 6, 6, ppi);
-
-  if(do_nan_checks)
-  {
-    bool valid = true;
-
-    for(int i = 0; i < 6; i++) valid = valid && isfinite(ppi[i]);
-
-    if(!valid)
-    {
-      pixel = (float4)0.0f;
-      write_imagef (out, (int2)(x, y), pixel);
-      return;
-    }
-  }
-
-
-  rx = _lens_coord(ppi[0], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[1], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum = 0.0f;
-  weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_lanczos(2, (float)i - rx);
-    float wy = interpolation_func_lanczos(2, (float)j - ry);
-    float w = wx * wy;
-
-    sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).x * w;
-    weight += w;
-  }
-  // we also do so in CPU code - multiply by 1/norm - let's agree on one way
-  weight = dtcl_recip(weight);
-  pixel.x = sum * weight;
-
-
-  rx = _lens_coord(ppi[2], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[3], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum2 = (float2)0.0f;
-  weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_lanczos(2, (float)i - rx);
-    float wy = interpolation_func_lanczos(2, (float)j - ry);
-    float w = wx * wy;
-
-    sum2 += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).yw * w;
-    weight += w;
-  }
-  weight = dtcl_recip(weight);
-  pixel.yw = sum2 * weight;
-
-  rx = _lens_coord(ppi[4], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[5], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum = 0.0f;
-  weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_lanczos(2, (float)i - rx);
-    float wy = interpolation_func_lanczos(2, (float)j - ry);
-    float w = wx * wy;
-
-    sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).z * w;
-    weight += w;
-  }
-  weight = dtcl_recip(weight);
-  pixel.z = sum * weight;
-
-  pixel = all(isfinite(pixel.xyz)) ? pixel : (float4)0.0f;
-  write_ipixel(out, (int2)(x, y), pixel);
+  _lens_distort(in, out, width, height, iwidth, iheight, roi_in_x, roi_in_y, pi, do_nan_checks,
+                step, gwidth, show_mask, 0, 1);
 }
 
-
-/* kernels for the lens plugin: lanczos3 interpolation */
 kernel void
-lens_distort_lanczos3 (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
-                      const int iwidth, const int iheight, const int roi_in_x, const int roi_in_y, global float *pi,
-                      const int do_nan_checks, const int step, const int gwidth)
+lens_distort_bicubic(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
+                    const int iwidth, const int iheight, const int roi_in_x, const int roi_in_y,
+                    global float *pi, const int do_nan_checks, const int step, const int gwidth,
+                    const int show_mask)
 {
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  const int kwidth = 3;
-
-  if(x >= width || y >= height) return;
-
-  float4 pixel = (float4)0.0f;
-
-  float rx, ry;
-  int tx, ty;
-  float sum, weight;
-  float2 sum2;
-  float ppi[6];
-  _lens_grid_sample(pi, x, y, step, gwidth, 6, 6, ppi);
-
-  if(do_nan_checks)
-  {
-    bool valid = true;
-
-    for(int i = 0; i < 6; i++) valid = valid && isfinite(ppi[i]);
-
-    if(!valid)
-    {
-      pixel = (float4)0.0f;
-      write_imagef (out, (int2)(x, y), pixel);
-      return;
-    }
-  }
-
-  rx = _lens_coord(ppi[0], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[1], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum = 0.0f;
-  weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_lanczos(3, (float)i - rx);
-    float wy = interpolation_func_lanczos(3, (float)j - ry);
-    float w = wx * wy;
-
-    sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).x * w;
-    weight += w;
-  }
-  weight = dtcl_recip(weight);
-  pixel.x = sum * weight;
-
-  rx = _lens_coord(ppi[2], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[3], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum2 = (float2)0.0f;
-  weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_lanczos(3, (float)i - rx);
-    float wy = interpolation_func_lanczos(3, (float)j - ry);
-    float w = wx * wy;
-
-    sum2 += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).yw * w;
-    weight += w;
-  }
-  weight = fp32_div(1.0f, weight);
-  pixel.yw = sum2 * weight;
-
-  rx = _lens_coord(ppi[4], roi_in_x, iwidth);
-  ry = _lens_coord(ppi[5], roi_in_y, iheight);
-  tx = floor(rx);
-  ty = floor(ry);
-
-  sum = 0.0f;
-  weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    int i = tx + ii;
-    int j = ty + jj;
-
-    float wx = interpolation_func_lanczos(3, (float)i - rx);
-    float wy = interpolation_func_lanczos(3, (float)j - ry);
-    float w = wx * wy;
-
-    sum += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)).z * w;
-    weight += w;
-  }
-  weight = dtcl_recip(weight);
-  pixel.z = sum * weight;
-
-  pixel = all(isfinite(pixel.xyz)) ? pixel : (float4)0.0f;
-  write_ipixel(out, (int2)(x, y), pixel);
+  _lens_distort(in, out, width, height, iwidth, iheight, roi_in_x, roi_in_y, pi, do_nan_checks,
+                step, gwidth, show_mask, 1, 2);
 }
 
+kernel void
+lens_distort_lanczos2(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
+                    const int iwidth, const int iheight, const int roi_in_x, const int roi_in_y,
+                    global float *pi, const int do_nan_checks, const int step, const int gwidth,
+                    const int show_mask)
+{
+  _lens_distort(in, out, width, height, iwidth, iheight, roi_in_x, roi_in_y, pi, do_nan_checks,
+                step, gwidth, show_mask, 2, 2);
+}
 
+kernel void
+lens_distort_lanczos3(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
+                    const int iwidth, const int iheight, const int roi_in_x, const int roi_in_y,
+                    global float *pi, const int do_nan_checks, const int step, const int gwidth,
+                    const int show_mask)
+{
+  _lens_distort(in, out, width, height, iwidth, iheight, roi_in_x, roi_in_y, pi, do_nan_checks,
+                step, gwidth, show_mask, 3, 3);
+}
 
 /* kernel for the ashift module: bilinear interpolation */
 kernel void
@@ -2965,8 +2608,8 @@ ashift_bilinear(read_only image2d_t in, write_only image2d_t out, const int widt
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -2977,8 +2620,8 @@ ashift_bilinear(read_only image2d_t in, write_only image2d_t out, const int widt
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
@@ -2986,27 +2629,7 @@ ashift_bilinear(read_only image2d_t in, write_only image2d_t out, const int widt
   const float rx = pin[0];
   const float ry = pin[1];
 
-  /** don't get output values by interpolation from input image using fast hardware bilinear interpolation
-      as that can't mirror and thus doesn't match CPU output.
-      Instead do that manually.
-  */
-  float4 pixel = (float4)0.0f;
-  if(rx >= -1.0f && ry >= -1.0f && rx < (float)iwidth && ry < (float)iheight)
-  {
-    const float fx = floor(rx);
-    const float fy = floor(ry);
-    const float dx = rx - fx;
-    const float dy = ry - fy;
-
-    const int x0 = clip_mirror((int)fx,     iwidth - 1);
-    const int x1 = clip_mirror((int)fx + 1, iwidth - 1);
-    const int y0 = clip_mirror((int)fy,     iheight - 1);
-    const int y1 = clip_mirror((int)fy + 1, iheight - 1);
-
-    pixel = (1.0f - dy) * ((1.0f - dx) * Areadpixel(in, x0, y0) + dx * Areadpixel(in, x1, y0))
-                  + dy  * ((1.0f - dx) * Areadpixel(in, x0, y1) + dx * Areadpixel(in, x1, y1));
-  }
-  write_ipixel(out, (int2)(x, y), pixel);
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, rx, ry, iwidth, iheight, 0, 1));
 }
 
 /* kernel for the ashift module: bicubic interpolation */
@@ -3026,9 +2649,6 @@ ashift_bicubic (read_only image2d_t in,
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
-
-  const int kwidth = 2;
-
   if(x >= width || y >= height) return;
 
   float pin[3], pout[3];
@@ -3036,8 +2656,8 @@ ashift_bicubic (read_only image2d_t in,
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -3048,40 +2668,15 @@ ashift_bicubic (read_only image2d_t in,
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
   pin[1] -= roi_in.y;
 
-  // get output values by interpolation from input image
-  float rx = pin[0];
-  float ry = pin[1];
-  int tx = floor(rx);
-  int ty = floor(ry);
-
-  float4 pixel = (float4)0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    const int i = tx + ii;
-    const int j = ty + jj;
-
-    float wx = interpolation_func_bicubic((float)i - rx);
-    float wy = interpolation_func_bicubic((float)j - ry);
-    float w = wx * wy;
-
-    pixel += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)) * (float4)w;
-  }
-
-  pixel = (tx >= -1 && ty >= -1 && tx < iwidth && ty < iheight)
-          ? pixel
-          : (float4)0.0f;
-
-  write_ipixel(out, (int2)(x, y), pixel);
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, pin[0], pin[1], iwidth, iheight, 1, 2));
 }
-
 
 /* kernel for the ashift module: lanczos2 interpolation */
 kernel void
@@ -3100,9 +2695,6 @@ ashift_lanczos2(read_only image2d_t in,
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
-
-  const int kwidth = 2;
-
   if(x >= width || y >= height) return;
 
   float pin[3], pout[3];
@@ -3110,8 +2702,8 @@ ashift_lanczos2(read_only image2d_t in,
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -3122,41 +2714,14 @@ ashift_lanczos2(read_only image2d_t in,
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
   pin[1] -= roi_in.y;
 
-  // get output values by interpolation from input image
-  float rx = pin[0];
-  float ry = pin[1];
-  int tx = floor(rx);
-  int ty = floor(ry);
-
-  float4 pixel = (float4)0.0f;
-  float weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-  {
-    const int i = tx + ii;
-    const int j = ty + jj;
-
-    float wx = interpolation_func_lanczos(2, (float)i - rx);
-    float wy = interpolation_func_lanczos(2, (float)j - ry);
-    float w = wx * wy;
-
-    pixel += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)) * (float4)w;
-    weight += w;
-  }
-
-  weight = dtcl_recip(weight);
-  pixel = (tx >= -1 && ty >= -1 && tx < iwidth && ty < iheight)
-        ? pixel * weight
-        : (float4)0.0f;
-
-  write_ipixel(out, (int2)(x, y), pixel);
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, pin[0], pin[1], iwidth, iheight, 2, 2));
 }
 
 
@@ -3177,9 +2742,6 @@ ashift_lanczos3(read_only image2d_t in,
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
-
-  const int kwidth = 3;
-
   if(x >= width || y >= height) return;
 
   float pin[3], pout[3];
@@ -3187,8 +2749,8 @@ ashift_lanczos3(read_only image2d_t in,
   // convert output pixel coordinates to original image coordinates
   pout[0] = roi_out.x + x + clip.x;
   pout[1] = roi_out.y + y + clip.y;
-  pout[0] = fp32_div(pout[0], out_scale);
-  pout[1] = fp32_div(pout[1], out_scale);
+  pout[0] = precise_div(pout[0], out_scale);
+  pout[1] = precise_div(pout[1], out_scale);
   pout[2] = 1.0f;
 
   // apply homograph
@@ -3199,43 +2761,14 @@ ashift_lanczos3(read_only image2d_t in,
   }
 
   // convert to input pixel coordinates
-  pin[0] = fp32_div(pin[0], pin[2]);
-  pin[1] = fp32_div(pin[1], pin[2]);
+  pin[0] = precise_div(pin[0], pin[2]);
+  pin[1] = precise_div(pin[1], pin[2]);
   pin[0] *= in_scale;
   pin[1] *= in_scale;
   pin[0] -= roi_in.x;
   pin[1] -= roi_in.y;
 
-  // get output values by interpolation from input image
-  float rx = pin[0];
-  float ry = pin[1];
-  int tx = floor(rx);
-  int ty = floor(ry);
-
-  float4 pixel = (float4)0.0f;
-  float weight = 0.0f;
-  for(int jj = 1 - kwidth; jj <= kwidth; jj++)
-  {
-    for(int ii= 1 - kwidth; ii <= kwidth; ii++)
-    {
-      const int i = tx + ii;
-      const int j = ty + jj;
-
-      float wx = interpolation_func_lanczos(3, (float)i - rx);
-      float wy = interpolation_func_lanczos(3, (float)j - ry);
-      float w = wx * wy;
-
-      pixel += Areadpixel(in, clip_mirror(i, iwidth-1), clip_mirror(j, iheight-1)) * (float4)w;
-      weight += w;
-    }
-  }
-
-  weight = dtcl_recip(weight);
-  pixel = (tx >= -1 && ty >= -1 && tx < iwidth && ty < iheight)
-          ? pixel * weight
-          : (float4)0.0f;
-
-  write_ipixel(out, (int2)(x, y), pixel);
+  write_ipixel(out, (int2)(x, y), _interpolation_pixel4(in, pin[0], pin[1], iwidth, iheight, 3, 3));
 }
 
 float _calc_vignette_spline(const float radius,
@@ -3265,7 +2798,7 @@ float _linear_spline(global float *xi,
       const float dx = x - xi[i - 1];
       const float dy = yi[i] - yi[i - 1];
       const float span = xi[i] - xi[i - 1];
-      const float dydx = fp32_div(dy, span);
+      const float dydx = precise_div(dy, span);
       return fma(dx, dydx, yi[i - 1]);
     }
   }
@@ -3727,8 +3260,8 @@ colorzones_v3 (read_only image2d_t in,
   const float L = pixel.x * dtcl_pow(2.0f, 4.0f*Lm);
 
   pixel.x = L;
-  pixel.y = dtcl_cos(DT_2PI_F*(h + hm)) * Cm * C;
-  pixel.z = dtcl_sin(DT_2PI_F*(h + hm)) * Cm * C;
+  pixel.y = cos(DT_2PI_F*(h + hm)) * Cm * C;
+  pixel.z = sin(DT_2PI_F*(h + hm)) * Cm * C;
 
   write_imagef (out, (int2)(x, y), pixel);
 }

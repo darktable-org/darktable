@@ -635,6 +635,12 @@ changes (where available).
   exported once into each person's folder rather than into one
   "John,Jane" folder.
 
+- Export filename patterns gained `$(FILE.BASE_NAME)`, the file name
+  without its extension, and `$(EXPORT.EXTENSION)`, the extension of
+  the export format. An extension already in the pattern is no longer
+  added twice, so `$(FILE.BASE_NAME).$(EXPORT.EXTENSION^^)` gives
+  `IMG_1234.JPG`.
+
 - Import filename patterns gained `$(CONFLICT[n])`, a counter that is
   empty unless the file name is already taken, so burst shots named by
   capture time no longer clash.
@@ -704,6 +710,10 @@ changes (where available).
   that way.
 
 ## Bug Fixes
+
+- Fixed inaccurate delta E reports, overlay markers, and delta E
+  calibration optimization in color calibration's color checker tool,
+  most noticeably on blue, purple, cyan, and magenta patches.
 
 - Fixed specks of saturated color in deep shadows with color mapping,
   where pixels mapped to black kept their color.
@@ -1341,6 +1351,15 @@ changes (where available).
   processing, and in downscaled exports. Sharp mask edges showed a thin
   outline there.
 
+- Fixed the composite module's image sitting up to a pixel off the
+  picture on rotated or flipped images when the darkroom is zoomed out
+  without high quality processing, and in downscaled exports.
+
+- Fixed the composite module's image on images rotated by 90 degrees
+  coming out softer and half a pixel off, and the outermost row and
+  column of its image being only half applied, which showed as a thin
+  line along its edges.
+
 ## Lua
 
 ### API Version
@@ -1360,6 +1379,8 @@ changes (where available).
   library database, removed together with the image, and left out of exported files
   unless the script asks otherwise.
 
+- SVG images are now supported for buttons
+
 ### Bug Fixes
 
 - Fixed a crash when a script took more snapshots than the snapshots
@@ -1372,15 +1393,46 @@ changes (where available).
   while the previous image is still processing, only once the new
   image has loaded.
 
+- Better handling of spaces in paths during script detection
+
+- string library fixed get_substitution_tooltip to display each
+  substitution on it's own line
+
+- various script_manager code cleanups
+
 ### New Scripts
 
-- N/A
+- contrib/immich - adds export target to upload images to an 
+  immich server
+
+- official/share_raw_xmp - create a zip file containing the selected RAW
+  and it's accompanying XMP file and place it in the downloads folder so that
+  it may be attached to an issue.
+
+- examples/entry_widget_completion_example - demonstrates usage of the new
+  completion feature of the entry widget
+
+- examples/script_metadata_example - demonstrates usage of the new per script
+  metadata feature
+
+### Removed Scripts
+
+- contrib/fujifilm_dynamic_range - functionality now resides in darktable
 
 ### Other Lua changes
 
 - Button images are now decoded at the display's resolution and sized
   to the interface font, so script icons are sharp on HiDPI screens
   and no longer stuck at the image's own pixel size.
+
+- zero padding has been added to the $(IMAGE.ID[n]) and $(IMAGE.ID.NEXT[n])
+  variable substitution strings
+
+- The disable scripts option has been removed from the scripts module and 
+  placed in preferences->Lua Options
+
+- contrib/rename_images now adds the original file's filetype if one isn't
+  specified in the variable substitution
 
 ## Notes
 
