@@ -173,8 +173,15 @@ int legacy_params(dt_iop_module_t *self,
 // edge are replicated.
 static inline int _size(const float full, const float scale)
 {
-  // tolerance for scale = w / full evaluating slightly low in float
-  return MAX(1, (int)(full * scale * (1.0f + 2.0f * FLT_EPSILON)));
+  // The size the scaled image is guaranteed to have, so that we never request
+  // pixels beyond what the pipe can deliver. The pipe derives its sizes from
+  // floor(scale * full), the scale being n / full for a wanted size n. Such an
+  // exactly matching scale is taken as n, otherwise we use the floor of a
+  // product reduced by the float rounding error.
+  const int n = (int)roundf(full * scale);
+  if(n > 0 && fabsf((float)n / full - scale) <= scale * FLT_EPSILON)
+    return n;
+  return MAX(1, (int)(full * scale * (1.0f - 2.0f * FLT_EPSILON)));
 }
 
 static inline int _mirror_axis(const float full, const float scale)
@@ -217,11 +224,27 @@ static inline void _mirror(const dt_dev_pixelpipe_iop_t *const piece, float *mx,
 {
   // the darkroom draws shapes through the preview pipe, whose input is downscaled
   // by iscale, over the full pipe's image. mirroring there about the last pixel
-  // of the full resolution image keeps them on it
+  // of the full resolution image keeps them on it. The preview size is truncated
+  // independently per dimension, so the exact full size is taken from the full
+  // pipe's piece if available, buf_in * iscale is only the fallback.
   if(piece->iscale > 1.0f)
   {
-    *mx = piece->buf_in.width - 1.0f / piece->iscale;
-    *my = piece->buf_in.height - 1.0f / piece->iscale;
+    float fw = piece->buf_in.width * piece->iscale;
+    float fh = piece->buf_in.height * piece->iscale;
+    dt_develop_t *dev = piece->module->dev;
+    const dt_dev_pixelpipe_iop_t *fpiece
+        = dev && dev->full.pipe ? dt_dev_distort_get_iop_pipe(dev, dev->full.pipe, piece->module) : NULL;
+    // use it only if it belongs to the full pipe and agrees with the preview within
+    // a preview pixel, the full pipe might be stale or being rebuilt
+    if(fpiece && fpiece->iscale == 1.0f
+       && fabsf(fpiece->buf_in.width / piece->iscale - piece->buf_in.width) <= 1.0f
+       && fabsf(fpiece->buf_in.height / piece->iscale - piece->buf_in.height) <= 1.0f)
+    {
+      fw = fpiece->buf_in.width;
+      fh = fpiece->buf_in.height;
+    }
+    *mx = (fw - 1.0f) / piece->iscale;
+    *my = (fh - 1.0f) / piece->iscale;
     return;
   }
   const float scale = piece->processed_roi_out.scale > 0.0f ? piece->processed_roi_out.scale : 1.0f;
