@@ -1351,6 +1351,11 @@ changes (where available).
   processing, and in downscaled exports. Sharp mask edges showed a thin
   outline there.
 
+- Fixed attaching or detaching tags not updating the collections module
+  and other modules after "go to tag collection" in the tagging module.
+  The tag collection now shows the change right away, as it does when
+  chosen from the collections module.
+
 - Fixed the composite module's image sitting up to a pixel off the
   picture on rotated or flipped images when the darkroom is zoomed out
   without high quality processing, and in downscaled exports.
