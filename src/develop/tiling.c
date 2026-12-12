@@ -740,6 +740,10 @@ static void _default_process_tiling_ptp(dt_iop_module_t *self,
     {
       const size_t ht = ty * tile_ht + height > roi_in->height ? roi_in->height - ty * tile_ht : height;
 
+      // a pending stop ends the module here: dt_dev_piece_shutdown() makes the
+      // pipe drop this module's output, so the missing tiles are never shown
+      if(dt_dev_piece_shutdown(piece, TRUE)) goto stopped;
+
       /* no need to process end-tiles that are smaller than the total overlap area */
       const gboolean skipped = (wd <= 2 * overlap && tx > 0) || (ht <= 2 * overlap && ty > 0);
 
@@ -808,6 +812,7 @@ static void _default_process_tiling_ptp(dt_iop_module_t *self,
     }
   }
 
+stopped:
   /* copy back final processed_maximum */
   for_four_channels(k) piece->pipe->dsc.processed_maximum[k] = processed_maximum_new[k];
 
@@ -1000,6 +1005,10 @@ static void _default_process_tiling_roi(dt_iop_module_t *self,
     {
       piece->pipe->tiling = TRUE;
 
+      // a pending stop ends the module here: dt_dev_piece_shutdown() makes the
+      // pipe drop this module's output, so the missing tiles are never shown
+      if(dt_dev_piece_shutdown(piece, TRUE)) goto stopped;
+
       /* the output dimensions of the good part of this specific tile */
       const size_t wd = (tx + 1) * tile_wd > roi_out->width ? (size_t)roi_out->width - tx * tile_wd : tile_wd;
       const size_t ht = (ty + 1) * tile_ht > roi_out->height ? (size_t)roi_out->height - ty * tile_ht : tile_ht;
@@ -1145,6 +1154,7 @@ static void _default_process_tiling_roi(dt_iop_module_t *self,
       input = output = NULL;
     }
 
+stopped:
   /* copy back final processed_maximum */
   for_four_channels(k) piece->pipe->dsc.processed_maximum[k] = processed_maximum_new[k];
 
@@ -1320,6 +1330,10 @@ static int _default_process_tiling_cl_ptp(dt_iop_module_t *self,
       const size_t wd = tx * tile_wd + width > roi_in->width ? roi_in->width - tx * tile_wd : width;
       const size_t ht = ty * tile_ht + height > roi_in->height ? roi_in->height - ty * tile_ht : height;
 
+      // a pending stop ends the module here: dt_dev_piece_shutdown() makes the
+      // pipe drop this module's output, so the missing tiles are never shown
+      if(dt_dev_piece_shutdown(piece, TRUE)) goto stopped;
+
       /* no need to process (end)tiles that are smaller than the total overlap area */
       const gboolean skipped = (wd <= 2 * overlap && tx > 0) || (ht <= 2 * overlap && ty > 0);
 
@@ -1406,6 +1420,7 @@ static int _default_process_tiling_cl_ptp(dt_iop_module_t *self,
     }
   }
 
+stopped:
   /* copy back final processed_maximum */
   for_four_channels(k) piece->pipe->dsc.processed_maximum[k] = processed_maximum_new[k];
 
@@ -1573,6 +1588,10 @@ static int _default_process_tiling_cl_roi(dt_iop_module_t *self,
   {
     for(size_t ty = 0; ty < tiles_y; ty++)
     {
+      // a pending stop ends the module here: dt_dev_piece_shutdown() makes the
+      // pipe drop this module's output, so the missing tiles are never shown
+      if(dt_dev_piece_shutdown(piece, TRUE)) goto stopped;
+
       /* the output dimensions of the good part of this specific tile */
       const size_t wd = (tx + 1) * tile_wd > roi_out->width ? (size_t)roi_out->width - tx * tile_wd : tile_wd;
       const size_t ht = (ty + 1) * tile_ht > roi_out->height ? (size_t)roi_out->height - ty * tile_ht : tile_ht;
@@ -1736,6 +1755,7 @@ static int _default_process_tiling_cl_roi(dt_iop_module_t *self,
       dt_opencl_finish_sync_pipe(devid, piece->pipe->type);
     }
   }
+stopped:
   /* copy back final processed_maximum */
   for_four_channels(k) piece->pipe->dsc.processed_maximum[k] = processed_maximum_new[k];
   dt_opencl_release_mem_object(input);
