@@ -27526,11 +27526,11 @@ msgstr "kunstneriske effekter | glød"
 
 #: ../src/iop/diffuse.c:493
 msgid "sharpen demosaicing | no AA filter"
-msgstr "skjerpe mosaikkfjerning | intet AA-filter"
+msgstr "skjerpe mosaikkfjerning | uten AA-filter"
 
 #: ../src/iop/diffuse.c:519
 msgid "sharpen demosaicing | AA filter"
-msgstr "skjerpe mosaikkfjerning | AA-filter"
+msgstr "skjerpe mosaikkfjerning | med AA-filter"
 
 #: ../src/iop/diffuse.c:546
 msgid "artistic effects | simulate watercolor"
