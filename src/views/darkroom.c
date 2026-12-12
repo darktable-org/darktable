@@ -928,6 +928,12 @@ void expose(dt_view_t *self,
     // what is shown while the next image loads
     if(!dt_conf_get_bool("darkroom/ui/loading_screen")) dt_presenter_retain(cri);
   }
+  else if(dev->preview_pipe->backbuf
+          && dev->preview_pipe->output_imgid == dev->image_storage.id)
+  {
+    // show the edited preview while the detailed image is still processing
+    _view_paint_surface(cri, width, height, port, DT_WINDOW_MAIN);
+  }
   else if(dev->preview_pipe->output_imgid != dev->image_storage.id)
   {
     gchar *load_txt;
@@ -3953,6 +3959,8 @@ void enter(dt_view_t *self)
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_IMAGE_CHANGED,
                            _darkroom_ui_image_changed_callback);
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_UI_PIPE_FINISHED,
+                           _darkroom_ui_pipe_finish_signal_callback);
+  DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_PREVIEW_PIPE_FINISHED,
                            _darkroom_ui_pipe_finish_signal_callback);
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_PREVIEW2_PIPE_FINISHED,
                            _darkroom_ui_preview2_pipe_finish_signal_callback);
