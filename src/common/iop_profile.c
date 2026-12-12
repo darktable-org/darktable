@@ -484,8 +484,7 @@ static gboolean _ioppr_generate_profile_info(dt_iop_order_iccprofile_info_t *pro
                                              const int type,
                                              const char *filename,
                                              cmsHPROFILE profile,
-                                             const int intent,
-                                             const gboolean check_file)
+                                             const int intent)
 {
   _mark_as_nonmatrix_profile(profile_info);
   _clear_lut_curves(profile_info);
@@ -493,7 +492,8 @@ static gboolean _ioppr_generate_profile_info(dt_iop_order_iccprofile_info_t *pro
   profile_info->nonlinearlut = 0;
   profile_info->grey = 0.1842f;
 
-  if(type == DT_COLORSPACE_FILE && check_file
+  // a profile loaded into the registry outlives its file
+  if(type == DT_COLORSPACE_FILE && !profile
     && (!filename || !filename[0] || !g_file_test(filename, G_FILE_TEST_IS_REGULAR)))
   {
     dt_print(DT_DEBUG_PARAMS, "[generate_profile_info] icc profile '%s' not available",
@@ -609,34 +609,22 @@ dt_ioppr_get_profile_info_from_list(struct dt_develop_t *dev,
   return profile_info;
 }
 
-static dt_iop_order_iccprofile_info_t *
-_new_profile_info(const dt_colorspaces_color_profile_type_t profile_type,
-                  const char *profile_filename,
-                  cmsHPROFILE profile,
-                  const int intent,
-                  const gboolean check_file)
-{
-  dt_iop_order_iccprofile_info_t *profile_info =
-    dt_alloc1_align_type(dt_iop_order_iccprofile_info_t);
-  if(!profile_info) return NULL;
-  dt_ioppr_init_profile_info(profile_info, 0);
-  if(_ioppr_generate_profile_info(profile_info, profile_type, profile_filename, profile,
-                                  intent, check_file))
-  {
-    dt_ioppr_free_profile_info(profile_info);
-    return NULL;
-  }
-  return profile_info;
-}
-
 dt_iop_order_iccprofile_info_t *
 dt_ioppr_new_profile_info(const dt_colorspaces_color_profile_type_t profile_type,
                           const char *profile_filename,
                           cmsHPROFILE profile,
                           const int intent)
 {
-  // the profile, read when the session started, outlives its file
-  return _new_profile_info(profile_type, profile_filename, profile, intent, !profile);
+  dt_iop_order_iccprofile_info_t *profile_info =
+    dt_alloc1_align_type(dt_iop_order_iccprofile_info_t);
+  if(!profile_info) return NULL;
+  dt_ioppr_init_profile_info(profile_info, 0);
+  if(_ioppr_generate_profile_info(profile_info, profile_type, profile_filename, profile, intent))
+  {
+    dt_ioppr_free_profile_info(profile_info);
+    return NULL;
+  }
+  return profile_info;
 }
 
 void dt_ioppr_free_profile_info(dt_iop_order_iccprofile_info_t *profile_info)
@@ -646,18 +634,18 @@ void dt_ioppr_free_profile_info(dt_iop_order_iccprofile_info_t *profile_info)
   dt_free_align(profile_info);
 }
 
-static dt_iop_order_iccprofile_info_t *
-_add_profile_info(struct dt_develop_t *dev,
-                  const dt_colorspaces_color_profile_type_t profile_type,
-                  const char *profile_filename,
-                  cmsHPROFILE profile,
-                  const int intent)
+dt_iop_order_iccprofile_info_t *
+dt_ioppr_add_profile_info_for_content(struct dt_develop_t *dev,
+                                      const dt_colorspaces_color_profile_type_t profile_type,
+                                      const char *profile_filename,
+                                      cmsHPROFILE profile,
+                                      const int intent)
 {
   dt_iop_order_iccprofile_info_t *profile_info =
     dt_ioppr_get_profile_info_from_list(dev, profile_type, profile_filename, profile);
   if(profile_info == NULL)
   {
-    profile_info = _new_profile_info(profile_type, profile_filename, profile, intent, TRUE);
+    profile_info = dt_ioppr_new_profile_info(profile_type, profile_filename, profile, intent);
     if(profile_info)
       dev->allprofile_info = g_list_append(dev->allprofile_info, profile_info);
   }
@@ -677,19 +665,7 @@ dt_ioppr_add_profile_info_to_list(struct dt_develop_t *dev,
   cmsHPROFILE profile = entry ? entry->profile : NULL;
   if(display) pthread_rwlock_unlock(&darktable.color_profiles->xprofile_lock);
 
-  return _add_profile_info(dev, profile_type, profile_filename, profile, intent);
-}
-
-dt_iop_order_iccprofile_info_t *
-dt_ioppr_add_profile_info_for_content(struct dt_develop_t *dev,
-                                      const dt_colorspaces_color_profile_type_t profile_type,
-                                      const char *profile_filename,
-                                      cmsHPROFILE profile,
-                                      const int intent)
-{
-  if(!dt_colorspaces_replaced_in_session(profile_type))
-    return dt_ioppr_add_profile_info_to_list(dev, profile_type, profile_filename, intent);
-  return _add_profile_info(dev, profile_type, profile_filename, profile, intent);
+  return dt_ioppr_add_profile_info_for_content(dev, profile_type, profile_filename, profile, intent);
 }
 
 dt_iop_order_iccprofile_info_t *dt_ioppr_get_iop_work_profile_info(const struct dt_iop_module_t *module,

@@ -222,6 +222,20 @@ static void _delivery(void **state)
   assert_false(image.bpc);
 }
 
+static void _profile_identity(void **state)
+{
+  dt_colorspaces_color_profile_t input = {
+    .type = DT_COLORSPACE_FILE, .filename = "in/test.icc", .profile = linear.profile,
+    .out_pos = -1, .work_pos = -1
+  };
+  registry.profiles = g_list_prepend(registry.profiles, &input);
+  const dt_iop_order_iccprofile_info_t *info = dt_ioppr_add_profile_info_for_content(
+    &dev, DT_COLORSPACE_FILE, "out/test.icc", srgb.profile, DT_INTENT_RELATIVE_COLORIMETRIC);
+  assert_non_null(info);
+  assert_ptr_equal(info->profile, srgb.profile);
+  registry.profiles = g_list_remove(registry.profiles, &input);
+}
+
 int main(int argc, char *argv[])
 {
   const struct CMUnitTest tests[] = {
@@ -230,6 +244,7 @@ int main(int argc, char *argv[])
     cmocka_unit_test(_device_proof),
     cmocka_unit_test(_lab_simulation),
     cmocka_unit_test(_separation_proof),
+    cmocka_unit_test(_profile_identity),
     cmocka_unit_test(_delivery)
   };
   return cmocka_run_group_tests(tests, _setup, _teardown);

@@ -82,10 +82,9 @@ dt_ioppr_add_profile_info_to_list(struct dt_develop_t *dev,
                                   const char *profile_filename,
                                   const int intent);
 
-/** the same for values made with profile, as an encoding names it: the
- * profile counts for the system display types, which a new screen profile
- * replaces under the same name (dt_colorspaces_replaced_in_session())
- */
+/** use the exact profile that describes these samples. Input and output
+ * directories can have different files with the same basename, and the
+ * system can replace a display profile while a frame is still visible */
 dt_iop_order_iccprofile_info_t *
 dt_ioppr_add_profile_info_for_content(struct dt_develop_t *dev,
                                       const dt_colorspaces_color_profile_type_t profile_type,
