@@ -45,7 +45,7 @@
 
 #include <glib.h>
 
-DT_MODULE(9)
+DT_MODULE(10)
 
 typedef enum dt_export_batch_cols_t
 {
@@ -258,72 +258,60 @@ static void _export_enable_callback(gpointer instance, dt_lib_module_t *self)
   dt_lib_gui_queue_update(self);
 }
 
-gboolean _is_int(double value)
+// the scale string is part of the preset identity: the params blob is
+// compared byte-for-byte against the stored presets to decide which preset
+// is active, so equivalent spellings of the same value must serialize to
+// the same string or the active-preset label flickers. each piece is
+// therefore re-emitted with an exact round trip and a unit denominator is
+// dropped, so "2.0", "2" and "2/1" collapse to one string.
+// shortcut: unreduced fractions stay unreduced ("2/4" != "1/2"); reducing
+// would need rational reconstruction, and the spelling variants that occur
+// in practice are covered
+static char *_scale_canonical(const char *const scale_str)
 {
-  return (value == (int)value);
+  const char *pdiv = strchr(scale_str, '/');
+  char num[64] = "";
+  char den[64] = "";
+
+  if(pdiv)
+  {
+    g_strlcpy(num, scale_str, MIN(sizeof(num), (size_t)(pdiv - scale_str) + 1));
+    g_strlcpy(den, pdiv + 1, sizeof(den));
+  }
+  else
+  {
+    g_strlcpy(num, scale_str, sizeof(num));
+  }
+
+  char num_str[64] = "";
+  char den_str[64] = "";
+  // the entry and the export parser accept both separators; normalize to
+  // '.' and parse/format with the ascii functions so the canonical string
+  // never depends on the locale
+  g_strdelimit(num, ",", '.');
+  g_strdelimit(den, ",", '.');
+  if(num[0])
+    g_ascii_formatd(num_str, sizeof(num_str), "%.17g", g_ascii_strtod(num, NULL));
+  if(den[0])
+    g_ascii_formatd(den_str, sizeof(den_str), "%.17g", g_ascii_strtod(den, NULL));
+
+  if(!den[0] || !strcmp(den_str, "1"))
+    return g_strdup(num_str);
+
+  return g_strconcat(num_str, "/", den_str, NULL);
 }
 
 static void _scale_optim()
 {
-  double num = 1.0, denum = 1.0;
-  dt_imageio_resizing_factor_get_and_parsing(&num, &denum);
-  gchar *scale_str = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
-  gchar _str[6] = "";
+  gchar *const scale = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
+  gchar *const canonical = _scale_canonical(scale);
+  g_free(scale);
 
-  gchar *pdiv = strchr(scale_str, '/');
-
-  gchar scale_buf[64] = "";
-  if(pdiv == NULL)
-  {
-    if(_is_int(num) && num > 0.0)
-    {
-      sprintf(_str, "%d", (int) num);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, scale_str, sizeof(scale_buf));
-    }
-  }
-  else if(pdiv-scale_str == 0)
-  {
-    if(_is_int(denum) && denum > 0.0)
-    {
-      sprintf(_str, "%d", (int) denum);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, "1/", sizeof(scale_buf));
-      g_strlcat(scale_buf, pdiv+1, sizeof(scale_buf));
-    }
-  }
-  else
-  {
-    if(_is_int(num) && num > 0.0)
-    {
-      sprintf(_str, "%d", (int) num);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, scale_str, sizeof(scale_buf));
-    }
-    g_strlcat(scale_buf, "/", sizeof(scale_buf));
-    if(_is_int(denum) && denum > 0.0)
-    {
-      sprintf(_str, "%d", (int) denum);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, pdiv+1, sizeof(scale_buf));
-    }
-  }
-  dt_conf_set_string(CONFIG_PREFIX "resizing_factor", scale_buf);
-
-  free(scale_str);
+  dt_conf_set_string(CONFIG_PREFIX "resizing_factor", canonical);
+  g_free(canonical);
 }
+
+static void _scale_changed(GtkEntry *spin, dt_lib_export_t *d);
 
 static void _export_with_current_settings(dt_lib_module_t *self)
 {
@@ -435,8 +423,12 @@ static void _export_with_current_settings(dt_lib_module_t *self)
   g_free(icc_filename);
 
   _scale_optim();
+  // the sanitizer in _scale_changed() only round-trips plain decimals and
+  // fractions, so do not feed it the canonical value written above
+  g_signal_handlers_block_by_func(d->scale, _scale_changed, d);
   gtk_entry_set_text(GTK_ENTRY(d->scale),
                      dt_conf_get_string_const(CONFIG_PREFIX "resizing_factor"));
+  g_signal_handlers_unblock_by_func(d->scale, _scale_changed, d);
 }
 
 static void _export_with_preset(const gchar *preset_name, dt_lib_module_t *self)
@@ -507,11 +499,13 @@ static void _scale_changed(GtkEntry *spin,
   const char *validSign = ",.0123456789";
   const gchar *value = gtk_entry_get_text(spin);
 
-  const int len = sizeof(value);
+  const int len = strlen(value);
   int i, j = 0, idec = 0, idiv = 0, pdiv = 0;
-  char new_value[30] = "";
+  char new_value[64] = "";
 
-  for(i = 0; i < len; i++)
+  // bound j by the buffer: len is the whole entry now, not a pointer-sized
+  // fragment of it
+  for(i = 0; i < len && j < (int)sizeof(new_value) - 1; i++)
   {
     char *val = strchr(validSign, value[i]);
     if(val == NULL)
@@ -2359,6 +2353,46 @@ void *legacy_params(dt_lib_module_t *self,
     *new_version = 9;
     return new_params;
   }
+  else if(old_version == 9)
+  {
+    // canonicalize the scale string, so that the preset identity no longer
+    // depends on how the value was spelled ("2.0" and "2" are the same
+    // scale). this runs on the version bump, so stored presets are updated
+
+    // format of v9:
+    //  - 10 x int32_t (max_width, max_height, upscale, high_quality,
+    //                  export_masks, iccintent, icctype, dimensions_type,
+    //                  print_dpi, pq_peak_nits)
+    //  - char* (scale)
+    //  - char* (metadata_export)
+    //  - char* (iccfilename)
+    //  - char* (format name)
+    //  - char* (storage name)
+    //  - old rest
+    const char *buf = (const char *)old_params;
+    buf += 10 * sizeof(int32_t);
+    const char *const scale = buf;
+    buf += strlen(scale) + 1;
+    const char *const tail = buf;
+    const size_t tail_size = old_params_size - (tail - (const char *)old_params);
+
+    gchar *const cscale = _scale_canonical(scale);
+    const size_t new_params_size =
+      10 * sizeof(int32_t) + strlen(cscale) + 1 + tail_size;
+    void *new_params = calloc(1, new_params_size);
+
+    char *dst = (char *)new_params;
+    memcpy(dst, old_params, 10 * sizeof(int32_t));
+    dst += 10 * sizeof(int32_t);
+    memcpy(dst, cscale, strlen(cscale) + 1);
+    dst += strlen(cscale) + 1;
+    memcpy(dst, tail, tail_size);
+
+    g_free(cscale);
+    *new_size = new_params_size;
+    *new_version = 10;
+    return new_params;
+  }
 
   return NULL;
 }
@@ -2407,7 +2441,9 @@ void *get_params(dt_lib_module_t *self, int *size)
   // change a PQ peak that is hidden and unused for its profile
   const int32_t pq_peak_nits =
     _export_may_be_pq(icctype) ? dt_conf_get_int(CONFIG_PREFIX "pq_peak_nits") : 0;
-  gchar *scale = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
+  gchar *raw_scale = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
+  gchar *scale = _scale_canonical(raw_scale);
+  g_free(raw_scale);
   const int32_t high_quality =
     dt_conf_get_bool(CONFIG_PREFIX "high_quality_processing") ? 1 : 0;
   const int32_t export_masks = dt_conf_get_bool(CONFIG_PREFIX "export_masks") ? 1 : 0;

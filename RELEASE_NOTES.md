@@ -1360,6 +1360,11 @@ changes (where available).
   column of its image being only half applied, which showed as a thin
   line along its edges.
 
+- Fixed the export module's preset label disappearing after starting an
+  export. Scale notations that differ only in spelling (e.g. "1.0" and
+  "1") are now treated as the same preset, and existing export presets
+  are updated on the first start after the update.
+
 ## Lua
 
 ### API Version
