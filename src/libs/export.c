@@ -285,10 +285,15 @@ static char *_scale_canonical(const char *const scale_str)
 
   char num_str[64] = "";
   char den_str[64] = "";
+  // the entry and the export parser accept both separators; normalize to
+  // '.' and parse/format with the ascii functions so the canonical string
+  // never depends on the locale
+  g_strdelimit(num, ",", '.');
+  g_strdelimit(den, ",", '.');
   if(num[0])
-    snprintf(num_str, sizeof(num_str), "%.17g", atof(num));
+    g_ascii_formatd(num_str, sizeof(num_str), "%.17g", g_ascii_strtod(num, NULL));
   if(den[0])
-    snprintf(den_str, sizeof(den_str), "%.17g", atof(den));
+    g_ascii_formatd(den_str, sizeof(den_str), "%.17g", g_ascii_strtod(den, NULL));
 
   if(!den[0] || !strcmp(den_str, "1"))
     return g_strdup(num_str);
