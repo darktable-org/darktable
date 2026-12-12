@@ -6116,7 +6116,7 @@ static void _controls_resize_settings_clicked(GtkWidget *slider, dt_masks_contro
                "of the largest dimension of the path as it is before it is resized"));
   dt_gui_box_add(box, section);
   const char *const units[] = { "pixels", "% of path size" };
-  const char *const unit_labels[] = { _("pixels"), _("% of path size") };
+  const char *const unit_labels[] = { _("pixels"), /* xgettext:no-c-format */ _("% of path size") };
   _masks_conf_items(box, "masks/path_resize_unit", units, unit_labels, 2,
                     _controls_resize_unit_changed, ctx);
 
