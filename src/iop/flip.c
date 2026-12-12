@@ -220,6 +220,14 @@ static void backtransform(const int32_t *x,
 // last pixel of the full resolution image keeps them on it at 100%
 static inline void _mirror(const dt_dev_pixelpipe_iop_t *const piece, float *mx, float *my)
 {
+  // a piece outside any pipe, as the v1 mask migration in masks.c uses for
+  // points normalized to a 1x1 image, mirrors about the image edge
+  if(piece->iscale <= 0.0f)
+  {
+    *mx = piece->buf_in.width;
+    *my = piece->buf_in.height;
+    return;
+  }
   if(piece->iscale > 1.0f)
   {
     *mx = piece->buf_in.width - 1.0f / piece->iscale;
