@@ -275,7 +275,7 @@ static char *_scale_canonical(const char *const scale_str)
 
   if(pdiv)
   {
-    g_strlcpy(num, scale_str, pdiv - scale_str + 1);
+    g_strlcpy(num, scale_str, MIN(sizeof(num), (size_t)(pdiv - scale_str) + 1));
     g_strlcpy(den, pdiv + 1, sizeof(den));
   }
   else
