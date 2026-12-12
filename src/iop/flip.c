@@ -222,6 +222,14 @@ static void _axis(const dt_dev_pixelpipe_iop_t *const piece,
 // the mirror axes in points, see distort_transform()
 static inline void _mirror(const dt_dev_pixelpipe_iop_t *const piece, float *mx, float *my)
 {
+  // a piece outside any pipe, as the v1 mask migration in masks.c uses for
+  // points normalized to a 1x1 image, mirrors about the image edge
+  if(piece->iscale <= 0.0f)
+  {
+    *mx = piece->buf_in.width;
+    *my = piece->buf_in.height;
+    return;
+  }
   // the darkroom draws shapes through the preview pipe, whose input is downscaled
   // by iscale, over the full pipe's image. mirroring there about the last pixel
   // of the full resolution image keeps them on it. The preview size is truncated
