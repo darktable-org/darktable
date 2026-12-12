@@ -105,6 +105,10 @@ void dt_printing_setup_page(dt_images_box *imgs,
                             const float page_height,
                             const int resolution);
 
+/* the default print resolution, in ppi, from the driver's raster
+   resolution */
+int dt_printing_default_resolution(const dt_printer_info_t *printer);
+
 /* setup the image id and exported width x height */
 void dt_printing_setup_image(dt_images_box *imgs,
                              const int idx,
