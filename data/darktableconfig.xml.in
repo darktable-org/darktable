@@ -963,9 +963,11 @@
     <type>
       <enum>
 	<option>RGB</option>
+	<option>RGB%</option>
 	<option>Lab</option>
 	<option>LCh</option>
 	<option>HSL</option>
+	<option>HSV</option>
 	<option>Hex</option>
 	<option>none</option>
       </enum>

@@ -1417,7 +1417,7 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
     samples = &primary;
   }
 
-  while(samples)
+  for(; samples; samples = g_slist_next(samples))
   {
     int box[4];
     dt_colorpicker_sample_t *sample = samples->data;
@@ -1433,24 +1433,9 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
                       : "",
                     box[0], box[1], box[2], box[3]);
 
-      dt_color_picker_helper(dsc, input, roi_in, box, sample->denoise,
-                             sample->display,
-                             IOP_CS_RGB, IOP_CS_RGB, display_profile);
+      if(!dt_color_picker_rgb_stats(dsc, input, roi_in, box, sample, display_profile, histogram_profile))
+        continue;
 
-      // NOTE: conversions assume that dt_aligned_pixel_t[x] has no
-      // padding, e.g. is equivalent to float[x*4], and that on failure
-      // it's OK not to touch output
-      dt_iop_colorspace_type_t converted_cst;
-      dt_ioppr_transform_image_colorspace(module, sample->display[0], sample->lab[0], 3, 1,
-                                          IOP_CS_RGB, IOP_CS_LAB, &converted_cst,
-                                          display_profile);
-      if(display_profile && histogram_profile)
-      {
-        dt_ioppr_transform_image_colorspace_rgb(sample->display[0], sample->scope[0], 3, 1,
-                                                display_profile, histogram_profile,
-                                                "primary picker");
-        sample->scope_profile = histogram_profile;
-      }
       if(display_profile && gtk_profile && gtk_profile != display_profile)
       {
         lib_colorpicker_stats picked;
@@ -1460,7 +1445,6 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
                                                 "picker swatch");
       }
     }
-    samples = g_slist_next(samples);
   }
 }
 

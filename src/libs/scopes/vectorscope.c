@@ -458,7 +458,7 @@ static void _get_chromaticity(const dt_aligned_pixel_t RGB,
     case DT_SCOPES_VEC_VECTORSCOPE_RYB:
     {
       dt_aligned_pixel_t RYB, rgb, HCV;
-      dt_sRGB_to_linear_sRGB(RGB, rgb);
+      dt_ioppr_decode_rgb(RGB, rgb, vs_prof);
       _rgb2ryb(rgb, RYB, rgb2ryb_ypp);
       dt_RGB_2_HCV(RYB, HCV);
       const float alpha = DT_2PI_F * HCV[0];
@@ -621,7 +621,9 @@ static void _vec_process(dt_scopes_mode_t *const self,
       //find coordinates
       memcpy(RGB, sample->scope[statistic], sizeof(dt_aligned_pixel_t));
 
-      _get_chromaticity(RGB, chromaticity, vs_type, vs_prof, rgb2ryb_ypp);
+      const dt_iop_order_iccprofile_info_t *profile = sample->locked && sample->scope_profile
+        ? sample->scope_profile : vs_prof;
+      _get_chromaticity(RGB, chromaticity, vs_type, profile, rgb2ryb_ypp);
 
       if(vs_scale == DT_SCOPES_VEC_SCALE_LOGARITHMIC)
         log_scale(&chromaticity[1], &chromaticity[2], max_radius);

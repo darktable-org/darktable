@@ -112,23 +112,6 @@ dt_iop_colorspace_type_t default_colorspace(dt_iop_module_t *self,
 //   dt_accel_connect_slider_iop(self, "color scheme", GTK_WIDGET(g->colorscheme));
 // }
 
-// the upper threshold is a fraction of the target's peak, whatever the
-// screen: of its signal for the channels, of its light for the luminance,
-// in profile
-static void _upper_thresholds(const dt_dev_pixelpipe_t *const pipe,
-                              const dt_iop_order_iccprofile_info_t *const profile,
-                              const float upper,
-                              float *const signal,
-                              float *const luminance)
-{
-  const float peak = pipe->output_headroom;
-  const dt_aligned_pixel_t light = { peak, peak, peak, 1.0f };
-  dt_aligned_pixel_t encoded;
-  dt_ioppr_encode_rgb(light, encoded, profile);
-  *signal = upper * encoded[1];
-  *luminance = upper * peak;
-}
-
 void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *const ivoid,
              void *const ovoid, const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
 {
@@ -181,8 +164,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     dt_control_log(_("module overexposed failed in color conversion"));
     goto process_finish;
   }
-  float upper_signal, upper_luminance;
-  _upper_thresholds(piece->pipe, work_profile, upper, &upper_signal, &upper_luminance);
+  const float upper_luminance = upper * piece->pipe->output_headroom;
 
   // flush denormals to zero to avoid performance penalty if there are a lot of near-zero values
   const unsigned int oldMode = dt_mm_enable_flush_zero();
@@ -193,67 +175,19 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     DT_OMP_FOR()
     for(size_t k = 0; k < (size_t)ch * roi_out->width * roi_out->height; k += ch)
     {
-      if(img_tmp[k + 0] >= upper_signal || img_tmp[k + 1] >= upper_signal || img_tmp[k + 2] >= upper_signal)
+      dt_aligned_pixel_t light;
+      dt_ioppr_decode_rgb(img_tmp + k, light, work_profile);
+      if(light[0] >= upper_luminance || light[1] >= upper_luminance || light[2] >= upper_luminance)
       {
         copy_pixel(out + k, upper_color);
       }
-      else if(img_tmp[k + 0] <= lower && img_tmp[k + 1] <= lower && img_tmp[k + 2] <= lower)
+      else if(light[0] <= lower && light[1] <= lower && light[2] <= lower)
       {
         copy_pixel(out + k, lower_color);
       }
       else
       {
         copy_pixel(out + k, in + k);
-      }
-    }
-  }
-
-  else if(dev->overexposed.mode == DT_CLIPPING_PREVIEW_GAMUT && work_profile)
-  {
-    // Gamut is out of bounds
-    DT_OMP_FOR()
-    for(size_t k = 0; k < (size_t)ch * roi_out->width * roi_out->height; k += ch)
-    {
-      const float luminance = dt_ioppr_rgb_luminance(img_tmp + k, work_profile);
-
-      // luminance is out of bounds
-      if(luminance >= upper_luminance)
-      {
-        copy_pixel(out + k, upper_color);
-      }
-      else if(luminance <= lower)
-      {
-        copy_pixel(out + k, lower_color);
-      }
-      // luminance is ok, so check for saturation
-      else
-      {
-        dt_aligned_pixel_t saturation = { 0.f };
-
-        for_each_channel(c,aligned(saturation, img_tmp : 64))
-        {
-          saturation[c] = (img_tmp[k + c] - luminance);
-          saturation[c] = sqrtf(saturation[c] * saturation[c] / (luminance * luminance + img_tmp[k + c] * img_tmp[k + c]));
-        }
-
-        // we got over-saturation, relatively to luminance or absolutely over RGB
-        if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper ||
-          img_tmp[k + 0] >= upper_signal || img_tmp[k + 1] >= upper_signal || img_tmp[k + 2] >= upper_signal)
-        {
-          copy_pixel(out + k, upper_color);
-        }
-
-        // saturation is fine but we got out-of-bounds RGB
-        else if(img_tmp[k + 0] <= lower && img_tmp[k + 1] <= lower && img_tmp[k + 2] <= lower)
-        {
-          copy_pixel(out + k, lower_color);
-        }
-
-        // evererything is fine
-        else
-        {
-          copy_pixel(out + k, in + k);
-        }
       }
     }
   }
@@ -282,43 +216,42 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     }
   }
 
-  else if(dev->overexposed.mode == DT_CLIPPING_PREVIEW_SATURATION && work_profile)
+  else
   {
-    // Show saturation out of bounds where luminance is valid
+    const gboolean show_luminance = dev->overexposed.mode == DT_CLIPPING_PREVIEW_GAMUT;
     DT_OMP_FOR()
     for(size_t k = 0; k < (size_t)ch * roi_out->width * roi_out->height; k += ch)
     {
-      const float luminance = dt_ioppr_rgb_luminance(img_tmp + k, work_profile);
-      if(luminance < upper_luminance && luminance > lower)
+      const float *const signal = img_tmp + k;
+      dt_aligned_pixel_t light;
+      dt_ioppr_decode_rgb(signal, light, work_profile);
+      const float luminance = scalar_product(light, work_profile->matrix_in[1]);
+
+      const float *color = in + k;
+      if(luminance >= upper_luminance)
       {
-        dt_aligned_pixel_t saturation = { 0.f };
-
-        for_each_channel(c,aligned(saturation, img_tmp : 64))
-        {
-          saturation[c] = (img_tmp[k + c] - luminance);
-          saturation[c] = sqrtf(saturation[c] * saturation[c] / (luminance * luminance + img_tmp[k + c] * img_tmp[k + c]));
-        }
-
-        // we got over-saturation, relatively to luminance or absolutely over RGB
-        if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper ||
-           img_tmp[k + 0] >= upper_signal || img_tmp[k + 1] >= upper_signal || img_tmp[k + 2] >= upper_signal)
-        {
-          copy_pixel(out + k, upper_color);
-        }
-        else if(img_tmp[k + 0] <= lower && img_tmp[k + 1] <= lower && img_tmp[k + 2] <= lower)
-        {
-          copy_pixel(out + k, lower_color);
-        }
-        else
-        {
-          copy_pixel(out + k, in + k);
-        }
+        if(show_luminance) color = upper_color;
       }
-
+      else if(luminance <= lower)
+      {
+        if(show_luminance) color = lower_color;
+      }
       else
       {
-        copy_pixel(out + k, in + k);
+        dt_aligned_pixel_t saturation;
+        for_three_channels(c)
+        {
+          const float delta = light[c] - luminance;
+          saturation[c] = sqrtf(delta * delta / (luminance * luminance + light[c] * light[c]));
+        }
+
+        if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper
+           || light[0] >= upper_luminance || light[1] >= upper_luminance || light[2] >= upper_luminance)
+          color = upper_color;
+        else if(light[0] <= lower && light[1] <= lower && light[2] <= lower)
+          color = lower_color;
       }
+      copy_pixel(out + k, color);
     }
   }
 
@@ -391,8 +324,7 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
 
   const float lower = exp2f(fminf(dev->overexposed.lower, -4.f));   // in EV
   const float upper = dev->overexposed.upper / 100.0f;              // in %
-  float upper_signal, upper_luminance;
-  _upper_thresholds(piece->pipe, work_profile, upper, &upper_signal, &upper_luminance);
+  const float upper_luminance = upper * piece->pipe->output_headroom;
   dt_aligned_pixel_t colors[2];
   _indicator_colors(self, piece->pipe, colors);
   const float *upper_color = colors[0];
@@ -401,7 +333,7 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
 
   err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_overexposed, width, height,
     CLARG(dev_in), CLARG(dev_out), CLARG(dev_tmp), CLARG(width), CLARG(height), CLARG(lower), CLARG(upper),
-    CLARG(upper_signal), CLARG(upper_luminance),
+    CLARG(upper_luminance),
     CLARRAY(4, lower_color), CLARRAY(4, upper_color),
     CLARG(dev_profile_info), CLARG(dev_profile_lut), CLARG(use_work_profile), CLARG(mode));
 

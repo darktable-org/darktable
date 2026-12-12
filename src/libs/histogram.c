@@ -160,30 +160,21 @@ static void _scope_process
     }
   }
 
-  // convert the pixels to the profile the scopes show them in
-  // (dt_ioppr_get_scope_profile_info()), which has matrices
-
-  float *img_display = dt_alloc_align_float((size_t)4 * width * height);
-  if(!img_display) return;
-
-  // FIXME: we might get called with profile_info_to == NULL due to caller errors
-  if(!profile_info_to)
-    dt_print(DT_DEBUG_ALWAYS, "[histogram] no scope profile, replaced with linear Rec2020");
-
-  const dt_iop_order_iccprofile_info_t *fallback =
-    dt_ioppr_add_profile_info_to_list(darktable.develop,
-      DT_COLORSPACE_LIN_REC2020, "", DT_INTENT_RELATIVE_COLORIMETRIC);
-
-  const dt_iop_order_iccprofile_info_t *profile_info_out = !profile_info_to ? fallback : profile_info_to;
-
-  dt_ioppr_transform_image_colorspace_rgb(input, img_display, width, height,
-                                            profile_info_from, profile_info_out,
+  // matrix profiles already arrive in the encoding used for measurements
+  float *img_display = NULL;
+  if(profile_info_from != profile_info_to)
+  {
+    img_display = dt_alloc_align_float((size_t)4 * width * height);
+    if(!img_display) return;
+    dt_ioppr_transform_image_colorspace_rgb(input, img_display, width, height,
+                                            profile_info_from, profile_info_to,
                                             "final histogram");
+  }
   dt_pthread_mutex_lock(&s->lock);
-  s->hdr_active = dt_colorspaces_hdr_transfer(profile_info_out->type);
+  s->hdr_active = dt_colorspaces_hdr_transfer(profile_info_to->type);
 
   s->update_counter++;
-  dt_scopes_call(s->cur_mode, process, img_display, &roi, profile_info_out);
+  dt_scopes_call(s->cur_mode, process, img_display ? img_display : input, &roi, profile_info_to);
 
   dt_pthread_mutex_unlock(&s->lock);
   dt_free_align(img_display);
@@ -233,7 +224,10 @@ void lib_histogram_draw_hdr_grid(cairo_t *cr,
 
     char text[16];
     if(pq)
-      snprintf(text, sizeof(text), "%.0f", pq_nits[k]);
+    {
+      if(white) snprintf(text, sizeof(text), _("%.0f nits"), pq_nits[k]);
+      else snprintf(text, sizeof(text), "%.0f", pq_nits[k]);
+    }
     else
       snprintf(text, sizeof(text), "%.0f%%", 100.f * hlg_signal[k]);
     PangoRectangle ink;
