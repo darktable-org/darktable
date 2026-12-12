@@ -18,10 +18,6 @@
 
 #pragma once
 
-#ifdef __SSE__
-#include <xmmintrin.h>
-#endif
-
 #include <stddef.h>
 #include <math.h>
 #include <stdint.h>

@@ -29,22 +29,8 @@
 #include "common/action.h"
 #include "control/settings.h"
 
-#if defined(__aarch64__)
-#include <arm_neon.h>
-#endif
-
 #include "develop/pixelpipe.h"
 #include "dtgtk/togglebutton.h"
-
-#if defined(__SSE__)
-#include <xmmintrin.h> // needed for _mm_stream_ps
-#else
-#ifdef __cplusplus
-#include <atomic>
-#else
-#include <stdatomic.h>
-#endif
-#endif
 
 G_BEGIN_DECLS
 
@@ -630,98 +616,6 @@ void dt_iop_gui_changed(dt_action_t *action,
 
 gboolean dt_iop_module_is_skipped(const struct dt_develop_t *dev,
                                   const dt_iop_module_t *module);
-
-// copy the RGB channels of a pixel using nontemporal stores if
-// possible; includes the 'alpha' channel as well if faster due to
-// vectorization, but subsequent code should ignore the value of the
-// alpha unless explicitly set afterwards (since it might not have
-// been copied).  NOTE: nontemporal stores will actually be *slower*
-// if we immediately access the pixel again.  This function should
-// only be used when processing an entire image before doing anything
-// else with the destination buffer.
-static inline void copy_pixel_nontemporal(
-	float *const __restrict__ out,
-        const float *const __restrict__ in)
-{
-#if defined(__SSE__)
-  _mm_stream_ps(out, *((__m128*)in));
-#elif defined(__aarch64__)
-  vst1q_f32(out, *((float32x4_t *)in));
-#elif (__clang__+0 > 7) && (__clang__+0 < 10)
-  for_each_channel(k,aligned(in,out:16)) __builtin_nontemporal_store(in[k],out[k]);
-#else
-  for_each_channel(k,aligned(in,out:16) dt_omp_nontemporal(out)) out[k] = in[k];
-#endif
-}
-
-// after writing data using copy_pixel_nontemporal, it is necessary to
-// ensure that the writes have completed before attempting reads from
-// a different core.  This function produces the required memory
-// fence to ensure proper visibility
-static inline void dt_sfence()
-{
-#if defined(__SSE__)
-  _mm_sfence();
-#else
-  // the following generates an MFENCE instruction on x86/x64.  We
-  // only really need SFENCE, which is less expensive, but none of the
-  // other memory orders generate *any* fence instructions on x64.
-#ifdef __cplusplus
-  std::atomic_thread_fence(std::memory_order_seq_cst);
-#else
-  atomic_thread_fence(memory_order_seq_cst);
-#endif
-#endif
-}
-
-// if the copy_pixel_nontemporal() writes were inside an OpenMP
-// parallel loop, the OpenMP parallelization will have performed a
-// memory fence before resuming single-threaded operation, so a
-// dt_sfence would be superfluous.  But if compiled without OpenMP
-// parallelization, we should play it safe and emit a memory fence.
-// This function should be used right after a parallelized for loop,
-// where it will produce a barrier only if needed.
-#ifdef _OPENMP
-#define dt_omploop_sfence()
-#else
-#define dt_omploop_sfence() dt_sfence()
-#endif
-
-#ifdef __SSE2__
-static inline unsigned int dt_mm_enable_flush_zero()
-{
-  // flush denormals to zero for masking to avoid performance penalty
-  // if there are a lot of zero values in the mask
-  const unsigned int oldMode = _MM_GET_FLUSH_ZERO_MODE();
-  _MM_SET_FLUSH_ZERO_MODE(_MM_FLUSH_ZERO_ON);
-  return oldMode;
-}
-
-static inline void dt_mm_restore_flush_zero(const unsigned int mode)
-{
-  _MM_SET_FLUSH_ZERO_MODE(mode);
-}
-
-#define DT_PREFETCH(addr) _mm_prefetch(addr, _MM_HINT_T2)
-#define PREFETCH_NTA(addr) _mm_prefetch(addr, _MM_HINT_NTA)
-
-#else // no SSE2
-
-#define dt_mm_enable_flush_zero() 0
-#define dt_mm_restore_flush_zero(mode) (void)mode;
-
-#if defined(__GNUC__)
-#define DT_PREFETCH(addr) __builtin_prefetch(addr,1,1)
-#define PREFETCH_NTA(addr) __builtin_prefetch(addr,1,0)
-#else
-#define DT_PREFETCH(addr)
-#define PREFETCH_NTA(addr)
-#endif
-
-// avoid cluttering the scalar codepath with #ifdefs by hiding the dependency on SSE2
-# define _mm_prefetch(where,hint)
-
-#endif /* __SSE2__ */
 
 G_END_DECLS
 

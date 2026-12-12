@@ -420,7 +420,7 @@ static void _nlmeans_denoise(
               {
                 out[4*col+c] += pixel[c] * wt;
               }
-              _mm_prefetch(in+4*col+offset+stride,_MM_HINT_T0);	// try to ensure next row is ready in time
+              DT_PREFETCH_T0(in+4*col+offset+stride);	// try to ensure next row is ready in time
             }
           }
           else
@@ -438,7 +438,7 @@ static void _nlmeans_denoise(
               {
                 out[4*col+c] += pixel[c] * wt;
               }
-              _mm_prefetch(in+4*col+offset+stride,_MM_HINT_T0);	// try to ensure next row is ready in time
+              DT_PREFETCH_T0(in+4*col+offset+stride);	// try to ensure next row is ready in time
             }
           }
           const int pcol_min = chunk_left - MIN(radius,MIN(chunk_left,chunk_left+scol));
@@ -451,12 +451,12 @@ static void _nlmeans_denoise(
             {
               const float *const bot_px = bot_row + 4*col;
               const float diff = pixel_difference(bot_px,bot_px+offset,params->norm);
-              _mm_prefetch(bot_px+stride, _MM_HINT_T0);
+              DT_PREFETCH_T0(bot_px+stride);
 #ifdef CACHE_PIXDIFFS
               set_pixdiff(col_sums,radius,row+radius+1,col,diff);
 #endif
               col_sums[col] += diff;
-              _mm_prefetch(bot_px+offset+stride, _MM_HINT_T0);
+              DT_PREFETCH_T0(bot_px+offset+stride);
             }
           }
           else if(row < row_bot)
@@ -472,16 +472,16 @@ static void _nlmeans_denoise(
               const float *const bot_px = bot_row + 4*col;
               const float diff = pixel_difference(bot_px,bot_px+offset,params->norm);
               col_sums[col] += diff - get_pixdiff(col_sums,radius,row-radius,col);
-              _mm_prefetch(bot_px+stride, _MM_HINT_T0);
+              DT_PREFETCH_T0(bot_px+stride);
               set_pixdiff(col_sums,radius,row+1+radius,col,diff);
 #else
               const float *const top_px = top_row + 4*col;
               const float *const bot_px = bot_row + 4*col;
               const float diff = diff_of_pixels_diff(bot_px,bot_px+offset,top_px,top_px+offset,params->norm);
-              _mm_prefetch(bot_px+stride, _MM_HINT_T0);
+              DT_PREFETCH_T0(bot_px+stride);
               col_sums[col] += diff;
 #endif /* CACHE_PIXDIFFS */
-              _mm_prefetch(bot_px+offset+stride, _MM_HINT_T0);
+              DT_PREFETCH_T0(bot_px+offset+stride);
             }
           }
           else if(row >= row_top && row + 1 < row_max) // don't bother updating if last iteration
