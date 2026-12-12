@@ -200,14 +200,16 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
     .decimate = dt_pipe_is_preview(piece->pipe) || dt_pipe_is_thumb(piece->pipe),
     .norm = norm2,
     .pipetype = piece->pipe->type,
+    .piece = piece,
     .kernel_dist = gd->kernel_nlmeans_dist,
     .kernel_horiz = gd->kernel_nlmeans_horiz,
     .kernel_vert = gd->kernel_nlmeans_vert,
     .kernel_accu = gd->kernel_nlmeans_accu
   };
 
-  cl_int err = nlmeans_denoise_cl(&params, devid, dev_in, dev_U2, roi_in);
-  if(err == CL_SUCCESS)
+  gboolean aborted = FALSE;
+  cl_int err = nlmeans_denoise_cl(&params, devid, dev_in, dev_U2, roi_in, &aborted);
+  if(err == CL_SUCCESS && !aborted)
   {
     // normalize and blend
     const float weight[4] = { d->luma, d->chroma, d->chroma, 1.0f };
@@ -272,9 +274,20 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
 
   // each pass also adds the mirrored offset -q, so the row j = 0 stops at
   // i = 0: its right half is the mirror of its left half
+  const int total_patches = K * (2 * K + 1) + K + 1;
+  int done = 0;
+  gboolean aborted = FALSE;
   for(int j = -K; j <= 0; j++)
+  {
     for(int i = -K; i <= (j < 0 ? K : 0); i++)
     {
+      if(dt_dev_piece_shutdown(piece, (total_patches - done) > 5))
+      {
+        aborted = TRUE;
+        break;
+      }
+      done++;
+
       const int q[2] = { i, j };
 
       cl_mem dev_U4 = buckets[bucket_next(&state, NUM_BUCKETS)];
@@ -312,11 +325,14 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
 
       dt_opencl_finish_sync_pipe(devid, piece->pipe->type);
     }
+    if(aborted) break;
+  }
 
   // normalize and blend
-  err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_nlmeans_finish, width, height,
-    CLARG(dev_in), CLARG(dev_U2), CLARG(dev_out),
-    CLARG(width), CLARG(height), CLARG(weight));
+  if(!aborted)
+    err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_nlmeans_finish, width, height,
+      CLARG(dev_in), CLARG(dev_U2), CLARG(dev_out),
+      CLARG(width), CLARG(height), CLARG(weight));
 
 error:
   for(int k = 0; k < NUM_BUCKETS; k++)
@@ -380,7 +396,8 @@ void process(
                                       .patch_radius = P,
                                       .search_radius = K,
                                       .decimate = decimate,
-                                      .norm = norm2 };
+                                      .norm = norm2,
+                                      .piece = piece };
 
   nlmeans_denoise(ivoid, ovoid, roi_in, roi_out, &params);
 }
