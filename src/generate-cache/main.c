@@ -117,7 +117,7 @@ static void usage(const char *progname)
 {
   fprintf(stderr,
           "usage: %s [-h, --help; --version]\n"
-          "  [--min-mip <0-8> (default = 0)] [-m, --max-mip <0-8> (default = 2)]\n"
+          "  [--min-mip <0-10> (default = 0)] [-m, --max-mip <0-10> (default = 2)]\n"
           "  [--min-imgid <N>] [--max-imgid <N>]\n"
           "  [--core <darktable options>]\n"
           "\n"
