@@ -1026,7 +1026,7 @@ gboolean dt_imageio_export(const dt_imgid_t imgid,
                            const int total,
                            dt_export_metadata_t *metadata)
 {
-  if(strcmp(format->mime(format_params), "x-copy") == 0)
+  if(!dt_imageio_format_renders(format))
     /* This is a just a copy, skip process and just export */
     return (format->write_image(format_params, filename, NULL, icc->type,
                                icc->filename, NULL, 0, imgid, num, total, NULL,

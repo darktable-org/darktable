@@ -34,6 +34,7 @@
 #include "gui/accelerators.h"
 #include "gui/gtk.h"
 #include "imageio/imageio_module.h"
+#include "imageio/imageio_common.h"
 #include "libs/lib.h"
 #include "libs/lib_api.h"
 #include "views/view.h"
@@ -45,7 +46,7 @@
 
 #include <glib.h>
 
-DT_MODULE(10)
+DT_MODULE(12)
 
 typedef enum dt_export_batch_cols_t
 {
@@ -64,7 +65,8 @@ typedef struct dt_lib_export_t
   GtkWidget *unit_label;
   GtkWidget *width, *height;
   GtkWidget *px_size, *print_size, *scale, *size_in_px;
-  GtkWidget *storage, *format;
+  GtkWidget *storage, *format, *color_status, *bpc;
+  gboolean incompatible;
   int format_lut[128];
   uint32_t max_allowed_width , max_allowed_height;
   GtkWidget *upscale, *profile, *pq_peak, *intent, *style, *style_mode;
@@ -93,6 +95,8 @@ char *dt_lib_export_metadata_configuration_dialog(char *list,
 /** Updates the combo box and shows only the supported formats of
  * current selected storage module */
 static void _update_formats_combobox(dt_lib_export_t *d);
+static const char *_update_color_status(dt_lib_export_t *d);
+static void _export_target_changed(void);
 /** Sets the max dimensions based upon what storage and format supports */
 static void _update_dimensions(dt_lib_export_t *d);
 /** Update the combobox label for the style */
@@ -206,10 +210,8 @@ uint32_t container(dt_lib_module_t *self)
   return DT_UI_CONTAINER_PANEL_RIGHT_CENTER;
 }
 
-void gui_update(dt_lib_module_t *self)
+static void _update_export_button(const dt_lib_export_t *d)
 {
-  const dt_lib_export_t *d = self->data;
-
   const gboolean has_act_on = (dt_act_on_get_images_nb(TRUE, FALSE) > 0);
 
   const char *format_name = dt_conf_get_string_const(CONFIG_PREFIX "format_name");
@@ -229,7 +231,12 @@ void gui_update(dt_lib_module_t *self)
                            has_act_on
                            && format_index != -1
                            && storage_index != -1
-                           && export_enabled);
+                           && export_enabled && !d->incompatible);
+}
+
+void gui_update(dt_lib_module_t *self)
+{
+  _update_export_button(self->data);
 }
 
 static void _image_selection_changed_callback(gpointer instance,
@@ -378,6 +385,13 @@ static void _export_with_current_settings(dt_lib_module_t *self)
   if(storage_index == -1)
   {
     dt_control_log(_("invalid storage for export selected"));
+    return;
+  }
+
+  const char *problem = _update_color_status(d);
+  if(problem)
+  {
+    dt_control_log("%s", problem);
     return;
   }
 
@@ -756,6 +770,7 @@ void gui_reset(dt_lib_module_t *self)
                           dt_confgen_get_int(CONFIG_PREFIX "iccintent",
                                              DT_DEFAULT) + 1);
 
+  dt_bauhaus_toggle_set(d->bpc, FALSE);
   dt_bauhaus_slider_set(d->pq_peak, dt_confgen_get_int(CONFIG_PREFIX "pq_peak_nits",
                                                        DT_DEFAULT));
 
@@ -830,6 +845,11 @@ static void set_format_by_name(dt_lib_export_t *d,
 
   // Store the new format
   dt_conf_set_string(CONFIG_PREFIX "format_name", module->plugin_name);
+  if(d->color_status)
+  {
+    _update_color_status(d);
+    _export_target_changed();
+  }
 
   if(dt_bauhaus_combobox_set_from_text(d->format, module->name()) == FALSE)
     dt_bauhaus_combobox_set(d->format, 0);
@@ -1028,14 +1048,54 @@ static void _update_pq_peak_visibility(dt_lib_export_t *d)
   gtk_widget_set_visible(d->pq_peak, _export_is_pq(dt_conf_get_int(CONFIG_PREFIX "icctype")));
 }
 
+// an inherited target is resolved per image after the export style is applied
+static const char *_update_color_status(dt_lib_export_t *d)
+{
+  dt_color_target_t target;
+  dt_colorspaces_get_export_override(&target);
+  dt_imageio_module_format_t *format = dt_imageio_get_format();
+  const char *problem = NULL;
+  const char *status = NULL;
+  if(target.type != DT_COLORSPACE_NONE && dt_imageio_format_renders(format))
+  {
+    dt_color_delivery_t delivery;
+    dt_color_delivery_resolve(&delivery, &target, &DT_COLOR_TARGET_KEEP);
+    dt_imageio_module_data_t *params = format->get_params(format);
+    if(params)
+    {
+      dt_imageio_export_plan_t plan;
+      problem = dt_imageio_plan_export(&plan, &delivery, format->flags(params), format->levels(params));
+      status = problem ? problem : plan.warning;
+      if(!problem && plan.base.target.type != DT_COLORSPACE_NONE)
+        status = _("HDR with an SDR base and gain map");
+      else if(!problem && delivery.separation.profile)
+        status = _("CMYK - four ink channels");
+      format->free_params(format, params);
+    }
+  }
+  d->incompatible = problem != NULL;
+  if(d->export_button) _update_export_button(d);
+  gtk_label_set_text(GTK_LABEL(d->color_status), status ? status : "");
+  gtk_widget_set_visible(d->color_status, status != NULL);
+  return problem;
+}
+
 // a soft proof of the export's target renders with these settings
 static void _export_target_changed(void)
 {
   const dt_colorspaces_t *const cp = darktable.color_profiles;
-  if(dt_view_get_current() == DT_VIEW_DARKROOM
-     && cp->mode != DT_PROFILE_NORMAL
-     && cp->softproof_source == DT_PROOF_SOURCE_EXPORT)
+  if(cp->mode == DT_PROFILE_NORMAL || cp->softproof_source != DT_PROOF_SOURCE_EXPORT) return;
+  if(dt_view_get_current() == DT_VIEW_DARKROOM)
     dt_dev_reprocess_proof(darktable.develop);
+  else
+    dt_colorspaces_publish_proof(darktable.color_profiles);
+}
+
+static void _output_profile_changed(gpointer instance, const guint type, dt_lib_module_t *self)
+{
+  if(type != DT_COLORSPACES_PROFILE_TYPE_EXPORT) return;
+  _update_color_status(self->data);
+  _export_target_changed();
 }
 
 static void _set_profile_conf(GtkWidget *widget)
@@ -1068,6 +1128,7 @@ static void _profile_changed(GtkWidget *widget, dt_lib_export_t *d)
 {
   _set_profile_conf(widget);
   _update_pq_peak_visibility(d);
+  _update_color_status(d);
   _export_target_changed();
 }
 
@@ -1221,10 +1282,17 @@ static void _callback_bool(GtkWidget *widget, gpointer user_data)
   dt_conf_set_bool(key, dt_bauhaus_combobox_get(widget) == 1);
 }
 
+static void _bpc_changed(GtkWidget *widget, dt_lib_export_t *d)
+{
+  dt_conf_set_bool(CONFIG_PREFIX "black_point_compensation", dt_bauhaus_toggle_get(widget));
+  _export_target_changed();
+}
+
 static void _intent_changed(GtkWidget *widget, dt_lib_export_t *d)
 {
   const int pos = dt_bauhaus_combobox_get(widget);
   dt_conf_set_int(CONFIG_PREFIX "iccintent", pos - 1);
+  _update_color_status(d);
   _export_target_changed();
 }
 
@@ -1664,8 +1732,12 @@ void gui_init(dt_lib_module_t *self)
 
   //  Add profile combo
 
+  d->color_status = gtk_label_new(NULL);
+  gtk_label_set_line_wrap(GTK_LABEL(d->color_status), TRUE);
+  gtk_label_set_xalign(GTK_LABEL(d->color_status), 0.f);
+  gtk_widget_set_no_show_all(d->color_status, TRUE);
   d->profile = dt_bauhaus_combobox_new_action(DT_ACTION(self));
-  dt_bauhaus_widget_set_label(d->profile, NULL, N_("profile"));
+  dt_bauhaus_widget_set_label(d->profile, NULL, N_("color space"));
   dt_bauhaus_combobox_add(d->profile, _("image settings"));
   for(GList *l = darktable.color_profiles->profiles; l; l = g_list_next(l))
   {
@@ -1679,8 +1751,9 @@ void gui_init(dt_lib_module_t *self)
   char *location = dt_ioppr_get_location_tooltip("out", _("output ICC profiles"));
   char *tooltip = g_markup_printf_escaped
     ("%s\n\n",
-     _("with \"image settings\", each image's output color profile module"
-       " sets the profile and its PQ peak"));
+     _("convert the exported file to this color space\n"
+       "choose image settings to use the image's output color profile and PQ peak\n"
+       "to preview a lab profile without converting the file, use soft proofing"));
   dt_util_str_cat(&tooltip, "%s", location);
   gtk_widget_set_tooltip_markup(d->profile, tooltip);
   g_free(tooltip);
@@ -1701,27 +1774,19 @@ void gui_init(dt_lib_module_t *self)
                               _("the brightest highlight of a PQ (HDR) export, in nits.\n"
                                 "tone mappers that follow the output map their white to it."));
 
+  d->bpc = dt_bauhaus_toggle_new((dt_iop_module_t *)DT_ACTION(self));
+  dt_bauhaus_widget_set_label(d->bpc, NULL, N_("black point compensation"));
+  gtk_widget_set_tooltip_text(d->bpc, _("adapt shadow detail to the black point of the output profile"));
+  dt_bauhaus_toggle_set(d->bpc, dt_conf_get_bool(CONFIG_PREFIX "black_point_compensation"));
+  g_signal_connect(d->bpc, "value-changed", G_CALLBACK(_bpc_changed), d);
+
   //  Add intent combo
 
   DT_BAUHAUS_COMBOBOX_NEW_FULL
-    (d->intent, self, NULL, N_("intent"),
-      _("• perceptual: smoothly moves out-of-gamut colors into gamut, preserving gradations,\n"
-     "but distorts in-gamut colors in the process.\n"
-     "note that perceptual is often a proprietary LUT that depends on the destination space."
-     "\n\n"
-
-     "• relative colorimetric: keeps luminance while reducing as little as possible\n"
-     "saturation until colors fit in gamut."
-     "\n\n"
-
-     "• saturation: designed to present eye-catching business graphics\n"
-     "by preserving the saturation. (not suited for photography)."
-     "\n\n"
-
-     "• absolute colorimetric: adapt white point of the image to the white point of the\n"
-     "destination medium and do nothing else. mainly used when proofing colors.\n"
-     "(not suited for photography)."),
-      0, _intent_changed, self,
+    (d->intent, self, NULL, N_("rendering intent"),
+      _("how to convert colors to the selected output profile\n"
+        "available conversions depend on the profile"),
+      0, _intent_changed, d,
       N_("image settings"),
       N_("perceptual"),
       N_("relative colorimetric"),
@@ -1785,7 +1850,7 @@ void gui_init(dt_lib_module_t *self)
      dt_ui_section_label_new(C_("section", "global options")),
      d->dimensions_type, d->px_size, d->print_size, d->scale, d->size_in_px,
      d->upscale, d->high_quality, d->export_masks,
-     d->profile, d->pq_peak, d->intent,
+     d->profile, d->color_status, d->pq_peak, d->intent, d->bpc,
      style_box, d->style_mode,
      d->export_button);
 
@@ -1854,6 +1919,7 @@ void gui_init(dt_lib_module_t *self)
   dt_bauhaus_combobox_set(d->storage, storage_index);
 
   dt_bauhaus_combobox_set(d->intent, dt_conf_get_int(CONFIG_PREFIX "iccintent") + 1);
+  dt_bauhaus_toggle_set(d->bpc, dt_conf_get_bool(CONFIG_PREFIX "black_point_compensation"));
 
   // iccprofile
   const int icctype = dt_conf_get_int(CONFIG_PREFIX "icctype");
@@ -1878,6 +1944,7 @@ void gui_init(dt_lib_module_t *self)
 
   g_free(iccfilename);
   _update_pq_peak_visibility(d);
+  _update_color_status(d);
 
   // style
   // set it to none if the var is not set or the style doesn't exist anymore
@@ -1898,6 +1965,7 @@ void gui_init(dt_lib_module_t *self)
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_MOUSE_OVER_IMAGE_CHANGE, _mouse_over_image_callback);
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_COLLECTION_CHANGED, _collection_updated_callback);
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_IMAGEIO_STORAGE_EXPORT_ENABLE, _export_enable_callback);
+  DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, _output_profile_changed);
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_PRESETS_CHANGED, _export_presets_changed_callback);
 }
 
@@ -2031,10 +2099,10 @@ void init_presets(dt_lib_module_t *self)
       // extract the interesting parts from the blob
       const char *buf = (const char *)op_params;
 
-      // skip 10*int32_t: max_width, max_height, upscale, high_quality,
+      // skip 11*int32_t: max_width, max_height, upscale, high_quality,
       // export_masks, iccintent, icctype, dimensions_type, print_dpi,
-      // pq_peak_nits
-      buf += 10 * sizeof(int32_t);
+      // pq_peak_nits, black_point_compensation
+      buf += 11 * sizeof(int32_t);
       // skip scale string
       buf += strlen(buf) + 1;
       // skip metadata presets string
@@ -2519,6 +2587,27 @@ void *legacy_params(dt_lib_module_t *self,
     *new_version = 10;
     return new_params;
   }
+  else if(old_version == 10 || old_version == 11)
+  {
+    // v10 predates black point compensation. Development builds added a
+    // gamut switch, a method and a profile name in v11
+    const size_t header = 11 * sizeof(int32_t);
+    const uint8_t *old = old_params;
+    size_t offset = (old_version == 10 ? 10 : 12) * sizeof(int32_t);
+    if(old_params_size < offset) return NULL;
+    if(old_version == 11)
+    {
+      const uint8_t *end = memchr(old + offset, 0, old_params_size - offset);
+      if(!end) return NULL;
+      offset = end + 1 - old;
+    }
+    *new_size = header + (old_params_size - offset);
+    uint8_t *params = calloc(1, *new_size);
+    memcpy(params, old, MIN(header, offset));
+    memcpy(params + header, old + offset, old_params_size - offset);
+    *new_version = 12;
+    return params;
+  }
 
   return NULL;
 }
@@ -2603,7 +2692,7 @@ void *get_params(dt_lib_module_t *self, int *size)
           + 4 * sizeof(int32_t)
           + fsize
           + ssize
-          + 10 * sizeof(int32_t)
+          + 11 * sizeof(int32_t)
           + strlen(scale) + 1
           + strlen(iccfilename) + 1
           + strlen(metadata_export) + 1;
@@ -2630,7 +2719,10 @@ void *get_params(dt_lib_module_t *self, int *size)
   pos += sizeof(int32_t);
   memcpy(params + pos, &print_dpi, sizeof(int32_t));
   pos += sizeof(int32_t);
+  const int32_t bpc = dt_conf_get_bool(CONFIG_PREFIX "black_point_compensation");
   memcpy(params + pos, &pq_peak_nits, sizeof(int32_t));
+  pos += sizeof(int32_t);
+  memcpy(params + pos, &bpc, sizeof(int32_t));
   pos += sizeof(int32_t);
   memcpy(params + pos, scale, strlen(scale) + 1);
   pos += strlen(scale) + 1;
@@ -2691,6 +2783,7 @@ int set_params(dt_lib_module_t *self,
   const int dimensions_type = _read_int32(&buf);
   const int print_dpi = _read_int32(&buf);
   const int pq_peak_nits = _read_int32(&buf);
+  const int bpc = _read_int32(&buf);
   const char *scale = buf;
   buf += strlen(scale) + 1;
   const char *metadata_export = buf;
@@ -2703,6 +2796,7 @@ int set_params(dt_lib_module_t *self,
 
   // reverse these by setting the gui, not the conf vars!
   dt_bauhaus_combobox_set(d->intent, iccintent + 1);
+  dt_bauhaus_toggle_set(d->bpc, bpc);
 
   dt_bauhaus_combobox_set(d->profile, 0);
   if(icctype != DT_COLORSPACE_NONE)
@@ -2745,7 +2839,7 @@ int set_params(dt_lib_module_t *self,
         + 4 * sizeof(int32_t)
         + fsize
         + ssize
-        + 10 * sizeof(int32_t)
+        + 11 * sizeof(int32_t)
         + strlen(scale) + 1
         + strlen(metadata_export) + 1
         + strlen(iccfilename) + 1)

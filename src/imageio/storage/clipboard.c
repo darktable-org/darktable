@@ -153,7 +153,7 @@ void free_params(dt_imageio_module_storage_t *self,
 gboolean supported(struct dt_imageio_module_storage_t *storage,
                    struct dt_imageio_module_format_t *format)
 {
-  return g_strcmp0(format->mime(NULL), "x-copy") != 0;
+  return dt_imageio_format_renders(format);
 }
 
 int initialize_store(dt_imageio_module_storage_t *self,

@@ -90,8 +90,12 @@ dt_imageio_retval_t dt_imageio_open(dt_image_t *img,
 dt_imageio_retval_t dt_imageio_open_exotic(dt_image_t *img, const char *filename,
                                            dt_mipmap_buffer_t *buf);
 
-struct dt_imageio_module_format_t;
-struct dt_imageio_module_data_t;
+// a direct copy bypasses the pixelpipe and all output color settings
+static inline gboolean dt_imageio_format_renders(const dt_imageio_module_format_t *format)
+{
+  return g_strcmp0(format->mime(NULL), "x-copy") != 0;
+}
+
 gboolean dt_imageio_export(const dt_imgid_t imgid,
                       const char *filename,
                       struct dt_imageio_module_format_t *format,
