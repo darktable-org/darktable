@@ -2188,11 +2188,10 @@ dt_view_context_t dt_view_get_context_hash(void)
   // calculate a hash on view parameters. Use flt_prec here to avoid different hashes
   // for irrelevant variations for the zooms.
   const float flt_prec = 1.e6;
-  const dt_colorspaces_t *const cp = darktable.color_profiles;
   // the proof's settings matter only while it is shown: its override of
   // the image's target, which the image's history holds
-  dt_color_target_t proof = DT_COLOR_TARGET_KEEP;
-  if(cp->mode != DT_PROFILE_NORMAL) dt_colorspaces_get_proof_override(&proof);
+  const dt_proof_settings_t settings = dt_colorspaces_proof_snapshot(darktable.color_profiles);
+  const dt_color_target_t proof = settings.output;
   const uint32_t test[] = { (uint32_t)dev->full.color_assessment,
                             (uint32_t)darktable.gui->show_focus_peaking,
                             (uint32_t)closeup,
@@ -2203,16 +2202,18 @@ dt_view_context_t dt_view_get_context_hash(void)
                             // the window snapshots and the duplicate preview are shown in
                             dt_colorspaces_get_display_serial(DT_COLORSPACE_DISPLAY),
                             // and the soft proof they render with
-                            (uint32_t)cp->mode,
-                            // a custom proof takes its own intent's path
-                            (uint32_t)(cp->mode != DT_PROFILE_NORMAL ? cp->softproof_source : 0),
+                            (uint32_t)settings.mode,
+                            (uint32_t)settings.sdr_base,
+                            (uint32_t)settings.driver_managed,
+                            (uint32_t)settings.bits,
                             (uint32_t)proof.type,
                             (uint32_t)proof.intent,
                             (uint32_t)proof.bpc };
 
   dt_hash_t hash = dt_hash(DT_INITHASH, &test, sizeof(test));
   hash = dt_hash(hash, &proof.headroom, sizeof(proof.headroom));
-  return (dt_view_context_t)dt_hash(hash, proof.filename, strlen(proof.filename));
+  hash = dt_hash(hash, proof.filename, strlen(proof.filename));
+  return (dt_view_context_t)dt_hash(hash, &settings.simulation, sizeof(settings.simulation));
 }
 
 gboolean dt_view_check_context_hash(dt_view_context_t *ctx)

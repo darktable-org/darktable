@@ -46,12 +46,28 @@ typedef struct dt_frame_geometry_t
   dt_dev_zoom_pos_t zoom_pos;
 } dt_frame_geometry_t;
 
+// captured with the pixels so expose never waits on a busy pixelpipe
+typedef struct dt_frame_proof_t
+{
+  dt_colorspaces_color_mode_t mode;
+  gboolean requested_base;
+  gboolean requested_simulation;
+  const dt_colorspaces_color_profile_t *delivery;
+  const dt_colorspaces_color_profile_t *simulation;
+  float headroom;
+  gboolean driver_managed;
+  gboolean sdr_base;
+} dt_frame_proof_t;
+
+const dt_frame_proof_t *dt_frame_proof(const dt_frame_t *frame);
+
 /** a frame of float RGBA pixels in encoding, made for the output with
  * serial made_for. the pixels are copied. NULL if out of memory */
 dt_frame_t *dt_frame_new(const float *pixels,
                          const dt_frame_geometry_t *geometry,
                          const dt_color_encoding_t *encoding,
-                         const uint32_t made_for);
+                         const uint32_t made_for,
+                         const dt_frame_proof_t *proof);
 
 /** take a reference; NULL is passed through */
 dt_frame_t *dt_frame_ref(dt_frame_t *frame);

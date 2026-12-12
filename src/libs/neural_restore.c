@@ -1380,7 +1380,7 @@ static int _process_raw_denoise_bayer(dt_neural_job_t *j,
 
   uint8_t *exif_blob = NULL;
   const int exif_len = dt_exif_read_blob(&exif_blob, src_path, imgid,
-                                         FALSE, width, height, TRUE);
+                                         DT_COLORSPACE_NONE, width, height, TRUE);
   uint8_t *jpeg_buf = NULL;
   int jpeg_len = 0, jpeg_w = 0, jpeg_h = 0;
   dt_imageio_dng_preview_t preview = {0};
@@ -1434,7 +1434,7 @@ static int _process_raw_denoise_linear(dt_neural_job_t *j,
 
   uint8_t *exif_blob = NULL;
   const int exif_len = dt_exif_read_blob(&exif_blob, src_path, imgid,
-                                         FALSE, w, h, TRUE);
+                                         DT_COLORSPACE_NONE, w, h, TRUE);
   uint8_t *jpeg_buf = NULL;
   int jpeg_len = 0, jpeg_w = 0, jpeg_h = 0;
   dt_imageio_dng_preview_t preview = {0};

@@ -129,6 +129,7 @@ static void icc_types()
   fprintf(stderr, " ADOBERGB\n");
   fprintf(stderr, " LIN_REC709\n");
   fprintf(stderr, " LIN_REC2020\n");
+  fprintf(stderr, " SRGB_TRC_REC2020\n");
   fprintf(stderr, " XYZ\n");
   fprintf(stderr, " LAB\n");
   fprintf(stderr, " INFRARED\n");
@@ -159,6 +160,7 @@ static dt_colorspaces_color_profile_type_t get_icc_type(const char* option)
   ICC_FROM_STR(ADOBERGB);
   ICC_FROM_STR(LIN_REC709);
   ICC_FROM_STR(LIN_REC2020);
+  ICC_FROM_STR(SRGB_TRC_REC2020);
   ICC_FROM_STR(XYZ);
   ICC_FROM_STR(LAB);
   ICC_FROM_STR(INFRARED);
@@ -893,7 +895,8 @@ int main(int argc, char *arg[])
   // the peak belongs to a PQ profile, which the override must name
   if(pq_peak_nits && dt_colorspaces_hdr_transfer(icc_type) != DT_HDR_PQ)
     fprintf(stderr, _("notice: --pq-peak applies to a PQ --icc-type only, ignoring\n"));
-  dt_color_target_t icc = { .type = icc_type, .intent = icc_intent };
+  dt_color_target_t icc = { .type = icc_type, .intent = icc_intent,
+                             .bpc = dt_conf_get_bool("plugins/lighttable/export/black_point_compensation") };
   g_strlcpy(icc.filename, icc_filename ? icc_filename : "", sizeof(icc.filename));
   icc.headroom = (pq_peak_nits
                   ? pq_peak_nits

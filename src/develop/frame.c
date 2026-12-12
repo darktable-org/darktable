@@ -35,6 +35,7 @@ struct dt_frame_t
   uint32_t id;
   uint32_t made_for;
   dt_frame_geometry_t geometry;
+  dt_frame_proof_t proof;
   dt_color_encoding_t encoding;
   // the frame's own pixels, float RGBA: an 8-bit window gets a rendition,
   // so that its pixels are quantized once, in its own encoding
@@ -90,7 +91,8 @@ static cairo_surface_t *_pack(const float *const pixels,
 dt_frame_t *dt_frame_new(const float *pixels,
                          const dt_frame_geometry_t *geometry,
                          const dt_color_encoding_t *encoding,
-                         const uint32_t made_for)
+                         const uint32_t made_for,
+                         const dt_frame_proof_t *proof)
 {
   const int width = geometry->width, height = geometry->height;
   if(!pixels || width <= 0 || height <= 0) return NULL;
@@ -108,6 +110,7 @@ dt_frame_t *dt_frame_new(const float *pixels,
   dt_atomic_set_int(&f->refs, 1);
   f->made_for = made_for;
   f->geometry = *geometry;
+  if(proof) f->proof = *proof;
   f->encoding = *encoding;
   dt_pthread_mutex_init(&f->lock);
   return f;
@@ -144,6 +147,11 @@ uint32_t dt_frame_id(const dt_frame_t *frame)
 uint32_t dt_frame_made_for(const dt_frame_t *frame)
 {
   return frame->made_for;
+}
+
+const dt_frame_proof_t *dt_frame_proof(const dt_frame_t *frame)
+{
+  return &frame->proof;
 }
 
 const dt_frame_geometry_t *dt_frame_geometry(const dt_frame_t *frame)

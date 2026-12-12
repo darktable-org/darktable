@@ -2401,9 +2401,9 @@ static void _update_softproof_gamut_checking(dt_develop_t *d)
 static void _update_softproof_widgets(dt_develop_t *d)
 {
   const dt_colorspaces_t *const cp = darktable.color_profiles;
-  gtk_widget_set_visible(d->profile.proof_custom,
+  gtk_widget_set_visible(d->profile.output_options,
                          cp->softproof_source == DT_PROOF_SOURCE_CUSTOM);
-  gtk_widget_set_visible(d->profile.proof_pq_peak,
+  gtk_widget_set_visible(d->profile.pq_peak,
                          dt_colorspaces_hdr_transfer(cp->softproof.type) == DT_HDR_PQ);
 }
 
@@ -3587,19 +3587,19 @@ void gui_init(dt_view_t *self)
 
     _update_softproof_gamut_checking(dev);
 
-    dev->profile.proof_custom = dt_gui_vbox(softproof_profile, softproof_pq_peak,
+    dev->profile.output_options = dt_gui_vbox(softproof_profile, softproof_pq_peak,
                                             softproof_intent, softproof_bpc);
-    dev->profile.proof_pq_peak = softproof_pq_peak;
+    dev->profile.pq_peak = softproof_pq_peak;
 
     GtkWidget *vbox = dt_gui_vbox
       (display2_color_assessment,
        gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
-       softproof_source, dev->profile.proof_custom);
+       softproof_source, dev->profile.output_options);
 
     gtk_widget_show_all(vbox);
     // _toolbar_show_popup() shows the popover with gtk_widget_show_all()
-    gtk_widget_set_no_show_all(dev->profile.proof_custom, TRUE);
-    gtk_widget_set_no_show_all(dev->profile.proof_pq_peak, TRUE);
+    gtk_widget_set_no_show_all(dev->profile.output_options, TRUE);
+    gtk_widget_set_no_show_all(dev->profile.pq_peak, TRUE);
     _update_softproof_widgets(dev);
     gtk_container_add(GTK_CONTAINER(dev->profile.floating_window), vbox);
   }
@@ -3940,6 +3940,7 @@ static void _darkroom_dnd_xmp_received(GtkWidget *widget,
 
 void enter(dt_view_t *self)
 {
+  dt_colorspaces_publish_proof(darktable.color_profiles);
   // prevent accels_window to refresh
   darktable.view_manager->accels_window.prevent_refresh = TRUE;
 

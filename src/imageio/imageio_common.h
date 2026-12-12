@@ -130,6 +130,31 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid, const char *filena
                                  dt_export_metadata_t *metadata,
                                  const int history_end);
 
+typedef struct dt_imageio_rendition_t
+{
+  dt_color_target_t target;
+  dt_imageio_levels_t levels;
+} dt_imageio_rendition_t;
+
+typedef struct dt_imageio_export_plan_t
+{
+  dt_imageio_rendition_t primary;
+  dt_imageio_rendition_t base;
+  const char *warning;
+} dt_imageio_export_plan_t;
+
+// NULL on success. The same format checks drive GUI feedback and batch export.
+const char *dt_imageio_plan_export(dt_imageio_export_plan_t *plan,
+                                   const dt_color_delivery_t *delivery,
+                                   const int flags, const dt_imageio_levels_t levels);
+
+typedef struct dt_imageio_rendition_context_t dt_imageio_rendition_context_t;
+// the next rendition reuses the pipe and invalidates its preceding buffer
+const float *dt_imageio_render_next(dt_imageio_rendition_context_t *context);
+
+// attach the requested export metadata to a single JPEG before multiplexing it
+gboolean dt_imageio_rendition_metadata(dt_imageio_rendition_context_t *context, const char *filename);
+
 // general, efficient buffer flipping function using memcopies
 void dt_imageio_flip_buffers(char *out,
                              const char *in,

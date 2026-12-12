@@ -3543,7 +3543,7 @@ static void _remove_exif_geotag(Exiv2::ExifData &exifData)
 int dt_exif_read_blob(uint8_t **buf,
                       const char *path,
                       const dt_imgid_t imgid,
-                      const gboolean sRGB,
+                      const dt_colorspaces_color_profile_type_t profile,
                       const int out_width,
                       const int out_height,
                       const gboolean dng_mode)
@@ -3798,10 +3798,23 @@ int dt_exif_read_blob(uint8_t **buf,
     _remove_exif_keys(exifData, dngkeys, n_dngkeys);
 
     // Write appropriate color space tag if using sRGB output.
-    if(sRGB)
+    if(profile == DT_COLORSPACE_SRGB)
       exifData["Exif.Photo.ColorSpace"] = uint16_t(1); // sRGB
     else
       exifData["Exif.Photo.ColorSpace"] = uint16_t(0xFFFF); // Uncalibrated
+
+    // a camera JPEG's DCF interoperability index can contradict the exported ICC profile
+    if(!dng_mode)
+    {
+      const auto index = exifData.findKey(Exiv2::ExifKey("Exif.Iop.InteroperabilityIndex"));
+      if(index != exifData.end()
+         && ((index->toString() == "R98" && profile != DT_COLORSPACE_SRGB)
+             || (index->toString() == "R03" && profile != DT_COLORSPACE_ADOBERGB)))
+      {
+        static const char *keys[] = { "Exif.Iop.InteroperabilityIndex", "Exif.Iop.InteroperabilityVersion" };
+        _remove_exif_keys(exifData, keys, G_N_ELEMENTS(keys));
+      }
+    }
 
     // We don't write the orientation here for DNG as it is set in
     // dt_imageio_dng_write_tiff_header or might be defined in this
@@ -6634,7 +6647,8 @@ gboolean dt_exif_xmp_attach_export(const dt_imgid_t imgid,
                                    const char *filename,
                                    void *metadata,
                                    dt_develop_t *dev,
-                                   dt_dev_pixelpipe_t *pipe)
+                                   dt_dev_pixelpipe_t *pipe,
+                                   const gboolean keep_format_xmp)
 {
   dt_export_metadata_t *m = (dt_export_metadata_t *)metadata;
   try
@@ -6649,6 +6663,11 @@ gboolean dt_exif_xmp_attach_export(const dt_imgid_t imgid,
     // erase the exif (which we just wrote). Will make export slightly
     // slower, oh well.  img->clearXmpPacket();
     read_metadata_threadsafe(img);
+    Exiv2::XmpData format_xmp;
+    if(keep_format_xmp)
+      for(const auto &tag : img->xmpData())
+        if(tag.groupName() == "hdrgm" || tag.groupName() == "Container")
+          format_xmp.add(tag);
 
     try
     {
@@ -6889,6 +6908,11 @@ gboolean dt_exif_xmp_attach_export(const dt_imgid_t imgid,
       }
       dt_variables_params_destroy(params);
     }
+
+    // gain-map offsets belong to the new container only
+    _remove_xmp_keys(xmpData, "Xmp.hdrgm.");
+    _remove_xmp_keys(xmpData, "Xmp.Container.");
+    for(const auto &tag : format_xmp) xmpData.add(tag);
 
     // Transform face tags before writing them.
     _transform_face_tags(xmpData, dev, pipe);

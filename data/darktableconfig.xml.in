@@ -969,6 +969,7 @@
 	<option>HSL</option>
 	<option>HSV</option>
 	<option>Hex</option>
+	<option>CMYK</option>
 	<option>none</option>
       </enum>
     </type>
@@ -1019,8 +1020,43 @@
   </dtconfig>
   <dtconfig>
     <name>ui_last/color/softproof_source</name>
-    <type min="0" max="1">int</type>
+    <type min="-1" max="3">int</type>
+    <default>-1</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_sdr_base</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_use_print_profile</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_printer_filename</name>
+    <type>string</type>
+    <default></default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_printer_intent</name>
+    <type min="0" max="3">int</type>
     <default>0</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_printer_bpc</name>
+    <type>bool</type>
+    <default>true</default>
     <shortdescription/>
     <longdescription/>
   </dtconfig>
@@ -2718,6 +2754,13 @@
     <default>false</default>
     <shortdescription>always use LittleCMS 2 to apply output color profile</shortdescription>
     <longdescription>this is slower than the default.</longdescription>
+  </dtconfig>
+  <dtconfig>
+    <name>plugins/lighttable/export/black_point_compensation</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription>black point compensation on export</shortdescription>
+    <longdescription/>
   </dtconfig>
   <dtconfig>
     <name>plugins/lighttable/export/pq_peak_nits</name>

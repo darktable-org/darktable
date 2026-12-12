@@ -56,7 +56,7 @@ int write_image(dt_imageio_module_data_t *data, const char *filename, const void
   uint32_t profile_len = 0;
   gboolean profile_is_linear = TRUE;
 
-  cmsHPROFILE out_profile = dt_colorspaces_get_output_profile(imgid, over_type, over_filename)->profile;
+  cmsHPROFILE out_profile = pipe->delivery.profile->profile;
   cmsSaveProfileToMem(out_profile, NULL, &profile_len);
   if(profile_len > 0)
   {

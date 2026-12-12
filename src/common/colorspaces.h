@@ -110,7 +110,8 @@ typedef enum dt_colorspaces_color_profile_type_t
   DT_COLORSPACE_DISPLAY_P3 = 26,
   DT_COLORSPACE_FORWARD_MATRIX = 27,
   DT_COLORSPACE_DNG_LOOK = 28,
-  DT_COLORSPACE_LAST = 29
+  DT_COLORSPACE_SRGB_TRC_REC2020 = 29,
+  DT_COLORSPACE_LAST = 30
 } dt_colorspaces_color_profile_type_t;
 
 /* Built-in CICP HDR profiles use RGB transfer functions, not ICC shapers. */
@@ -145,8 +146,8 @@ typedef enum dt_colorspaces_color_mode_t
  * white its output is rendered for. colorout's params, an export and the
  * soft proof each choose one. as an override
  * (dt_color_target_override()), type DT_COLORSPACE_NONE keeps the profile
- * and headroom of the target it applies to, intent DT_INTENT_LAST its
- * intent and black point compensation */
+ * and headroom of the target it applies to. DT_INTENT_LAST inherits the
+ * intent. An override can enable black point compensation independently */
 typedef struct dt_color_target_t
 {
   dt_colorspaces_color_profile_type_t type;
@@ -160,13 +161,26 @@ typedef struct dt_color_target_t
 #define DT_COLOR_TARGET_KEEP \
   ((dt_color_target_t){ .type = DT_COLORSPACE_NONE, .intent = DT_INTENT_LAST })
 
-/* what a soft proof applies over the image's target: the export's
- * override, which makes the proof what an export renders, or its own */
+// only the UI selects where to obtain a target. A worker gets its values
 typedef enum dt_colorspaces_proof_source_t
 {
-  DT_PROOF_SOURCE_EXPORT = 0,
-  DT_PROOF_SOURCE_CUSTOM = 1
+  DT_PROOF_SOURCE_EXPORT,
+  DT_PROOF_SOURCE_CUSTOM,
+  DT_PROOF_SOURCE_IMAGE,
+  DT_PROOF_SOURCE_PRINT
 } dt_colorspaces_proof_source_t;
+
+// a proof is captured once for a pipe synchronization, including the
+// optional conversion the lab performs on the submitted RGB file
+typedef struct dt_proof_settings_t
+{
+  dt_colorspaces_color_mode_t mode;
+  gboolean sdr_base;
+  gboolean driver_managed;
+  dt_color_target_t output;
+  dt_color_target_t simulation;
+  int bits; // zero for float
+} dt_proof_settings_t;
 
 typedef enum dt_colorspaces_profile_direction_t
 {
@@ -331,6 +345,8 @@ void dt_display_to_8bit_pixels(const float *const __restrict__ in,
 
 typedef struct dt_colorspaces_t
 {
+  GMutex proof_mutex;
+  dt_proof_settings_t proof;
   GList *profiles;
 
   // xatom color profile:
@@ -355,10 +371,11 @@ typedef struct dt_colorspaces_t
   // whether the log has said that a window got no profile, once a session
   gboolean system_display_hinted[2];
 
-  // the soft proof's source, and its own target for
-  // DT_PROOF_SOURCE_CUSTOM
   dt_colorspaces_proof_source_t softproof_source;
   dt_color_target_t softproof;
+  dt_color_target_t printer;
+  gboolean use_print_profile;
+  gboolean preview_sdr_base;
 
   dt_colorspaces_color_mode_t mode;
 
@@ -394,8 +411,49 @@ typedef struct dt_colorspaces_color_profile_t
   int out_pos;                              // position in output combo box, -1 if not applicable
   gboolean display;                         // found by DT_PROFILE_DIRECTION_DISPLAY lookups
   gboolean display2;                        // found by DT_PROFILE_DIRECTION_DISPLAY2 lookups
+  GBytes *separation_profile;
   int work_pos;                             // position in working combo box, -1 if not applicable
 } dt_colorspaces_color_profile_t;
+
+// a device conversion follows RGB composition. CMYK samples are ink
+// amounts, never RGBA, even when both occupy four words per pixel
+typedef struct dt_color_device_t
+{
+  cmsHPROFILE profile;
+  dt_iop_color_intent_t intent;
+  gboolean bpc;
+  gboolean alarm;
+  int bits;
+} dt_color_device_t;
+
+typedef struct dt_color_delivery_t
+{
+  dt_color_target_t target;
+  const dt_colorspaces_color_profile_t *profile;
+  dt_color_device_t separation;
+} dt_color_delivery_t;
+
+// proofing may simulate a lab conversion after the file's RGB conversion
+typedef struct dt_color_proof_t
+{
+  dt_color_device_t device;
+  const dt_colorspaces_color_profile_t *simulation;
+  gboolean sdr_base;
+} dt_color_proof_t;
+
+void dt_colorspaces_publish_proof(dt_colorspaces_t *cp);
+dt_proof_settings_t dt_colorspaces_proof_snapshot(dt_colorspaces_t *cp);
+void dt_color_delivery_resolve(dt_color_delivery_t *delivery,
+                               const dt_color_target_t *image,
+                               const dt_color_target_t *override);
+dt_color_proof_t dt_color_proof_resolve(const dt_color_delivery_t *delivery,
+                                        const dt_proof_settings_t *settings,
+                                        dt_colorspaces_color_mode_t mode);
+cmsHTRANSFORM dt_color_device_transform(cmsHPROFILE source, cmsUInt32Number input_format,
+                                        const dt_color_device_t *device);
+gboolean dt_color_device_proof(const dt_color_device_t *device, cmsHPROFILE source,
+                                cmsHPROFILE view, float *rgba, float *inks, size_t count);
+dt_color_target_t dt_color_sdr_base(const dt_color_target_t *hdr);
 
 typedef struct dt_colorspaces_cicp_t
 {
@@ -423,10 +481,6 @@ void dt_color_target_override(dt_color_target_t *t, const dt_color_target_t *ove
 
 /** the export module's override, as an export started now applies it */
 void dt_colorspaces_get_export_override(dt_color_target_t *override);
-
-/** what the soft proof applies over the image's target: the export
- * module's override or the custom proof target */
-void dt_colorspaces_get_proof_override(dt_color_target_t *override);
 
 /** create a profile from a xyz->camera matrix. */
 cmsHPROFILE dt_colorspaces_create_xyzimatrix_profile(float cam_xyz[3][3]);

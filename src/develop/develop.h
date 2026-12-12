@@ -408,8 +408,8 @@ typedef struct dt_develop_t
   struct
   {
     GtkWidget *floating_window, *softproof_button, *gamut_button; // TODO (#18559): remove gtk stuff from here
-    // the custom proof target's widgets, and its PQ peak among them
-    GtkWidget *proof_custom, *proof_pq_peak;
+    GtkWidget *output, *printer, *output_options, *printer_options, *pq_peak, *sdr_base;
+    GtkWidget *second_window_options;
   } profile;
 
   GtkWidget *second_wnd, *second_wnd_button; // TODO (#18559): remove gtk stuff from here

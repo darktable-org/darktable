@@ -110,7 +110,7 @@ static int _teardown(void **state)
 static dt_frame_t *_frame(const _fixture_t *f)
 {
   const dt_frame_geometry_t geometry = { .width = W, .height = H, .scale = 1.0f };
-  return dt_frame_new(f->pixels, &geometry, &f->srgb_encoding, 5);
+  return dt_frame_new(f->pixels, &geometry, &f->srgb_encoding, 5, NULL);
 }
 
 static void test_refcount(void **state)
@@ -170,7 +170,7 @@ static void test_windows_share_profile_content(void **state)
   const dt_color_encoding_t second = _encoding(DT_COLORSPACE_DISPLAY2, f->srgb);
   const dt_frame_geometry_t geometry = { .width = W, .height = H, .scale = 1.0f };
 
-  dt_frame_t *flt = dt_frame_new(f->pixels, &geometry, &first, 1);
+  dt_frame_t *flt = dt_frame_new(f->pixels, &geometry, &first, 1, NULL);
   // the other window's float rendition is the frame's pixels, its packed
   // one the frame's own
   assert_ptr_equal(dt_frame_float(flt, &second), dt_frame_pixels(flt));
@@ -224,7 +224,7 @@ static void test_rendition_from_frame_pixels(void **state)
   _reference(f, pixels, expected);
 
   const dt_frame_geometry_t geometry = { .width = W, .height = H, .scale = 1.0f };
-  dt_frame_t *frame = dt_frame_new(pixels, &geometry, &f->srgb_encoding, 1);
+  dt_frame_t *frame = dt_frame_new(pixels, &geometry, &f->srgb_encoding, 1, NULL);
 
   // an 8-bit rendition first: the float one must not come from it
   cairo_surface_t *surface = dt_frame_surface(frame, &f->rec2020_encoding);
@@ -261,7 +261,7 @@ static void test_rendition_keeps_what_8_bits_cannot(void **state)
   for(int k = 0; k < 4 * W * H; k++) pixels[k] = (k % 4 == 3) ? 1.0f : 2.0f;
   const dt_frame_geometry_t geometry = { .width = W, .height = H, .scale = 1.0f };
   dt_frame_t *frame =
-    dt_frame_new(pixels, &geometry, &f->rec2020_encoding, 1);
+    dt_frame_new(pixels, &geometry, &f->rec2020_encoding, 1, NULL);
 
   const float *flt = dt_frame_float(frame, &f->srgb_encoding);
   const uint8_t *data =
@@ -285,7 +285,7 @@ static void test_pq_rendition_above_white(void **state)
   for(int k = 0; k < 4 * W * H; k++) pixels[k] = (k % 4 == 3) ? 1.0f : 2.0f;
   const dt_frame_geometry_t geometry = { .width = W, .height = H, .scale = 1.0f };
   dt_frame_t *frame =
-    dt_frame_new(pixels, &geometry, &f->rec2020_encoding, 1);
+    dt_frame_new(pixels, &geometry, &f->rec2020_encoding, 1, NULL);
   const dt_color_encoding_t pq = _encoding(DT_COLORSPACE_PQ_REC2020, f->rec2020);
   const int transfer = dt_colorspaces_hdr_transfer(DT_COLORSPACE_PQ_REC2020);
   dt_aligned_pixel_t two = { 2.0f, 2.0f, 2.0f, 1.0f }, one = { 1.0f, 1.0f, 1.0f, 1.0f };

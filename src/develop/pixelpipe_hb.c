@@ -307,6 +307,9 @@ static gboolean _dev_pixelpipe_init_cached(dt_dev_pixelpipe_t *pipe,
   dt_pthread_mutex_init(&pipe->mutex);
   dt_pthread_mutex_init(&pipe->backbuf_mutex);
   dt_pthread_mutex_init(&pipe->busy_mutex);
+  pipe->delivery = (dt_color_delivery_t){ 0 };
+  pipe->resolved_proof = (dt_color_proof_t){ 0 };
+  pipe->proof = (dt_proof_settings_t){ 0 };
   memset(&pipe->icc, 0, sizeof(pipe->icc));
   pipe->icc.type = DT_COLORSPACE_NONE;
   pipe->icc.intent = DT_INTENT_LAST;
@@ -842,6 +845,8 @@ void dt_dev_pixelpipe_prune_stale_raster_users(dt_dev_pixelpipe_t *pipe,
 void dt_dev_pixelpipe_synch_all(dt_dev_pixelpipe_t *pipe, dt_develop_t *dev)
 {
   dt_pthread_mutex_lock(&pipe->busy_mutex);
+  if(dt_pipe_is_full(pipe) || dt_pipe_is_preview(pipe))
+    pipe->proof = dt_colorspaces_proof_snapshot(darktable.color_profiles);
   double start = dt_get_debug_wtime();
 
   dev->cropping.exposer = NULL;
@@ -1388,15 +1393,16 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
                                     dt_iop_module_t *module,
                                     const dt_iop_buffer_dsc_t *dsc,
                                     const float *const input,
-                                    const dt_iop_roi_t *roi_in)
+                                    const dt_iop_roi_t *roi_in,
+                                    const float *inks)
 {
   // the preview's own run: its encoding, not the frame it published last
   const dt_iop_order_iccprofile_info_t *const histogram_profile =
-    dt_ioppr_get_scope_profile_info(dev, &pipe->output_encoding);
+    dt_ioppr_get_scope_profile_info(dev, &pipe->view_encoding);
   const dt_iop_order_iccprofile_info_t *const display_profile =
-    dt_ioppr_add_profile_info_for_content(dev, pipe->output_encoding.type,
-                                          pipe->output_encoding.filename,
-                                          pipe->output_encoding.profile,
+    dt_ioppr_add_profile_info_for_content(dev, pipe->view_encoding.type,
+                                          pipe->view_encoding.filename,
+                                          pipe->view_encoding.profile,
                                           INTENT_RELATIVE_COLORIMETRIC);
   // the swatches are drawn by GTK, in what untagged values mean in the
   // window: the same profile on cairo, where the conversion is skipped
@@ -1436,6 +1442,10 @@ static void _pixelpipe_pick_samples(dt_develop_t *dev,
       if(!dt_color_picker_rgb_stats(dsc, input, roi_in, box, sample, display_profile, histogram_profile))
         continue;
 
+      sample->has_ink = inks != NULL;
+      if(inks)
+        dt_color_picker_helper(dsc, inks, roi_in, box, sample->denoise, sample->ink,
+                               IOP_CS_RGB, IOP_CS_RGB, NULL);
       if(display_profile && gtk_profile && gtk_profile != display_profile)
       {
         lib_colorpicker_stats picked;
@@ -3643,31 +3653,46 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
       dt_free_align(analyse);
   }
 
-  // 4) colorpicker and scopes:
-  if(dev->gui_attached
-      && !dev->gui_leaving
-      && pipe == dev->preview_pipe
-      && dt_iop_module_is_gamma(module)
-      && input) // gamma provides meaningful host bound RGB data as not having OpenCL code
+  // gamma is the last host stage. Keep delivery separations out of RGB
+  // modules, and measure the same device samples that produced the proof
+  if(!dt_iop_module_is_gamma(module)) return FALSE;
+  const gboolean measure = dev->gui_attached && !dev->gui_leaving && pipe == dev->preview_pipe;
+  const gboolean pick = measure && (darktable.lib->proxy.colorpicker.picker_proxy
+                                    || darktable.lib->proxy.colorpicker.live_samples);
+  const size_t npixels = (size_t)roi_in.width * roi_in.height;
+  const dt_color_device_t *device = &pipe->resolved_proof.device;
+  float *inks = NULL;
+  float *scratch = NULL;
+  float *pixels = *output;
+  if(measure && pipe->mask_display)
   {
-    // the values the output holds: gamma clips its input where an integer
-    // export clips its file
-    const size_t npixels = (size_t)roi_in.width * roi_in.height;
-    float *clipped = pipe->output_clip ? dt_alloc_align_float(4 * npixels) : NULL;
-    if(clipped) dt_dev_pixelpipe_clip_output(clipped, input, npixels);
-    const float *const pixels = clipped ? clipped : input;
-
-    // Pick RGB/Lab for the primary colorpicker and live samples
-    if(darktable.lib->proxy.colorpicker.picker_proxy
-       || darktable.lib->proxy.colorpicker.live_samples)
+    scratch = dt_alloc_align_float(4 * npixels);
+    if(!scratch) return TRUE;
+    if(pipe->output_clip) dt_dev_pixelpipe_clip_output(scratch, input, npixels);
+    else memcpy(scratch, input, 4 * npixels * sizeof(float));
+    pixels = scratch;
+  }
+  if(device->profile && (!pipe->mask_display || measure))
+  {
+    if(pick && cmsGetColorSpace(device->profile) == cmsSigCmykData)
+      inks = dt_alloc_align_float(4 * npixels);
+    if(!dt_color_device_proof(device, pipe->output_encoding.profile, pipe->view_encoding.profile,
+                              pixels, inks, npixels))
     {
-      _pixelpipe_pick_samples(dev, pipe, module, *out_format, pixels, &roi_in);
+      dt_free_align(inks);
+      dt_free_align(scratch);
+      dt_control_log(_("cannot simulate the selected printer profile"));
+      return TRUE;
     }
-
+  }
+  if(measure)
+  {
+    if(pick) _pixelpipe_pick_samples(dev, pipe, module, *out_format, pixels, &roi_in, inks);
+    dt_free_align(inks);
     const dt_iop_order_iccprofile_info_t *const display_profile
-      = dt_ioppr_add_profile_info_for_content(dev, pipe->output_encoding.type,
-                                              pipe->output_encoding.filename,
-                                              pipe->output_encoding.profile,
+      = dt_ioppr_add_profile_info_for_content(dev, pipe->view_encoding.type,
+                                              pipe->view_encoding.filename,
+                                              pipe->view_encoding.profile,
                                               INTENT_RELATIVE_COLORIMETRIC);
 
     // Since histogram is being treated as the second-to-last link
@@ -3677,8 +3702,8 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
     darktable.lib->proxy.histogram.process(darktable.lib->proxy.histogram.module, pixels,
                                            roi_in.width, roi_in.height,
                                            display_profile,
-                                           dt_ioppr_get_scope_profile_info(dev, &pipe->output_encoding));
-    dt_free_align(clipped);
+                                           dt_ioppr_get_scope_profile_info(dev, &pipe->view_encoding));
+    dt_free_align(scratch);
   }
   return FALSE;
 }
@@ -3827,6 +3852,13 @@ static void _resolve_output_encoding(dt_dev_pixelpipe_t *pipe,
     memset(encoding, 0, sizeof(*encoding));
     encoding->type = DT_COLORSPACE_NONE;
   }
+  pipe->view_encoding = *encoding;
+  if(!colorout) pipe->resolved_proof.device = (dt_color_device_t){ 0 };
+  if(pipe->resolved_proof.device.profile && dt_pipe_is_screen(pipe))
+    pipe->view_encoding = (dt_color_encoding_t){
+      .type = DT_COLORSPACE_LIN_REC2020, .intent = DT_INTENT_RELATIVE_COLORIMETRIC,
+      .profile = dt_colorspaces_get_profile(DT_COLORSPACE_LIN_REC2020, "", DT_PROFILE_DIRECTION_OUT)->profile,
+      .headroom = 1.f };
   dt_pthread_mutex_unlock(&pipe->busy_mutex);
 }
 
@@ -4000,7 +4032,18 @@ restart:
   {
     dt_frame_geometry_t geometry = { .width = width, .height = height, .scale = scale };
     for(int i = 0; i < 6; i++) geometry.zoom_pos[i] = pts[i] * pipe->iscale;
-    frame = dt_frame_new(buf, &geometry, &pipe->output_encoding, pipe->output.serial);
+    const dt_frame_proof_t proof = {
+      .mode = pipe->proof.mode,
+      .requested_base = pipe->proof.sdr_base,
+      .requested_simulation = pipe->proof.simulation.type != DT_COLORSPACE_NONE,
+      .delivery = pipe->delivery.profile,
+      .headroom = pipe->delivery.target.headroom,
+      .sdr_base = pipe->resolved_proof.sdr_base,
+      .driver_managed = pipe->proof.driver_managed,
+      .simulation = pipe->resolved_proof.simulation
+    };
+    frame = dt_frame_new(buf, &geometry, pipe->mask_display ? &pipe->output_encoding : &pipe->view_encoding,
+                         pipe->output.serial, &proof);
     // the renditions the GUI draws, made here rather than in its draw: the
     // output's, and GTK's for navigation, the filmstrip and focus peaking
     if(frame)

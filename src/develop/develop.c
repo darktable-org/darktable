@@ -3058,6 +3058,7 @@ void dt_dev_reprocess_preview(dt_develop_t *dev, const int32_t iop_order)
 
 void dt_dev_reprocess_proof(dt_develop_t *dev)
 {
+  dt_colorspaces_publish_proof(darktable.color_profiles);
   const dt_iop_module_t *cout = dt_iop_get_module("colorout");
   dt_dev_reprocess_center(dev, cout->iop_order);
   dt_dev_reprocess_preview(dev, cout->iop_order);

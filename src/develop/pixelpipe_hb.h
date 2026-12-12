@@ -271,6 +271,9 @@ typedef struct dt_dev_pixelpipe_t
       commit_params(); type DT_COLORSPACE_NONE when no profile describes
       what it writes **/
   dt_color_encoding_t colorout_encoding;
+  dt_proof_settings_t proof;
+  dt_color_delivery_t delivery;
+  dt_color_proof_t resolved_proof;
   /** what colorout was asked to render to, hashed by its commit_params():
       the resolved target, a soft proof's included, which the params of a
       presented pipe do not hold **/
@@ -283,6 +286,8 @@ typedef struct dt_dev_pixelpipe_t
       colorout_encoding, or the final working profile when colorout does
       not run. output_profile_info is its stand-in for matrix-only code **/
   dt_color_encoding_t output_encoding;
+  // frame and scope encoding after any device round trip
+  dt_color_encoding_t view_encoding;
 
   // instances of pixelpipe, stored in GList of dt_dev_pixelpipe_iop_t
   GList *nodes;

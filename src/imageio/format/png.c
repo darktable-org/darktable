@@ -27,6 +27,7 @@
 #include "common/colorspaces.h"
 #include "common/darktable.h"
 #include "control/conf.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -241,7 +242,7 @@ int write_image(dt_imageio_module_data_t *p_tmp,
 
   // determine the actual (export vs colorout) color profile used
   const dt_colorspaces_color_profile_t *cp =
-    dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+    pipe->delivery.profile;
   cmsHPROFILE out_profile = cp->profile;
 
   /*
@@ -791,7 +792,7 @@ void gui_reset(dt_imageio_module_format_t *self)
 
 int flags(dt_imageio_module_data_t *data)
 {
-  return FORMAT_FLAGS_SUPPORT_XMP;
+  return FORMAT_FLAGS_SUPPORT_XMP | FORMAT_FLAGS_HDR_SIGNAL;
 }
 
 // clang-format off

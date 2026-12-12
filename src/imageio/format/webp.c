@@ -20,6 +20,7 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -154,7 +155,7 @@ int write_image(dt_imageio_module_data_t *webp, const char *filename, const void
   }
 
   // embed ICC profile
-  cmsHPROFILE out_profile = dt_colorspaces_get_output_profile(imgid, over_type, over_filename)->profile;
+  cmsHPROFILE out_profile = pipe->delivery.profile->profile;
   uint32_t len = 0;
   cmsSaveProfileToMem(out_profile, NULL, &len);
   if(len > 0)

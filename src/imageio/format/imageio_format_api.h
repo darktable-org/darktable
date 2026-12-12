@@ -26,6 +26,7 @@
 struct dt_imageio_module_format_t;
 struct dt_imageio_module_data_t;
 struct dt_dev_pixelpipe_t;
+struct dt_imageio_rendition_context_t;
 
 #include "common/colorspaces.h" // because forward declaring enums doesn't work in C++ :(
 
@@ -78,10 +79,14 @@ OPTIONAL(int, dimension, struct dt_imageio_module_format_t *self, struct dt_imag
 /* bits per pixel and color channel we want to write: 8: char x3, 16: uint16_t x3, 32: float x3. */
 REQUIRED(int, bpp, struct dt_imageio_module_data_t *data);
 /* write to file, with exif if not NULL, and icc profile if supported. */
-REQUIRED(int, write_image, struct dt_imageio_module_data_t *data, const char *filename, const void *in,
+OPTIONAL(int, write_image, struct dt_imageio_module_data_t *data, const char *filename, const void *in,
                            dt_colorspaces_color_profile_type_t over_type, const char *over_filename,
                            void *exif, int exif_len, dt_imgid_t imgid, int num, int total, struct dt_dev_pixelpipe_t *pipe,
                            const gboolean export_masks);
+/* alternative writer for formats combining multiple renders of the same edit.
+ * rendering another target invalidates the preceding pixel buffer */
+OPTIONAL(int, write_renditions, struct dt_imageio_module_data_t *data, const char *filename,
+         const float *pixels, const dt_color_encoding_t *encoding, struct dt_imageio_rendition_context_t *context);
 /* flag that describes the available precision/levels of output format. mainly used for dithering. */
 OPTIONAL(int, levels, struct dt_imageio_module_data_t *data);
 

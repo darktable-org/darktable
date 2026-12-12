@@ -62,6 +62,8 @@ typedef struct dt_colorpicker_sample_t
   const struct dt_iop_order_iccprofile_info_t *scope_profile;
   // the light of scope, relative to reference white
   lib_colorpicker_stats light;
+  lib_colorpicker_stats ink;
+  gboolean has_ink;
   // picked color converted display profile -> Lab
   lib_colorpicker_stats lab;
   // in scope profile with current statistic

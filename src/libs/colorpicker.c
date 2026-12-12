@@ -46,11 +46,12 @@ typedef enum dt_lib_colorpicker_model_t
   DT_LIB_COLORPICKER_MODEL_HSL,
   DT_LIB_COLORPICKER_MODEL_HSV,
   DT_LIB_COLORPICKER_MODEL_HEX,
+  DT_LIB_COLORPICKER_MODEL_CMYK,
   DT_LIB_COLORPICKER_MODEL_NONE,
 } dt_lib_colorpicker_model_t;
 
 const gchar *dt_lib_colorpicker_model_names[]
-  = { N_("RGB"), N_("RGB%"), N_("Lab"), N_("LCh"), N_("HSL"), N_("HSV"), N_("Hex"), N_("none"), NULL };
+  = { N_("RGB"), N_("RGB%"), N_("Lab"), N_("LCh"), N_("HSL"), N_("HSV"), N_("Hex"), N_("CMYK"), N_("none"), NULL };
 const gchar *dt_lib_colorpicker_statistic_names[]
   = { N_("mean"), N_("min"), N_("max"), NULL };
 
@@ -250,6 +251,14 @@ static void _update_sample_label(dt_lib_module_t *self,
                CLAMP(sample->label_rgb[2], 0, 255));
       break;
 
+    case DT_LIB_COLORPICKER_MODEL_CMYK:
+      if(sample->has_ink)
+        snprintf(text, sizeof(text), "%.1f%% %.1f%% %.1f%% %.1f%%",
+                 100.f * sample->ink[statistic][0], 100.f * sample->ink[statistic][1],
+                 100.f * sample->ink[statistic][2], 100.f * sample->ink[statistic][3]);
+      else
+        g_strlcpy(text, _("no CMYK separation"), sizeof(text));
+      break;
     default:
     case DT_LIB_COLORPICKER_MODEL_NONE:
       snprintf(text, sizeof(text), "◎");
@@ -754,7 +763,7 @@ void gui_init(dt_lib_module_t *self)
 
   data->color_mode_selector =
     dt_bauhaus_combobox_new_full(DT_ACTION(self), NULL, N_("color mode"),
-                                 _("select which color mode to use"),
+                                 _("RGB shows signal values, RGB% shows light relative to reference white,\nCMYK shows ink amounts"),
                                  data->model, (GtkCallback)_color_mode_changed, self,
                                  dt_lib_colorpicker_model_names);
   dt_bauhaus_combobox_set_entries_ellipsis(data->color_mode_selector, PANGO_ELLIPSIZE_NONE);
