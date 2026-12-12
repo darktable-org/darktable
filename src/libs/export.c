@@ -441,21 +441,16 @@ static void _export_with_current_settings(dt_lib_module_t *self)
     }
   }
 
-  const dt_colorspaces_color_profile_type_t icc_type =
-    dt_conf_get_int(CONFIG_PREFIX "icctype");
-  gchar *icc_filename = dt_conf_get_string(CONFIG_PREFIX "iccprofile");
-  const dt_iop_color_intent_t icc_intent = dt_conf_get_int(CONFIG_PREFIX "iccintent");
-  const int pq_peak_nits = dt_conf_get_int(CONFIG_PREFIX "pq_peak_nits");
+  // as a soft proof of the export's target reads it
+  dt_color_target_t icc;
+  dt_colorspaces_get_export_override(&icc);
 
   GList *list = dt_act_on_get_images(TRUE, TRUE, TRUE);
   dt_control_export(list, max_width, max_height, format_index, storage_index,
                     high_quality, upscale, scaledimension,
                     is_scaling, scale_factor,
                     export_masks, style, style_append,
-                    icc_type, icc_filename, icc_intent, pq_peak_nits,
-                    d->metadata_export);
-
-  g_free(icc_filename);
+                    &icc, d->metadata_export);
 
   _scale_optim();
   // the sanitizer in _scale_changed() only round-trips plain decimals and
@@ -1011,10 +1006,11 @@ static void _storage_changed(GtkWidget *widget, dt_lib_module_t *self)
   dt_lib_gui_queue_update(self);
 }
 
-// the PQ peak only matters when the export may be PQ
-static gboolean _export_may_be_pq(const dt_colorspaces_color_profile_type_t icctype)
+// the peak belongs to a PQ profile that overrides the image's: under
+// "image settings" the image's own peak applies
+static gboolean _export_is_pq(const dt_colorspaces_color_profile_type_t icctype)
 {
-  return icctype == DT_COLORSPACE_NONE || dt_colorspaces_hdr_transfer(icctype) == DT_HDR_PQ;
+  return dt_colorspaces_hdr_transfer(icctype) == DT_HDR_PQ;
 }
 
 // the PQ peak this machine exports with: the conf value, or the config
@@ -1029,7 +1025,7 @@ static int _pq_peak_effective(void)
 
 static void _update_pq_peak_visibility(dt_lib_export_t *d)
 {
-  gtk_widget_set_visible(d->pq_peak, _export_may_be_pq(dt_conf_get_int(CONFIG_PREFIX "icctype")));
+  gtk_widget_set_visible(d->pq_peak, _export_is_pq(dt_conf_get_int(CONFIG_PREFIX "icctype")));
 }
 
 static void _set_profile_conf(GtkWidget *widget)
@@ -1067,10 +1063,6 @@ static void _profile_changed(GtkWidget *widget, dt_lib_export_t *d)
 static void _pq_peak_changed(GtkWidget *widget, dt_lib_export_t *d)
 {
   dt_conf_set_int(CONFIG_PREFIX "pq_peak_nits", (int)roundf(dt_bauhaus_slider_get(widget)));
-  // colorout reads the peak when it commits, and a soft proof to a PQ
-  // profile renders with it too
-  if(dt_view_get_current() == DT_VIEW_DARKROOM)
-    dt_dev_reprocess_all(darktable.develop);
 }
 
 static void _dimensions_type_changed(GtkWidget *widget,
@@ -1671,9 +1663,15 @@ void gui_init(dt_lib_module_t *self)
 
   dt_bauhaus_combobox_set(d->profile, 0);
 
-  char *tooltip = dt_ioppr_get_location_tooltip("out", _("output ICC profiles"));
+  char *location = dt_ioppr_get_location_tooltip("out", _("output ICC profiles"));
+  char *tooltip = g_markup_printf_escaped
+    ("%s\n\n",
+     _("with \"image settings\", each image's output color profile module"
+       " sets the profile and its PQ peak"));
+  dt_util_str_cat(&tooltip, "%s", location);
   gtk_widget_set_tooltip_markup(d->profile, tooltip);
   g_free(tooltip);
+  g_free(location);
 
   //  Add PQ peak slider
 
@@ -1688,8 +1686,7 @@ void gui_init(dt_lib_module_t *self)
   dt_bauhaus_slider_set(d->pq_peak, _pq_peak_effective());
   gtk_widget_set_tooltip_text(d->pq_peak,
                               _("the brightest highlight of a PQ (HDR) export, in nits.\n"
-                                "tone mappers that follow the output map their white to it.\n"
-                                "HLG exports always peak at 1000 nits."));
+                                "tone mappers that follow the output map their white to it."));
 
   //  Add intent combo
 
@@ -2491,7 +2488,7 @@ void *legacy_params(dt_lib_module_t *self,
     int32_t icctype = 0;
     memcpy(&pq, (const char *)old_params + 9 * sizeof(int32_t), sizeof(int32_t));
     memcpy(&icctype, (const char *)old_params + 6 * sizeof(int32_t), sizeof(int32_t));
-    if(pq == 0 && _export_may_be_pq((dt_colorspaces_color_profile_type_t)icctype))
+    if(pq == 0 && _export_is_pq((dt_colorspaces_color_profile_type_t)icctype))
     {
       pq = _pq_peak_effective();
       memcpy((uint8_t *)new_params + 9 * sizeof(int32_t), &pq, sizeof(int32_t));
@@ -2557,7 +2554,7 @@ void *get_params(dt_lib_module_t *self, int *size)
   // change a PQ peak that is hidden and unused for its profile. otherwise
   // the effective value, so machines that never wrote the key still match
   // presets saved by machines that did
-  const int32_t pq_peak_nits = _export_may_be_pq(icctype) ? _pq_peak_effective() : 0;
+  const int32_t pq_peak_nits = _export_is_pq(icctype) ? _pq_peak_effective() : 0;
   gchar *raw_scale = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
   gchar *scale = _scale_canonical(raw_scale);
   g_free(raw_scale);
