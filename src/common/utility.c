@@ -647,7 +647,16 @@ gchar *dt_util_latitude_str(float latitude)
 
   fractional = modff(latitude, &integral);
 
-  return g_strdup_printf("%s %02d° %06.3f'", c, (int)integral, fractional*60.0);
+  // round the minutes to the printed precision first, so that 59.9996'
+  // carries into the degrees instead of being shown as 60.000'
+  double thousandths = rint(fractional * 60000.0);
+  if(thousandths >= 60000.0)
+  {
+    integral += 1.0f;
+    thousandths -= 60000.0;
+  }
+
+  return g_strdup_printf("%s %02d° %06.3f'", c, (int)integral, thousandths / 1000.0);
 }
 
 gchar *dt_util_longitude_str(float longitude)
@@ -665,7 +674,16 @@ gchar *dt_util_longitude_str(float longitude)
 
   fractional = modff(longitude, &integral);
 
-  return g_strdup_printf("%s %03d° %06.3f'", c, (int)integral, fractional*60.0);
+  // round the minutes to the printed precision first, so that 59.9996'
+  // carries into the degrees instead of being shown as 60.000'
+  double thousandths = rint(fractional * 60000.0);
+  if(thousandths >= 60000.0)
+  {
+    integral += 1.0f;
+    thousandths -= 60000.0;
+  }
+
+  return g_strdup_printf("%s %03d° %06.3f'", c, (int)integral, thousandths / 1000.0);
 }
 
 gchar *dt_util_elevation_str(float elevation)
