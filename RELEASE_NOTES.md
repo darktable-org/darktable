@@ -398,6 +398,8 @@ changes (where available).
   a legacy encoding. These fields are now converted to UTF-8 on import.
   Use "refresh EXIF" on already imported images to fix them.
 
+- Ensure image group_id points to an existing image.
+
 ## Lua
 
 ### API Version
