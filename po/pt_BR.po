@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: darktable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 22:00-0300\n"
-"PO-Revision-Date: 2026-12-10 22:00-0300\n"
+"PO-Revision-Date: 2026-12-12 09:19-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@gmail.com>\n"
 "Language-Team: Portuguese <darktable-dev@lists.darktable.org>\n"
 "Language: pt_BR\n"
@@ -1922,7 +1922,7 @@ msgstr ""
 
 #: ../build/bin/preferences_gen.h:3772
 msgid "alignment detail (proxy scale)"
-msgstr ""
+msgstr "detalhe de alinhamento (escala de proxy)"
 
 #: ../build/bin/preferences_gen.h:3785 ../build/bin/preferences_gen.h:3813
 #: ../build/bin/preferences_gen.h:3841
@@ -6340,18 +6340,17 @@ msgstr "refinamento/enevoamento das bordas"
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:167
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:270
 msgid "protect near-neutrals from"
-msgstr ""
+msgstr "proteger quase-neutros de"
 
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:173
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:274
 msgid "protect near-neutrals to"
-msgstr ""
+msgstr "proteger quase-neutros para"
 
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:179
 #: ../build/lib/darktable/plugins/introspection_satcurvergb.c:278
-#, fuzzy
 msgid "noise protection"
-msgstr "não girar"
+msgstr "proteção de ruído"
 
 #: ../build/lib/darktable/plugins/introspection_scalepixels.c:33
 #: ../build/lib/darktable/plugins/introspection_scalepixels.c:76
@@ -6420,15 +6419,13 @@ msgstr "gama de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:502
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:969
-#, fuzzy
 msgid "filtration M"
-msgstr "iterações"
+msgstr "filtração M"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:508
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:973
-#, fuzzy
 msgid "filtration Y"
-msgstr "iterações"
+msgstr "filtração Y"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:514
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:977
@@ -6438,13 +6435,12 @@ msgstr "acopladores DIR"
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:520
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:981
 msgid "inhibitor spread"
-msgstr ""
+msgstr "propagação do inibidor"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:526
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:985
-#, fuzzy
 msgid "spread tail"
-msgstr "detalhes da captura da foto"
+msgstr "abertura da cauda"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:532
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:989
@@ -6474,7 +6470,7 @@ msgstr ""
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:562
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1009
 msgid "preflash Y filter shift"
-msgstr ""
+msgstr "deslocamento do filtro pré-flash Y"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:568
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1013
@@ -6483,9 +6479,8 @@ msgstr ""
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:574
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1017
-#, fuzzy
 msgid "enable halation and scatter"
-msgstr "habilitar halação"
+msgstr "habilitar halação e dispersão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:580
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1021
@@ -6494,9 +6489,8 @@ msgstr "quantidade de dispersão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:586
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1025
-#, fuzzy
 msgid "scatter size"
-msgstr "dispersão"
+msgstr "tamanho da dispersão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:592
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1029
@@ -6553,31 +6547,28 @@ msgstr "espacialidade da difusão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:652
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1069
-#, fuzzy
 msgid "enable print diffusion"
-msgstr "difusão do filtro"
+msgstr "habilitar difusão de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:658
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1073
 msgid "print diffusion filter type"
-msgstr ""
+msgstr "tipo de filtro de difusão de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:664
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1077
-#, fuzzy
 msgid "print diffusion strength"
-msgstr "ajuste fino da intensidade redução de ruido"
+msgstr "força da difusão de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:670
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1081
-#, fuzzy
 msgid "print diffusion size"
-msgstr "difusão do filtro"
+msgstr "tamanho da difusão de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:676
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1085
 msgid "print diffusion halo warmth"
-msgstr ""
+msgstr "temperatura do halo da difusão de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:682
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1089
@@ -6606,9 +6597,8 @@ msgstr "uniformidade"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:712
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1109
-#, fuzzy
 msgid "sublayer particle scale"
-msgstr "mostrar escala de wavelet"
+msgstr "escala de partícula da subcamada"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:718
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1113
@@ -6624,9 +6614,8 @@ msgstr "tmanho do doenload"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:730
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1121
-#, fuzzy
 msgid "frame long edge"
-msgstr "tamanho da linha da moldura"
+msgstr "borda longa da moldura"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:736
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1125
@@ -6718,21 +6707,18 @@ msgstr "adaptação de superfície"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:844
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1197
-#, fuzzy
 msgid "print gamma red"
-msgstr "data/hora da impressão"
+msgstr "gama vermelho de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:850
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1201
-#, fuzzy
 msgid "print gamma green"
-msgstr "verde-mar claro"
+msgstr "gama verde de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:856
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1205
-#, fuzzy
 msgid "print gamma blue"
-msgstr "data/hora da impressão"
+msgstr "gama azul de impressão"
 
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:880
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1221
@@ -8213,12 +8199,11 @@ msgstr "HLG P3"
 
 #: ../src/common/colorspaces.c:2122
 msgid "DNG forward matrix"
-msgstr ""
+msgstr "matrix direta DNG"
 
 #: ../src/common/colorspaces.c:2124
-#, fuzzy
 msgid "DNG embedded look"
-msgstr "só embarcado"
+msgstr "visual embarcado DNG"
 
 #: ../src/common/colorspaces.c:2258
 #, c-format
@@ -8960,11 +8945,11 @@ msgid "raster masks could not be copied to the pasted history"
 msgstr "máscaras rasterizadas não puderam ser copiadas para o histórico colado"
 
 #: ../src/common/history.c:1454
-#, fuzzy, c-format
+#, c-format
 msgid "... and %d more item"
 msgid_plural "... and %d more items"
-msgstr[0] "adicionar mais imagens"
-msgstr[1] "adicionar mais imagens"
+msgstr[0] "... e mais %d item"
+msgstr[1] "... e mais %d itens"
 
 #: ../src/common/image.c:354
 msgid "orphaned image"
@@ -10871,9 +10856,8 @@ msgid "by type"
 msgstr "por tipo"
 
 #: ../src/develop/blend_gui.c:1266
-#, fuzzy
 msgid "other blend colorspace"
-msgstr "mesclar espaço de cor"
+msgstr "outro espaço de cor para mesclagem"
 
 #: ../src/develop/blend_gui.c:1301
 msgid "processed later in the pipe"
@@ -11401,19 +11385,19 @@ msgstr ""
 msgid ""
 "the element hovered on the canvas, or else the selected one: the sections "
 "below show and change its controls and refinements"
-msgstr ""
+msgstr "o elemento sob o mouse na tela, ou o elemento selecionado: as seções abaixo mostram e mudam seu controle e refinamentos"
 
 #: ../src/develop/blend_gui.c:5526
 msgid ""
 "the element hovered on the canvas, or else the selected group: the sections "
 "below show and change its controls and refinements"
-msgstr ""
+msgstr "o elemento sob o mouse na tela, ou o grupo selecionado: as seções abaixo mostram e mudam seu controle e refinamentos"
 
 #: ../src/develop/blend_gui.c:5528
 msgid ""
 "the element hovered on the canvas, or else the whole mask while no member is "
 "selected: the sections below show and change its controls and refinements"
-msgstr ""
+msgstr "o elemento sob o mouse na tela, ou toda a máscara se nenhum elemento estiver selecionado: as seções abaixo mostram e mudam seu controle e refinamentos"
 
 #. Add opacity/scale sliders to table
 #: ../src/develop/blend_gui.c:5631 ../src/develop/blend_gui.c:12662
@@ -11457,7 +11441,7 @@ msgstr "rotação da forma"
 
 #: ../src/develop/blend_gui.c:5644
 msgid "how much the gradient's line bends: 0 is straight"
-msgstr ""
+msgstr "quanto a linha do gradiente dobra: 0 é reto"
 
 #. compression
 #. Compression method combo box
@@ -11630,6 +11614,9 @@ msgid ""
 "click to disable\n"
 "shift+click to clear solo"
 msgstr ""
+"solo: somente esta é usada\n"
+"clique par desabilitar\n"
+"shift+clique para limpar solo"
 
 #: ../src/develop/blend_gui.c:7503
 msgid "click to disable: add nothing to the mask"
@@ -11716,7 +11703,7 @@ msgstr "máximo"
 #: ../src/develop/blend_gui.c:8506
 msgid ""
 "everything any member covers: where members overlap, the stronger one wins"
-msgstr ""
+msgstr "tudo que qualquer membro cobrir: onde os membros se sobrepõem, o mais forte vence"
 
 #: ../src/develop/blend_gui.c:8509
 msgid "screen (smooth union)"
@@ -11756,7 +11743,7 @@ msgstr "mínimo"
 
 #: ../src/develop/blend_gui.c:8520
 msgid "only the area every member covers: the weaker one wins"
-msgstr ""
+msgstr "somente a área que todos os membros cobrem: o mais fraco vence"
 
 #: ../src/develop/blend_gui.c:8523
 msgid "product (smooth intersection)"
@@ -11778,7 +11765,7 @@ msgstr "diferença"
 
 #: ../src/develop/blend_gui.c:8529
 msgid "the bottom member, minus every member above it"
-msgstr ""
+msgstr "o membro mais abaixo, menos todos os outros acima dele"
 
 #: ../src/develop/blend_gui.c:8532
 msgid "exclusion"
@@ -11796,10 +11783,12 @@ msgid ""
 "add a new, empty group\n"
 "click to pick its operator"
 msgstr ""
+"adicionar um grupo novo, vazio\n"
+"clique para escolher seu operador"
 
 #: ../src/develop/blend_gui.c:8611
 msgid "a: the members below, b: the next member up"
-msgstr ""
+msgstr "a: os membros abaixo, b: o membro imediatamente acima"
 
 #: ../src/develop/blend_gui.c:8978
 #, c-format
@@ -11849,7 +11838,7 @@ msgstr ""
 
 #: ../src/develop/blend_gui.c:10026
 msgid "wrap in group..."
-msgstr ""
+msgstr "emvelopar em grupo"
 
 #: ../src/develop/blend_gui.c:10026 ../src/develop/blend_gui.c:10663
 msgid "group together..."
@@ -11857,7 +11846,7 @@ msgstr "agrupar..."
 
 #: ../src/develop/blend_gui.c:10027
 msgid "put the selected item in a new group, where it is"
-msgstr ""
+msgstr "colocar os itens selecionados em um novo grupo, onde está"
 
 #: ../src/develop/blend_gui.c:10028 ../src/develop/blend_gui.c:10664
 msgid ""
@@ -12477,9 +12466,8 @@ msgid ""
 msgstr ""
 
 #: ../src/develop/blend_gui.c:18555
-#, fuzzy
 msgid "wrap in group"
-msgstr "desagrupar"
+msgstr "embrulhar em grupo"
 
 #: ../src/develop/blend_gui.c:18556
 msgid ""
@@ -12662,9 +12650,8 @@ msgid "group selection"
 msgstr "seleção em grupo"
 
 #: ../src/develop/blend_gui.c:19007 ../src/develop/blend_gui.c:19071
-#, fuzzy
 msgid "solo edit the selection"
-msgstr "na seleção:"
+msgstr "edição solo da seleção"
 
 #: ../src/develop/blend_gui.c:19009
 msgid "change operator of selected group"
@@ -12675,9 +12662,8 @@ msgid "disable/enable selected group"
 msgstr "desabilitar/habilitar grupo selecionado"
 
 #: ../src/develop/blend_gui.c:19015
-#, fuzzy
 msgid "sticky opacity"
-msgstr "opacidade da máscara"
+msgstr "opacidade persistente"
 
 #: ../src/develop/blend_gui.c:19024
 msgid "channel overlay"
@@ -14193,9 +14179,8 @@ msgid "group layout:"
 msgstr "disposição do grupo:"
 
 #: ../src/develop/masks_gui_presets.c:1144
-#, fuzzy
 msgid "built-in presets"
-msgstr "ordenar predefinições nativas primeiro"
+msgstr "predefinições nativas"
 
 #: ../src/develop/masks_gui_presets.c:1159
 msgid "user defined presets"
@@ -27134,9 +27119,8 @@ msgid "capture sharpen failed: can't allocate buffer"
 msgstr ""
 
 #: ../src/iop/demosaicing/capture.c:1165
-#, fuzzy
 msgid "OpenCL capture sharpen failed"
-msgstr "captura de nitidez"
+msgstr "captura de nitidez OpenCL falhou"
 
 #: ../src/iop/demosaicscale.c:38
 msgctxt "modulename"
@@ -31510,23 +31494,20 @@ msgid "data mismatch"
 msgstr ""
 
 #: ../src/iop/spektrafilm.c:5287
-#, fuzzy
 msgid "look|crisp black and white"
-msgstr "filme preto e branco"
+msgstr "visual|preto e branco nítido"
 
 #: ../src/iop/spektrafilm.c:5314
 msgid "film|black and white"
 msgstr "filme|preto e branco"
 
 #: ../src/iop/spektrafilm.c:5347
-#, fuzzy
 msgid "look|split-toned"
-msgstr "divisão de tons"
+msgstr "visual|divisão de tons"
 
 #: ../src/iop/spektrafilm.c:5378
-#, fuzzy
 msgid "look|bleach bypass"
-msgstr "ignorar branqueamento"
+msgstr "visual|ignorar branqueamento"
 
 #: ../src/iop/spektrafilm.c:5397
 msgid "film|cinema"
@@ -31534,7 +31515,7 @@ msgstr "filme|cinema"
 
 #: ../src/iop/spektrafilm.c:5436
 msgid "look|kino 250D"
-msgstr ""
+msgstr "visual|kino 250D"
 
 #: ../src/iop/spektrafilm.c:5452
 msgid "film|classic"
@@ -31549,9 +31530,8 @@ msgid "film|neutral"
 msgstr "filme|neutro"
 
 #: ../src/iop/spektrafilm.c:5527
-#, fuzzy
 msgid "film|soft pastel"
-msgstr "material do filme"
+msgstr "filme|pastel suave"
 
 #: ../src/iop/spektrafilm.c:5549
 msgid "film|warm"
@@ -31562,27 +31542,24 @@ msgid "film|portrait"
 msgstr "filme|retrato"
 
 #: ../src/iop/spektrafilm.c:5587
-#, fuzzy
 msgid "film|portrait contrast"
-msgstr "contraste local"
+msgstr "filme|contraste de retrato"
 
 #: ../src/iop/spektrafilm.c:5615
 msgid "look|vivid"
-msgstr ""
+msgstr "visual|vívido"
 
 #: ../src/iop/spektrafilm.c:5643
-#, fuzzy
 msgid "look|skodachrome"
-msgstr "Monocromático"
+msgstr "visual|skodachrome"
 
 #: ../src/iop/spektrafilm.c:5674
 msgid "look|foliage"
-msgstr ""
+msgstr "visual|folhagem"
 
 #: ../src/iop/spektrafilm.c:5710
-#, fuzzy
 msgid "look|glow"
-msgstr "aparência"
+msgstr "visual|brilho"
 
 #: ../src/iop/spektrafilm.c:5728
 msgid "negative color"
@@ -36818,13 +36795,12 @@ msgid "no settings context"
 msgstr "sem contexto de configuração"
 
 #: ../src/libs/print_settings.c:897
-#, fuzzy
 msgid "could not open print ticket provider"
-msgstr "não foi possível abrir o perfil de impressora `%s'!"
+msgstr "não foi possível abrir o provedor de bilhetes de impressão"
 
 #: ../src/libs/print_settings.c:946
 msgid "could not convert printer settings to print ticket"
-msgstr ""
+msgstr "não foi possível converter as configurações de impressão para bilhete de impressão"
 
 #: ../src/libs/print_settings.c:975
 msgid "cannot print until a picture is selected"
