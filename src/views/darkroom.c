@@ -1250,12 +1250,28 @@ void expose(dt_view_t *self,
 
   cairo_restore(cri);
 
-  // indicate if we are in gamut check or softproof mode
-  if(darktable.color_profiles->mode != DT_PROFILE_NORMAL)
+  dt_frame_t *proof_frame = dt_dev_pixelpipe_frame(port->pipe);
+  const dt_frame_proof_t *proof = proof_frame ? dt_frame_proof(proof_frame) : NULL;
+  if(proof && proof->mode != DT_PROFILE_NORMAL)
   {
-    gchar *label = darktable.color_profiles->mode == DT_PROFILE_GAMUTCHECK
-      ? _("gamut check")
-      : _("soft proof");
+    GString *status = g_string_new(_("soft proof"));
+    if(proof->delivery)
+    {
+      g_string_append_printf(status, " - %s", proof->delivery->name);
+      if(dt_colorspaces_hdr_transfer(proof->delivery->type))
+        g_string_append_printf(status, _(" (%.0f nits)"), proof->headroom * DT_HDR_REFERENCE_WHITE_NITS);
+    }
+    if(proof->requested_base)
+      g_string_append_printf(status, "\n%s", proof->sdr_base ? _("Ultra HDR SDR base")
+                                                              : _("SDR base requires a PQ or HLG target"));
+    if(proof->driver_managed)
+      g_string_append_printf(status, "\n%s", _("printer driver conversion unknown"));
+    else if(proof->simulation)
+      g_string_append_printf(status, _("\nsimulate printing - %s"), proof->simulation->name);
+    else if(proof->requested_simulation)
+      g_string_append_printf(status, "\n%s", _("printer simulation requires SDR RGB and a printer profile"));
+    if(proof->mode == DT_PROFILE_GAMUTCHECK) g_string_append_printf(status, "\n%s", _("gamut check"));
+    gchar *label = g_string_free(status, FALSE);
 
     dt_print_pipe(DT_DEBUG_EXPOSE,
         "expose profile",
@@ -1270,9 +1286,11 @@ void expose(dt_view_t *self,
     layout = pango_cairo_create_layout(cri);
     pango_font_description_set_absolute_size(desc, DT_PIXEL_APPLY_DPI(20) * PANGO_SCALE);
     pango_layout_set_font_description(layout, desc);
+    pango_layout_set_width(layout, MAX(1, width - DT_PIXEL_APPLY_DPI(48)) * PANGO_SCALE);
+    pango_layout_set_ellipsize(layout, PANGO_ELLIPSIZE_MIDDLE);
     pango_layout_set_text(layout, label, -1);
     pango_layout_get_pixel_extents(layout, &ink, NULL);
-    cairo_move_to(cri, ink.height * 2, height - (ink.height * 3));
+    cairo_move_to(cri, DT_PIXEL_APPLY_DPI(24), height - ink.height - DT_PIXEL_APPLY_DPI(32));
     pango_cairo_layout_path(cri, layout);
     cairo_set_source_rgb(cri, 0.7, 0.7, 0.7);
     cairo_fill_preserve(cri);
@@ -1281,7 +1299,10 @@ void expose(dt_view_t *self,
     cairo_stroke(cri);
     pango_font_description_free(desc);
     g_object_unref(layout);
+    g_free(label);
   }
+
+  dt_frame_unref(proof_frame);
 
   // hint shown while an external file drag hovers the darkroom
   if(_darkroom_dnd_active)
@@ -2354,10 +2375,10 @@ static void _softproof_quickbutton_clicked(GtkWidget *w,
                                            gpointer user_data)
 {
   dt_develop_t *d = (dt_develop_t *)user_data;
-  if(darktable.color_profiles->mode == DT_PROFILE_SOFTPROOF)
-    darktable.color_profiles->mode = DT_PROFILE_NORMAL;
-  else
-    darktable.color_profiles->mode = DT_PROFILE_SOFTPROOF;
+  // the gamut check marks the proof, and ends with it
+  darktable.color_profiles->mode = darktable.color_profiles->mode == DT_PROFILE_NORMAL
+    ? DT_PROFILE_SOFTPROOF
+    : DT_PROFILE_NORMAL;
 
   _update_softproof_gamut_checking(d);
   dt_dev_reprocess_proof(d);
@@ -2368,10 +2389,11 @@ static void _gamut_quickbutton_clicked(GtkWidget *w,
                                        gpointer user_data)
 {
   dt_develop_t *d = (dt_develop_t *)user_data;
-  if(darktable.color_profiles->mode == DT_PROFILE_GAMUTCHECK)
-    darktable.color_profiles->mode = DT_PROFILE_NORMAL;
-  else
-    darktable.color_profiles->mode = DT_PROFILE_GAMUTCHECK;
+  // the gamut check marks what the proof clips: it turns the proof on, and
+  // leaves it on when it ends
+  darktable.color_profiles->mode = darktable.color_profiles->mode == DT_PROFILE_GAMUTCHECK
+    ? DT_PROFILE_SOFTPROOF
+    : DT_PROFILE_GAMUTCHECK;
 
   _update_softproof_gamut_checking(d);
   dt_dev_reprocess_proof(d);
@@ -2386,7 +2408,7 @@ static void _update_softproof_gamut_checking(dt_develop_t *d)
                                   _gamut_quickbutton_clicked, d);
 
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(d->profile.softproof_button),
-                               darktable.color_profiles->mode == DT_PROFILE_SOFTPROOF);
+                               darktable.color_profiles->mode != DT_PROFILE_NORMAL);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(d->profile.gamut_button),
                                darktable.color_profiles->mode == DT_PROFILE_GAMUTCHECK);
 
@@ -2396,122 +2418,156 @@ static void _update_softproof_gamut_checking(dt_develop_t *d)
                                     _gamut_quickbutton_clicked, d);
 }
 
-// the custom target's widgets only for a custom proof, its peak only for
-// a PQ profile
-static void _update_softproof_widgets(dt_develop_t *d)
+static void _update_softproof_widgets(GtkWidget *popover, dt_develop_t *dev)
 {
-  const dt_colorspaces_t *const cp = darktable.color_profiles;
-  gtk_widget_set_visible(d->profile.output_options,
-                         cp->softproof_source == DT_PROOF_SOURCE_CUSTOM);
-  gtk_widget_set_visible(d->profile.pq_peak,
-                         dt_colorspaces_hdr_transfer(cp->softproof.type) == DT_HDR_PQ);
+  const dt_colorspaces_t *cp = darktable.color_profiles;
+  // the first entry follows export even when it inherits the image profile
+  dt_color_target_t output;
+  dt_colorspaces_get_export_override(&output);
+  const dt_colorspaces_color_profile_t *profile =
+    dt_colorspaces_get_profile(output.type, output.filename, DT_PROFILE_DIRECTION_OUT);
+  const char *name = output.type == DT_COLORSPACE_NONE ? _("image settings")
+                     : profile ? profile->name : _("unavailable");
+  gchar *label = g_strdup_printf(_("export (%s)"), name);
+  dt_bauhaus_combobox_set_entry_label(dev->profile.output, 0, label);
+  g_free(label);
+
+  const gboolean custom = cp->softproof_source == DT_PROOF_SOURCE_CUSTOM;
+  gtk_widget_set_visible(dev->profile.output_options, custom);
+  gtk_widget_set_visible(dev->profile.pq_peak, custom && dt_colorspaces_hdr_transfer(cp->softproof.type) == DT_HDR_PQ);
+  gtk_widget_set_visible(dev->profile.printer_options,
+                         !cp->use_print_profile && cp->printer.type == DT_COLORSPACE_FILE);
+  gtk_widget_set_visible(dev->profile.sdr_base, cp->softproof_source == DT_PROOF_SOURCE_EXPORT
+                         && (dt_imageio_get_format()->flags(NULL) & FORMAT_FLAGS_GAIN_MAP));
 }
 
-static void _softproof_source_callback(GtkWidget *combo,
-                                       gpointer user_data)
+static void _proof_changed(dt_develop_t *dev)
 {
-  dt_develop_t *d = (dt_develop_t *)user_data;
-  const dt_colorspaces_proof_source_t source =
-    dt_bauhaus_combobox_get(combo) == DT_PROOF_SOURCE_CUSTOM ? DT_PROOF_SOURCE_CUSTOM
-                                                             : DT_PROOF_SOURCE_EXPORT;
-  if(source == darktable.color_profiles->softproof_source) return;
-  darktable.color_profiles->softproof_source = source;
-  _update_softproof_widgets(d);
-  // as for the profile
-  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED,
-                          DT_COLORSPACES_PROFILE_TYPE_SOFTPROOF);
-  // only a proof renders for it
+  _update_softproof_widgets(dev->profile.floating_window, dev);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_SOFTPROOF);
   if(darktable.color_profiles->mode != DT_PROFILE_NORMAL)
-    dt_dev_reprocess_proof(d);
+    dt_dev_reprocess_proof(dev);
 }
 
-static void _softproof_pq_peak_callback(GtkWidget *slider,
-                                        gpointer user_data)
+typedef struct dt_proof_choice_t
 {
-  dt_develop_t *d = (dt_develop_t *)user_data;
-  const float headroom = dt_bauhaus_slider_get(slider);
-  if(headroom == darktable.color_profiles->softproof.headroom) return;
-  darktable.color_profiles->softproof.headroom = headroom;
-  // as for the intent
-  if(darktable.color_profiles->mode != DT_PROFILE_NORMAL)
-    dt_dev_reprocess_proof(d);
+  dt_colorspaces_proof_source_t source;
+  const dt_colorspaces_color_profile_t *profile;
+} dt_proof_choice_t;
+
+static void _proof_profile_changed(GtkWidget *combo, dt_develop_t *dev)
+{
+  dt_colorspaces_t *cp = darktable.color_profiles;
+  const dt_proof_choice_t *choice = dt_bauhaus_combobox_get_data(combo);
+  const gboolean printer = combo == dev->profile.printer;
+  if(printer)
+    cp->use_print_profile = choice->source == DT_PROOF_SOURCE_PRINT;
+  else
+    cp->softproof_source = choice->source;
+
+  if(choice->source == DT_PROOF_SOURCE_CUSTOM)
+  {
+    dt_color_target_t *target = printer ? &cp->printer : &cp->softproof;
+    target->type = choice->profile ? choice->profile->type : DT_COLORSPACE_NONE;
+    g_strlcpy(target->filename, choice->profile ? choice->profile->filename : "", sizeof(target->filename));
+  }
+  _proof_changed(dev);
 }
 
-static void _softproof_intent_callback(GtkWidget *combo,
-                                       gpointer user_data)
+static void _proof_intent_changed(GtkWidget *combo, dt_color_target_t *target)
 {
-  dt_develop_t *d = (dt_develop_t *)user_data;
-  // the combo lists the intents in the order of their values
-  const dt_iop_color_intent_t intent = dt_bauhaus_combobox_get(combo);
-  if(intent == darktable.color_profiles->softproof.intent) return;
-  darktable.color_profiles->softproof.intent = intent;
-  // as for the soft proof toggle: colorout resolves the proof's settings
-  // when it commits again
-  if(darktable.color_profiles->mode != DT_PROFILE_NORMAL)
-  {
-    dt_dev_reprocess_proof(d);
-  }
+  target->intent = dt_bauhaus_combobox_get(combo);
+  _proof_changed(darktable.develop);
 }
 
-static void _softproof_bpc_callback(GtkWidget *toggle,
-                                    gpointer user_data)
+static void _proof_bpc_changed(GtkWidget *toggle, dt_color_target_t *target)
 {
-  dt_develop_t *d = (dt_develop_t *)user_data;
-  const gboolean bpc = dt_bauhaus_toggle_get(toggle);
-  if(bpc == darktable.color_profiles->softproof.bpc) return;
-  darktable.color_profiles->softproof.bpc = bpc;
-  // as for the intent
-  if(darktable.color_profiles->mode != DT_PROFILE_NORMAL)
-  {
-    dt_dev_reprocess_proof(d);
-  }
+  target->bpc = dt_bauhaus_toggle_get(toggle);
+  _proof_changed(darktable.develop);
 }
 
-static void _softproof_profile_callback(GtkWidget *combo,
-                                        gpointer user_data)
+static void _proof_peak_changed(GtkWidget *slider, dt_develop_t *dev)
 {
-  dt_develop_t *d = (dt_develop_t *)user_data;
-  gboolean profile_changed = FALSE;
-  const int pos = dt_bauhaus_combobox_get(combo);
-  for(GList *profiles = darktable.color_profiles->profiles;
-      profiles;
-      profiles = g_list_next(profiles))
+  darktable.color_profiles->softproof.headroom = dt_bauhaus_slider_get(slider);
+  _proof_changed(dev);
+}
+
+static void _proof_base_changed(GtkWidget *toggle, dt_develop_t *dev)
+{
+  darktable.color_profiles->preview_sdr_base = dt_bauhaus_toggle_get(toggle);
+  _proof_changed(dev);
+}
+
+static GtkWidget *_proof_options(dt_view_t *self, dt_color_target_t *target, const char *section)
+{
+  static const gchar *intents[] = { N_("perceptual"), N_("relative colorimetric"),
+                                     NC_("rendering intent", "saturation"), N_("absolute colorimetric"), NULL };
+  GtkWidget *intent = dt_bauhaus_combobox_new_full(DT_ACTION(self), section, N_("rendering intent"),
+      NULL, target->intent, (GtkCallback)_proof_intent_changed, target, intents);
+  GtkWidget *bpc = dt_bauhaus_toggle_new((dt_iop_module_t *)DT_ACTION(self));
+  dt_bauhaus_widget_set_label(bpc, section, N_("black point compensation"));
+  dt_bauhaus_toggle_set_default(bpc, TRUE);
+  dt_bauhaus_toggle_set(bpc, target->bpc);
+  g_signal_connect(bpc, "value-changed", G_CALLBACK(_proof_bpc_changed), target);
+  return dt_gui_vbox(intent, bpc);
+}
+
+static void _proof_add_choice(GtkWidget *combo, const char *name,
+                              const dt_colorspaces_proof_source_t source,
+                              const dt_colorspaces_color_profile_t *profile,
+                              const gboolean selected)
+{
+  dt_proof_choice_t *choice = g_new(dt_proof_choice_t, 1);
+  *choice = (dt_proof_choice_t){ .source = source, .profile = profile };
+  dt_bauhaus_combobox_add_full(combo, name, DT_BAUHAUS_COMBOBOX_ALIGN_RIGHT, choice, g_free, TRUE);
+  if(selected) dt_bauhaus_combobox_set(combo, dt_bauhaus_combobox_length(combo) - 1);
+}
+
+static GtkWidget *_proof_profiles(dt_view_t *self, const gboolean printer)
+{
+  dt_develop_t *dev = self->data;
+  const dt_colorspaces_t *cp = darktable.color_profiles;
+  const dt_color_target_t *target = printer ? &cp->printer : &cp->softproof;
+  const dt_colorspaces_proof_source_t source = printer
+    ? (cp->use_print_profile ? DT_PROOF_SOURCE_PRINT : DT_PROOF_SOURCE_CUSTOM)
+    : cp->softproof_source;
+  GtkWidget *combo = dt_bauhaus_combobox_new_action(DT_ACTION(self));
+  dt_bauhaus_widget_set_label(combo, N_("profiles"),
+                              printer ? N_("simulate printing") : N_("output color space"));
+  dt_bauhaus_combobox_set_entries_ellipsis(combo, PANGO_ELLIPSIZE_MIDDLE);
+  if(printer)
+    _proof_add_choice(combo, _("none"), DT_PROOF_SOURCE_CUSTOM, NULL,
+                      source == DT_PROOF_SOURCE_CUSTOM && target->type == DT_COLORSPACE_NONE);
+  else
   {
-    dt_colorspaces_color_profile_t *pp = profiles->data;
-    if(pp->out_pos == pos)
-    {
-      if(darktable.color_profiles->softproof.type != pp->type
-        || (darktable.color_profiles->softproof.type == DT_COLORSPACE_FILE
-            && strcmp(darktable.color_profiles->softproof.filename, pp->filename)))
-
-      {
-        darktable.color_profiles->softproof.type = pp->type;
-        g_strlcpy(darktable.color_profiles->softproof.filename, pp->filename,
-                  sizeof(darktable.color_profiles->softproof.filename));
-        profile_changed = TRUE;
-      }
-      goto end;
-    }
+    _proof_add_choice(combo, _("export settings"), DT_PROOF_SOURCE_EXPORT, NULL, source == DT_PROOF_SOURCE_EXPORT);
+    _proof_add_choice(combo, _("image settings"), DT_PROOF_SOURCE_IMAGE, NULL, source == DT_PROOF_SOURCE_IMAGE);
   }
-
-  // profile not found, fall back to sRGB. shouldn't happen
-  dt_print(DT_DEBUG_ALWAYS,
-           "can't find softproof profile `%s', using sRGB instead",
-           dt_bauhaus_combobox_get_text(combo));
-  profile_changed = darktable.color_profiles->softproof.type != DT_COLORSPACE_SRGB;
-  darktable.color_profiles->softproof.type = DT_COLORSPACE_SRGB;
-  darktable.color_profiles->softproof.filename[0] = '\0';
-
-end:
-  if(profile_changed)
+  _proof_add_choice(combo, _("print settings"), DT_PROOF_SOURCE_PRINT, NULL, source == DT_PROOF_SOURCE_PRINT);
+  for(const GList *l = cp->profiles; l; l = l->next)
   {
-    _update_softproof_widgets(d);
-    DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED,
-                            DT_COLORSPACES_PROFILE_TYPE_SOFTPROOF);
-    // only a proof renders for it
-    if(darktable.color_profiles->mode != DT_PROFILE_NORMAL)
-      dt_dev_reprocess_proof(d);
+    const dt_colorspaces_color_profile_t *profile = l->data;
+    if(profile->out_pos < 0) continue;
+    if(printer && (profile->type != DT_COLORSPACE_FILE
+                   || (cmsGetColorSpace(profile->profile) != cmsSigRgbData
+                       && cmsGetColorSpace(profile->profile) != cmsSigCmykData))) continue;
+    const gboolean selected = source == DT_PROOF_SOURCE_CUSTOM && profile->type == target->type
+      && (target->type != DT_COLORSPACE_FILE
+          || dt_colorspaces_is_profile_equal(profile->filename, target->filename));
+    _proof_add_choice(combo, profile->name, DT_PROOF_SOURCE_CUSTOM, profile, selected);
   }
+  char *location = dt_ioppr_get_location_tooltip("out", _("ICC profiles"));
+  const char *description = printer
+    ? _("preview how a lab or printer will reproduce the RGB output\n"
+        "the selected profile is used only for this preview")
+    : _("preview the output color space\n"
+        "follow the export panel or try another color space without changing the file");
+  char *tooltip = g_strdup_printf("%s\n\n%s", description, location);
+  gtk_widget_set_tooltip_markup(combo, tooltip);
+  g_free(tooltip);
+  g_free(location);
+  g_signal_connect(combo, "value-changed", G_CALLBACK(_proof_profile_changed), dev);
+  return combo;
 }
 
 static void _display2_color_assessment_callback(GtkToggleButton *checkbutton, dt_develop_t *dev)
@@ -3198,7 +3254,7 @@ void gui_init(dt_view_t *self)
   /* create second window display button */
   dev->second_wnd_button = dtgtk_togglebutton_new_full(dtgtk_cairo_paint_display2, 0, NULL,
       &(dtgtk_button_config_t){
-        .tooltip = _("display a second darkroom image window"),
+        .tooltip = _("display a second darkroom image window\nright-click for color assessment"),
         .action = sa,
         .action_label = N_("second window"),
         .action_def = &dt_action_def_toggle,
@@ -3488,120 +3544,53 @@ void gui_init(dt_view_t *self)
                                        dev->profile.gamut_button, DT_VIEW_DARKROOM);
     dt_gui_add_help_link(dev->profile.gamut_button, "gamut");
 
-    // and the popup window, which is shared between the two profile buttons
-    dev->profile.floating_window = gtk_popover_new(NULL);
-    connect_button_press_release(dev->second_wnd_button, dev->profile.floating_window);
-    connect_button_press_release(dev->profile.softproof_button,
-                                 dev->profile.floating_window);
-    connect_button_press_release(dev->profile.gamut_button, dev->profile.floating_window);
-    // randomly connect to one of the buttons, so widgets can be realized
-    gtk_popover_set_relative_to(GTK_POPOVER(dev->profile.floating_window),
-                                dev->second_wnd_button);
-
-    /** let's fill the encapsulating widgets */
-    static const gchar *intents_list[]
-      = { N_("perceptual"),
-          N_("relative colorimetric"),
-          NC_("rendering intent", "saturation"),
-          N_("absolute colorimetric"),
-          NULL };
-
-    static const gchar *sources_list[]
-      = { N_("export settings"),
-          N_("custom"),
-          NULL };
-
-    // the list follows dt_colorspaces_proof_source_t
-    GtkWidget *softproof_source =
-      dt_bauhaus_combobox_new_full(DT_ACTION(self), N_("profiles"), N_("softproof against"),
-                                   _("proof against the export module's color settings, its"
-                                     " profile, rendering intent and PQ peak, or a target of"
-                                     " its own"),
-                                   darktable.color_profiles->softproof_source,
-                                   _softproof_source_callback, dev, sources_list);
-
-    GtkWidget *softproof_pq_peak =
-      dt_bauhaus_slider_new_action(DT_ACTION(self), 1.0f,
-                                   DT_HDR_PQ_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS, 0,
-                                   1000.0f / DT_HDR_REFERENCE_WHITE_NITS, 0);
-    dt_bauhaus_widget_set_label(softproof_pq_peak, N_("profiles"), N_("softproof PQ peak"));
-    dt_bauhaus_slider_set_factor(softproof_pq_peak, DT_HDR_REFERENCE_WHITE_NITS);
-    dt_bauhaus_slider_set_format(softproof_pq_peak, _(" nits"));
-    dt_bauhaus_slider_set_log_curve(softproof_pq_peak);
-    dt_bauhaus_slider_set(softproof_pq_peak, darktable.color_profiles->softproof.headroom);
-    gtk_widget_set_tooltip_text(softproof_pq_peak,
-                                _("the brightest highlight of the PQ (HDR) soft proof, in nits"));
-
-    GtkWidget *softproof_intent =
-      dt_bauhaus_combobox_new_full(DT_ACTION(self), N_("profiles"), N_("softproof intent"),
-                                   _("rendering intent from the image to the softproof profile"),
-                                   darktable.color_profiles->softproof.intent,
-                                   _softproof_intent_callback, dev, intents_list);
-
-    GtkWidget *softproof_bpc = dt_bauhaus_toggle_new((dt_iop_module_t *)DT_ACTION(self));
-    dt_bauhaus_widget_set_label(softproof_bpc, N_("profiles"), N_("black point compensation"));
-    dt_bauhaus_toggle_set_default
-      (softproof_bpc, dt_confgen_get_bool("ui_last/color/softproof_bpc", DT_DEFAULT));
-    dt_bauhaus_toggle_set(softproof_bpc, darktable.color_profiles->softproof.bpc);
-
-    GtkWidget *softproof_profile = dt_bauhaus_combobox_new_action(DT_ACTION(self));
-
-    dt_bauhaus_widget_set_label(softproof_profile,
-                                N_("profiles"), N_("softproof profile"));
-
-    dt_bauhaus_combobox_set_entries_ellipsis(softproof_profile, PANGO_ELLIPSIZE_MIDDLE);
-
-    GtkWidget *display2_color_assessment = gtk_check_button_new_with_label(_("second preview window color assessment"));
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(display2_color_assessment),
-                                 dev->preview2.color_assessment);
+    GtkWidget *assessment = gtk_check_button_new_with_label(_("second preview window color assessment"));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(assessment), dev->preview2.color_assessment);
     ac = dt_action_define(DT_ACTION(self), NULL, N_("color assessment second preview"),
-                          display2_color_assessment, &dt_action_def_toggle);
+                          assessment, &dt_action_def_toggle);
     dt_shortcut_register(ac, 0, 0, GDK_KEY_b, GDK_MOD1_MASK);
+    g_signal_connect(assessment, "toggled", G_CALLBACK(_display2_color_assessment_callback), dev);
+    dev->profile.second_window_options = gtk_popover_new(dev->second_wnd_button);
+    connect_button_press_release(dev->second_wnd_button, dev->profile.second_window_options);
+    gtk_container_add(GTK_CONTAINER(dev->profile.second_window_options), assessment);
 
-    for(const GList *l = darktable.color_profiles->profiles; l; l = g_list_next(l))
-    {
-      dt_colorspaces_color_profile_t *prof = l->data;
-      // the system display profile is only suitable for display purposes
-      if(prof->out_pos > -1)
-      {
-        dt_bauhaus_combobox_add(softproof_profile, prof->name);
-        if(prof->type == darktable.color_profiles->softproof.type
-          && (prof->type != DT_COLORSPACE_FILE
-              || !strcmp(prof->filename, darktable.color_profiles->softproof.filename)))
-          dt_bauhaus_combobox_set(softproof_profile, prof->out_pos);
-      }
-    }
+    GtkWidget *popover = dev->profile.floating_window = gtk_popover_new(dev->profile.softproof_button);
+    connect_button_press_release(dev->profile.softproof_button, popover);
+    connect_button_press_release(dev->profile.gamut_button, popover);
 
-    char *tooltip = dt_ioppr_get_location_tooltip("out", _("softproof ICC profiles"));
-    gtk_widget_set_tooltip_markup(softproof_profile, tooltip);
-    g_free(tooltip);
+    dt_colorspaces_t *cp = darktable.color_profiles;
+    dev->profile.output = _proof_profiles(self, FALSE);
+    dev->profile.printer = _proof_profiles(self, TRUE);
+    dev->profile.output_options = _proof_options(self, &cp->softproof, N_("output colors"));
+    dev->profile.printer_options = _proof_options(self, &cp->printer, N_("printer simulation"));
 
-    g_signal_connect(G_OBJECT(display2_color_assessment), "toggled",
-                     G_CALLBACK(_display2_color_assessment_callback), dev);
-    g_signal_connect(G_OBJECT(softproof_profile), "value-changed",
-                     G_CALLBACK(_softproof_profile_callback), dev);
-    g_signal_connect(G_OBJECT(softproof_bpc), "value-changed",
-                     G_CALLBACK(_softproof_bpc_callback), dev);
-    g_signal_connect(G_OBJECT(softproof_pq_peak), "value-changed",
-                     G_CALLBACK(_softproof_pq_peak_callback), dev);
+    GtkWidget *peak = dev->profile.pq_peak =
+      dt_bauhaus_slider_new_action(DT_ACTION(self), 1.0f, DT_HDR_PQ_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS,
+                                   0, 1000.0f / DT_HDR_REFERENCE_WHITE_NITS, 0);
+    dt_bauhaus_widget_set_label(peak, N_("output colors"), N_("PQ peak"));
+    dt_bauhaus_slider_set_factor(peak, DT_HDR_REFERENCE_WHITE_NITS);
+    dt_bauhaus_slider_set_format(peak, _(" nits"));
+    dt_bauhaus_slider_set_log_curve(peak);
+    dt_bauhaus_slider_set(peak, cp->softproof.headroom);
+    g_signal_connect(peak, "value-changed", G_CALLBACK(_proof_peak_changed), dev);
 
-    _update_softproof_gamut_checking(dev);
+    GtkWidget *base = dev->profile.sdr_base = dt_bauhaus_toggle_new((dt_iop_module_t *)DT_ACTION(self));
+    dt_bauhaus_widget_set_label(base, N_("output colors"), N_("preview SDR base"));
+    dt_bauhaus_toggle_set(base, cp->preview_sdr_base);
+    g_signal_connect(base, "value-changed", G_CALLBACK(_proof_base_changed), dev);
 
-    dev->profile.output_options = dt_gui_vbox(softproof_profile, softproof_pq_peak,
-                                            softproof_intent, softproof_bpc);
-    dev->profile.pq_peak = softproof_pq_peak;
-
-    GtkWidget *vbox = dt_gui_vbox
-      (display2_color_assessment,
-       gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
-       softproof_source, dev->profile.output_options);
-
+    GtkWidget *vbox = dt_gui_vbox(dt_ui_section_label_new(_("soft proof")),
+                                  dev->profile.output, base, peak, dev->profile.output_options,
+                                  gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
+                                  dev->profile.printer, dev->profile.printer_options);
     gtk_widget_show_all(vbox);
-    // _toolbar_show_popup() shows the popover with gtk_widget_show_all()
+    gtk_widget_set_no_show_all(base, TRUE);
+    gtk_widget_set_no_show_all(peak, TRUE);
     gtk_widget_set_no_show_all(dev->profile.output_options, TRUE);
-    gtk_widget_set_no_show_all(dev->profile.pq_peak, TRUE);
-    _update_softproof_widgets(dev);
-    gtk_container_add(GTK_CONTAINER(dev->profile.floating_window), vbox);
+    gtk_widget_set_no_show_all(dev->profile.printer_options, TRUE);
+    g_signal_connect(popover, "show", G_CALLBACK(_update_softproof_widgets), dev);
+    gtk_container_add(GTK_CONTAINER(popover), vbox);
+    _update_softproof_gamut_checking(dev);
   }
 
   /* create grid changer popup tool */
@@ -3940,6 +3929,7 @@ static void _darkroom_dnd_xmp_received(GtkWidget *widget,
 
 void enter(dt_view_t *self)
 {
+  // print or export settings may have changed in another view
   dt_colorspaces_publish_proof(darktable.color_profiles);
   // prevent accels_window to refresh
   darktable.view_manager->accels_window.prevent_refresh = TRUE;
@@ -4346,6 +4336,7 @@ void leave(dt_view_t *self)
   gtk_widget_hide(dev->overexposed.floating_window);
   gtk_widget_hide(dev->rawoverexposed.floating_window);
   gtk_widget_hide(dev->profile.floating_window);
+  gtk_widget_hide(dev->profile.second_window_options);
   gtk_widget_hide(dev->color_assessment.floating_window);
 
   dt_ui_scrollbars_show(darktable.gui->ui, FALSE);
