@@ -416,6 +416,10 @@ void dt_image_cache_write_release_info(dt_image_t *img,
   DT_DEBUG_SQLITE3_BIND_INT(stmt, 16, img->orientation);
   flip.s = img->legacy_flip;
   DT_DEBUG_SQLITE3_BIND_INT(stmt, 17, flip.u);
+  if((img->id != img->group_id) && !dt_image_exists(img->group_id))
+  {
+    img->group_id = img->id;
+  }
   DT_DEBUG_SQLITE3_BIND_INT(stmt, 18, img->group_id);
   DT_DEBUG_SQLITE3_BIND_DOUBLE(stmt, 19, img->geoloc.longitude);
   DT_DEBUG_SQLITE3_BIND_DOUBLE(stmt, 20, img->geoloc.latitude);

@@ -1360,6 +1360,8 @@ changes (where available).
   column of its image being only half applied, which showed as a thin
   line along its edges.
 
+- Ensure image group_id points to an existing image.
+
 ## Lua
 
 ### API Version
