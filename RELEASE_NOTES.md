@@ -1011,6 +1011,14 @@ changes (where available).
   crop from a mismatched preview size, which could leave the crop box
   slightly wrong until the module was adjusted again.
 
+- Fixed black corners, a wrong "original format" aspect ratio and
+  "largest area" failures in the automatic crop of rotate and
+  perspective, in particular with the module collapsed or with strong
+  perspective correction.
+
+- Fixed rotate and perspective having no effect when it was enabled by
+  choosing an automatic cropping mode.
+
 - Fixed a crash on Wayland when disconnecting a monitor.
 
 - Fixed raw denoise on X-Trans images giving slightly different
