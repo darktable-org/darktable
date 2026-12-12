@@ -27,6 +27,7 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/signal.h"
 #include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
@@ -910,6 +911,7 @@ static void bit_depth_changed(GtkWidget *widget, gpointer user_data)
   const uint32_t idx = dt_bauhaus_combobox_get(widget);
 
   dt_conf_set_int("plugins/imageio/format/avif/bpp", avif_bit_depth[idx].bit_depth);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 static void color_mode_changed(GtkWidget *widget, gpointer user_data)

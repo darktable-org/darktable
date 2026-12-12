@@ -408,7 +408,8 @@ typedef struct dt_develop_t
   struct
   {
     GtkWidget *floating_window, *softproof_button, *gamut_button; // TODO (#18559): remove gtk stuff from here
-    GtkWidget *output, *printer, *output_options, *printer_options, *pq_peak, *sdr_base;
+    GtkWidget *output, *device, *output_options, *device_options, *pq_peak, *sdr_base;
+    GtkWidget *device_peak, *paper;
     GtkWidget *second_window_options;
   } profile;
 

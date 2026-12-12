@@ -19,6 +19,7 @@
 #include "bauhaus/bauhaus.h"
 #include "common/darktable.h"
 #include "common/exif.h"
+#include "control/signal.h"
 #include "develop/pixelpipe_hb.h"
 #include "external/libxcf/xcf.h"
 #include "imageio/imageio_common.h"
@@ -340,6 +341,7 @@ static void bpp_combobox_changed(GtkWidget *widget, gpointer user_data)
     dt_conf_set_int("plugins/imageio/format/xcf/bpp", 32);
   else // (bpp == 0)
     dt_conf_set_int("plugins/imageio/format/xcf/bpp", 8);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 void gui_init(dt_imageio_module_format_t *self)

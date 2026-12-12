@@ -1026,6 +1026,27 @@
     <longdescription/>
   </dtconfig>
   <dtconfig>
+    <name>ui_last/color/proof_simulate_paper</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_device_type</name>
+    <type>int</type>
+    <default>-1</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_device_peak_nits</name>
+    <type min="203" max="10000">int</type>
+    <default>1000</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
     <name>ui_last/color/proof_sdr_base</name>
     <type>bool</type>
     <default>false</default>

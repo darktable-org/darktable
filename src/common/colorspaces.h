@@ -171,7 +171,7 @@ typedef enum dt_colorspaces_proof_source_t
 } dt_colorspaces_proof_source_t;
 
 // a proof is captured once for a pipe synchronization, including the
-// optional conversion the lab performs on the submitted RGB file
+// format properties needed to plan the export without touching GUI state
 typedef struct dt_proof_settings_t
 {
   dt_colorspaces_color_mode_t mode;
@@ -179,7 +179,10 @@ typedef struct dt_proof_settings_t
   gboolean driver_managed;
   dt_color_target_t output;
   dt_color_target_t simulation;
-  int bits; // zero for float
+  gboolean paper;
+  gboolean follow_format;
+  int format_flags;
+  int levels;
 } dt_proof_settings_t;
 
 typedef enum dt_colorspaces_profile_direction_t
@@ -373,9 +376,10 @@ typedef struct dt_colorspaces_t
 
   dt_colorspaces_proof_source_t softproof_source;
   dt_color_target_t softproof;
-  dt_color_target_t printer;
+  dt_color_target_t simulation;
   gboolean use_print_profile;
   gboolean preview_sdr_base;
+  gboolean simulate_paper;
 
   dt_colorspaces_color_mode_t mode;
 
@@ -422,8 +426,7 @@ typedef struct dt_color_device_t
   cmsHPROFILE profile;
   dt_iop_color_intent_t intent;
   gboolean bpc;
-  gboolean alarm;
-  int bits;
+  int bits; // native integer codes, or zero for float RGB
 } dt_color_device_t;
 
 typedef struct dt_color_delivery_t
@@ -433,26 +436,38 @@ typedef struct dt_color_delivery_t
   dt_color_device_t separation;
 } dt_color_delivery_t;
 
-// proofing may simulate a lab conversion after the file's RGB conversion
+// storage precedes the optional device conversion, then the viewing transform
 typedef struct dt_color_proof_t
 {
   dt_color_device_t device;
   const dt_colorspaces_color_profile_t *simulation;
   gboolean sdr_base;
+  gboolean paper;
+  gboolean alarm;
+  gboolean direct_rgb;
+  gboolean unbounded;
+  gboolean gain_map;
+  int rgb_bits;
+  float headroom;
+  const char *problem;
 } dt_color_proof_t;
 
+dt_proof_settings_t dt_colorspaces_proof_settings(const dt_colorspaces_t *cp);
 void dt_colorspaces_publish_proof(dt_colorspaces_t *cp);
 dt_proof_settings_t dt_colorspaces_proof_snapshot(dt_colorspaces_t *cp);
 void dt_color_delivery_resolve(dt_color_delivery_t *delivery,
                                const dt_color_target_t *image,
                                const dt_color_target_t *override);
-dt_color_proof_t dt_color_proof_resolve(const dt_color_delivery_t *delivery,
+gboolean dt_color_device_available(const dt_colorspaces_color_profile_t *profile);
+gboolean dt_color_proof_has_paper(const dt_color_proof_t *proof);
+// selects the requested rendition in delivery before resolving the device
+dt_color_proof_t dt_color_proof_resolve(dt_color_delivery_t *delivery,
                                         const dt_proof_settings_t *settings,
                                         dt_colorspaces_color_mode_t mode);
 cmsHTRANSFORM dt_color_device_transform(cmsHPROFILE source, cmsUInt32Number input_format,
                                         const dt_color_device_t *device);
-gboolean dt_color_device_proof(const dt_color_device_t *device, cmsHPROFILE source,
-                                cmsHPROFILE view, float *rgba, float *inks, size_t count);
+gboolean dt_color_proof_apply(const dt_color_proof_t *proof, const dt_color_encoding_t *source,
+                              cmsHPROFILE view, float *rgba, float *inks, size_t count);
 dt_color_target_t dt_color_sdr_base(const dt_color_target_t *hdr);
 
 typedef struct dt_colorspaces_cicp_t

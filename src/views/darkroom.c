@@ -85,6 +85,7 @@
 DT_MODULE(1)
 
 static void _update_softproof_gamut_checking(dt_develop_t *d);
+static const char *_device_name(const dt_colorspaces_color_profile_t *profile);
 
 // Look up imgid's current rowid in memory.collected_images and store it in
 // darktable.darkroom_active_imgid_rowid. If imgid isn't in the collection,
@@ -1261,15 +1262,19 @@ void expose(dt_view_t *self,
       if(dt_colorspaces_hdr_transfer(proof->delivery->type))
         g_string_append_printf(status, _(" (%.0f nits)"), proof->headroom * DT_HDR_REFERENCE_WHITE_NITS);
     }
-    if(proof->requested_base)
-      g_string_append_printf(status, "\n%s", proof->sdr_base ? _("Ultra HDR SDR base")
-                                                              : _("SDR base requires a PQ or HLG target"));
-    if(proof->driver_managed)
+    if(proof->sdr_base)
+      g_string_append_printf(status, "\n%s", _("Ultra HDR SDR base"));
+    if(proof->problem)
+      g_string_append_printf(status, "\n%s", proof->problem);
+    else if(proof->driver_managed)
       g_string_append_printf(status, "\n%s", _("printer driver conversion unknown"));
     else if(proof->simulation)
-      g_string_append_printf(status, _("\nsimulate printing - %s"), proof->simulation->name);
-    else if(proof->requested_simulation)
-      g_string_append_printf(status, "\n%s", _("printer simulation requires SDR RGB and a printer profile"));
+    {
+      g_string_append_printf(status, _("\nsimulate device - %s"), _device_name(proof->simulation));
+      if(dt_colorspaces_hdr_transfer(proof->simulation->type))
+        g_string_append_printf(status, _(" (%.0f nits)"), proof->device_headroom * DT_HDR_REFERENCE_WHITE_NITS);
+    }
+    if(proof->paper) g_string_append_printf(status, "\n%s", _("simulate paper and ink"));
     if(proof->mode == DT_PROFILE_GAMUTCHECK) g_string_append_printf(status, "\n%s", _("gamut check"));
     gchar *label = g_string_free(status, FALSE);
 
@@ -2418,6 +2423,13 @@ static void _update_softproof_gamut_checking(dt_develop_t *d)
                                     _gamut_quickbutton_clicked, d);
 }
 
+static const char *_device_name(const dt_colorspaces_color_profile_t *profile)
+{
+  if(profile->type == DT_COLORSPACE_PQ_REC2020) return _("HDR display (Rec2020)");
+  if(profile->type == DT_COLORSPACE_PQ_P3) return _("HDR display (P3)");
+  return profile->name;
+}
+
 static void _update_softproof_widgets(GtkWidget *popover, dt_develop_t *dev)
 {
   const dt_colorspaces_t *cp = darktable.color_profiles;
@@ -2435,10 +2447,28 @@ static void _update_softproof_widgets(GtkWidget *popover, dt_develop_t *dev)
   const gboolean custom = cp->softproof_source == DT_PROOF_SOURCE_CUSTOM;
   gtk_widget_set_visible(dev->profile.output_options, custom);
   gtk_widget_set_visible(dev->profile.pq_peak, custom && dt_colorspaces_hdr_transfer(cp->softproof.type) == DT_HDR_PQ);
-  gtk_widget_set_visible(dev->profile.printer_options,
-                         !cp->use_print_profile && cp->printer.type == DT_COLORSPACE_FILE);
-  gtk_widget_set_visible(dev->profile.sdr_base, cp->softproof_source == DT_PROOF_SOURCE_EXPORT
-                         && (dt_imageio_get_format()->flags(NULL) & FORMAT_FLAGS_GAIN_MAP));
+
+  const dt_proof_settings_t settings = dt_colorspaces_proof_settings(cp);
+  dt_color_target_t image = DT_COLOR_TARGET_KEEP;
+  if(settings.output.type == DT_COLORSPACE_NONE)
+  {
+    const char *filename = NULL;
+    dt_ioppr_get_export_profile_type(dev, &image.type, &filename);
+    if(filename) g_strlcpy(image.filename, filename, sizeof(image.filename));
+  }
+  dt_color_delivery_t delivery;
+  dt_color_delivery_resolve(&delivery, &image, &settings.output);
+  const dt_color_proof_t proof = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF);
+  gtk_widget_set_visible(dev->profile.sdr_base, settings.format_flags & FORMAT_FLAGS_GAIN_MAP);
+  gtk_widget_set_sensitive(dev->profile.device, !delivery.separation.profile);
+  gtk_widget_set_visible(dev->profile.device_options, !cp->use_print_profile && proof.simulation
+                         && proof.simulation->type == DT_COLORSPACE_FILE);
+  gtk_widget_set_visible(dev->profile.device_peak, proof.simulation
+                         && dt_colorspaces_hdr_transfer(proof.simulation->type) == DT_HDR_PQ);
+  gtk_widget_set_sensitive(dev->profile.paper, dt_color_proof_has_paper(&proof));
+  DT_ENTER_GUI_UPDATE();
+  dt_bauhaus_toggle_set(dev->profile.paper, proof.paper);
+  DT_LEAVE_GUI_UPDATE();
 }
 
 static void _proof_changed(dt_develop_t *dev)
@@ -2459,15 +2489,15 @@ static void _proof_profile_changed(GtkWidget *combo, dt_develop_t *dev)
 {
   dt_colorspaces_t *cp = darktable.color_profiles;
   const dt_proof_choice_t *choice = dt_bauhaus_combobox_get_data(combo);
-  const gboolean printer = combo == dev->profile.printer;
-  if(printer)
+  const gboolean device = combo == dev->profile.device;
+  if(device)
     cp->use_print_profile = choice->source == DT_PROOF_SOURCE_PRINT;
   else
     cp->softproof_source = choice->source;
 
   if(choice->source == DT_PROOF_SOURCE_CUSTOM)
   {
-    dt_color_target_t *target = printer ? &cp->printer : &cp->softproof;
+    dt_color_target_t *target = device ? &cp->simulation : &cp->softproof;
     target->type = choice->profile ? choice->profile->type : DT_COLORSPACE_NONE;
     g_strlcpy(target->filename, choice->profile ? choice->profile->filename : "", sizeof(target->filename));
   }
@@ -2488,7 +2518,29 @@ static void _proof_bpc_changed(GtkWidget *toggle, dt_color_target_t *target)
 
 static void _proof_peak_changed(GtkWidget *slider, dt_develop_t *dev)
 {
-  darktable.color_profiles->softproof.headroom = dt_bauhaus_slider_get(slider);
+  dt_colorspaces_t *cp = darktable.color_profiles;
+  dt_color_target_t *target = slider == dev->profile.device_peak ? &cp->simulation : &cp->softproof;
+  target->headroom = dt_bauhaus_slider_get(slider);
+  _proof_changed(dev);
+}
+
+static GtkWidget *_proof_peak(dt_view_t *self, const char *section, const char *name, const float headroom)
+{
+  GtkWidget *peak = dt_bauhaus_slider_new_action(DT_ACTION(self), 1.0f,
+    DT_HDR_PQ_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS, 0,
+    DT_HDR_PQ_DEFAULT_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS, 0);
+  dt_bauhaus_widget_set_label(peak, section, name);
+  dt_bauhaus_slider_set_factor(peak, DT_HDR_REFERENCE_WHITE_NITS);
+  dt_bauhaus_slider_set_format(peak, _(" nits"));
+  dt_bauhaus_slider_set_log_curve(peak);
+  dt_bauhaus_slider_set(peak, headroom);
+  g_signal_connect(peak, "value-changed", G_CALLBACK(_proof_peak_changed), self->data);
+  return peak;
+}
+
+static void _proof_paper_changed(GtkWidget *toggle, dt_develop_t *dev)
+{
+  darktable.color_profiles->simulate_paper = dt_bauhaus_toggle_get(toggle);
   _proof_changed(dev);
 }
 
@@ -2523,19 +2575,19 @@ static void _proof_add_choice(GtkWidget *combo, const char *name,
   if(selected) dt_bauhaus_combobox_set(combo, dt_bauhaus_combobox_length(combo) - 1);
 }
 
-static GtkWidget *_proof_profiles(dt_view_t *self, const gboolean printer)
+static GtkWidget *_proof_profiles(dt_view_t *self, const gboolean device)
 {
   dt_develop_t *dev = self->data;
   const dt_colorspaces_t *cp = darktable.color_profiles;
-  const dt_color_target_t *target = printer ? &cp->printer : &cp->softproof;
-  const dt_colorspaces_proof_source_t source = printer
+  const dt_color_target_t *target = device ? &cp->simulation : &cp->softproof;
+  const dt_colorspaces_proof_source_t source = device
     ? (cp->use_print_profile ? DT_PROOF_SOURCE_PRINT : DT_PROOF_SOURCE_CUSTOM)
     : cp->softproof_source;
   GtkWidget *combo = dt_bauhaus_combobox_new_action(DT_ACTION(self));
   dt_bauhaus_widget_set_label(combo, N_("profiles"),
-                              printer ? N_("simulate printing") : N_("output color space"));
+                              device ? N_("simulate device") : N_("output color space"));
   dt_bauhaus_combobox_set_entries_ellipsis(combo, PANGO_ELLIPSIZE_MIDDLE);
-  if(printer)
+  if(device)
     _proof_add_choice(combo, _("none"), DT_PROOF_SOURCE_CUSTOM, NULL,
                       source == DT_PROOF_SOURCE_CUSTOM && target->type == DT_COLORSPACE_NONE);
   else
@@ -2548,18 +2600,16 @@ static GtkWidget *_proof_profiles(dt_view_t *self, const gboolean printer)
   {
     const dt_colorspaces_color_profile_t *profile = l->data;
     if(profile->out_pos < 0) continue;
-    if(printer && (profile->type != DT_COLORSPACE_FILE
-                   || (cmsGetColorSpace(profile->profile) != cmsSigRgbData
-                       && cmsGetColorSpace(profile->profile) != cmsSigCmykData))) continue;
+    if(device && !dt_color_device_available(profile)) continue;
     const gboolean selected = source == DT_PROOF_SOURCE_CUSTOM && profile->type == target->type
       && (target->type != DT_COLORSPACE_FILE
           || dt_colorspaces_is_profile_equal(profile->filename, target->filename));
-    _proof_add_choice(combo, profile->name, DT_PROOF_SOURCE_CUSTOM, profile, selected);
+    _proof_add_choice(combo, device ? _device_name(profile) : profile->name, DT_PROOF_SOURCE_CUSTOM, profile, selected);
   }
   char *location = dt_ioppr_get_location_tooltip("out", _("ICC profiles"));
-  const char *description = printer
-    ? _("preview how a lab or printer will reproduce the RGB output\n"
-        "the selected profile is used only for this preview")
+  const char *description = device
+    ? _("preview the RGB file on another display or through a lab profile\n"
+        "CMYK files already contain the ink values. this never changes the exported file")
     : _("preview the output color space\n"
         "follow the export panel or try another color space without changing the file");
   char *tooltip = g_strdup_printf("%s\n\n%s", description, location);
@@ -3560,19 +3610,23 @@ void gui_init(dt_view_t *self)
 
     dt_colorspaces_t *cp = darktable.color_profiles;
     dev->profile.output = _proof_profiles(self, FALSE);
-    dev->profile.printer = _proof_profiles(self, TRUE);
+    dev->profile.device = _proof_profiles(self, TRUE);
     dev->profile.output_options = _proof_options(self, &cp->softproof, N_("output colors"));
-    dev->profile.printer_options = _proof_options(self, &cp->printer, N_("printer simulation"));
+    dev->profile.device_options = _proof_options(self, &cp->simulation, N_("device simulation"));
 
-    GtkWidget *peak = dev->profile.pq_peak =
-      dt_bauhaus_slider_new_action(DT_ACTION(self), 1.0f, DT_HDR_PQ_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS,
-                                   0, 1000.0f / DT_HDR_REFERENCE_WHITE_NITS, 0);
-    dt_bauhaus_widget_set_label(peak, N_("output colors"), N_("PQ peak"));
-    dt_bauhaus_slider_set_factor(peak, DT_HDR_REFERENCE_WHITE_NITS);
-    dt_bauhaus_slider_set_format(peak, _(" nits"));
-    dt_bauhaus_slider_set_log_curve(peak);
-    dt_bauhaus_slider_set(peak, cp->softproof.headroom);
-    g_signal_connect(peak, "value-changed", G_CALLBACK(_proof_peak_changed), dev);
+    dev->profile.pq_peak = _proof_peak(self, N_("output colors"), N_("PQ peak"), cp->softproof.headroom);
+    dev->profile.device_peak = _proof_peak(self, N_("device simulation"), N_("display peak"),
+                                            cp->simulation.headroom);
+    gtk_widget_set_tooltip_text(dev->profile.device_peak,
+      _("clip highlights at the simulated display's peak brightness\n"
+        "this does not change the mastering peak or predict a viewer's tone mapping"));
+
+    GtkWidget *paper = dev->profile.paper = dt_bauhaus_toggle_new((dt_iop_module_t *)DT_ACTION(self));
+    dt_bauhaus_widget_set_label(paper, N_("device simulation"), N_("simulate paper and ink"));
+    gtk_widget_set_tooltip_text(paper,
+      _("preview the paper color and darkest printable black using the printer profile\n"
+        "this may reduce contrast or add a color cast. it does not affect export"));
+    g_signal_connect(paper, "value-changed", G_CALLBACK(_proof_paper_changed), dev);
 
     GtkWidget *base = dev->profile.sdr_base = dt_bauhaus_toggle_new((dt_iop_module_t *)DT_ACTION(self));
     dt_bauhaus_widget_set_label(base, N_("output colors"), N_("preview SDR base"));
@@ -3580,14 +3634,16 @@ void gui_init(dt_view_t *self)
     g_signal_connect(base, "value-changed", G_CALLBACK(_proof_base_changed), dev);
 
     GtkWidget *vbox = dt_gui_vbox(dt_ui_section_label_new(_("soft proof")),
-                                  dev->profile.output, base, peak, dev->profile.output_options,
+                                  dev->profile.output, base, dev->profile.pq_peak, dev->profile.output_options,
                                   gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),
-                                  dev->profile.printer, dev->profile.printer_options);
+                                  dev->profile.device, dev->profile.device_peak,
+                                  dev->profile.device_options, paper);
     gtk_widget_show_all(vbox);
     gtk_widget_set_no_show_all(base, TRUE);
-    gtk_widget_set_no_show_all(peak, TRUE);
+    gtk_widget_set_no_show_all(dev->profile.pq_peak, TRUE);
+    gtk_widget_set_no_show_all(dev->profile.device_peak, TRUE);
     gtk_widget_set_no_show_all(dev->profile.output_options, TRUE);
-    gtk_widget_set_no_show_all(dev->profile.printer_options, TRUE);
+    gtk_widget_set_no_show_all(dev->profile.device_options, TRUE);
     g_signal_connect(popover, "show", G_CALLBACK(_update_softproof_widgets), dev);
     gtk_container_add(GTK_CONTAINER(popover), vbox);
     _update_softproof_gamut_checking(dev);

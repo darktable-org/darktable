@@ -435,7 +435,7 @@ static void test_proof_stages(void **state)
   cp->mode = DT_PROFILE_SOFTPROOF;
   cp->softproof_source = DT_PROOF_SOURCE_CUSTOM;
   cp->softproof = (dt_color_target_t){ .type = DT_COLORSPACE_ADOBERGB, .intent = DT_INTENT_PERCEPTUAL };
-  cp->printer = (dt_color_target_t){ .type = DT_COLORSPACE_FILE, .filename = "paper.icc",
+  cp->simulation = (dt_color_target_t){ .type = DT_COLORSPACE_FILE, .filename = "paper.icc",
                                     .intent = DT_INTENT_RELATIVE_COLORIMETRIC, .bpc = TRUE };
   cp->preview_sdr_base = TRUE;
   dt_colorspaces_publish_proof(cp);
@@ -455,7 +455,7 @@ static void test_proof_stages(void **state)
   assert_int_equal(image.output.intent, DT_INTENT_LAST);
   assert_string_equal(image.simulation.filename, "paper.icc");
 
-  cp->printer.type = DT_COLORSPACE_NONE;
+  cp->simulation.type = DT_COLORSPACE_NONE;
   cp->softproof_source = DT_PROOF_SOURCE_CUSTOM;
   dt_colorspaces_publish_proof(cp);
   const dt_proof_settings_t file = dt_colorspaces_proof_snapshot(cp);

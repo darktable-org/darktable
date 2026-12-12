@@ -1058,6 +1058,20 @@ static double _get_pipescale(dt_dev_pixelpipe_t *pipe,
   return fmin(scalex, scaley);
 }
 
+int dt_imageio_rendition_bits(const dt_imageio_rendition_t *rendition)
+{
+  switch(rendition->levels & IMAGEIO_PREC_MASK)
+  {
+    case IMAGEIO_INT8: return 8;
+    case IMAGEIO_INT10: return 10;
+    case IMAGEIO_INT12: return 12;
+    case IMAGEIO_INT16: return 16;
+    case IMAGEIO_INT32: return 32;
+    case IMAGEIO_BW: return 1;
+    default: return 0;
+  }
+}
+
 const char *dt_imageio_plan_export(dt_imageio_export_plan_t *plan,
                                    const dt_color_delivery_t *delivery,
                                    const int flags, const dt_imageio_levels_t levels)
@@ -1072,8 +1086,9 @@ const char *dt_imageio_plan_export(dt_imageio_export_plan_t *plan,
   if(space == cmsSigCmykData)
   {
     if(!(flags & FORMAT_FLAGS_CMYK)) return _("CMYK output requires a compatible format such as TIFF");
-    const int precision = plan->primary.levels & IMAGEIO_PREC_MASK;
-    if(precision != IMAGEIO_INT8 && precision != IMAGEIO_INT16)
+    plan->separation = delivery->separation;
+    plan->separation.bits = dt_imageio_rendition_bits(&plan->primary);
+    if(plan->separation.bits != 8 && plan->separation.bits != 16)
       return _("CMYK TIFF requires 8-bit or 16-bit integer samples");
     // the export panel may still inherit the intent from each image
     if((unsigned)delivery->target.intent < DT_INTENT_LAST
@@ -1487,16 +1502,15 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
 
   // downconversion to low-precision formats:
   void *packed = NULL;
-  const gboolean separate = file_export && pipe.delivery.separation.profile;
+  const gboolean separate = render.plan.separation.profile != NULL;
   const dt_colorspaces_color_profile_type_t output_type =
     separate ? pipe.delivery.target.type : pipe.output_encoding.type;
   const char *output_filename = separate ? pipe.delivery.target.filename : pipe.output_encoding.filename;
   if(separate)
   {
-    dt_color_device_t device = pipe.delivery.separation;
-    device.bits = (render.plan.primary.levels & IMAGEIO_PREC_MASK) == IMAGEIO_INT8 ? 8 : 16;
-    assert(device.bits == bpp);
-    cmsHTRANSFORM transform = dt_color_device_transform(pipe.output_encoding.profile, TYPE_RGBA_FLT, &device);
+    assert(render.plan.separation.bits == bpp);
+    cmsHTRANSFORM transform = dt_color_device_transform(pipe.output_encoding.profile, TYPE_RGBA_FLT,
+                                                       &render.plan.separation);
     if(!transform)
     {
       dt_control_log(_("could not build CMYK separation"));
@@ -1548,7 +1562,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
         // convert in place
         const size_t k = (size_t)processed_width * y + x;
         for(int i = 0; i < 3; i++)
-          buf16[4 * k + i] = roundf(CLAMP(buff[4 * k + i] * 0xffff, 0, 0xffff));
+          buf16[4 * k + i] = dt_imageio_rgb_code(buff[4 * k + i], 65535.f);
       }
   }
   // else output float, no further harm done to the pixels :)

@@ -22,6 +22,7 @@
 #include "common/darktable.h"
 #include "common/variables.h"
 #include "control/control.h"
+#include "control/signal.h"
 #include "dtgtk/button.h"
 #include "gui/gtkentry.h"
 #include "gui/accelerators.h"
@@ -569,6 +570,7 @@ static void bpp_toggle_callback(GtkWidget *widget, gpointer user_data)
   // we don't allow typing in that dropdown so -1 shouldn't happen, but coverity doesn't know that
   if(sel >= 0)
     dt_conf_set_int("plugins/imageio/format/pdf/bpp", _pdf_bpp[sel].bpp);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 static void compression_toggle_callback(GtkWidget *widget, gpointer user_data)

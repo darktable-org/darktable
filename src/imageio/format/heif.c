@@ -20,6 +20,7 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/signal.h"
 #include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
@@ -733,6 +734,7 @@ static void bit_depth_changed(GtkWidget *widget, gpointer user_data)
       break;
   }
   dt_conf_set_int("plugins/imageio/format/heif/bitdepth", bit_depth);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 static void quality_changed(GtkWidget *slider, gpointer user_data)

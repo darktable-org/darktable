@@ -155,15 +155,11 @@ int write_renditions(dt_imageio_module_data_t *data, const char *filename, const
   {
     dt_aligned_pixel_t rgb;
     copy_pixel(rgb, pixels + 4*i);
-    if(transfer != DT_HDR_PQ)
-    {
-      dt_hdr_decode(rgb, transfer);
-      dt_hdr_encode(rgb, DT_HDR_PQ);
-    }
+    dt_imageio_gain_map_primary(rgb, transfer);
     peak_signal = fmaxf(peak_signal, fmaxf(rgb[0], fmaxf(rgb[1], rgb[2])));
     uint32_t pixel = 3u << 30;
     for(int c = 0; c < 3; c++)
-      pixel |= (uint32_t)(CLIP(rgb[c]) * 1023.0f + 0.5f) << (10*c);
+      pixel |= (uint32_t)dt_imageio_rgb_code(rgb[c], 1023.f) << (10*c);
     packed[i] = pixel;
   }
   uhdr_raw_image_t raw = {

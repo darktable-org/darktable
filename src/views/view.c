@@ -2205,7 +2205,10 @@ dt_view_context_t dt_view_get_context_hash(void)
                             (uint32_t)settings.mode,
                             (uint32_t)settings.sdr_base,
                             (uint32_t)settings.driver_managed,
-                            (uint32_t)settings.bits,
+                            (uint32_t)settings.paper,
+                            (uint32_t)settings.follow_format,
+                            (uint32_t)settings.format_flags,
+                            (uint32_t)settings.levels,
                             (uint32_t)proof.type,
                             (uint32_t)proof.intent,
                             (uint32_t)proof.bpc };

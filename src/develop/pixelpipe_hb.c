@@ -3672,16 +3672,16 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
     else memcpy(scratch, input, 4 * npixels * sizeof(float));
     pixels = scratch;
   }
-  if(device->profile && (!pipe->mask_display || measure))
+  if((device->profile || pipe->resolved_proof.rgb_bits) && (!pipe->mask_display || measure))
   {
-    if(pick && cmsGetColorSpace(device->profile) == cmsSigCmykData)
+    if(pick && device->profile && cmsGetColorSpace(device->profile) == cmsSigCmykData)
       inks = dt_alloc_align_float(4 * npixels);
-    if(!dt_color_device_proof(device, pipe->output_encoding.profile, pipe->view_encoding.profile,
+    if(!dt_color_proof_apply(&pipe->resolved_proof, &pipe->output_encoding, pipe->view_encoding.profile,
                               pixels, inks, npixels))
     {
       dt_free_align(inks);
       dt_free_align(scratch);
-      dt_control_log(_("cannot simulate the selected printer profile"));
+      dt_control_log(_("cannot simulate the selected device"));
       return TRUE;
     }
   }
@@ -3853,12 +3853,12 @@ static void _resolve_output_encoding(dt_dev_pixelpipe_t *pipe,
     encoding->type = DT_COLORSPACE_NONE;
   }
   pipe->view_encoding = *encoding;
-  if(!colorout) pipe->resolved_proof.device = (dt_color_device_t){ 0 };
+  if(!colorout) pipe->resolved_proof = (dt_color_proof_t){ 0 };
   if(pipe->resolved_proof.device.profile && dt_pipe_is_screen(pipe))
     pipe->view_encoding = (dt_color_encoding_t){
       .type = DT_COLORSPACE_LIN_REC2020, .intent = DT_INTENT_RELATIVE_COLORIMETRIC,
       .profile = dt_colorspaces_get_profile(DT_COLORSPACE_LIN_REC2020, "", DT_PROFILE_DIRECTION_OUT)->profile,
-      .headroom = 1.f };
+      .headroom = pipe->resolved_proof.headroom };
   dt_pthread_mutex_unlock(&pipe->busy_mutex);
 }
 
@@ -4034,12 +4034,13 @@ restart:
     for(int i = 0; i < 6; i++) geometry.zoom_pos[i] = pts[i] * pipe->iscale;
     const dt_frame_proof_t proof = {
       .mode = pipe->proof.mode,
-      .requested_base = pipe->proof.sdr_base,
-      .requested_simulation = pipe->proof.simulation.type != DT_COLORSPACE_NONE,
+      .problem = pipe->resolved_proof.problem,
+      .paper = pipe->resolved_proof.paper,
+      .device_headroom = pipe->resolved_proof.headroom,
       .delivery = pipe->delivery.profile,
       .headroom = pipe->delivery.target.headroom,
       .sdr_base = pipe->resolved_proof.sdr_base,
-      .driver_managed = pipe->proof.driver_managed,
+      .driver_managed = pipe->proof.driver_managed && !pipe->delivery.separation.profile,
       .simulation = pipe->resolved_proof.simulation
     };
     frame = dt_frame_new(buf, &geometry, pipe->mask_display ? &pipe->output_encoding : &pipe->view_encoding,

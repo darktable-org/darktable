@@ -1005,22 +1005,13 @@ static void _request_output(dt_iop_colorout_request_t *const req,
   }
   dt_color_delivery_t *delivery = &pipe->delivery;
   dt_color_delivery_resolve(delivery, &image, &override);
-  const gboolean sdr_base = proofing && proof->sdr_base && dt_colorspaces_hdr_transfer(delivery->target.type);
-  if(sdr_base)
-  {
-    const dt_color_target_t base = dt_color_sdr_base(&delivery->target);
-    dt_color_delivery_resolve(delivery, &base, &DT_COLOR_TARGET_KEEP);
-  }
   if(req->presented)
-  {
     pipe->resolved_proof = dt_color_proof_resolve(delivery, proof, req->mode);
-    pipe->resolved_proof.sdr_base = sdr_base;
-  }
   req->target = delivery->target;
   const cmsColorSpaceSignature space = delivery->profile
     ? cmsGetColorSpace(delivery->profile->profile) : cmsSigRgbData;
   req->clip = req->presented && space == cmsSigRgbData
-              && !(proofing && proof->bits == 0);
+              && !pipe->resolved_proof.unbounded;
 
   // borders and watermarks still operate on RGB. Separate after them,
   // using the same wide linear intermediate for the file and its proof
@@ -1028,7 +1019,7 @@ static void _request_output(dt_iop_colorout_request_t *const req,
     req->target = (dt_color_target_t){ .type = DT_COLORSPACE_LIN_REC2020,
                                        .intent = DT_INTENT_RELATIVE_COLORIMETRIC, .headroom = 1.f };
 
-  if(pipe->resolved_proof.device.profile)
+  if(pipe->resolved_proof.device.profile && !pipe->resolved_proof.direct_rgb)
     req->mode = DT_PROFILE_NORMAL;
   else if(req->mode == DT_PROFILE_GAMUTCHECK && !req->clip)
     req->mode = DT_PROFILE_SOFTPROOF;
@@ -1300,11 +1291,17 @@ void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_
   request = dt_hash(request, &req.target.headroom, sizeof(req.target.headroom));
   request = dt_hash(request, &req.target.bpc, sizeof(req.target.bpc));
   request = dt_hash(request, &req.clip, sizeof(req.clip));
-  const dt_color_device_t *device = &pipe->resolved_proof.device;
+  const dt_color_proof_t *proof = &pipe->resolved_proof;
+  request = dt_hash(request, &proof->rgb_bits, sizeof(proof->rgb_bits));
+  request = dt_hash(request, &proof->gain_map, sizeof(proof->gain_map));
+  request = dt_hash(request, &proof->headroom, sizeof(proof->headroom));
+  request = dt_hash(request, &proof->paper, sizeof(proof->paper));
+  request = dt_hash(request, &proof->alarm, sizeof(proof->alarm));
+  request = dt_hash(request, &proof->direct_rgb, sizeof(proof->direct_rgb));
+  const dt_color_device_t *device = &proof->device;
   request = dt_hash(request, &device->profile, sizeof(device->profile));
   request = dt_hash(request, &device->intent, sizeof(device->intent));
   request = dt_hash(request, &device->bpc, sizeof(device->bpc));
-  request = dt_hash(request, &device->alarm, sizeof(device->alarm));
   request = dt_hash(request, &device->bits, sizeof(device->bits));
   request = dt_hash(request, &req.mode, sizeof(req.mode));
   request = dt_hash(request, &req.force_lcms2, sizeof(req.force_lcms2));

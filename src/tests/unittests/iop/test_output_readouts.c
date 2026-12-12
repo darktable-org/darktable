@@ -135,10 +135,11 @@ static void _pq_saturation(void **state)
 static void _device_proof(void **state)
 {
   // an RGB lab profile needs a second transform even with RGB delivery
-  const dt_color_device_t device = { .profile = srgb.profile, .bits = 16,
-                                     .intent = DT_INTENT_RELATIVE_COLORIMETRIC };
+  const dt_color_proof_t proof = { .device = { .profile = srgb.profile, .bits = 16,
+                                               .intent = DT_INTENT_RELATIVE_COLORIMETRIC } };
+  const dt_color_encoding_t input = { .type = linear.type, .profile = linear.profile };
   dt_aligned_pixel_t patches[3] = { { 0, 0, 0, 1 }, { .18f, .18f, .18f, 1 }, { 1, 1, 1, 1 } };
-  assert_true(dt_color_device_proof(&device, linear.profile, linear.profile, patches[0], NULL, 3));
+  assert_true(dt_color_proof_apply(&proof, &input, linear.profile, patches[0], NULL, 3));
   for(int c = 0; c < 3; c++)
   {
     assert_float_equal(patches[0][c], 0.f, .0001f);
@@ -150,15 +151,18 @@ static void _device_proof(void **state)
 static void _lab_simulation(void **state)
 {
   dt_colorspaces_color_profile_t paper = {
-    .type = DT_COLORSPACE_FILE, .filename = "/out/paper.icc", .profile = linear.profile
+    .type = DT_COLORSPACE_FILE, .filename = "/out/paper.icc", .profile = cmsCreate_sRGBProfile()
   };
+  cmsSetDeviceClass(paper.profile, cmsSigOutputClass);
+  const cmsCIEXYZ white = { .771376, .8, .65992 };
+  assert_true(cmsWriteTag(paper.profile, cmsSigMediaWhitePointTag, &white));
   registry.profiles = g_list_append(registry.profiles, &paper);
   const dt_color_target_t image = { .type = pq.type, .headroom = 5.f };
   const dt_proof_settings_t settings = {
     .output = { .type = srgb.type, .intent = DT_INTENT_RELATIVE_COLORIMETRIC },
     .simulation = { .type = DT_COLORSPACE_FILE, .filename = "paper.icc",
                     .intent = DT_INTENT_PERCEPTUAL, .bpc = TRUE },
-    .bits = 8
+    .paper = TRUE
   };
   dt_color_delivery_t delivery;
   dt_color_delivery_resolve(&delivery, &image, &settings.output);
@@ -167,7 +171,8 @@ static void _lab_simulation(void **state)
   assert_ptr_equal(proof.device.profile, paper.profile);
   assert_int_equal(proof.device.intent, DT_INTENT_PERCEPTUAL);
   assert_true(proof.device.bpc);
-  assert_true(proof.device.alarm);
+  assert_true(proof.alarm);
+  assert_true(proof.paper);
   assert_ptr_equal(delivery.profile, &srgb);
   assert_int_equal(delivery.target.intent, DT_INTENT_RELATIVE_COLORIMETRIC);
   assert_false(delivery.target.bpc);
@@ -177,7 +182,24 @@ static void _lab_simulation(void **state)
   // the printer simulation expects SDR RGB
   dt_color_delivery_resolve(&delivery, &image, &DT_COLOR_TARGET_KEEP);
   assert_null(dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF).simulation);
+  // targeting the RGB device directly must not convert its codes twice
+  dt_color_delivery_resolve(&delivery, &image, &settings.simulation);
+  const dt_color_proof_t direct = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF);
+  assert_true(direct.direct_rgb);
+  assert_true(direct.paper);
+  assert_null(direct.simulation);
+  const dt_color_encoding_t input = { .type = paper.type, .profile = paper.profile };
+  dt_aligned_pixel_t white_pixel = { 1, 1, 1, 1 };
+  assert_true(dt_color_proof_apply(&direct, &input, linear.profile, white_pixel, NULL, 1));
+  assert_float_equal(white_pixel[1], .8f, .001f);
+  dt_proof_settings_t normal = settings;
+  normal.paper = FALSE;
+  const dt_color_proof_t adapted = dt_color_proof_resolve(&delivery, &normal, DT_PROFILE_SOFTPROOF);
+  dt_aligned_pixel_t adapted_pixel = { 1, 1, 1, 1 };
+  assert_true(dt_color_proof_apply(&adapted, &input, linear.profile, adapted_pixel, NULL, 1));
+  assert_float_equal(adapted_pixel[1], 1.f, .001f);
   registry.profiles = g_list_remove(registry.profiles, &paper);
+  cmsCloseProfile(paper.profile);
 }
 
 static void _separation_proof(void **state)
@@ -186,13 +208,18 @@ static void _separation_proof(void **state)
     .type = DT_COLORSPACE_FILE, .filename = "/out/press.icc", .profile = cmsCreateProfilePlaceholder(NULL)
   };
   cmsSetColorSpace(press.profile, cmsSigCmykData);
+  cmsSetDeviceClass(press.profile, cmsSigOutputClass);
+  cmsSetPCS(press.profile, cmsSigLabData);
+  cmsPipeline *lut = cmsPipelineAlloc(NULL, 3, 4);
+  assert_true(cmsWriteTag(press.profile, cmsSigBToA1Tag, lut));
+  cmsPipelineFree(lut);
   registry.profiles = g_list_append(registry.profiles, &press);
   const dt_color_target_t image = { .type = srgb.type };
   const dt_proof_settings_t settings = {
     .output = { .type = DT_COLORSPACE_FILE, .filename = "press.icc",
                 .intent = DT_INTENT_RELATIVE_COLORIMETRIC, .bpc = TRUE },
     .simulation = { .type = DT_COLORSPACE_FILE, .filename = "press.icc" },
-    .bits = 8
+    .follow_format = TRUE, .format_flags = FORMAT_FLAGS_CMYK, .levels = IMAGEIO_RGB | IMAGEIO_INT8
   };
   dt_color_delivery_t delivery;
   dt_color_delivery_resolve(&delivery, &image, &settings.output);
@@ -201,9 +228,96 @@ static void _separation_proof(void **state)
   assert_ptr_equal(proof.device.profile, press.profile);
   assert_int_equal(proof.device.intent, DT_INTENT_RELATIVE_COLORIMETRIC);
   assert_true(proof.device.bpc);
+  assert_null(proof.problem);
   assert_int_equal(proof.device.bits, 8);
   registry.profiles = g_list_remove(registry.profiles, &press);
   cmsCloseProfile(press.profile);
+}
+
+static void _display_proof(void **state)
+{
+  const dt_color_target_t image = { .type = pq.type, .headroom = 5.f };
+  const dt_color_encoding_t input = { .type = pq.type, .profile = pq.profile };
+  dt_proof_settings_t settings = { .simulation = { .type = pq.type, .headroom = 3.f }, .paper = TRUE };
+  dt_color_delivery_t delivery;
+  dt_color_delivery_resolve(&delivery, &image, &DT_COLOR_TARGET_KEEP);
+  dt_color_proof_t proof = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF);
+  assert_false(proof.paper);
+  assert_ptr_equal(proof.simulation, &pq);
+  assert_float_equal(delivery.target.headroom, 5.f, .0001f);
+  dt_aligned_pixel_t rgb = { 4.f, 2.f, .25f, 1.f };
+  dt_hdr_encode(rgb, DT_HDR_PQ);
+  assert_true(dt_color_proof_apply(&proof, &input, linear.profile, rgb, NULL, 1));
+  assert_float_equal(rgb[0], 3.f, .001f);
+  assert_float_equal(rgb[1], 2.f, .001f);
+  assert_float_equal(rgb[2], .25f, .001f);
+
+  settings.simulation.type = srgb.type;
+  proof = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_GAMUTCHECK);
+  assert_ptr_equal(proof.simulation, &srgb);
+  dt_hdr_encode(rgb, DT_HDR_PQ);
+  assert_true(dt_color_proof_apply(&proof, &input, linear.profile, rgb, NULL, 1));
+  assert_float_equal(rgb[0], 0.f, .0001f);
+  assert_float_equal(rgb[1], 1.f, .0001f);
+  assert_float_equal(rgb[2], 1.f, .0001f);
+}
+
+static void _export_proof(void **state)
+{
+  const dt_color_target_t image = { .type = pq.type, .headroom = 5.f };
+  dt_proof_settings_t settings = { .simulation = DT_COLOR_TARGET_KEEP, .sdr_base = TRUE,
+                                   .follow_format = TRUE, .format_flags = FORMAT_FLAGS_GAIN_MAP,
+                                   .levels = IMAGEIO_RGB | IMAGEIO_INT10 };
+  dt_colorspaces_color_profile_t base = { .type = DT_COLORSPACE_SRGB_TRC_REC2020, .profile = srgb.profile };
+  registry.profiles = g_list_append(registry.profiles, &base);
+  dt_color_delivery_t delivery;
+  dt_color_delivery_resolve(&delivery, &image, &DT_COLOR_TARGET_KEEP);
+  dt_imageio_export_plan_t plan;
+  assert_null(dt_imageio_plan_export(&plan, &delivery, settings.format_flags, settings.levels));
+  dt_color_proof_t proof = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF);
+  assert_true(proof.sdr_base);
+  assert_int_equal(delivery.target.type, plan.base.target.type);
+  assert_ptr_equal(delivery.profile, &base);
+  assert_int_equal(proof.rgb_bits, 8);
+  dt_aligned_pixel_t rgb = { .5f, 1.1f, -.1f, .3f };
+  const dt_color_encoding_t input = { .type = delivery.target.type, .profile = base.profile };
+  assert_true(dt_color_proof_apply(&proof, &input, NULL, rgb, NULL, 1));
+  assert_float_equal(rgb[0], 128.f / 255.f, 1e-6f);
+  assert_float_equal(rgb[1], 1.f, 1e-6f);
+  assert_float_equal(rgb[2], 0.f, 1e-6f);
+  assert_float_equal(rgb[3], .3f, 1e-6f);
+
+  dt_color_delivery_resolve(&delivery, &(dt_color_target_t){ .type = srgb.type }, &DT_COLOR_TARGET_KEEP);
+  proof = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF);
+  assert_string_equal(proof.problem, dt_imageio_plan_export(&plan, &delivery, settings.format_flags, settings.levels));
+  settings.format_flags = 0;
+  settings.levels = IMAGEIO_RGB | IMAGEIO_FLOAT;
+  proof = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF);
+  assert_true(proof.unbounded);
+  assert_false(proof.sdr_base);
+  registry.profiles = g_list_remove(registry.profiles, &base);
+}
+
+static void _gain_map_primary(void **state)
+{
+  dt_colorspaces_color_profile_t hlg = { .type = DT_COLORSPACE_HLG_REC2020, .profile = linear.profile };
+  registry.profiles = g_list_append(registry.profiles, &hlg);
+  const dt_color_target_t image = { .type = hlg.type };
+  const dt_proof_settings_t settings = { .simulation = DT_COLOR_TARGET_KEEP,
+    .follow_format = TRUE, .format_flags = FORMAT_FLAGS_GAIN_MAP, .levels = IMAGEIO_RGB | IMAGEIO_INT10 };
+  dt_color_delivery_t delivery;
+  dt_color_delivery_resolve(&delivery, &image, &DT_COLOR_TARGET_KEEP);
+  const dt_color_proof_t proof = dt_color_proof_resolve(&delivery, &settings, DT_PROFILE_SOFTPROOF);
+  assert_true(proof.gain_map);
+  assert_int_equal(proof.rgb_bits, 10);
+  const dt_color_encoding_t input = { .type = hlg.type, .profile = hlg.profile };
+  dt_aligned_pixel_t pixel = { .25f, 1.f, 2.f, 1.f };
+  dt_hdr_encode(pixel, DT_HDR_HLG_REC2020);
+  assert_true(dt_color_proof_apply(&proof, &input, NULL, pixel, NULL, 1));
+  dt_hdr_decode(pixel, DT_HDR_HLG_REC2020);
+  const float expected = dt_hdr_pq_decode(roundf(dt_hdr_pq_encode(1.f) * 1023.f) / 1023.f);
+  assert_float_equal(pixel[1], expected, .0001f);
+  registry.profiles = g_list_remove(registry.profiles, &hlg);
 }
 
 static void _delivery(void **state)
@@ -245,6 +359,9 @@ int main(int argc, char *argv[])
     cmocka_unit_test(_lab_simulation),
     cmocka_unit_test(_separation_proof),
     cmocka_unit_test(_profile_identity),
+    cmocka_unit_test(_display_proof),
+    cmocka_unit_test(_export_proof),
+    cmocka_unit_test(_gain_map_primary),
     cmocka_unit_test(_delivery)
   };
   return cmocka_run_group_tests(tests, _setup, _teardown);

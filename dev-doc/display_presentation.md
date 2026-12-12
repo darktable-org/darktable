@@ -47,7 +47,7 @@ See also:
 | platform, transport | the platform-specific parts of a native window: the platform watches the window, the transport shows the layers |
 | producer | code that requests the frames for a window |
 | delivery | the file's color space, rendering intent, black point compensation and mastering peak, resolved per image |
-| soft proof | a preview of the delivery colors, optionally followed by a printer simulation |
+| soft proof | a preview of the delivery colors, optionally followed by a device simulation |
 | printer simulation | a preview of how a lab or printer converts the delivered RGB values using its own ICC profile |
 
 ## Output Description
@@ -208,7 +208,7 @@ The pipe resolves the encoding at the start of every run, after
 synchronization, because a history replay can commit colorin after
 colorout (`_resolve_output_encoding()` in `pixelpipe_hb.c`). The scopes
 and picker consume `view_encoding`, which normally equals
-`output_encoding`. A printer proof changes the view to linear Rec.2020.
+`output_encoding`. A device proof changes the view to linear Rec.2020.
 The native device values remain separate, so K is never read as alpha.
 `output_profile_info` is the matrix stand-in for code that needs matrices.
 
@@ -237,7 +237,7 @@ same way as a pixel. A proof narrower than the device therefore clips it.
 
 By default, colorout renders for the image's output color profile
 regardless of the screen. Soft proofing can override that profile
-and add a printer simulation. It affects the darkroom's full and
+and simulate a display or printer. It affects the darkroom's full and
 preview pipes and the full pipes that `dt_dev_image()` makes for
 snapshots, the duplicate preview and the slideshow. The second window,
 thumbnails and exports keep their own targets.
@@ -254,10 +254,11 @@ a redo step, and it cannot account for a style applied only on export.
 
 `dt_imageio_plan_export()` checks the format capabilities and precision
 after replaying the selected history and any style, before rendering pixels.
-The export panel can perform the same check on explicit choices. Inherited
-targets require resolution per image. A color proof uses the target's
-color conversions. It does not simulate a style, resizing, compression
-or the viewer's tone mapping.
+The export panel checks explicit choices. Inherited targets require
+resolution per image. An export proof uses the same planner with the
+format flags and sample levels captured on the GUI thread. An incompatible
+selection appears on the canvas. A color proof does not simulate a style,
+resizing, compression, gain-map reconstruction or a viewer's tone mapping.
 
 - Ultra HDR JPEG renders the same edit twice at the same geometry. The HDR
   rendition uses the selected built-in PQ or HLG target. Its SDR base uses
@@ -265,36 +266,43 @@ or the viewer's tone mapping.
   gain map relates these renditions, including the color changes made by
   peak-aware tone mappers. libultrahdr controls gain-map metadata signaling.
   Build it with both `UHDR_WRITE_XMP` and `UHDR_WRITE_ISO` for both formats.
-- Integer RGB presentation applies the storage range at gamma, after
-  borders, watermark and dither. When following an export whose writer
-  requests floating point levels the proof keeps extended values. The
-  scope axes and the physical display can still have narrower ranges.
+- An integer RGB export proof rounds to the requested sample precision
+  through 16 bits after composition and before simulating a device.
+  Ultra HDR uses the encoder's 10-bit PQ input even for an HLG master.
+  The SDR base uses eight bits. Writers requesting float keep extended
+  values. The scope axes and physical display may have narrower ranges.
 - The gamut warning belongs to the proof. The full pipe draws it, and
   the preview leaves it out of measurements. Matrix and HDR colorout
   report gamut loss before encoding. A printer simulation uses the
   LittleCMS gamut check against the device profile after composition.
 
-### Device values and lab simulation
+### Device simulation and viewing
 
-The soft proof's output color space can follow the image, export or
-print settings, or use a specific profile. The optional "simulate
-printing" step follows the print view's printer or uses a paper
-profile. Each explicit choice has its own rendering intent and black
-point compensation. An export with a gain map also offers its SDR
-base before printer simulation.
+The proof can follow the image, export or print settings, or use a custom
+output color space. `dt_color_proof_resolve()` selects the delivery
+rendition, including an optional SDR base, before resolving the device.
+Export never reads that device. The window profile remains independent.
 
-`dt_color_proof_resolve()` takes the resolved delivery as read-only
-input. Only the screen pipe requests this conversion. A CMYK proof
-uses the delivery's separation at the selected precision. An SDR RGB
-proof can add a printer simulation. Export never consumes that
-simulation, even when the proof is active.
+For a lab accepting sRGB, export sRGB and select the lab's ICC profile
+under **simulate device**. The lab conversion has its own intent and
+black point compensation. A driver-managed conversion is unknown.
+An RGB file already in the printer profile supplies its device values
+directly. A CMYK file already specifies the inks, so the device selector
+stays visible and inactive.
 
-The print provider's profile and the file profile have independent
-roles. For a lab accepting sRGB, export sRGB and select the lab profile
-as a downstream simulation. The proof converts those sRGB values to
-device samples and back to linear Rec.2020 for presentation. Only
-the file profile goes into the delivered image. When the printer
-driver manages color, darktable cannot simulate the driver's conversion.
+**Simulate paper and ink** requires an output-class ICC profile with
+an absolute colorimetric input transform. It changes only the return
+from device samples to linear Rec.2020. Normal viewing of print profiles
+uses relative colorimetry with black point compensation. Paper simulation
+uses absolute colorimetry without compensation, retaining the profile's
+media white and black. Accuracy depends on the profile, display and
+viewing conditions.
+
+For a reference display, the device values are linear primary intensities.
+An SDR display clips at reference white. An HDR display clips each channel
+at its selected peak. PQ and HLG are decoded before that conversion.
+Changing the display peak leaves the mastering peak and edit unchanged.
+The gamut warning tests the simulated display limits when one is selected.
 
 For a CMYK TIFF the device samples themselves are the deliverable.
 Colorout renders a wide linear Rec.2020 intermediate so later RGB

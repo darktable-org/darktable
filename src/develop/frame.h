@@ -50,8 +50,9 @@ typedef struct dt_frame_geometry_t
 typedef struct dt_frame_proof_t
 {
   dt_colorspaces_color_mode_t mode;
-  gboolean requested_base;
-  gboolean requested_simulation;
+  const char *problem;
+  gboolean paper;
+  float device_headroom;
   const dt_colorspaces_color_profile_t *delivery;
   const dt_colorspaces_color_profile_t *simulation;
   float headroom;

@@ -144,10 +144,27 @@ typedef struct dt_imageio_export_plan_t
 {
   dt_imageio_rendition_t primary;
   dt_imageio_rendition_t base;
+  dt_color_device_t separation;
   const char *warning;
 } dt_imageio_export_plan_t;
 
-// NULL on success. The same format checks drive GUI feedback and batch export.
+// the gain map encoder accepts PQ for both kinds of HDR master
+static inline void dt_imageio_gain_map_primary(dt_aligned_pixel_t rgb, const int transfer)
+{
+  if(transfer != DT_HDR_PQ)
+  {
+    dt_hdr_decode(rgb, transfer);
+    dt_hdr_encode(rgb, DT_HDR_PQ);
+  }
+}
+
+static inline uint16_t dt_imageio_rgb_code(const float value, const float maximum)
+{
+  return roundf(CLAMP(value * maximum, 0.f, maximum));
+}
+
+int dt_imageio_rendition_bits(const dt_imageio_rendition_t *rendition);
+// NULL on success. The same plan drives the export panel, proof and file.
 const char *dt_imageio_plan_export(dt_imageio_export_plan_t *plan,
                                    const dt_color_delivery_t *delivery,
                                    const int flags, const dt_imageio_levels_t levels);
