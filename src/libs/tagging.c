@@ -739,23 +739,18 @@ static void _collection_updated_callback(gpointer instance,
 
 static void _raise_signal_tag_changed(dt_lib_module_t *self)
 {
-  dt_lib_tagging_t *d = self->data;
-  // when collection is on tag any attach & detach becomes very slow
-  // speeding up when jumping from tag collection to the other
-  // the cost is that tag collection doesn't reflect the tag changes real time
-  if(!d->collection[0])
-  {
-    // raises change only for other modules
-    dt_control_signal_block_by_func(darktable.signals,
-                                    G_CALLBACK(_collection_updated_callback), self);
-    dt_control_signal_block_by_func(darktable.signals,
+  // raises change only for other modules; blocking the collection
+  // callback keeps the "go back to work" collection when the tag
+  // collection gets reloaded
+  dt_control_signal_block_by_func(darktable.signals,
+                                  G_CALLBACK(_collection_updated_callback), self);
+  dt_control_signal_block_by_func(darktable.signals,
+                                  G_CALLBACK(_lib_tagging_tags_changed_callback), self);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_TAG_CHANGED);
+  dt_control_signal_unblock_by_func(darktable.signals,
                                     G_CALLBACK(_lib_tagging_tags_changed_callback), self);
-    DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_TAG_CHANGED);
-    dt_control_signal_unblock_by_func(darktable.signals,
-                                      G_CALLBACK(_lib_tagging_tags_changed_callback), self);
-    dt_control_signal_unblock_by_func(darktable.signals,
-                                      G_CALLBACK(_collection_updated_callback), self);
-  }
+  dt_control_signal_unblock_by_func(darktable.signals,
+                                    G_CALLBACK(_collection_updated_callback), self);
 }
 
 // find a tag on the tree
