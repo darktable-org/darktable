@@ -1487,9 +1487,36 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
 
   // downconversion to low-precision formats:
   void *packed = NULL;
-  const dt_colorspaces_color_profile_type_t output_type = pipe.output_encoding.type;
-  const char *output_filename = pipe.output_encoding.filename;
-  if(bpp == 8)
+  const gboolean separate = file_export && pipe.delivery.separation.profile;
+  const dt_colorspaces_color_profile_type_t output_type =
+    separate ? pipe.delivery.target.type : pipe.output_encoding.type;
+  const char *output_filename = separate ? pipe.delivery.target.filename : pipe.output_encoding.filename;
+  if(separate)
+  {
+    dt_color_device_t device = pipe.delivery.separation;
+    device.bits = (render.plan.primary.levels & IMAGEIO_PREC_MASK) == IMAGEIO_INT8 ? 8 : 16;
+    assert(device.bits == bpp);
+    cmsHTRANSFORM transform = dt_color_device_transform(pipe.output_encoding.profile, TYPE_RGBA_FLT, &device);
+    if(!transform)
+    {
+      dt_control_log(_("could not build CMYK separation"));
+      goto error;
+    }
+    const size_t stride = (size_t)processed_width * 4;
+    packed = dt_alloc_aligned(stride * processed_height * (bpp / 8));
+    if(!packed)
+    {
+      cmsDeleteTransform(transform);
+      goto error;
+    }
+    DT_OMP_FOR()
+    for(int y = 0; y < processed_height; y++)
+      cmsDoTransform(transform, (const float *)outbuf + y * stride,
+                     (uint8_t *)packed + y * stride * (bpp / 8), processed_width);
+    cmsDeleteTransform(transform);
+    outbuf = packed;
+  }
+  else if(bpp == 8)
   {
     // into a buffer of its own: in place, a pixel's bytes land on the floats
     // of an earlier pixel, which another thread may not have read yet
