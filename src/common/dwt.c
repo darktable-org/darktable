@@ -111,13 +111,14 @@ static void dwt_get_image_layer(float *const layer, dwt_params_t *const p)
 
 // first, "vertical" pass of wavelet decomposition
 static void dwt_decompose_vert(float *const restrict out, const float *const restrict in,
-                               const size_t height, const size_t width, const size_t lev)
+                               const size_t height, const size_t width, const size_t scale)
 {
-  const size_t vscale = MIN(1 << lev, height-1);
+  const size_t vscale = MIN(scale, height-1);
   DT_OMP_FOR()
   for(int rowid = 0; rowid < height ; rowid++)
   {
-    const size_t row = dwt_interleave_rows(rowid,height,vscale);
+    // a zero stride (scale below one pixel at this zoom) would divide by zero
+    const size_t row = dwt_interleave_rows(rowid,height,MAX(vscale,1));
     // perform a weighted sum of the current pixel row with the rows 'scale' pixels above and below
     // if either of those is beyond the edge of the image, we use reflection to get a value for averaging,
     // i.e. we move as many rows in from the edge as we would have been beyond the edge
@@ -149,13 +150,13 @@ static void dwt_decompose_horiz(
     size_t padded_size,
     const size_t height,
     const size_t width,
-    const size_t lev)
+    const size_t scale)
 {
   // cap at width-1 (not width): the right-edge reflection below computes
   // 2*width-2-(col+hscale), which underflows for the last column when hscale==width.
   // this mirrors the vertical pass, which caps vscale at height-1 for the same reason.
   const int hscale =
-    MIN(1 << lev, (int)width - 1); //(int because we need a signed difference below)
+    MIN((int)scale, (int)width - 1); //(int because we need a signed difference below)
   DT_OMP_FOR()
   for(int row = 0; row < height ; row++)
   {
@@ -215,8 +216,11 @@ static void dwt_decompose_layer(
     const int lev,
     const dwt_params_t *const p)
 {
-  dwt_decompose_vert(out, in, p->height, p->width, lev);
-  dwt_decompose_horiz(out, in, temp, padded_size, p->height, p->width, lev);
+  // the step is in full-resolution pixels, so scale it to the current zoom;
+  // the OpenCL path in dwt_wavelet_decompose_cl() does the same
+  const int scale = (int)((1 << lev) * p->preview_scale);
+  dwt_decompose_vert(out, in, p->height, p->width, scale);
+  dwt_decompose_horiz(out, in, temp, padded_size, p->height, p->width, scale);
   return;
 }
 
