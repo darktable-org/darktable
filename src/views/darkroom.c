@@ -619,9 +619,7 @@ static void _view_paint_surface(cairo_t *cr,
                                 dt_dev_viewport_t *port,
                                 const dt_window_t window)
 {
-  dt_frame_t *frame = dt_dev_pixelpipe_frame(port->pipe);
-  if(frame) dt_view_paint_surface(cr, width, height, port, window, frame);
-  dt_frame_unref(frame);
+  dt_view_paint_surface(cr, width, height, port, window, NULL);
 }
 
 /* drag&drop hint overlays

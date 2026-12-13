@@ -1878,12 +1878,19 @@ static void _match_rotation(cairo_t *cr,
   cairo_translate(cr, dx - 0.5 * cx, dy - 0.5 * cy);
 }
 
-void dt_view_paint_surface(cairo_t *cr,
+// own_frame: the frame is the port's pipe's. Otherwise it comes from another
+// render, as a snapshot's or a duplicate's preview does, painted with this
+// port's view. Its scale and coverage say nothing of the port's pipe: it is
+// painted as it is, neither replaced by the preview nor taken as a reason to
+// run the pipe again, or each paint would make the pipe dirty and its next
+// run the next paint, endlessly
+static void _paint_surface(cairo_t *cr,
                            const size_t width,
                            const size_t height,
                            dt_dev_viewport_t *port,
                            const dt_window_t window,
-                           dt_frame_t *frame)
+                           dt_frame_t *frame,
+                           const gboolean own_frame)
 {
   // Use the viewport's develop if available, otherwise fall back to global
   dt_develop_t *dev = port->dev ? port->dev : darktable.develop;
@@ -1903,15 +1910,6 @@ void dt_view_paint_surface(cairo_t *cr,
   dt_frame_t *preview = dt_dev_pixelpipe_frame(pp);
   const dt_frame_geometry_t no_preview = { 0 };
   const dt_frame_geometry_t *pg = preview ? dt_frame_geometry(preview) : &no_preview;
-
-  // the frame may come from another render, as a snapshot's or a duplicate's
-  // preview does, painted with this port's view. Its scale and coverage say
-  // nothing of the port's pipe: it is painted as it is, neither replaced by
-  // the preview nor taken as a reason to run the pipe again, or each paint
-  // would make the pipe dirty and its next run the next paint, endlessly
-  dt_frame_t *own = dt_dev_pixelpipe_frame(port->pipe);
-  const gboolean own_frame = frame == own;
-  dt_frame_unref(own);
 
   float pts[14];
   memcpy(pts, g->zoom_pos, sizeof(dt_dev_zoom_pos_t));
@@ -2160,6 +2158,22 @@ void dt_view_paint_surface(cairo_t *cr,
   }
 
   cairo_restore(cr);
+}
+
+void dt_view_paint_surface(cairo_t *cr,
+                           const size_t width,
+                           const size_t height,
+                           dt_dev_viewport_t *port,
+                           const dt_window_t window,
+                           dt_frame_t *frame)
+{
+  // NULL is the port's pipe's own frame, taken once, here: compared with a
+  // second take, it could look foreign when the pipe publishes a newer one
+  // in between
+  dt_frame_t *own = frame ? NULL : dt_dev_pixelpipe_frame(port->pipe);
+  if(frame || own)
+    _paint_surface(cr, width, height, port, window, frame ? frame : own, !frame);
+  dt_frame_unref(own);
 }
 
 dt_view_context_t dt_view_get_context_hash(void)
