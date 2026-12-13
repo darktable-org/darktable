@@ -2779,7 +2779,7 @@
   <dtconfig>
     <name>plugins/lighttable/export/black_point_compensation</name>
     <type>bool</type>
-    <default>false</default>
+    <default>true</default>
     <shortdescription>black point compensation on export</shortdescription>
     <longdescription/>
   </dtconfig>

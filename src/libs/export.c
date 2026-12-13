@@ -770,7 +770,7 @@ void gui_reset(dt_lib_module_t *self)
                           dt_confgen_get_int(CONFIG_PREFIX "iccintent",
                                              DT_DEFAULT) + 1);
 
-  dt_bauhaus_toggle_set(d->bpc, FALSE);
+  dt_bauhaus_widget_reset(d->bpc);
   dt_bauhaus_slider_set(d->pq_peak, dt_confgen_get_int(CONFIG_PREFIX "pq_peak_nits",
                                                        DT_DEFAULT));
 
@@ -1777,6 +1777,7 @@ void gui_init(dt_lib_module_t *self)
   d->bpc = dt_bauhaus_toggle_new((dt_iop_module_t *)DT_ACTION(self));
   dt_bauhaus_widget_set_label(d->bpc, NULL, N_("black point compensation"));
   gtk_widget_set_tooltip_text(d->bpc, _("adapt shadow detail to the black point of the output profile"));
+  dt_bauhaus_toggle_set_default(d->bpc, dt_confgen_get_bool(CONFIG_PREFIX "black_point_compensation", DT_DEFAULT));
   dt_bauhaus_toggle_set(d->bpc, dt_conf_get_bool(CONFIG_PREFIX "black_point_compensation"));
   g_signal_connect(d->bpc, "value-changed", G_CALLBACK(_bpc_changed), d);
 
