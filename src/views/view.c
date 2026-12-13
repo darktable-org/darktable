@@ -1904,6 +1904,15 @@ void dt_view_paint_surface(cairo_t *cr,
   const dt_frame_geometry_t no_preview = { 0 };
   const dt_frame_geometry_t *pg = preview ? dt_frame_geometry(preview) : &no_preview;
 
+  // the frame may come from another render, as a snapshot's or a duplicate's
+  // preview does, painted with this port's view. Its scale and coverage say
+  // nothing of the port's pipe: it is painted as it is, neither replaced by
+  // the preview nor taken as a reason to run the pipe again, or each paint
+  // would make the pipe dirty and its next run the next paint, endlessly
+  dt_frame_t *own = dt_dev_pixelpipe_frame(port->pipe);
+  const gboolean own_frame = frame == own;
+  dt_frame_unref(own);
+
   float pts[14];
   memcpy(pts, g->zoom_pos, sizeof(dt_dev_zoom_pos_t));
   memcpy(pts + 6, pg->zoom_pos, sizeof(dt_dev_zoom_pos_t));
@@ -2083,7 +2092,7 @@ void dt_view_paint_surface(cairo_t *cr,
   // Check if we should use the preview pipe for fallback rendering
   // This is only valid for the main develop (not for pinned images which have dev != darktable.develop)
   const gboolean use_preview_fallback =
-    (dev == darktable.develop) && preview && pp->output_imgid == dev->image_storage.id &&
+    own_frame && (dev == darktable.develop) && preview && pp->output_imgid == dev->image_storage.id &&
     (port->pipe->output_imgid != dev->image_storage.id ||
      fabsf(backbuf_scale / buf_scale - 1.0f) > .09f ||
      floor(maxw / 2 / back_scale) - 1 > MIN(-cov_trans_x, cov_trans_x + buf_width) ||
@@ -2122,7 +2131,8 @@ void dt_view_paint_surface(cairo_t *cr,
   }
   dt_frame_unref(preview);
 
-  if(port->pipe->output_imgid == dev->image_storage.id
+  if(!own_frame
+     || port->pipe->output_imgid == dev->image_storage.id
      || pp->output_imgid != dev->image_storage.id)
   {
     dt_print_pipe(DT_DEBUG_EXPOSE,
