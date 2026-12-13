@@ -725,6 +725,10 @@ changes (where available).
 
 ## Bug Fixes
 
+- Fixed a second color conversion when the image and printer profiles
+  in the print view are the same. Soft proofing with print settings
+  now uses the same sample precision as the print job.
+
 - Fixed inaccurate delta E reports, overlay markers, and delta E
   calibration optimization in color calibration's color checker tool,
   most noticeably on blue, purple, cyan, and magenta patches.
