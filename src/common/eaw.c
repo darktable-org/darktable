@@ -270,7 +270,7 @@ static inline float dn_weight(const float *c1, const float *c2, const float inv_
     const float diff = c1[c] - c2[c];
     sqr[c] = diff * diff;
   }
-  const float dot = (sqr[0] + sqr[1] + sqr[2]) * inv_sigma2;
+  const float dot = sum3f(sqr) * inv_sigma2;
   const float var
       = 0.02f; // FIXME: this should ideally depend on the image before noise stabilizing transforms!
   const float off2 = 9.0f; // (3 sigma)^2

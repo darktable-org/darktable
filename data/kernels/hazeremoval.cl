@@ -219,7 +219,7 @@ kernel void hazeremoval_histogram(const int width,
     if(brightness)
     {
       const float4 pixel = readpixel(in, x, y);
-      v = pixel.x + pixel.y + pixel.z;
+      v = sum3(pixel);
       use = d >= crit;
     }
     const unsigned int key = _sort_key(v);
@@ -254,7 +254,7 @@ kernel void hazeremoval_ambient_sums(const int width,
   if(x < width && y < height)
   {
     const float4 pixel = readpixel(in, x, y);
-    if(readsingle(dark, x, y) >= crit_haze && pixel.x + pixel.y + pixel.z >= crit_bright)
+    if(readsingle(dark, x, y) >= crit_haze && sum3(pixel) >= crit_bright)
       s = (float4)(pixel.x, pixel.y, pixel.z, 1.0f);
   }
   sums[l] = s;

@@ -752,7 +752,7 @@ static void _prepare_blend(const float *cfa,
       const size_t k = row * w1 + col;
       dt_aligned_pixel_t yw;
       for_each_channel(c) yw[c] = flum[c] * rgb[k*4+c];
-      Yold[k] = CLIP(yw[0] + yw[1] + yw[2]);
+      Yold[k] = CLIP(sum3f(yw));
 
       const int color = fcol(row, col, filters, xtrans);
       const gboolean heat = filters ? cfa[k] > whites[color] : cfa[4*k] > CAPTURE_CFACLIP;

@@ -56,7 +56,7 @@ static inline float _scalar_product(const float4 a, const float4 b)
 static inline float4 gamut_mapping(const float4 input, const float compression, const int clip)
 {
   // Get the sum XYZ
-  const float sum = input.x + input.y + input.z;
+  const float sum = sum3(input);
   const float Y = input.y;
 
   float4 output;

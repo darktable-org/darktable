@@ -57,7 +57,7 @@ kernel void nlmeans_dist(read_only image2d_t in,
   float4 p1 = readpixel(in, fold_mirror(xi, width - 1), fold_mirror(yi, height - 1));
   float4 p2 = readpixel(in, fold_mirror(xi + q.x, width - 1), fold_mirror(yi + q.y, height - 1));
   float4 tmp = (p1 - p2)*(p1 - p2)*norm2;
-  float dist = tmp.x + tmp.y + tmp.z;
+  float dist = sum3(tmp);
 
   U4[mad24(y, pwidth, x)] = dist;
 }

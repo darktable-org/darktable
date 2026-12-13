@@ -130,7 +130,7 @@ denoiseprofile_dist(read_only image2d_t in, global float* U4, const int width, c
   float4 p1 = readpixel(in, fold_mirror(xi, width - 1), fold_mirror(yi, height - 1));
   float4 p2 = readpixel(in, fold_mirror(xi + q.x, width - 1), fold_mirror(yi + q.y, height - 1));
   float4 tmp = (p1 - p2)*(p1 - p2);
-  float dist = tmp.x + tmp.y + tmp.z;
+  float dist = sum3(tmp);
 
   U4[mad24(y, pwidth, x)] = dist;
 }
@@ -412,7 +412,7 @@ float4
 weight(const float4 c1, const float4 c2, const float inv_sigma2)
 {
   const float4 sqr = (c1 - c2)*(c1 - c2);
-  const float dt = (sqr.x + sqr.y + sqr.z)*inv_sigma2;
+  const float dt = sum3(sqr) * inv_sigma2;
   const float var = 0.02f;
   const float off2 = 9.0f;
   const float r = fast_mexp2f(fmax(0.0f, dt*var - off2));

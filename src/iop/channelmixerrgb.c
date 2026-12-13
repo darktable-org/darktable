@@ -42,6 +42,7 @@
 #include "develop/blend.h"
 #include "develop/imageop_gui.h"
 #include "dtgtk/drawingarea.h"
+#include "common/math.h"
 #include "common/chromatic_adaptation.h"
 #include "common/colorspaces_inline_conversions.h"
 #include "common/colorchecker.h"
@@ -725,7 +726,7 @@ static inline void _gamut_mapping(const dt_aligned_pixel_t input,
                                   dt_aligned_pixel_t output)
 {
   // Get the sum XYZ
-  const float sum = input[0] + input[1] + input[2];
+  const float sum = sum3f(input);
   const float Y = input[1];
 
   // use chromaticity coordinates of reference white for sum == 0
@@ -788,7 +789,7 @@ static inline void _luma_chroma(const dt_aligned_pixel_t input,
 {
   // Compute euclidean norm
   float norm = euclidean_norm(input);
-  const float avg = fmaxf((input[0] + input[1] + input[2]) * DT_ONE_THIRD, NORM_MIN);
+  const float avg = fmaxf(mean3f(input), NORM_MIN);
 
   if(norm > 0.f && avg > 0.f)
   {
@@ -1121,7 +1122,7 @@ static inline void _auto_detect_WB(const float *const restrict in,
       dot_product(RGB, RGB_to_XYZ, XYZ);
 
       // Convert to xyY
-      const float sum = fmaxf(XYZ[0] + XYZ[1] + XYZ[2], NORM_MIN);
+      const float sum = fmaxf(sum3f(XYZ), NORM_MIN);
       XYZ[0] /= sum;   // x
       XYZ[2] = XYZ[1]; // Y
       XYZ[1] /= sum;   // y
@@ -3821,7 +3822,7 @@ static void _update_RGB_colors(dt_iop_module_t *self,
 
   if(normalize)
   {
-    const float sum = RGB[0] + RGB[1] + RGB[2];
+    const float sum = sum3f(RGB);
     if(sum != 0.0f)
       for_three_channels(c) RGB[c] /= sum;
   }
@@ -4768,8 +4769,7 @@ static void _auto_set_illuminant(dt_iop_module_t *self,
     convert_any_LMS_to_XYZ(illuminant_LMS, illuminant_XYZ, p->adaptation);
 
     // Convert to xyY
-    const float sum = fmaxf(illuminant_XYZ[0] + illuminant_XYZ[1] + illuminant_XYZ[2],
-                            NORM_MIN);
+    const float sum = fmaxf(sum3f(illuminant_XYZ), NORM_MIN);
     illuminant_XYZ[0] /= sum;              // x
     illuminant_XYZ[2] = illuminant_XYZ[1]; // Y
     illuminant_XYZ[1] /= sum;              // y

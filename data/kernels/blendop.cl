@@ -1682,7 +1682,7 @@ __kernel void calc_Y0_mask(global float *mask,
   const int idx = mad24(row, w, col);
 
   const float4 pt = wb * fmax(0.0f, Areadpixel(in, col, row));
-  mask[idx] = sqrt_refined(DT_ONE_THIRD * (pt.x + pt.y + pt.z));
+  mask[idx] = sqrt_refined(mean3(pt));
 }
 
 __kernel void calc_scharr_mask(global float *in, global float *out, const int w, const int height)

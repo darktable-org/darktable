@@ -388,7 +388,7 @@ bilateral_direct(read_only image2d_t in, write_only image2d_t out, global const 
     {
       const float4 inp = readpixel(in, x + k, y + l);
       const float4 chandiff = (pixel - inp) * (pixel - inp) * isig2col;
-      const float diff = chandiff.x + chandiff.y + chandiff.z;
+      const float diff = sum3(chandiff);
       const float pix_weight = weights[(l + rad) * wd + k + rad] * exp(-diff);
       res += inp * pix_weight;
       sumw += pix_weight;

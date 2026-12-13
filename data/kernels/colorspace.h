@@ -577,7 +577,7 @@ static inline float4 LMS_to_Yrg(const float4 LMS)
   const float Y = 0.68990272f * LMS.x + 0.34832189f * LMS.y;
 
   // normalize LMS
-  const float a = LMS.x + LMS.y + LMS.z;
+  const float a = sum3(LMS);
   const float4 lms = (a == 0.f) ? 0.f : LMS / a;
 
   // convert to Filmlight rgb (normalized)
@@ -685,7 +685,7 @@ static inline float4 dt_D65_XYZ_to_xyY(const float4 sXYZ)
   // see cpu implementation for details, use D65_xy as fallback
   float4 XYZ = fmax(0.0f, sXYZ);
   float4 xyY;
-  const float sum = XYZ.x + XYZ.y + XYZ.z;
+  const float sum = sum3(XYZ);
   if(sum > 0.0f)
   {
     xyY.x = fp32_div(XYZ.x, sum);

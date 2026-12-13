@@ -32,6 +32,7 @@
 
 
 #include "bauhaus/bauhaus.h"
+#include "common/math.h"
 #include "common/box_filters.h"
 #include "common/darktable.h"
 #include "common/guided_filter.h"
@@ -498,7 +499,7 @@ static float _ambient_light(const const_rgb_image img,
       const float *pixel_in = img_data + 4*i;
       // The next line prevents full parallelization via OpenMP.  But we can use
       // two threads by growing outward from the center
-      hazy_data[--N_most_hazy_start] = pixel_in[0] + pixel_in[1] + pixel_in[2];
+      hazy_data[--N_most_hazy_start] = sum3f(pixel_in);
     }
   DT_OMP_PRAGMA(section)
   for(size_t i = size/2; i < size; i++)
@@ -506,7 +507,7 @@ static float _ambient_light(const const_rgb_image img,
     {
       const float *pixel_in = img_data + 4*i;
       // next line prevents full parallelization via OpenMP
-      hazy_data[N_most_hazy_end++] = pixel_in[0] + pixel_in[1] + pixel_in[2];
+      hazy_data[N_most_hazy_end++] = sum3f(pixel_in);
     }
   }
   if(compatibility_mode)
@@ -547,7 +548,7 @@ static float _ambient_light(const const_rgb_image img,
   {
     const float *pixel_in = in_data + 4*i;
     if((data[i] >= crit_haze_level)
-       && (pixel_in[0] + pixel_in[1] + pixel_in[2] >= crit_brightness))
+       && (sum3f(pixel_in) >= crit_brightness))
     {
       for_each_channel(c,aligned(pixel_in))
         A0[c] += pixel_in[c];
