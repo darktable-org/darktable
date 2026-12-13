@@ -1377,6 +1377,9 @@ changes (where available).
   saved by an affected version need red, green and blue set back to 1
   in their own output channels.
 
+- Fixed the export module's preset label disappearing after starting an
+  export.
+
 ## Lua
 
 ### API Version
