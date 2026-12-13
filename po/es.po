@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:41-0600\n"
-"PO-Revision-Date: 2026-12-11 20:33-0600\n"
+"POT-Creation-Date: 2026-12-13 00:57-0600\n"
+"PO-Revision-Date: 2026-12-13 02:57-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -4101,7 +4101,7 @@ msgstr "proporción"
 #. // portrait / landscape
 #: ../build/lib/darktable/plugins/introspection_borders.c:142
 #: ../build/lib/darktable/plugins/introspection_borders.c:283
-#: ../src/iop/flip.c:73 ../src/libs/print_settings.c:3152
+#: ../src/iop/flip.c:58 ../src/libs/print_settings.c:3152
 msgid "orientation"
 msgstr "orientación"
 
@@ -4148,7 +4148,7 @@ msgstr "criterio"
 #: ../src/gui/preferences.c:1169 ../src/gui/preferences_ai.c:439
 #: ../src/imageio/format/avif.c:1058 ../src/imageio/format/heif.c:828
 #: ../src/imageio/format/jpeg.c:597 ../src/iop/ashift.c:6182
-#: ../src/iop/basicadj.c:653 ../src/iop/flip.c:474 ../src/iop/levels.c:648
+#: ../src/iop/basicadj.c:653 ../src/iop/flip.c:513 ../src/iop/levels.c:648
 #: ../src/iop/rgblevels.c:1068 ../src/iop/spektrafilm.c:4398
 msgid "auto"
 msgstr "auto"
@@ -5753,17 +5753,17 @@ msgstr "v3 (2021)"
 msgid "autodetect"
 msgstr "autodetectar"
 
-#: ../build/lib/darktable/plugins/introspection_flip.c:101 ../src/iop/flip.c:479
+#: ../build/lib/darktable/plugins/introspection_flip.c:101 ../src/iop/flip.c:518
 msgid "no rotation"
 msgstr "sin rotación"
 
-#: ../build/lib/darktable/plugins/introspection_flip.c:102 ../src/iop/flip.c:487
-#: ../src/iop/flip.c:643
+#: ../build/lib/darktable/plugins/introspection_flip.c:102 ../src/iop/flip.c:526
+#: ../src/iop/flip.c:682
 msgid "flip vertically"
 msgstr "Espejar la imagen verticalmente"
 
-#: ../build/lib/darktable/plugins/introspection_flip.c:103 ../src/iop/flip.c:483
-#: ../src/iop/flip.c:639
+#: ../build/lib/darktable/plugins/introspection_flip.c:103 ../src/iop/flip.c:522
+#: ../src/iop/flip.c:678
 msgid "flip horizontally"
 msgstr "Espejar la imagen horizontalmente"
 
@@ -8135,7 +8135,6 @@ msgstr "duplicados"
 
 # dt•v5.8
 #: ../src/common/collection.c:655 ../src/libs/filters/misc.c:403
-#, fuzzy
 msgid "image dimensions"
 msgstr "dimensiones de la imagen"
 
@@ -8785,7 +8784,7 @@ msgid "error loading file `%s'"
 msgstr "Error al cargar el archivo «%s»"
 
 # dt•v5.2
-#: ../src/common/darktable.c:2117
+#: ../src/common/darktable.c:2115
 #, c-format
 msgid ""
 "you do not have write access to create one of the user directories:\n"
@@ -8802,82 +8801,82 @@ msgstr ""
 "Solucione el conflicto y ejecute darktable de nuevo"
 
 # dt•v5.2
-#: ../src/common/darktable.c:2122
+#: ../src/common/darktable.c:2120
 msgid "darktable - unable to create directories"
 msgstr "darktable: no es posible crear directorios"
 
-#: ../src/common/darktable.c:2124 ../src/common/database.c:4143
+#: ../src/common/darktable.c:2122 ../src/common/database.c:4143
 #: ../src/common/database.c:4345
 msgid "_quit darktable"
 msgstr "_Salir de darktable"
 
 # dt•v5.0
 #. initialize the database
-#: ../src/common/darktable.c:2199
+#: ../src/common/darktable.c:2197
 msgid "opening image library"
 msgstr "Abriendo la fototeca"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2213
+#: ../src/common/darktable.c:2211
 msgid "forwarding image(s) to running instance"
 msgstr "Reenviando imagen(es) a la instancia en ejecución"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2246
+#: ../src/common/darktable.c:2244
 msgid "preparing database"
 msgstr "Preparando la base de datos"
 
 # dt•v5.2
 #. init darktable tags table
-#: ../src/common/darktable.c:2250
+#: ../src/common/darktable.c:2248
 msgid "setting up tags table"
 msgstr "Configuración de la tabla de etiquetas"
 
 # dt•v5.0*dt•v5.2
 #. Initialize the signal system
-#: ../src/common/darktable.c:2254
+#: ../src/common/darktable.c:2252
 msgid "initializing signals and control"
 msgstr "Inicializando las señales y los controles"
 
 # dt•v5.0*dt•v5.2
-#: ../src/common/darktable.c:2272
+#: ../src/common/darktable.c:2270
 msgid "importing default styles"
 msgstr "Importando estilos predeterminados"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2379
+#: ../src/common/darktable.c:2377
 msgid "initializing GraphicsMagick"
 msgstr "Inicializando GraphicsMagick"
 
 # dt•v5.0
 #. ImageMagick init
-#: ../src/common/darktable.c:2391
+#: ../src/common/darktable.c:2389
 msgid "initializing ImageMagick"
 msgstr "Inicializando ImageMagick"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2396
+#: ../src/common/darktable.c:2394
 msgid "initializing libheif"
 msgstr "Inicializando libheif"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2400
+#: ../src/common/darktable.c:2398
 msgid "initializing WB presets"
 msgstr "Inicializando balances de blanco predefinidos"
 
 # dt•v5.0
 #. Do locale-sensitive init BEFORE starting any background worker jobs
-#: ../src/common/darktable.c:2404
+#: ../src/common/darktable.c:2402
 msgid "loading noise profiles"
 msgstr "Cargando perfiles de ruido"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2407
+#: ../src/common/darktable.c:2405
 msgid "starting OpenCL"
 msgstr "Iniciando OpenCL"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2431
+#: ../src/common/darktable.c:2429
 msgid "synchronizing local copies"
 msgstr "Sincronizando copias locales"
 
@@ -8885,58 +8884,58 @@ msgstr "Sincronizando copias locales"
 #. Initialize the camera control.  this is done late so that the
 #. gui can react to the signal sent but before switching to
 #. lighttable!
-#: ../src/common/darktable.c:2438
+#: ../src/common/darktable.c:2436
 msgid "initializing camera control"
 msgstr "Inicializando el control de cámara"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2451
+#: ../src/common/darktable.c:2449
 msgid "initializing GUI"
 msgstr "Inicializando la interfaz de usuario"
 
-#: ../src/common/darktable.c:2468
+#: ../src/common/darktable.c:2466
 msgid "loading image formats"
 msgstr "Descargando formatos de imágenes"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2473 ../src/develop/imageop.c:1907
+#: ../src/common/darktable.c:2471 ../src/develop/imageop.c:1907
 msgid "loading processing modules"
 msgstr "Cargando módulos de revelado"
 
 # dt•v5.2
-#: ../src/common/darktable.c:2581
+#: ../src/common/darktable.c:2579
 msgid "loading views"
 msgstr "Cargando vistas"
 
 # dt•v5.2
-#: ../src/common/darktable.c:2585 ../src/libs/lib.c:657
+#: ../src/common/darktable.c:2583 ../src/libs/lib.c:657
 msgid "loading utility modules"
 msgstr "Cargando módulos de funcionalidad"
 
 # dt•v5.0
-#: ../src/common/darktable.c:2592
+#: ../src/common/darktable.c:2590
 msgid "initializing Lua"
 msgstr "Inicializando Lua"
 
 # dt•v5.0
 #. If only one image is listed, attempt to load it in darkroom
-#: ../src/common/darktable.c:2621
+#: ../src/common/darktable.c:2619
 msgid "importing image"
 msgstr "Importando imagen"
 
-#: ../src/common/darktable.c:2640
+#: ../src/common/darktable.c:2638
 msgid "configuration information"
 msgstr "Información sobre la configuración"
 
-#: ../src/common/darktable.c:2642
+#: ../src/common/darktable.c:2640
 msgid "_show this message again"
 msgstr "_Mostrar de nuevo este mensaje"
 
-#: ../src/common/darktable.c:2642
+#: ../src/common/darktable.c:2640
 msgid "_dismiss"
 msgstr "Ignorar"
 
-#: ../src/common/darktable.c:3156
+#: ../src/common/darktable.c:3154
 msgid ""
 "the RCD demosaicer has been defined as default instead of PPG because of "
 "better quality and performance."
@@ -8944,13 +8943,13 @@ msgstr ""
 "El algoritmo de interpolación cromática RCD ha sustituido al algoritmo PPG "
 "como valor predeterminado, ya que tiene un mejor desempeño y mayor calidad."
 
-#: ../src/common/darktable.c:3158
+#: ../src/common/darktable.c:3156
 msgid "see preferences/darkroom/demosaicing for zoomed out darkroom mode"
 msgstr ""
 "Véase en preferencias -» cuarto oscuro -» Interpolación cromática usada para "
 "ampliar en el modo de cuarto oscuro"
 
-#: ../src/common/darktable.c:3164
+#: ../src/common/darktable.c:3162
 msgid ""
 "the user interface and the underlying internals for tuning darktable "
 "performance have changed."
@@ -8958,7 +8957,7 @@ msgstr ""
 "La interfaz de usuario y los elementos internos relacionados para ajustar el "
 "rendimiento de darktable han cambiado."
 
-#: ../src/common/darktable.c:3166
+#: ../src/common/darktable.c:3164
 msgid ""
 "you won't find headroom and friends any longer, instead in preferences/"
 "processing use:"
@@ -8966,15 +8965,15 @@ msgstr ""
 "Todos los elementos relacionados se han remplazado por las siguientes "
 "secciones ubicadas en preferencias/procesamiento:"
 
-#: ../src/common/darktable.c:3168
+#: ../src/common/darktable.c:3166
 msgid "1) darktable resources"
 msgstr "1) Recursos de darktable"
 
-#: ../src/common/darktable.c:3170
+#: ../src/common/darktable.c:3168
 msgid "2) tune OpenCL performance"
 msgstr "2) Configurar el rendimiento de OpenCL"
 
-#: ../src/common/darktable.c:3177
+#: ../src/common/darktable.c:3175
 msgid ""
 "some global config parameters relevant for OpenCL performance are not used "
 "any longer."
@@ -8982,7 +8981,7 @@ msgstr ""
 "Algunos valores relevantes de configuración general para el rendimiento de "
 "OpenCL ya no se utilizan más."
 
-#: ../src/common/darktable.c:3179
+#: ../src/common/darktable.c:3177
 msgid ""
 "instead you will find 'per device' data in 'cldevice_v5_canonical-name'. "
 "content is:"
@@ -8990,8 +8989,8 @@ msgstr ""
 "Sin embargo, encontrará los datos por dispositivo en \"cldevice_v5_canonical-"
 "name\". El contenido es :"
 
-#: ../src/common/darktable.c:3181 ../src/common/darktable.c:3200
-#: ../src/common/darktable.c:3215
+#: ../src/common/darktable.c:3179 ../src/common/darktable.c:3198
+#: ../src/common/darktable.c:3213
 msgid ""
 " 'avoid_atomics' 'micro_nap' 'pinned_memory' 'roundupwd' 'roundupht' "
 "'eventhandles' 'async' 'disable' 'magic' 'advantage' 'unified'"
@@ -9000,18 +8999,18 @@ msgstr ""
 "\"roundupht\" \"eventhandles\" \"async\" \"disable\" \"magic\" \"advantage\" "
 "\"unified\""
 
-#: ../src/common/darktable.c:3183 ../src/common/darktable.c:3202
+#: ../src/common/darktable.c:3181 ../src/common/darktable.c:3200
 msgid "you may tune as before except 'magic'"
 msgstr "Todos se pueden ajustar como antes, excepto por \"magic\""
 
-#: ../src/common/darktable.c:3189
+#: ../src/common/darktable.c:3187
 msgid ""
 "your OpenCL compiler settings for all devices have been reset to default."
 msgstr ""
 "Los valores del compilador OpenCL para todos los dispositivos han sido "
 "reestablecidos."
 
-#: ../src/common/darktable.c:3196
+#: ../src/common/darktable.c:3194
 msgid ""
 "OpenCL global config parameters 'per device' data has been recreated with an "
 "updated name."
@@ -9019,14 +9018,14 @@ msgstr ""
 "Los datos de los parámetros de configuración general de OpenCL «por "
 "dispositivo» se han recreado con un nombre actualizado."
 
-#: ../src/common/darktable.c:3198 ../src/common/darktable.c:3213
+#: ../src/common/darktable.c:3196 ../src/common/darktable.c:3211
 msgid ""
 "you will find 'per device' data in 'cldevice_v5_canonical-name'. content is:"
 msgstr ""
 "Sin embargo, encontrará los datos «por dispositivo» en "
 "\"cldevice_v5_canonical-name\". El contenido es :"
 
-#: ../src/common/darktable.c:3204
+#: ../src/common/darktable.c:3202
 msgid ""
 "If you're using device names in 'opencl_device_priority' you should update "
 "them to the new names."
@@ -9034,7 +9033,7 @@ msgstr ""
 "Si se usan nombres de dispositivos en «opencl_device_priority» deberían ser "
 "actualizados con los nuevos nombres."
 
-#: ../src/common/darktable.c:3211
+#: ../src/common/darktable.c:3209
 msgid ""
 "OpenCL 'per device' config data have been automatically extended by 'unified-"
 "fraction'."
@@ -9042,7 +9041,7 @@ msgstr ""
 "Los datos de configuración «por dispositivo» de OpenCL se han ampliado "
 "automáticamente con \"unified-fraction\"."
 
-#: ../src/common/darktable.c:3222
+#: ../src/common/darktable.c:3220
 msgid ""
 "OpenCL 'per device' compiler settings might have been updated.\n"
 "\n"
@@ -9051,7 +9050,7 @@ msgstr ""
 "«por dispositivo».\n"
 
 # dt•v5.0
-#: ../src/common/darktable.c:3227
+#: ../src/common/darktable.c:3225
 msgid ""
 "OpenCL mandatory timeout has been updated to 1000.\n"
 "\n"
@@ -9060,7 +9059,7 @@ msgstr ""
 "\n"
 
 # dt•v5.6
-#: ../src/common/darktable.c:3233
+#: ../src/common/darktable.c:3231
 msgid ""
 "OpenCL 'per device' settings have changed.\n"
 "\n"
@@ -9069,7 +9068,7 @@ msgstr ""
 "\n"
 
 # dt•v5.6
-#: ../src/common/darktable.c:3234
+#: ../src/common/darktable.c:3232
 msgid ""
 "you will find 'per device' data in 'cldevice_v6_canonical-name'. content is:"
 msgstr ""
@@ -9077,7 +9076,7 @@ msgstr ""
 "contenido es :"
 
 # dt•v5.6
-#: ../src/common/darktable.c:3236
+#: ../src/common/darktable.c:3234
 msgid ""
 " 'micro_nap' 'pinned_memory' 'eventhandles' 'async' 'disabled' 'advantage' "
 "'unified_fraction'"
@@ -9505,11 +9504,11 @@ msgstr "no se pudieron copiar las máscaras de píxeles al historial de pegado"
 
 # dt•v5.8
 #: ../src/common/history.c:1454
-#, fuzzy, c-format
+#, c-format
 msgid "... and %d more item"
 msgid_plural "... and %d more items"
-msgstr[0] "añadir más imágenes"
-msgstr[1] "añadir más imágenes"
+msgstr[0] "... y %d ítem adicional"
+msgstr[1] "... y %d ítems adicionales"
 
 #: ../src/common/image.c:354
 msgid "orphaned image"
@@ -11152,7 +11151,7 @@ msgstr[1] "Importando %d imágenes"
 
 # dt•v5.8
 #: ../src/control/jobs/control_jobs.c:3259
-#, fuzzy, c-format
+#, c-format
 msgid "importing image %d/%d"
 msgstr "importando imagen %d/%d"
 
@@ -11482,13 +11481,11 @@ msgstr "todas las figuras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1198
-#, fuzzy
 msgid "not currently used"
-msgstr "no se utiliza actualmente"
+msgstr "sin utilizarse actualmente"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1214
-#, fuzzy
 msgid "recent"
 msgstr "recientes"
 
@@ -11504,9 +11501,8 @@ msgstr "por tipo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1266
-#, fuzzy
 msgid "other blend colorspace"
-msgstr "Espacio de color de mezcla"
+msgstr "Otro espacio de color de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1301
@@ -11980,7 +11976,7 @@ msgstr "configuración de la imagen"
 #: ../src/develop/blend_gui.c:3172
 #: ../src/external/lua-scripts/official/enfuse.lua:166
 msgid "blend colorspace"
-msgstr "Espacio de color de mezcla"
+msgstr "Espacio de color de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3173
@@ -12458,7 +12454,7 @@ msgstr "pixeles calientes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6119
-#, fuzzy, c-format
+#, fuzzy, no-c-format
 msgid "% of path size"
 msgstr "% del tamaño de la ruta"
 
@@ -13561,19 +13557,17 @@ msgstr "invertir este elemento: selecciona lo que dejó de seleccionar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16634
-#, fuzzy
 msgid "previous page"
 msgstr "página anterior"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16634
-#, fuzzy
 msgid "next page"
 msgstr "página siguiente"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16700
-#, fuzzy, c-format
+#, c-format
 msgid "page %u of %u"
 msgstr "página %u de %u"
 
@@ -13610,9 +13604,9 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16923
-#, fuzzy, c-format
+#, c-format
 msgid "%s to reset the mask, once selected"
-msgstr "%s para reiniciar la máscara, una vez seleccionada"
+msgstr "Una vez seleccionada la máscara, %s para restaurar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16928
@@ -13711,19 +13705,19 @@ msgstr "este grupo no tiene miembros que mostrar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:17539
-#, fuzzy, c-format
+#, c-format
 msgid "fold %d element below"
 msgid_plural "fold %d elements below"
-msgstr[0] "doblar %d elemento por debajo"
-msgstr[1] "doblar %d elementos por debajo"
+msgstr[0] "plegar %d elemento debajo"
+msgstr[1] "plegar %d elementos debajo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:17540 ../src/develop/blend_gui.c:18024
-#, fuzzy, c-format
+#, c-format
 msgid "unfold %d element below"
 msgid_plural "unfold %d elements below"
-msgstr[0] "desdoblar %d elemento por debajo"
-msgstr[1] "desdoblar %d elementos por debajo"
+msgstr[0] "desplegar %d elemento debajo"
+msgstr[1] "desplegar %d elementos debajo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:17988
@@ -13735,9 +13729,8 @@ msgstr[1] "%d elementos plegados"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18053
-#, fuzzy
 msgid "this module does not support parametric masks"
-msgstr "este módulo no admite máscaras paramétricas"
+msgstr "Este módulo no admite máscaras paramétricas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18413
@@ -13932,7 +13925,6 @@ msgstr ""
 #: ../src/develop/blend_gui.c:18964 ../src/develop/blend_gui.c:18966
 #: ../src/develop/blend_gui.c:18967 ../src/develop/blend_gui.c:18968
 #: ../src/develop/blend_gui.c:20201
-#, fuzzy
 msgid "controls"
 msgstr "controles"
 
@@ -13971,9 +13963,8 @@ msgstr "máscaras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18991
-#, fuzzy
 msgid "show/hide mask panel"
-msgstr "mostrar/ocultar pestaña de máscara"
+msgstr "mostrar/ocultar panel de máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18993
@@ -14000,7 +13991,6 @@ msgstr "invertir selección"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19001
-#, fuzzy
 msgid "delete selection"
 msgstr "eliminar selección"
 
@@ -14401,9 +14391,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20221
-#, fuzzy
 msgid "toggle controls section"
-msgstr "alternar la sección de controles"
+msgstr "Alternar la sección de controles"
 
 #. the help section: the note of the group new elements go to, a
 #. collapsible above the controls, filled by _help_panel_sync from a
@@ -14540,9 +14529,8 @@ msgstr "bajar"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:1162
-#, fuzzy
 msgid "delete this instance"
-msgstr "eliminar módulo"
+msgstr "Eliminar este módulo"
 
 #: ../src/develop/imageop.c:1165 ../src/develop/imageop.c:4835
 #: ../src/libs/modulegroups.c:4315
@@ -15179,9 +15167,8 @@ msgstr "no se pudo almacenar el objeto en el sidecar, se ha guardado como rutas"
 #. the stored mask exists but could not be read yet: refining without it
 #. and committing would replace the pixels still on disk
 #: ../src/develop/masks/object.c:1750 ../src/develop/masks/object.c:1761
-#, fuzzy
 msgid "the image is not ready yet, click again"
-msgstr "la imagen aún no está lista, haga clic nuevamente"
+msgstr "La imagen aún no está lista, pulse nuevamente"
 
 # dt•v5.6
 #. keep the message visible while the thread is working
@@ -15466,7 +15453,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:94
-#, fuzzy
 msgid "no mask"
 msgstr "sin máscara"
 
@@ -15577,7 +15563,6 @@ msgstr "panel separado, a lado del lienzo"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1589
-#, fuzzy
 msgid "panel position"
 msgstr "posición del panel"
 
@@ -15782,7 +15767,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:900
-#, fuzzy
 msgid "preset name"
 msgstr "nombre del preajuste"
 
@@ -15797,9 +15781,8 @@ msgstr "guardar"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:908
-#, fuzzy
 msgid "please give the preset a name"
-msgstr "dé un nombre al preajuste"
+msgstr "Asigne un nombre al preajuste"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:910
@@ -15826,7 +15809,6 @@ msgstr "borrar este preajuste"
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1074
 #: ../src/develop/masks_gui_presets.c:1075
-#, fuzzy
 msgid "group layout:"
 msgstr "disposición del grupo:"
 
@@ -15856,7 +15838,6 @@ msgstr "guardar la disposición completa de la máscara como preajuste..."
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1174
-#, fuzzy
 msgid "create new"
 msgstr "crear nuevo"
 
@@ -21525,9 +21506,8 @@ msgstr ""
 #. the gesture is invisible, so the header has to say it is there. The buttons
 #. sitting in the header keep their own tooltips over their own area.
 #: ../src/gui/gtk.c:4309
-#, fuzzy
 msgid "click to hide the mask panel"
-msgstr "Pulse para ocultar canal rojo"
+msgstr "Pulse para ocultar el panel de máscara"
 
 # dt•v5.8
 #. it does two jobs, and only one of them is guessable from the resize cursor
@@ -24458,7 +24438,7 @@ msgstr "Correctivo y creativo"
 #: ../src/iop/denoiseprofile.c:827 ../src/iop/diffuse.c:141
 #: ../src/iop/diffuse.c:143 ../src/iop/enlargecanvas.c:87
 #: ../src/iop/enlargecanvas.c:89 ../src/iop/exposure.c:132
-#: ../src/iop/exposure.c:134 ../src/iop/flip.c:109 ../src/iop/flip.c:110
+#: ../src/iop/exposure.c:134 ../src/iop/flip.c:94 ../src/iop/flip.c:95
 #: ../src/iop/hazeremoval.c:114 ../src/iop/hazeremoval.c:116
 #: ../src/iop/lens.cc:301 ../src/iop/lens.cc:303 ../src/iop/liquify.c:297
 #: ../src/iop/liquify.c:299 ../src/iop/overlay.c:179 ../src/iop/overlay.c:181
@@ -25060,7 +25040,7 @@ msgid "corrective or creative"
 msgstr "Correctivo o creativo"
 
 #: ../src/iop/ashift.c:127 ../src/iop/borders.c:320 ../src/iop/clipping.c:357
-#: ../src/iop/crop.c:135 ../src/iop/flip.c:109 ../src/iop/liquify.c:298
+#: ../src/iop/crop.c:135 ../src/iop/flip.c:94 ../src/iop/liquify.c:298
 msgid "geometric, RGB"
 msgstr "Geométrico, RGB"
 
@@ -25555,10 +25535,10 @@ msgstr ""
 
 #: ../src/iop/basecurve.c:372 ../src/iop/cacorrect.c:90
 #: ../src/iop/cacorrectrgb.c:179 ../src/iop/colorreconstruction.c:115
-#: ../src/iop/defringe.c:80 ../src/iop/denoiseprofile.c:824
-#: ../src/iop/flip.c:108 ../src/iop/hazeremoval.c:113
-#: ../src/iop/highlights.c:176 ../src/iop/hotpixels.c:79 ../src/iop/invert.c:131
-#: ../src/iop/lens.cc:300 ../src/iop/nlmeans.c:88 ../src/iop/profile_gamma.c:99
+#: ../src/iop/defringe.c:80 ../src/iop/denoiseprofile.c:824 ../src/iop/flip.c:93
+#: ../src/iop/hazeremoval.c:113 ../src/iop/highlights.c:176
+#: ../src/iop/hotpixels.c:79 ../src/iop/invert.c:131 ../src/iop/lens.cc:300
+#: ../src/iop/nlmeans.c:88 ../src/iop/profile_gamma.c:99
 #: ../src/iop/rawdenoise.c:147 ../src/iop/retouch.c:208
 #: ../src/iop/scalepixels.c:91 ../src/iop/sharpen.c:94 ../src/iop/spots.c:68
 #: ../src/iop/temperature.c:279
@@ -29224,7 +29204,7 @@ msgstr ""
 #: ../src/iop/contrastntexture.c:174
 #, fuzzy
 msgid "contrast & texture"
-msgstr "contraste y textura"
+msgstr "contraste / textura"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:179
@@ -29294,7 +29274,6 @@ msgstr ""
 # dt•v5.8
 #. Details boost sliders
 #: ../src/iop/contrastntexture.c:1163
-#, fuzzy
 msgid "texture"
 msgstr "textura"
 
@@ -31269,35 +31248,35 @@ msgctxt "modulename"
 msgid "scale into final size"
 msgstr "redimensionar al tamaño final"
 
-#: ../src/iop/flip.c:78
+#: ../src/iop/flip.c:63
 msgid "rotation|flip|mirror"
 msgstr "rotación|voltear|espejar"
 
-#: ../src/iop/flip.c:108
+#: ../src/iop/flip.c:93
 msgid "flip or rotate image by step of 90 degrees"
 msgstr "Se espeja la imagen o se rota en múltiplos de 90 grados"
 
-#: ../src/iop/flip.c:491
+#: ../src/iop/flip.c:530
 msgid "rotate by -90 degrees"
 msgstr "rotar -90°"
 
-#: ../src/iop/flip.c:495
+#: ../src/iop/flip.c:534
 msgid "rotate by  90 degrees"
 msgstr "rotar 90°"
 
-#: ../src/iop/flip.c:499
+#: ../src/iop/flip.c:538
 msgid "rotate by 180 degrees"
 msgstr "rotar 180°"
 
-#: ../src/iop/flip.c:627
+#: ../src/iop/flip.c:666
 msgid "transform"
 msgstr "modificar"
 
-#: ../src/iop/flip.c:631 ../src/libs/live_view.c:335
+#: ../src/iop/flip.c:670 ../src/libs/live_view.c:335
 msgid "rotate 90 degrees CCW"
 msgstr "Rotar 90° la imagen en sentido antihorario"
 
-#: ../src/iop/flip.c:635 ../src/libs/live_view.c:337
+#: ../src/iop/flip.c:674 ../src/libs/live_view.c:337
 msgid "rotate 90 degrees CW"
 msgstr "Rotar 90° la imagen en sentido horario"
 
@@ -33097,13 +33076,13 @@ msgstr "No se puede leer el archivo de máscara de matriz de pixeles «%s»"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:401
-#, fuzzy, c-format
+#, c-format
 msgid "mask %.8s, %d x %d"
-msgstr "máscara %.8s, %d x %d"
+msgstr "máscara %.8s, %d × %d"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:404
-#, fuzzy, c-format
+#, c-format
 msgid "mask %.8s"
 msgstr "máscara %.8s"
 
@@ -33258,9 +33237,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/rawprepare.c:896
-#, fuzzy
 msgid "invalid white point"
-msgstr "punto blanco inválido"
+msgstr "Punto blanco no válido"
 
 # dt•v5.8
 #: ../src/iop/rawprepare.c:897
@@ -34384,7 +34362,6 @@ msgstr "El paquete de datos %s se ha instalado"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4989
-#, fuzzy
 msgid "data pack installed"
 msgstr "paquete de datos instalado"
 
@@ -34449,9 +34426,8 @@ msgstr "variaciones tonales"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5378
-#, fuzzy
 msgid "look|bleach bypass"
-msgstr "efecto retención de plata"
+msgstr "apariencia|efecto retención de plata"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5397
@@ -34501,9 +34477,8 @@ msgstr "película|contraste para retrato"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5615
-#, fuzzy
 msgid "look|vivid"
-msgstr "vista previa| vívido"
+msgstr "apariencia|vívido"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5643
@@ -34513,9 +34488,8 @@ msgstr "Monocromo"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5674
-#, fuzzy
 msgid "look|foliage"
-msgstr "vista previa| hojas"
+msgstr "apariencia|follaje"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5710
@@ -34548,9 +34522,8 @@ msgstr "monocromo positivo"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5757
-#, fuzzy
 msgid "(no profiles found)"
-msgstr "No se encontrado ninguna impresora"
+msgstr "(perfiles no encontrados)"
 
 # dt•v5.8
 #. Two entries ahead of the stocks, both expressing a state rather than a
@@ -35187,9 +35160,8 @@ msgstr ""
 # dt•v5.8
 #. ---- tab 4: halation ----
 #: ../src/iop/spektrafilm.c:6717
-#, fuzzy
 msgid "halation"
-msgstr "halación"
+msgstr "halo"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6721
@@ -35294,7 +35266,6 @@ msgstr "protege tonos por debajo de tantos paradas sobre gris medio del boost"
 # dt•v5.8
 #. ---- tab 5: scanner ----
 #: ../src/iop/spektrafilm.c:6788
-#, fuzzy
 msgid "scanner"
 msgstr "escáner"
 
@@ -36756,21 +36727,18 @@ msgstr "retroceder"
 
 # dt•v5.8
 #: ../src/libs/collect.c:4437
-#, fuzzy
 msgid "go back to the previous collection"
-msgstr "volver a la colección anterior"
+msgstr "Volver a la colección anterior"
 
 # dt•v5.8
 #: ../src/libs/collect.c:4441
-#, fuzzy
 msgid "forward"
 msgstr "avanzar"
 
 # dt•v5.8
 #: ../src/libs/collect.c:4443
-#, fuzzy
 msgid "go forward to the next collection"
-msgstr "avanzar a la siguiente colección"
+msgstr "Avanzar a la siguiente colección"
 
 #: ../src/libs/collect.c:4452 ../src/libs/filtering.c:2352
 msgid "revert to a previous set of rules"
@@ -39716,7 +39684,6 @@ msgstr "Añadir elemento de control"
 
 # dt•v5.8
 #: ../src/libs/modulegroups.c:3056
-#, fuzzy
 msgid "show all modules"
 msgstr "Mostrar todos los módulos"
 
@@ -40384,9 +40351,8 @@ msgstr "Número máximo de imágenes por página alcanzado"
 
 # dt•v5.8
 #: ../src/libs/print_settings.c:865
-#, fuzzy
 msgid "no settings context"
-msgstr "no hay contexto de configuración"
+msgstr "No hay contexto de configuración"
 
 # dt•v5.8
 #: ../src/libs/print_settings.c:897
@@ -41208,7 +41174,6 @@ msgstr "cambiar la ruta..."
 
 # dt•v5.8
 #: ../src/libs/tagging.c:2651
-#, fuzzy
 msgid "set as tag"
 msgstr "establecer como etiqueta"
 
@@ -41641,7 +41606,6 @@ msgstr "crear nuevo espacio de trabajo"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3870
-#, fuzzy
 msgid "_create"
 msgstr "_crear"
 
@@ -41682,7 +41646,6 @@ msgstr "no se pudo crear el espacio de trabajo «%s»"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:545
-#, fuzzy
 msgid "workspaces"
 msgstr "espacios de trabajo"
 
@@ -42745,9 +42708,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3834
-#, fuzzy
 msgid "create _duplicate"
-msgstr "crear duplicado"
+msgstr "crear _duplicado"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3835
@@ -42756,9 +42718,9 @@ msgstr "_reemplazar el historial"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3845 ../src/views/darkroom.c:3855
-#, fuzzy, c-format
+#, c-format
 msgid "error loading sidecar '%s'"
-msgstr "Error al cargar el archivo «%s»"
+msgstr "Error al cargar el archivo asociado «%s»"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3847
@@ -42780,7 +42742,6 @@ msgstr[1] ""
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3867
-#, fuzzy
 msgid "create duplicates"
 msgstr "crear duplicados"
 
