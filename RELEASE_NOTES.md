@@ -581,8 +581,8 @@ changes (where available).
 
 - Right-click the second window button for its color assessment setting.
 
-- Export presets now save black point compensation with the output
-  color space and rendering intent.
+- Export enables black point compensation by default. Export presets
+  now save this setting with the output color space and rendering intent.
 
 - A CMYK output profile now produces a separated 8-bit or 16-bit
   integer TIFF with the selected profile embedded. The color picker can
