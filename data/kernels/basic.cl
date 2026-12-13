@@ -1261,7 +1261,7 @@ diffuse_color(read_only image2d_t HF,
     if(alpha.w > 0.f)
     {
       const float4 out_sq = sqf(out);
-      const float norm = sqrt(out_sq.x + out_sq.y + out_sq.z);
+      const float norm = sqrt(sum3(out_sq));
       if(norm > 1e-4f) out.xyz /= norm;
     }
 

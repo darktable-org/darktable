@@ -83,13 +83,13 @@ kernel void toneequal_luminance_mask(read_only image2d_t in,
 
     case TONEEQ_NORM_1:
       // vector norm L1
-      lum = exposure_boost * (fabs(pixel.x) + fabs(pixel.y) + fabs(pixel.z));
+      lum = exposure_boost * sum3(fabs(pixel));
       break;
 
     case TONEEQ_NORM_2:
       // vector norm L2 : euclidean norm
       lum = exposure_boost
-        * sqrt_refined(pixel.x * pixel.x + pixel.y * pixel.y + pixel.z * pixel.z);
+        * sqrt_refined(sum3(pixel * pixel));
       break;
 
     case TONEEQ_NORM_POWER:
@@ -98,8 +98,8 @@ kernel void toneequal_luminance_mask(read_only image2d_t in,
       const float4 value = fabs(pixel);
       const float4 RGB_square = value * value;
       const float4 RGB_cubic = RGB_square * value;
-      const float numerator = RGB_cubic.x + RGB_cubic.y + RGB_cubic.z;
-      const float denominator = RGB_square.x + RGB_square.y + RGB_square.z;
+      const float numerator = sum3(RGB_cubic);
+      const float denominator = sum3(RGB_square);
       lum = denominator != 0.0f ? fp32_div(exposure_boost * numerator, denominator) : 0.0f;
       break;
     }
@@ -115,7 +115,7 @@ kernel void toneequal_luminance_mask(read_only image2d_t in,
     case TONEEQ_MEAN:
     default:
       // mean(RGB) is the intensity
-      lum = fp32_div(exposure_boost * (pixel.x + pixel.y + pixel.z), 3.0f);
+      lum = exposure_boost * mean3(pixel);
       break;
   }
 

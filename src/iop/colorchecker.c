@@ -643,10 +643,7 @@ void process(dt_iop_module_t *self,
       poly_a[c] = (polynomial_a[c] * inpx[c]);
       poly_b[c] = (polynomial_b[c] * inpx[c]);
     }
-    dt_aligned_pixel_t sums = { poly_L[0] + poly_L[1] + poly_L[2],
-      				poly_a[0] + poly_a[1] + poly_a[2],
-                                poly_b[0] + poly_b[1] + poly_b[2],
-                                0.0f };
+    dt_aligned_pixel_t sums = { sum3f(poly_L), sum3f(poly_a), sum3f(poly_b), 0.0f };
     dt_aligned_pixel_t res;
     for_each_channel(c)
       res[c] = patches[num_patches][c] + sums[c];

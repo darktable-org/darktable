@@ -21,6 +21,7 @@
 #include "common/eaw.h"
 #include "common/exif.h"
 #include "common/imagebuf.h"
+#include "common/math.h"
 #include "common/nlmeans_core.h"
 #include "common/noiseprofiles.h"
 #include "common/opencl.h"
@@ -1216,10 +1217,7 @@ static void compute_wb_factors(dt_aligned_pixel_t wb,
                                const dt_dev_pixelpipe_iop_t *const piece,
                                const dt_aligned_pixel_t weights)
 {
-  const float wb_mean =
-    (piece->pipe->dsc.temperature.coeffs[0] + piece->pipe->dsc.temperature.coeffs[1]
-     + piece->pipe->dsc.temperature.coeffs[2])
-    / 3.0f;
+  const float wb_mean = mean3f(piece->pipe->dsc.temperature.coeffs);
   // we init wb by the mean of the coeffs, which corresponds to the mean
   // amplification that is done in addition to the "ISO" related amplification
   wb[0] = wb[1] = wb[2] = wb[3] = wb_mean;

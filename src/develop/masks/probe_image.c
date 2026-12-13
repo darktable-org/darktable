@@ -221,7 +221,7 @@ static void _generate(float *const buf, const int width, const int height)
       const float s2 = _radical_inverse_2(n * 3u + 7u); // decorrelated from blue
       if(s2 > 0.75f)
       {
-        const float mean = (rgb[0] + rgb[1] + rgb[2]) / 3.0f;
+        const float mean = mean3f(rgb);
         const float k = 1.0f + (s2 - 0.75f) * (3.0f / 0.25f); // up to 4x
         for(int c = 0; c < 3; c++) rgb[c] = mean + k * (rgb[c] - mean);
       }

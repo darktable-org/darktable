@@ -156,14 +156,14 @@ static inline float pixel_rgb_norm_power(const float4 pixel)
   const float4 RGB = fabs(pixel);
   const float4 RGB_square = RGB * RGB;
   const float4 RGB_cubic = RGB_square * RGB;
-  return (RGB_cubic.x + RGB_cubic.y + RGB_cubic.z) / fmax(RGB_square.x + RGB_square.y + RGB_square.z, 1e-12f);
+  return sum3(RGB_cubic) / fmax(sum3(RGB_square), 1e-12f);
 }
 
 static inline float pixel_rgb_norm_euclidean(const float4 pixel)
 {
   const float4 RGB = pixel;
   const float4 RGB_square = RGB * RGB;
-  return dtcl_sqrt(RGB_square.x + RGB_square.y + RGB_square.z);
+  return dtcl_sqrt(sum3(RGB_square));
 }
 
 static inline float get_pixel_norm(const float4 pixel, const dt_iop_filmicrgb_methods_type_t variant,

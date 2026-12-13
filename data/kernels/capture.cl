@@ -215,7 +215,7 @@ __kernel void prepare_blend(__read_only image2d_t cfa,
   float4 rgb = Areadpixel(dev_out, col, row);
   // Photometric/digital ITU BT.709
   rgb *= (float4)( 0.212671f, 0.715160f, 0.072169f, 0.0f );
-  const float Y = clipf(rgb.x + rgb.y + rgb.z);
+  const float Y = clipf(sum3(rgb));
   const int k = mad24(row, w, col);
   Yold[k] = Y;
 

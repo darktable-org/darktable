@@ -16,6 +16,7 @@
     along with darktable.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "common/math.h"
 #include "control/control.h"
 #include "develop/imageop.h"
 #include "develop/openmp_maths.h"
@@ -212,7 +213,7 @@ static float _heal_laplace_iteration(float *const restrict active_pixels,
         }
       }
     }
-  return err[0] + err[1] + err[2];
+  return sum3f(err);
 }
 
 // convert alternating pixels of one row of the opacity mask into a set of runs of opaque pixels of the

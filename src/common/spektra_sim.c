@@ -3461,7 +3461,7 @@ static void expose_pixel_f(const float m_in[9],
   for(int i = 0; i < 3; i++)
     xyz[i] = fmaf(m_in[i * 3], rgb[0],
                   fmaf(m_in[i * 3 + 1], rgb[1], m_in[i * 3 + 2] * rgb[2]));
-  const float b = xyz[0] + xyz[1] + xyz[2];
+  const float b = sum3f(xyz);
   /* one reciprocal then two multiplies, not two divides -- spektrafilm_expose
      does exactly this, and the two forms differ by up to an ULP each, which
      is enough to move the tc index across a cell boundary. */
@@ -5407,7 +5407,7 @@ void sf_grain_delta_ml(const sf_grain_layers_t *layers,
 
   if(mono)
   {
-    const float dm = (dens[0] + dens[1] + dens[2]) * DT_ONE_THIRD;
+    const float dm = mean3f(dens);
     const float pos = _sf_grain_curve_inverse(&layers->layer_curve_total[0][1], nle, 3, dm);
     float total_abs = 0.0f;
     for(int sl = 0; sl < nsub; sl++)

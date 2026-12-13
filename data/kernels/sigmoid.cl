@@ -81,7 +81,7 @@ static void _pixel_channel_order(const float *pix_in, dt_iop_sigmoid_value_order
 
 static inline float4 _desaturate_negative_values(const float4 i)
 {
-  const float pixel_average = fmax(DT_ONE_THIRD * (i.x + i.y + i.z), 0.0f);
+  const float pixel_average = fmax(mean3(i), 0.0f);
   const float min_value = fmin3(i);
   const float saturation_factor = min_value < 0.0f ? fp32_div(-pixel_average, min_value - pixel_average) : 1.0f;
 
@@ -247,7 +247,7 @@ sigmoid_loglogistic_rgb_ratio(read_only image2d_t in,
   i = _desaturate_negative_values(i);
 
   // Preserve color ratios by applying the tone curve on a luma estimate and then scale the RGB tripplet uniformly
-  const float luma = DT_ONE_THIRD * (i.x + i.y + i.z);
+  const float luma = mean3(i);
   const float mapped_luma =
     _generalized_loglogistic_sigmoid_scalar(luma, white_target, paper_exp, film_fog, contrast_power, skew_power);
 

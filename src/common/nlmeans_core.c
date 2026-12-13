@@ -152,7 +152,7 @@ static inline float pixel_difference(
     const float diff = pix1[i] - pix2[i];
     sum[i] = diff * diff * norm[i];
   }
-  return sum[0] + sum[1] + sum[2];
+  return sum3f(sum);
 }
 
 // optimized: pixel_difference(pix1, pix2, norm) - pixel_difference(pix3, pix4, norm)
@@ -170,7 +170,7 @@ static inline float diff_of_pixels_diff(
     const float diff2 = pix3[i] - pix4[i];
     sum[i] = (diff1 * diff1 - diff2 * diff2) * norm[i];
   }
-  return sum[0] + sum[1] + sum[2];
+  return sum3f(sum);
 }
 
 #if defined(CACHE_PIXDIFFS)
