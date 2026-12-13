@@ -388,7 +388,7 @@ static int _export_image(dt_job_t *job, dt_image_box *img)
   dat.head.max_height = img->max_height;
   dat.head.style[0] = '\0';
   dat.head.style_append = params->style_append;
-  dat.bpp = *params->p_icc_profile ? 16 : 8; // set to 16bit when a profile is to be applied
+  dat.bpp = dt_print_buffer_bits(params->p_icc_profile);
   dat.params = params;
 
   if(params->style) g_strlcpy(dat.head.style, params->style, sizeof(dat.head.style));

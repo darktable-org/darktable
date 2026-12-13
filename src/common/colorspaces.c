@@ -27,6 +27,7 @@
 #include "common/file_location.h"
 #include "common/math.h"
 #include "common/matrices.h"
+#include "common/printprof.h"
 #include "common/utility.h"
 #include "control/conf.h"
 #include "control/control.h"
@@ -2035,6 +2036,8 @@ dt_proof_settings_t dt_colorspaces_proof_settings(const dt_colorspaces_t *cp)
 {
   dt_proof_settings_t settings = { .mode = cp->mode, .paper = cp->simulate_paper,
                                    .output = DT_COLOR_TARGET_KEEP, .simulation = DT_COLOR_TARGET_KEEP };
+  gchar *printer = cp->use_print_profile || cp->softproof_source == DT_PROOF_SOURCE_PRINT
+    ? dt_conf_get_string("plugins/print/printer/iccprofile") : NULL;
   switch(cp->softproof_source)
   {
     case DT_PROOF_SOURCE_IMAGE:
@@ -2043,6 +2046,8 @@ dt_proof_settings_t dt_colorspaces_proof_settings(const dt_colorspaces_t *cp)
       settings.output = cp->softproof;
       break;
     case DT_PROOF_SOURCE_PRINT:
+      settings.follow_format = TRUE;
+      settings.levels = IMAGEIO_RGB | (dt_print_buffer_bits(printer) == 16 ? IMAGEIO_INT16 : IMAGEIO_INT8);
       if(dt_conf_key_exists("plugins/print/print/icctype"))
         settings.output.type = dt_conf_get_int("plugins/print/print/icctype");
       if(dt_conf_key_exists("plugins/print/print/iccintent"))
@@ -2072,18 +2077,18 @@ dt_proof_settings_t dt_colorspaces_proof_settings(const dt_colorspaces_t *cp)
 
   if(cp->use_print_profile)
   {
-    const char *file = dt_conf_get_string_const("plugins/print/printer/iccprofile");
-    settings.driver_managed = !*file;
-    if(*file)
+    settings.driver_managed = !*printer;
+    if(*printer)
     {
       settings.simulation.type = DT_COLORSPACE_FILE;
-      g_strlcpy(settings.simulation.filename, file, sizeof(settings.simulation.filename));
+      g_strlcpy(settings.simulation.filename, printer, sizeof(settings.simulation.filename));
       settings.simulation.intent = dt_conf_get_int("plugins/print/printer/iccintent");
       settings.simulation.bpc = dt_conf_get_bool("plugins/print/print/black_point_compensation");
     }
   }
   else
     settings.simulation = cp->simulation;
+  g_free(printer);
   return settings;
 }
 
@@ -2177,13 +2182,16 @@ dt_color_proof_t dt_color_proof_resolve(dt_color_delivery_t *delivery,
     else if(dt_colorspaces_hdr_transfer(delivery->target.type)
             && cmsGetDeviceClass(profile->profile) == cmsSigOutputClass)
       proof.problem = _("select an SDR output or the SDR base for print simulation");
-    else if(profile->profile != output || profile->type != DT_COLORSPACE_FILE)
+    else
     {
-      proof.simulation = profile;
-      proof.headroom = dt_colorspaces_target_headroom(sim->type, sim->headroom);
       proof.device = profile->type == DT_COLORSPACE_FILE
-        ? (dt_color_device_t){ .profile = profile->profile, .intent = sim->intent, .bpc = sim->bpc, .bits = 16 }
+        ? dt_print_profile_conversion(output, profile->profile, sim->intent, sim->bpc, 16)
         : (dt_color_device_t){ .profile = profile->profile, .intent = DT_INTENT_RELATIVE_COLORIMETRIC };
+      if(proof.device.profile)
+      {
+        proof.simulation = profile;
+        proof.headroom = dt_colorspaces_target_headroom(sim->type, sim->headroom);
+      }
     }
   }
 
@@ -2258,7 +2266,8 @@ static void _limit_display(float *samples, const size_t count, const float peak,
   }
 }
 
-static gboolean _proof_device(const dt_color_proof_t *proof, cmsHPROFILE source, cmsHPROFILE view,
+static gboolean _proof_device(const dt_color_proof_t *proof, cmsHPROFILE source,
+                              const cmsUInt32Number input_format, cmsHPROFILE view,
                               float *rgba, float *inks, const size_t count)
 {
   dt_color_device_t device = proof->device;
@@ -2269,7 +2278,7 @@ static gboolean _proof_device(const dt_color_proof_t *proof, cmsHPROFILE source,
     if(!device.profile) return FALSE;
   }
   cmsHTRANSFORM to_device = proof->direct_rgb ? NULL
-    : dt_color_device_transform(source, TYPE_RGBA_FLT, &device);
+    : dt_color_device_transform(source, input_format, &device);
   // black point compensation on the return leg adapts the medium's black
   // to the viewing space. Paper simulation preserves both media endpoints
   const gboolean adapt = !proof->paper && cmsGetDeviceClass(device.profile) == cmsSigOutputClass;
@@ -2286,7 +2295,7 @@ static gboolean _proof_device(const dt_color_proof_t *proof, cmsHPROFILE source,
       static const cmsUInt16Number codes[cmsMAXCHANNELS] = { 0 };
       cmsSetAlarmCodesTHR(context, codes);
       cmsHPROFILE lab = cmsCreateLab4Profile(NULL);
-      alarm = cmsCreateProofingTransformTHR(context, source, TYPE_RGBA_FLT, lab, TYPE_Lab_16,
+      alarm = cmsCreateProofingTransformTHR(context, source, input_format, lab, TYPE_Lab_16,
                                            device.profile, device.intent, INTENT_RELATIVE_COLORIMETRIC,
                                            cmsFLAGS_NOCACHE | cmsFLAGS_GAMUTCHECK);
       cmsCloseProfile(lab);
@@ -2303,13 +2312,21 @@ static gboolean _proof_device(const dt_color_proof_t *proof, cmsHPROFILE source,
       union { float rgb[256 * 4]; uint16_t words[256 * 4]; uint8_t bytes[256 * 4]; } samples;
       uint16_t gamut[256 * 3];
       float *const pixels = rgba + 4 * start;
-      if(to_device) cmsDoTransform(to_device, pixels, &samples, n);
+      uint16_t rgb[256 * 3];
+      const void *input = pixels;
+      if(input_format == TYPE_RGB_16)
+      {
+        for(size_t k = 0; k < n; k++)
+          for_three_channels(c) rgb[3*k+c] = dt_imageio_rgb_code(pixels[4*k+c], 65535.f);
+        input = rgb;
+      }
+      if(to_device) cmsDoTransform(to_device, input, &samples, n);
       if(display) _limit_display(samples.rgb, n, proof->headroom, proof->alarm, gamut);
       if(inks)
         for(size_t k = 0; k < 4 * n; k++)
           inks[4 * start + k] = device.bits == 16 ? samples.words[k] / 65535.f : samples.bytes[k] / 255.f;
-      if(alarm) cmsDoTransform(alarm, pixels, gamut, n);
-      cmsDoTransform(to_view, to_device ? (void *)&samples : (void *)pixels, pixels, n);
+      if(alarm) cmsDoTransform(alarm, input, gamut, n);
+      cmsDoTransform(to_view, to_device ? &samples : input, pixels, n);
       for(size_t k = 0; k < n; k++)
       {
         pixels[4*k+3] = 1.f;
@@ -2332,7 +2349,10 @@ gboolean dt_color_proof_apply(const dt_color_proof_t *proof, const dt_color_enco
                               cmsHPROFILE view, float *rgba, float *inks, const size_t count)
 {
   const int transfer = dt_colorspaces_hdr_transfer(source->type);
-  _proof_storage(proof, transfer, rgba, count);
+  // LittleCMS can optimize a 16-bit RGB transform differently from a
+  // float transform even when both receive the same quantized colors
+  const gboolean rgb16 = !transfer && proof->rgb_bits == 16 && proof->device.bits == 16;
+  if(!rgb16) _proof_storage(proof, transfer, rgba, count);
   if(!proof->device.profile) return TRUE;
 
   cmsHPROFILE linear = NULL;
@@ -2344,7 +2364,8 @@ gboolean dt_color_proof_apply(const dt_color_proof_t *proof, const dt_color_enco
     for(size_t i = 0; i < count; i++) dt_hdr_decode(rgba + 4*i, transfer);
   }
   cmsHPROFILE input = transfer ? linear : source->profile;
-  const gboolean ok = _proof_device(proof, input, view, rgba, inks, count);
+  const gboolean ok = _proof_device(proof, input, rgb16 ? TYPE_RGB_16 : TYPE_RGBA_FLT,
+                                    view, rgba, inks, count);
   dt_colorspaces_cleanup_profile(linear);
   return ok;
 }

@@ -286,9 +286,13 @@ Export never reads that device. The window profile remains independent.
 For a lab accepting sRGB, export sRGB and select the lab's ICC profile
 under **simulate device**. The lab conversion has its own intent and
 black point compensation. A driver-managed conversion is unknown.
-An RGB file already in the printer profile supplies its device values
-directly. A CMYK file already specifies the inks, so the device selector
-stays visible and inactive.
+Printing and proofing use `dt_print_profile_conversion()` to preserve
+RGB device values when the image and printer profiles match. An output
+following print settings uses the print job's 8-bit driver buffer or
+16-bit profiled buffer. LittleCMS can optimize a 16-bit input transform
+differently from one accepting the same values as floats.
+A CMYK file already specifies the inks, so the device selector stays
+visible and inactive.
 
 **Simulate paper and ink** requires an output-class ICC profile with
 an absolute colorimetric input transform. It changes only the return

@@ -28,8 +28,9 @@ int dt_apply_printer_profile(void **in, uint32_t width, uint32_t height, int bpp
 {
   if(!hOutProfile || !hInProfile || cmsGetColorSpace(hOutProfile) != cmsSigRgbData
      || cmsGetColorSpace(hInProfile) != cmsSigRgbData) return 1;
-  const dt_color_device_t printer = { .profile = hOutProfile, .bits = bpp, .intent = intent,
-                                      .bpc = black_point_compensation };
+  const dt_color_device_t printer = dt_print_profile_conversion(hInProfile, hOutProfile, intent,
+                                                               black_point_compensation, bpp);
+  if(!printer.profile) return 0;
   cmsHTRANSFORM hTransform = dt_color_device_transform(hInProfile, bpp == 8 ? TYPE_RGB_8 : TYPE_RGB_16,
                                                       &printer);
   if(!hTransform)
