@@ -58,7 +58,7 @@ static inline void dt_XYZ_to_Lab(const dt_aligned_pixel_t XYZ, dt_aligned_pixel_
   for_each_channel(i)
   {
     const float x = XYZ[i] * d50_inv[i];
-    f[i] = x > epsilon ? cbrtf(x) : (kappa * x + 16.0f) / 116.0f;
+    f[i] = x > epsilon ? cbrtf(x) : (kappa * x + 16.0f) * (1.0f / 116.0f);
   }
 //  Lab[0] = 116.0f * f[1] - 16.0f;
 //  Lab[1] = 500.0f * (f[0] - f[1]);
@@ -276,7 +276,7 @@ static inline void dt_Luv_to_xyY(const dt_aligned_pixel_t Luv, dt_aligned_pixel_
 
   // We assume Yn == 1 == peak luminance
   static const float threshold = 8.0f;
-  uvY[2] = (Luv[0] <= threshold) ? Luv[0] * cbf(3.f / 29.f) : cbf((Luv[0] + 16.f) / 116.f);
+  uvY[2] = (Luv[0] <= threshold) ? Luv[0] * cbf(3.f / 29.f) : cbf((Luv[0] + 16.f) * (1.f / 116.f));
 
   static const float D50[2] DT_ALIGNED_PIXEL = { 0.20915914598542354f, 0.488075320769787f };
   uvY[0] = Luv[1] / (Luv[0] * 13.f) + D50[0];  // u' = u* / 13 L + u_n
