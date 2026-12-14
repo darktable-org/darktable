@@ -549,8 +549,7 @@ dt_dwt_cl_global_t *dt_dwt_init_cl_global()
   dt_dwt_cl_global_t *g = malloc(sizeof(dt_dwt_cl_global_t));
 
   const int program = 20; // dwt.cl, from programs.conf
-  g->kernel_dwt_add_img_to_layer = dt_opencl_create_kernel(program, "dwt_add_img_to_layer");
-  g->kernel_dwt_subtract_layer = dt_opencl_create_kernel(program, "dwt_subtract_layer");
+  g->kernel_dwt_mix_layer = dt_opencl_create_kernel(program, "dwt_mix_layer");
   g->kernel_dwt_hat_transform_col = dt_opencl_create_kernel(program, "dwt_hat_transform_col");
   g->kernel_dwt_hat_transform_row = dt_opencl_create_kernel(program, "dwt_hat_transform_row");
   return g;
@@ -561,8 +560,7 @@ void dt_dwt_free_cl_global(dt_dwt_cl_global_t *g)
   if(!g) return;
 
   // destroy kernels
-  dt_opencl_free_kernel(g->kernel_dwt_add_img_to_layer);
-  dt_opencl_free_kernel(g->kernel_dwt_subtract_layer);
+  dt_opencl_free_kernel(g->kernel_dwt_mix_layer);
   dt_opencl_free_kernel(g->kernel_dwt_hat_transform_col);
   dt_opencl_free_kernel(g->kernel_dwt_hat_transform_row);
 
@@ -614,20 +612,19 @@ int dt_dwt_first_scale_visible_cl(dwt_params_cl_t *p)
 static cl_int dwt_subtract_layer_cl(cl_mem bl, cl_mem bh, dwt_params_cl_t *const p)
 {
   const int devid = p->devid;
-  const int kernel = p->global->kernel_dwt_subtract_layer;
+  const int kernel = p->global->kernel_dwt_mix_layer;
 
-  const float lpass_mult = (1.f / 16.f);
   return dt_opencl_enqueue_kernel_2d_args(devid, kernel, p->width, p->height,
-    CLARG(bl), CLARG(bh), CLARG(p->width), CLARG(p->height), CLARG(lpass_mult));
+    CLARG(bl), CLARG(bh), CLARG(p->width), CLARG(p->height), CLARGINT(1));
 }
 
-static cl_int dwt_add_layer_cl(cl_mem img, cl_mem layers, dwt_params_cl_t *const p, const int n_scale)
+static cl_int dwt_add_layer_cl(cl_mem img, cl_mem layers, dwt_params_cl_t *const p)
 {
   const int devid = p->devid;
-  const int kernel = p->global->kernel_dwt_add_img_to_layer;
+  const int kernel = p->global->kernel_dwt_mix_layer;
 
   return dt_opencl_enqueue_kernel_2d_args(devid, kernel, p->width, p->height,
-    CLARG(img), CLARG(layers), CLARG(p->width), CLARG(p->height));
+    CLARG(img), CLARG(layers), CLARG(p->width), CLARG(p->height), CLARGINT(0));
 }
 
 static cl_int dwt_get_image_layer_cl(cl_mem layer, dwt_params_cl_t *const p)
@@ -756,7 +753,7 @@ static cl_int dwt_wavelet_decompose_cl(cl_mem img, dwt_params_cl_t *const p, _dw
       else if(p->return_layer == 0)
       {
         // add this detail scale to the final image
-        err = dwt_add_layer_cl(buffer[hpass], layers, p, lev + 1);
+        err = dwt_add_layer_cl(buffer[hpass], layers, p);
         if(err != CL_SUCCESS) goto cleanup;
       }
     }
@@ -764,7 +761,7 @@ static cl_int dwt_wavelet_decompose_cl(cl_mem img, dwt_params_cl_t *const p, _dw
     else
     {
       // add this detail scale to the merged ones
-      err = dwt_add_layer_cl(buffer[hpass], merged_layers, p, lev + 1);
+      err = dwt_add_layer_cl(buffer[hpass], merged_layers, p);
       if(err != CL_SUCCESS) goto cleanup;
 
       // allow to process this merged scale
@@ -812,12 +809,12 @@ static cl_int dwt_wavelet_decompose_cl(cl_mem img, dwt_params_cl_t *const p, _dw
       if(p->merge_from_scale > 0)
       {
         // add merged layers to final image
-        err = dwt_add_layer_cl(merged_layers, layers, p, p->scales + 1);
+        err = dwt_add_layer_cl(merged_layers, layers, p);
         if(err != CL_SUCCESS) goto cleanup;
       }
 
       // add residual image to final image
-      err = dwt_add_layer_cl(buffer[hpass], layers, p, p->scales + 1);
+      err = dwt_add_layer_cl(buffer[hpass], layers, p);
       if(err != CL_SUCCESS) goto cleanup;
 
       // allow to process reconstructed image
