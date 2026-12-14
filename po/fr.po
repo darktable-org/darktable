@@ -4,8 +4,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 07:19+0100\n"
 "PO-Revision-Date: 2026-12-14 17:30+0000\n"
-"Last-Translator: Jean-Pierre Verrue <user-"
-"159175@users.noreply.hosted.weblate.org>\n"
+"Last-Translator: manu' <manu-p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/darktable/"
 "darktable-ui/fr/>\n"
 "Language: fr\n"
@@ -7373,7 +7372,7 @@ msgstr ""
 #: ../src/common/ai/restore.c:279
 #, c-format
 msgid "raw denoise model %s: incompatible input_kind"
-msgstr "Modèle de débruitage RAW « %s » : input_kind incompatible"
+msgstr "Modèle de débruitage RAW %s : input_kind incompatible"
 
 #: ../src/common/ai/restore.c:310
 #, c-format
@@ -7475,7 +7474,7 @@ msgstr "Format de dépôt incorrect"
 #: ../src/common/ai_models.c:1964 ../src/common/ai_models.c:2468
 #, c-format
 msgid "no compatible ai model release found for darktable %s"
-msgstr "Pas de modèle IA compatible trouvé pour Darktable « %s »"
+msgstr "Aucun modèle d'IA compatible trouvé pour Darktable %s"
 
 #: ../src/common/ai_models.c:1980
 #, c-format
@@ -7493,7 +7492,7 @@ msgstr "Somme de contrôle malformée pour « %s »"
 
 #: ../src/common/ai_models.c:2013
 msgid "failed to build download url"
-msgstr "Échec de construction de l’URL à télécharger"
+msgstr "Échec de construction de l’URL de téléchargement"
 
 #: ../src/common/ai_models.c:2045
 msgid "failed to initialize download"
@@ -7516,7 +7515,7 @@ msgstr "Téléchargement en échec après %d tentatives : « %s »"
 #: ../src/common/ai_models.c:2151
 #, c-format
 msgid "http error: %ld"
-msgstr "Erreur HTTP : %ld"
+msgstr "Erreur HTTP : %ld"
 
 #: ../src/common/ai_models.c:2173
 msgid "checksum verification failed"
@@ -7560,9 +7559,9 @@ msgid ""
 "\n"
 "make sure your camera allows access and is not mounted otherwise"
 msgstr ""
-"Appareil photo « %s » sur le port « %s » : erreur « %s »\n"
+"Appareil photo « %s » sur le port « %s »  erreur « %s »\n"
 "\n"
-"S’assurer que l’appareil autorise l’accès et qu’il n’est pas déjà monté."
+"S’assurer que l’appareil autorise l’accès et qu’il n’est pas déjà monté"
 
 #: ../src/common/camera_control.c:1090
 #, c-format
@@ -7571,8 +7570,8 @@ msgid ""
 "application, no access to devices etc"
 msgstr ""
 "Échec d’initialisation de « %s » sur le port « %s ».\n"
-"Les causes possibles sont un blocage par une autre application ou des "
-"permissions insuffisantes."
+"Les causes possibles sont un blocage par une autre application, des "
+"permissions insuffisantes, etc"
 
 #: ../src/common/camera_control.c:1103
 #, c-format
@@ -7596,7 +7595,7 @@ msgid ""
 "make sure it allows access and is not mounted otherwise"
 msgstr ""
 "L’appareil photo « %s » sur le port « %s » doit être remonté,\n"
-"s’assurer qu’il autorise l’accès et qu’il n’est pas monté par ailleurs."
+"s’assurer qu’il autorise l’accès et qu’il n’est pas monté par ailleurs"
 
 #: ../src/common/collection.c:592
 msgid "too much time to update aspect ratio for the collection"
@@ -8125,9 +8124,9 @@ msgid ""
 "the display profile now comes from the system's color settings: %s is no "
 "longer used. a profile file can replace it in preferences > miscellaneous"
 msgstr ""
-"Le profil d'affichage provient désormais des paramètres de couleur du "
-"système : %s n'est plus utilisé. Un fichier de profil peut le remplacer dans "
-"Préférences > Divers."
+"Le profil d'affichage provient désormais des paramètres de couleur du système"
+" : %s n'est plus utilisé. Un fichier de profil peut le remplacer dans "
+"Préférences > Divers"
 
 #: ../src/common/colorspaces.c:1762 ../src/common/colorspaces.c:2104
 msgid "work profile"
@@ -8344,12 +8343,12 @@ msgid ""
 "\n"
 "please fix this and then run darktable again"
 msgstr ""
-"Vous n’avez pas accès en écriture à au moins l’un des répertoires "
-"utilisateur :\n"
+"Vous n’avez pas accès en écriture à au moins l’un des répertoires utilisateur"
+" :\n"
 "\n"
 "%s\n"
 "\n"
-"Merci de corriger cela avant de relancer Darktable."
+"Merci de corriger cela avant de relancer Darktable"
 
 #: ../src/common/darktable.c:2122
 msgid "darktable - unable to create directories"
@@ -8568,7 +8567,7 @@ msgid ""
 "fraction'."
 msgstr ""
 "La configuration « par-périphérique » OpenCL a été automatiquement étendue "
-"avec « unified-fraction »"
+"avec « unified-fraction »."
 
 #: ../src/common/darktable.c:3222
 msgid ""
@@ -8583,7 +8582,9 @@ msgstr ""
 msgid ""
 "OpenCL mandatory timeout has been updated to 1000.\n"
 "\n"
-msgstr "Le timeout obligatoire OpenCL a été mis à jour à 1000.\n"
+msgstr ""
+"Le timeout obligatoire OpenCL a été mis à jour à 1000.\n"
+"\n"
 
 #: ../src/common/darktable.c:3233
 msgid ""
@@ -8827,7 +8828,7 @@ msgstr ""
 "\n"
 "est trop récente pour cette version de Darktable\n"
 "(cela signifie que la base de données a été créée ou mise à jour pas une "
-"version plus récente de Darktable.\n"
+"version plus récente de Darktable)\n"
 
 #: ../src/common/database.c:4142
 msgid "darktable - too new db version"
@@ -8877,12 +8878,12 @@ msgid ""
 "\n"
 "please fix this and then run darktable again"
 msgstr ""
-"Vous n’avez pas accès en écriture à au moins l’une des bases de données :\n"
+"Vous n’avez pas accès en écriture à au moins l’une des bases de données :\n"
 "\n"
 "<span style='italic'>%s</span>\n"
 "<span style='italic'>%s</span>\n"
 "\n"
-"Merci de corriger cela avant de relancer Darktable."
+"Merci de corriger cela avant de relancer Darktable"
 
 #: ../src/common/database.c:4343
 msgid "darktable - read-only database detected"
@@ -8895,8 +8896,7 @@ msgid ""
 "%s \n"
 msgstr ""
 "Réponse de « quick_check » :\n"
-"« %s »\n"
-"\n"
+"%s \n"
 
 #: ../src/common/database.c:4523 ../src/common/database.c:4538
 #: ../src/common/database.c:4697 ../src/common/database.c:4712
@@ -9109,8 +9109,8 @@ msgstr ""
 #: ../src/common/image.c:3403
 msgid "cannot remove local copy: its raster masks could not be merged back"
 msgstr ""
-"Impossible de supprimer la copie locale : ses masques de pixellisation n’ont "
-"pas pu être fusionnés."
+"Impossible de supprimer la copie locale : ses masques raster n’ont pas pu "
+"être fusionnés"
 
 #: ../src/common/image.c:3572
 #, c-format
@@ -9238,8 +9238,10 @@ msgid ""
 "the image.  some or all processing\n"
 "has been skipped."
 msgstr ""
-"Ce module n’a pas pu allouer toute la mémoire nécessaire à son traitement,\n"
-"tout ou partie de celui-ci a été ignoré."
+"Ce module n’a pas pu allouer\n"
+"toute la mémoire nécessaire au traitement\n"
+"de l'image,  tout ou partie de celui-ci a \n"
+"été ignoré."
 
 #: ../src/common/import_session.c:292
 msgid ""
@@ -9355,7 +9357,7 @@ msgid ""
 "check your OpenCL ICD loader (ocl-icd)"
 msgstr ""
 "Impossible d’obtenir l’ID de la plateforme.\n"
-"Vérifiez votre chargeur ICD OpenCL (ocl-icd)."
+"Vérifiez votre chargeur ICD OpenCL (ocl-icd)"
 
 #: ../src/common/opencl.c:1376
 msgid ""
@@ -9743,8 +9745,8 @@ msgstr "BdB automatique"
 #: ../src/common/wb_presets.c:305
 msgid "error in WB presets file, continuing without presets"
 msgstr ""
-"Erreur dans le fichier de préréglages de balance des blancs ; la suite se "
-"fait sans préréglages."
+"Erreur dans le fichier de préréglages de balance des blancs ; continue sans "
+"préréglages"
 
 #: ../src/control/control.c:67 ../src/gui/accelerators.c:164
 #: ../src/views/darkroom.c:2787
@@ -9827,7 +9829,7 @@ msgstr "En cours…"
 #: ../src/control/crawler.c:629
 #, c-format
 msgid "checking for updated sidecar files (%d%%)"
-msgstr "Vérification des fichiers XMP modifiés (%d%%)"
+msgstr "Vérification des fichiers sidecar modifiés (%d%%)"
 
 #: ../src/control/crawler.c:739 ../src/control/crawler.c:962
 #, c-format
@@ -9844,8 +9846,8 @@ msgstr "Vérification des fichiers sidecar mis à jour"
 #, c-format
 msgid "ERROR: %s NOT synced XMP → DB"
 msgstr ""
-"<b>Erreur de non synchronisation</b> du fichier XMP et de la base de données\n"
-"pour « %s »."
+"ERREUR : synchro XMP → DB non réalisée\n"
+"pour %s"
 
 #: ../src/control/crawler.c:1196 ../src/control/crawler.c:1262
 #: ../src/control/crawler.c:1331
@@ -10437,8 +10439,8 @@ msgid ""
 "do you really want to delete the duplicate (without deleting the source image "
 "file on disk)?"
 msgstr ""
-"Voulez-vous vraiment supprimer le clone\n"
-"(sans supprimer l’image source du disque) ?"
+"Voulez-vous vraiment supprimer le clone (sans supprimer l’image source du "
+"disque) ?"
 
 #: ../src/control/jobs/control_jobs.c:2375
 msgid "move images"
@@ -10590,7 +10592,7 @@ msgstr "Décalage"
 
 #: ../src/control/jobs/control_jobs.c:2995 ../src/libs/copy_history.c:339
 msgid "write sidecar files"
-msgstr "Sauver en XMP"
+msgstr "Écrire les fichiers sidecar"
 
 #: ../src/control/jobs/control_jobs.c:3208 ../src/control/jobs/film_jobs.c:298
 #, c-format
@@ -10630,7 +10632,7 @@ msgstr "Importer une image"
 
 #: ../src/control/jobs/sidecar_jobs.c:187
 msgid "synchronize sidecars"
-msgstr "Synchroniser les XMP"
+msgstr "Synchroniser les fichiers sidecar"
 
 #: ../src/develop/blend.c:303
 msgid "detail mask blending error"
@@ -11053,12 +11055,12 @@ msgid ""
 msgstr ""
 "Afficher le masque\n"
 "Affiche l’image en gris, avec une teinte jaune aux endroits où ce module "
-"s’applique : \n"
+"s’applique :\n"
 "plus le jaune est intense, plus l’effet est fort.\n"
 "Le gris seul indique que le module ne s’applique pas.\n"
-"Un masque vide n’affiche aucune superposition : le module s’applique "
+"Un masque vide n’affiche aucune superposition : le module s’applique "
 "partout.\n"
-"Active le module et le masque s’ils sont désactivés."
+"Active le module et le masque s’ils sont désactivés"
 
 #: ../src/develop/blend_gui.c:2359
 msgid "the module is switched off"
@@ -11090,9 +11092,7 @@ msgstr ""
 
 #: ../src/develop/blend_gui.c:2419
 msgid "mask locked: click to unlock"
-msgstr ""
-"Masque verrouillé\n"
-"Cliquer pour déverrouiller"
+msgstr "Masque verrouillé : clic pour le déverrouiller"
 
 #: ../src/develop/blend_gui.c:2419
 msgid "mask unlocked: click to lock"
@@ -11105,9 +11105,9 @@ msgid ""
 "discarding the history still removes it"
 msgstr ""
 "Un masque verrouillé ne peut pas être modifié et n’est affecté \n"
-"ni par la réinitialisation du module, ni par les préréglages, \n"
+"ni par la réinitialisation du module, ni par les préréglages,\n"
 "les styles ou les paramètres de module collés.\n"
-"La suppression de l’historique le supprime tout de même."
+"La suppression de l’historique le supprime tout de même"
 
 #: ../src/develop/blend_gui.c:2642 ../src/develop/masks/object.c:2358
 msgid "AI model is not available. Check preferences > AI"
@@ -11138,12 +11138,14 @@ msgstr[0] ""
 "colorimétrique dans lequel il a été créé, et ces canaux n’existent pas dans "
 "un autre espace colorimétrique, il ne peut donc pas être transféré.\n"
 "\n"
-"Changer l’espace colorimétrique de la fusion et le supprimer ?"
+"Changer l’espace colorimétrique de la fusion et le supprimer ?"
 msgstr[1] ""
-"Ce masque possède %d éléments paramétriques. Il stocke les canaux de l’espace "
-"colorimétrique dans lequel il a été créé, et ces canaux n’existent pas dans "
-"un autre espace colorimétrique, il ne peut donc pas être transféré.\n"
-"Changer l’espace colorimétrique de la fusion et le supprimer ?"
+"Ce masque possède %d éléments paramétriques. Il stocke les canaux de "
+"l’espace colorimétrique dans lequel il a été créé, et ces canaux n’existent "
+"pas dans un autre espace colorimétrique, il ne peut donc pas être "
+"transféré.\n"
+"\n"
+"Changer l’espace colorimétrique de la fusion et le supprimer ?"
 
 #: ../src/develop/blend_gui.c:3010
 msgid "interface options"
@@ -11289,12 +11291,12 @@ msgid ""
 "the preview only starts after a short pause, so passing over\n"
 "the buttons on the way elsewhere costs nothing."
 msgstr ""
-"Lorsque cette option est activée (par défaut), le survol d’un bouton d’ajout "
-"d’élément paramétrique\n"
-"affiche le canal correspondant dans la vue centrale, afin de pouvoir le "
-"visualiser avant de l’ajouter.\n"
-"La prévisualisation commence après une courte pause pour ne pas gêner le "
-"passage du curseur."
+"Lorsque cette option est activée (par défaut), le survol d’un \n"
+"bouton d’ajout d’élément paramétrique affiche le canal \n"
+"correspondant dans la vue centrale, afin de pouvoir le visualiser\n"
+"avant de l’ajouter.\n"
+"La prévisualisation commence après une courte pause pour\n"
+"ne pas gêner le passage du curseur."
 
 #: ../src/develop/blend_gui.c:3093
 msgid "editing options"
@@ -11312,11 +11314,10 @@ msgid ""
 "when disabled (default), scrolling up increases these parameters."
 msgstr ""
 "Lors de l’utilisation de la molette de la souris pour régler les paramètres "
-"du masque, \n"
+"du masque,\n"
 "faites défiler vers le bas pour augmenter la taille du masque, "
-"l’adoucissement, \n"
-"l’opacité, la dureté du pinceau et la courbure du dégradé. \n"
-"\n"
+"l’adoucissement,\n"
+"l’opacité, la dureté du pinceau et la courbure du dégradé.\n"
 "Lorsque cette option est désactivée (par défaut), le défilement vers le haut "
 "augmente ces paramètres."
 
@@ -11557,8 +11558,9 @@ msgid ""
 "the element hovered on the canvas, or else the selected one: the sections "
 "below show and change its controls and refinements"
 msgstr ""
-"Élément survolé sur la zone d’image, ou élément sélectionné : \n"
-"les sections ci-dessous affichent et modifient ses propriétés et son affinage"
+"Élément survolé sur la zone d’image, ou élément sélectionné : \n"
+"les sections ci-dessous affichent et modifient ses propriétés et "
+"améliorations"
 
 #: ../src/develop/blend_gui.c:5523
 msgid ""
@@ -11574,8 +11576,9 @@ msgid ""
 "selected: the sections below show and change its controls and refinements"
 msgstr ""
 "Élément survolé sur la zone d’image, ou masque entier si aucun membre n’est "
-"sélectionné : \n"
-"les sections ci-dessous affichent et modifient ses propriétés et son affinage"
+"sélectionné :\n"
+"les sections ci-dessous affichent et modifient ses propriétés et "
+"améliorations"
 
 #. Add opacity/scale sliders to table
 #: ../src/develop/blend_gui.c:5628 ../src/develop/blend_gui.c:12641
@@ -11602,8 +11605,8 @@ msgid ""
 "how much of the brush stroke's width is at full opacity\n"
 "before it starts to fade out"
 msgstr ""
-"Partie de la largeur du trait de pinceau conservée à opacité maximale avant "
-"le début de l’atténuation"
+"Largeur du trait de pinceau conservée à opacité maximale\n"
+"avant le début de l’atténuation"
 
 #: ../src/develop/blend_gui.c:5635
 msgid "fade-out border"
@@ -11614,8 +11617,8 @@ msgid ""
 "width of the soft edge around the shape, over which\n"
 "it fades from full opacity to none"
 msgstr ""
-"Largeur du bord adouci autour de la forme, sur lequel l’opacité passe "
-"progressivement de 100 % à 0 %"
+"Largeur du bord adouci autour de la forme, sur lequel\n"
+"l’opacité passe progressivement de 100 % à 0 %"
 
 #: ../src/develop/blend_gui.c:5639
 msgid "rotation of the shape"
@@ -11640,8 +11643,8 @@ msgid ""
 "width of the gradient's transition from full opacity\n"
 "to none: lower makes it sharper"
 msgstr ""
-"Largeur de la transition du dégradé entre l’opacité maximale et nulle : une "
-"valeur plus faible donne une transition plus nette"
+"Largeur de la transition du dégradé entre l’opacité maximale\n"
+"et nulle : une valeur plus faible donne une transition plus franche"
 
 #: ../src/develop/blend_gui.c:5645
 msgid "cleanup"
@@ -11652,16 +11655,16 @@ msgid ""
 "discards small, stray outline fragments below this size\n"
 "(in traced pixels)"
 msgstr ""
-"Supprime les petits fragments isolés du contour dont la taille est inférieure "
-"à cette valeur (en pixels tracés)"
+"Supprime les petits fragments isolés du contour dont la taille\n"
+"est inférieure à cette valeur (en pixels tracés)"
 
 #: ../src/develop/blend_gui.c:5649
 msgid ""
 "how closely the traced outline follows the AI selection's\n"
 "raw edge: higher gives smoother, more rounded corners"
 msgstr ""
-"Fidélité du contour tracé au bord brut de la sélection IA : une valeur élevée "
-"produit des coins plus lisses et arrondis"
+"Fidélité du contour tracé au bord brut de la sélection IA :\n"
+"une valeur élevée produit des coins plus doux et arrondis"
 
 #: ../src/develop/blend_gui.c:5651
 msgid "refine mask boundary"
@@ -11672,9 +11675,9 @@ msgid ""
 "snap the mask boundary to nearby image edges on each click, which recovers "
 "notches the model missed and costs a few hundred ms"
 msgstr ""
-"À chaque clic, ajuste le bord du masque aux contours proches de l’image. Cela "
-"permet de retrouver les encoches manquées par le modèle, au prix de quelques "
-"centaines de millisecondes."
+"À chaque clic, ajuste le bord du masque aux contours proches de l’image. "
+"Cela permet de retrouver les encoches manquées par le modèle, au prix de "
+"quelques centaines de millisecondes"
 
 #: ../src/develop/blend_gui.c:5656
 msgid "apply as paths"
@@ -11687,8 +11690,9 @@ msgid ""
 "always on when sidecar writing is set to \"never\""
 msgstr ""
 "Trace l’objet sous forme de chemins modifiables nœud par nœud, au lieu de "
-"stocker ses pixels dans le fichier annexe de l’image. Toujours activé lorsque "
-"l’écriture des fichiers annexes est réglée sur « jamais »."
+"stocker ses pixels dans le fichier annexe de l’image.\n"
+"Toujours activé lorsque l’écriture des fichiers annexes est réglée sur « "
+"jamais »."
 
 #: ../src/develop/blend_gui.c:5917
 #, c-format
@@ -11883,28 +11887,26 @@ msgid ""
 "element selects nothing.\n"
 "restore the source module, or remove this element"
 msgstr ""
-"Ce masque raster ne contient aucun masque à lire : le module source est "
-"désactivé, \n"
-"ne possède plus de masque ou a été supprimé ; cet élément ne sélectionne donc "
-"rien. \n"
-"Rétablissez le module source ou supprimez cet élément."
+"Ce masque raster ne contient aucun masque à lire : son module source\n"
+"est désactivé, ne possède plus de masque ou a été supprimé, ainsi cet\n"
+"élément ne sélectionne rien.\n"
+"Rétablissez le module source, ou supprimez cet élément"
 
 #: ../src/develop/blend_gui.c:7822
 msgid ""
 "this channel's range still covers its whole span, so it does\n"
 "not restrict the mask yet: narrow the range to have an effect"
 msgstr ""
-"La plage de ce canal couvre encore toute son étendue et ne restreint donc pas "
-"le masque. \n"
-"Réduisez la plage pour obtenir un effet."
+"La plage de ce canal couvre encore toute son étendue et ne restreint\n"
+"donc pas le masque : réduisez la plage pour obtenir un effet"
 
 #: ../src/develop/blend_gui.c:7827
 msgid ""
 "opacity 0%: this element is fully transparent and\n"
 "contributes nothing to the mask"
 msgstr ""
-"Opacité à 0 % : cet élément est entièrement transparent et ne contribue pas "
-"au masque"
+"Opacité à 0 % : cet élément est entièrement transparent\n"
+"et ne contribue pas au masque"
 
 #: ../src/develop/blend_gui.c:7829
 #, c-format
@@ -12003,8 +12005,8 @@ msgid ""
 "areas covered by an odd number of members: where two overlap they cancel, a "
 "third brings the area back"
 msgstr ""
-"Zones couvertes par un nombre impair de membres : \n"
-"deux zones qui se chevauchent s’annulent, une troisième rétablit la zone"
+"Zones couvertes par un nombre impair de membres : deux zones qui se "
+"chevauchent s’annulent, une troisième rétablit la zone"
 
 #. _update_add_target_hints appends where the group goes
 #: ../src/develop/blend_gui.c:8574
@@ -12017,9 +12019,7 @@ msgstr ""
 
 #: ../src/develop/blend_gui.c:8608
 msgid "a: the members below, b: the next member up"
-msgstr ""
-"a : les membres en dessous ; \n"
-"b : le membre immédiatement au-dessus"
+msgstr "a : les membres en dessous ; b : le membre immédiatement au-dessus"
 
 #: ../src/develop/blend_gui.c:8975
 #, c-format
@@ -12038,11 +12038,10 @@ msgid ""
 "click to select it"
 msgstr ""
 "Utilisé %d fois dans ce masque\n"
-"Cette forme est partagée : toute modification est répercutée sur toutes ses "
-"lignes. \n"
-"Chaque ligne conserve toutefois sa propre opacité, son inversion et ses "
-"améliorations.\n"
-"Cliquer pour sélectionner"
+"Cette forme est partagée : toute modification est répercutée sur\n"
+"toutes ses lignes, chaque ligne conserve toutefois sa propre opacité, \n"
+"son inversion et ses améliorations.\n"
+"Cliquer pour la sélectionner"
 
 #: ../src/develop/blend_gui.c:9622
 #, c-format
@@ -12054,9 +12053,9 @@ msgid ""
 "shift+click to give this module its own copy"
 msgstr ""
 "Lié à %s\n"
-"Cet objet IA est partagé : toute modification est répercutée dans chaque "
-"module auquel il est lié. \n"
-"Son opacité, son inversion et ses améliorations restent indépendants.\n"
+"Cet objet IA est partagé : toute modification est répercutée dans chaque\n"
+"module auquel il est lié, son opacité, son inversion et ses améliorations\n"
+"restent indépendants\n"
 "Maj+clic pour créer une copie propre à ce module"
 
 #: ../src/develop/blend_gui.c:9627
@@ -12069,9 +12068,10 @@ msgid ""
 "shift+click to give this module its own copy"
 msgstr ""
 "Lié à %s\n"
-"Cette forme est partagée : toute modification est répercutée dans chaque "
-"module auquel elle est liée. \n"
-"Son opacité, son inversion et ses améliorations restent indépendants.\n"
+"Cette forme est partagée : toute modification est répercutée dans chaque\n"
+"module auquel elle est liée, son opacité, son inversion et ses "
+"améliorations\n"
+"restent indépendants\n"
 "Maj+clic pour créer une copie propre à ce module"
 
 #: ../src/develop/blend_gui.c:9637
@@ -12102,8 +12102,8 @@ msgid ""
 "they must all be in the same group"
 msgstr ""
 "Regrouper les éléments sélectionnés dans un nouveau groupe, à l’emplacement "
-"du plus haut. \n"
-"Ils doivent tous appartenir au même groupe."
+"du plus haut.\n"
+"Ils doivent tous appartenir au même groupe"
 
 #: ../src/develop/blend_gui.c:10046
 #, c-format
@@ -12260,9 +12260,9 @@ msgid ""
 "applied on top of -- not instead of -- each member's own opacity, the two "
 "multiply together"
 msgstr ""
-"Opacité : %.0f%%\n"
-"Appliquée en plus de l’opacité propre à chaque membre, et non à sa place : "
-"les deux valeurs se multiplient."
+"Opacité : %.0f%%\n"
+"Appliquée en plus de l’opacité propre à chaque membre, et non à sa place, "
+"les deux valeurs se multiplient"
 
 #: ../src/develop/blend_gui.c:12762
 msgid "nothing to simplify: groups with a name of their own are kept"
@@ -13199,9 +13199,9 @@ msgid ""
 "positive values select areas with strong details,\n"
 "negative values select flat areas"
 msgstr ""
-"Ajuste le seuil pour le masque de détails (en utilisant les données RAW).\n"
-" • Les valeurs positives sélectionnent les zones avec des détails importants\n"
-" • Les valeurs négatives sélectionnent les zone plates, sans détail"
+"Ajuste le seuil pour le masque de détails (en utilisant les données RAW),\n"
+"les valeurs positives sélectionnent les zones avec des détails importants,\n"
+"les valeurs négatives sélectionnent les zones à faible contraste"
 
 #: ../src/develop/blend_gui.c:19981 ../src/libs/history.c:1138
 msgid "feathering guide"
@@ -13987,7 +13987,7 @@ msgstr "Aucun masque extrait depuis la segmentation IA"
 
 #: ../src/develop/masks/object.c:1159
 msgid "ai object group"
-msgstr "Groupe IA"
+msgstr "Groupe d'objets IA"
 
 #: ../src/develop/masks/object.c:1160
 msgid "ai object"
@@ -14124,7 +14124,7 @@ msgstr "[OBJET] Modifier la forme"
 #: ../src/develop/masks/object.c:2451
 #, c-format
 msgid "ai object #%d"
-msgstr "Objet AI #%d"
+msgstr "Objet IA #%d"
 
 #: ../src/develop/masks/path.c:3414
 #, c-format
@@ -16621,7 +16621,7 @@ msgstr ""
 #: ../src/external/lua-scripts/official/extract_burst_roll_images.lua:332
 #, lua-format
 msgid "extracted %d dng files from %s"
-msgstr "%d fichiers DNG extraits depuis « %s »"
+msgstr "%d fichiers DNG extraits depuis %s"
 
 #: ../src/external/lua-scripts/official/extract_burst_roll_images.lua:372
 #: ../src/external/lua-scripts/official/extract_burst_roll_images.lua:390
@@ -16735,8 +16735,8 @@ msgid ""
 "image. also enable the txt overlay setting in the gui tab"
 msgstr ""
 "Les fichiers txt créés sont affichés lorsque la table lumineuse est zoomée "
-"avec une seule image. Vous devez aussi activer l’affichage des superpositions "
-"txt dans les préférences GUI."
+"avec une seule image. Vous devez aussi activer l’affichage des "
+"superpositions txt dans les préférences GUI"
 
 #: ../src/external/lua-scripts/official/generate_image_txt.lua:75
 msgid "command to generate the txt sidecar"
@@ -17706,7 +17706,7 @@ msgstr "Sélectionner RAW/non-RAW"
 #. name of script
 #: ../src/external/lua-scripts/official/select_raw_non_raw.lua:92
 msgid "select raw or non raw files from collection"
-msgstr "Sélectionner fichier RAW et non-RAW d’une collection"
+msgstr "Sélectionner des fichiers RAW et non-RAW d’une collection"
 
 #. purpose of script
 #. your name and optionally e-mail address
@@ -17741,7 +17741,7 @@ msgstr "Sélectionner un RAW"
 
 #: ../src/external/lua-scripts/official/select_raw_non_raw.lua:160
 msgid "select raw files"
-msgstr "Sélectionner fichiers RAW"
+msgstr "Sélectionner des fichiers RAW"
 
 #: ../src/external/lua-scripts/official/select_raw_non_raw.lua:161
 msgid "select non-raw"
@@ -17749,7 +17749,7 @@ msgstr "Sélectionner non-RAW"
 
 #: ../src/external/lua-scripts/official/select_raw_non_raw.lua:162
 msgid "select non-raw files"
-msgstr "Sélectionner fichier non-RAW"
+msgstr "Sélectionner des fichiers non-RAW"
 
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #. D A R K T A B L E  I N T E G R A T I O N
@@ -18230,7 +18230,7 @@ msgstr "Aucun couple RAW+JPEG à traiter"
 
 #: ../src/external/lua-scripts/official/use_paired_jpg_as_mipmap.lua:244
 msgid "Generating cache from jpgs"
-msgstr "Génération du cache depuis JPEG"
+msgstr "Génération du cache depuis JPEGs"
 
 #. v["raw"]:generate_cache(true, 6, 6)
 #. - - - - - - - - - - - - - - - - - - - - - - -
@@ -20260,7 +20260,7 @@ msgstr "Horizontale"
 
 #: ../src/gui/guides.c:838
 msgid "vertically"
-msgstr "Verticale"
+msgstr "Verticalement"
 
 #: ../src/gui/guides.c:839 ../src/iop/ashift.c:6227 ../src/iop/clipping.c:2100
 #: ../src/iop/colorbalance.c:1864
@@ -25219,12 +25219,11 @@ msgid ""
 "the others are special behaviors to protect some hues"
 msgstr ""
 "Choisir les couleurs qui seront optimisées avec une plus grande priorité.\n"
-" • Les couleurs neutres donnent le plus faible ΔE moyen mais un ΔE maximum "
-"élevé,\n"
-" • Les couleurs saturées donnent le plus bas ΔE maximum mais un ΔE moyen "
-"élevé,\n"
-" • « Sans » est un compromis entre les deux.\n"
-"Les autres choix visent à protéger certaines teintes."
+"Les couleurs neutres donnent le plus faible ΔE moyen mais un ΔE maximum "
+"élevé\n"
+"Les couleurs saturées donnent le plus bas ΔE maximum mais un ΔE moyen élevé\n"
+"Sans est un compromis entre les deux\n"
+"Les autres choix visent à protéger certaines teintes"
 
 #: ../src/iop/channelmixerrgb.c:5113
 msgid "neutral colors"
@@ -27653,7 +27652,7 @@ msgstr "Ajuste l’accentuation du centre de l’image"
 
 #: ../src/iop/demosaic.c:2229
 msgid "demosaicing is only used for color raw images"
-msgstr "« Dématriçage » est uniquement utilisé pour les images RAW"
+msgstr "Le dématriçage est uniquement utilisé pour les images RAW couleur"
 
 #: ../src/iop/demosaicing/capture.c:485
 msgid "can't allocate buffer to calculate capture radius so use the default"
@@ -28511,7 +28510,7 @@ msgstr "La cible d’exposition recherchée après mappage"
 
 #: ../src/iop/filmic.c:173
 msgid "this module is deprecated. better use filmic rgb module instead."
-msgstr "Ce module est déprécié, utiliser « Filmique RVB » à la place."
+msgstr "Ce module est obsolète, utilisez plutôt Filmique RVB."
 
 #: ../src/iop/filmic.c:327
 msgid "09 EV (low-key)"
@@ -28570,8 +28569,8 @@ msgid ""
 "adjust so highlights clipping is avoided"
 msgstr ""
 "Nombre d’ILs entre le gris moyen et le blanc pur.\n"
-"C’est la valeur que donnerait un posemètre sur la scène.\n"
-"Ajuster pour éviter de tronquer les hautes lumières."
+"C’est la valeur que donnerait un posemètre pour la scène.\n"
+"Ajuster pour éviter de tronquer les hautes lumières"
 
 #: ../src/iop/filmic.c:1495 ../src/iop/filmicrgb.c:4403
 msgid ""
@@ -28581,7 +28580,7 @@ msgid ""
 "decrease to recover more details in low-lights."
 msgstr ""
 "Nombre d’ILs entre le gris moyen et le noir pur.\n"
-"C’est la valeur que donnerait un posemètre sur la scène.\n"
+"C’est la valeur que donnerait un posemètre pour la scène.\n"
 "Augmenter pour avoir plus de contraste.\n"
 "Diminuer pour récupérer des détails dans les basses lumières."
 
@@ -29198,7 +29197,7 @@ msgstr "Mappage global tonalité"
 
 #: ../src/iop/globaltonemap.c:102
 msgid "this module is deprecated. please use the filmic rgb module instead."
-msgstr "Ce module est déprécié, utiliser « Filmique RVB » à la place."
+msgstr "Ce module est obsolète, utilisez plutôt Filmique RVB."
 
 # Il n'y a plus de préférences de la RAM
 #: ../src/iop/globaltonemap.c:304 ../src/iop/monochrome.c:231
@@ -29403,7 +29402,7 @@ msgstr ""
 
 #: ../src/iop/highlights.c:178 ../src/iop/hotpixels.c:81
 msgid "reconstruction, raw"
-msgstr "Reconstruire, RAW"
+msgstr "Reconstruction, RAW"
 
 #: ../src/iop/highlights.c:1236
 msgid ""
@@ -29605,7 +29604,7 @@ msgid ""
 "hot pixel correction\n"
 "only works for raw images."
 msgstr ""
-"Suppression des pixels chauds\n"
+"Correction des pixels chauds\n"
 "uniquement pour les images RAW."
 
 #: ../src/iop/invert.c:101 ../src/iop/invert.c:425
@@ -30207,7 +30206,7 @@ msgstr "Erreur - impossible d’allouer de la mémoire pour le GMIC LUT"
 #: ../src/iop/lut3d.c:528
 #, c-format
 msgid "invalid png file %s"
-msgstr "Fichier PNG non valide « %s »"
+msgstr "Fichier PNG non valide %s"
 
 #: ../src/iop/lut3d.c:536
 #, c-format
@@ -30235,7 +30234,7 @@ msgstr "Erreur - Impossible d’allouer la mémoire pour le PNG LUT"
 #: ../src/iop/lut3d.c:592
 #, c-format
 msgid "error - could not read png image %s"
-msgstr "Erreur - Impossible de lire l’image PNG « %s »"
+msgstr "Erreur - Impossible de lire l’image PNG %s"
 
 #: ../src/iop/lut3d.c:604
 msgid "error - allocating buffer for png LUT"
@@ -30284,7 +30283,7 @@ msgstr "Attention - LUT cube a %d valeurs hors de la plage [0,1]"
 #: ../src/iop/lut3d.c:914
 #, c-format
 msgid "error - invalid 3dl file: %s"
-msgstr "Erreur : Fichier 3DL invalide « %s »"
+msgstr "Erreur : Fichier 3DL invalide %s"
 
 #: ../src/iop/lut3d.c:935
 #, c-format
@@ -30865,16 +30864,16 @@ msgid ""
 "number of stops between middle gray and pure black\n"
 "this is a reading a light meter would give you on the scene"
 msgstr ""
-"Nombre d’ILs entre le gris moyen et le noir pur,\n"
-"ce qui est la valeur que donnerait un posemètre sur la scène."
+"Nombre d’ILs entre le gris moyen et le noir pur\n"
+"valeur que donnerait un posemètre pour la scène"
 
 #: ../src/iop/profile_gamma.c:631
 msgid ""
 "number of stops between pure black and pure white\n"
 "this is a reading a light meter would give you on the scene"
 msgstr ""
-"Nombre d’ILs entre le noir pur et le blanc pur,\n"
-"ce qui est la valeur que donnerait un posemètre sur la scène."
+"Nombre d’ILs entre le noir pur et le blanc pur\n"
+"valeur que donnerait un posemètre pour la scène"
 
 #: ../src/iop/profile_gamma.c:633
 msgctxt "section"
@@ -30943,7 +30942,7 @@ msgstr "Masque %.8s"
 
 #: ../src/iop/rasterfile.c:407
 msgid "missing from sidecar"
-msgstr "Absent du fichier XMP"
+msgstr "Absent du fichier sidecar"
 
 #: ../src/iop/rasterfile.c:413
 #, c-format
@@ -31030,8 +31029,8 @@ msgid ""
 "raw denoising\n"
 "only works for raw images."
 msgstr ""
-"Le débruitage RAW\n"
-"concerne les images RAW seulement."
+"Débruitage RAW\n"
+"pour images RAW seulement."
 
 #. * let's fill the encapsulating widgets
 #. mode of operation
@@ -31128,7 +31127,7 @@ msgid ""
 "raw black/white point correction\n"
 "only works for the sensors that need it."
 msgstr ""
-"Correction du point noir/blanc des RAW\n"
+"Correction du point noir/blanc du RAW\n"
 "seulement pour les capteurs le nécessitant."
 
 #: ../src/iop/relight.c:49
@@ -32240,7 +32239,7 @@ msgstr "Auto (suivre la pellicule)"
 
 #: ../src/iop/spektrafilm.c:5798
 msgid "(none)"
-msgstr "Sans"
+msgstr "(Sans)"
 
 #: ../src/iop/spektrafilm.c:6153 ../src/iop/spektrafilm.c:6184
 msgid "reset only this section"
@@ -33649,8 +33648,8 @@ msgid ""
 "this module is deprecated. please use the vibrance slider in the color "
 "balance rgb module instead."
 msgstr ""
-"Ce module est déprécié, utiliser le contrôle « Vibrance globale » du module "
-"« Balance de couleur RVB »."
+"Ce module est obsolète, utilisez plutôt le curseur Vibrance globale du "
+"module Balance de couleur RVB."
 
 #: ../src/iop/vibrance.c:92
 msgid ""
@@ -34449,7 +34448,7 @@ msgstr ""
 
 #: ../src/libs/copy_history.c:113
 msgid "open sidecar file"
-msgstr "Ouvrir un fichier XMP"
+msgstr "Ouvrir un fichier sidecar"
 
 #: ../src/libs/copy_history.c:165
 #, c-format
@@ -34521,7 +34520,7 @@ msgstr ""
 
 #: ../src/libs/copy_history.c:334
 msgid "load sidecar file..."
-msgstr "Charger le fichier XMP"
+msgstr "Charger le fichier sidecar..."
 
 #: ../src/libs/copy_history.c:335
 msgid ""
@@ -35404,10 +35403,10 @@ msgid ""
 "\n"
 "right-click to get existing lenses"
 msgstr ""
-"Entrer l’objectif à chercher,\n"
-"les valeurs multiples peuvent être séparées par « , ».\n"
+"Entrer l’objectif à chercher.\n"
+"Les valeurs multiples peuvent être séparées par « , »\n"
 "\n"
-"Clic-droit pour lister les noms de fichier existants."
+"Clic-droit pour lister les objectifs existants"
 
 #: ../src/libs/filters/misc.c:369
 msgid ""
@@ -35416,10 +35415,10 @@ msgid ""
 "\n"
 "right-click to get existing white balances"
 msgstr ""
-"Entrer la balance des blancs à chercher,\n"
-"les valeurs multiples peuvent être séparées par « , ».\n"
+"Entrer la balance des blancs à chercher.\n"
+"Les valeurs multiples peuvent être séparées par « , »\n"
 "\n"
-"Clic-droit pour lister les noms de fichier existants."
+"Clic-droit pour lister les balances de blancs existantes"
 
 #: ../src/libs/filters/misc.c:376
 msgid ""
@@ -35428,10 +35427,10 @@ msgid ""
 "\n"
 "right-click to get existing flashes"
 msgstr ""
-"Entrer l’état du flash à chercher,\n"
-"les valeurs multiples peuvent être séparées par « , ».\n"
+"Entrer l’état du flash à rechercher.\n"
+"Les valeurs multiples peuvent être séparées par « , »\n"
 "\n"
-"Clic-droit pour lister les noms de fichier existants."
+"Clic-droit pour lister les flash existants"
 
 #: ../src/libs/filters/misc.c:383
 msgid ""
@@ -35440,10 +35439,10 @@ msgid ""
 "\n"
 "right-click to get existing exposure programs"
 msgstr ""
-"Entrer le programme d’exposition à chercher,\n"
-"les valeurs multiples peuvent être séparées par « , ».\n"
+"Entrer le programme d’exposition à rechercher.\n"
+"Les valeurs multiples peuvent être séparées par « , \n"
 "\n"
-"Clic-droit pour lister les noms de fichier existants."
+"Clic-droit pour lister les programmes d'exposition existants"
 
 #: ../src/libs/filters/misc.c:390
 msgid ""
@@ -35452,10 +35451,10 @@ msgid ""
 "\n"
 "right-click to get existing metering modes"
 msgstr ""
-"Entrer le mode de mesure à chercher,\n"
-"les valeurs multiples peuvent être séparées par « , ».\n"
+"Entrer le mode de mesure à chercher.\n"
+"Les valeurs multiples peuvent être séparées par « , »\n"
 "\n"
-"Clic-droit pour lister les noms de fichier existants."
+"Clic-droit pour lister les noms de modes de mesures existants"
 
 #: ../src/libs/filters/misc.c:396 ../src/libs/metadata_view.c:139
 msgid "group id"
@@ -35468,10 +35467,10 @@ msgid ""
 "\n"
 "right-click to get existing group ids"
 msgstr ""
-"Entrer l’id de groupe à chercher,\n"
-"les valeurs multiples peuvent être séparées par « , ».\n"
+"Entrer l’id de groupe à rechercher.\n"
+"Les valeurs multiples peuvent être séparées par « , »\n"
 "\n"
-"Clic-droit pour lister les noms de fichier existants."
+"Clic-droit pour lister les id de groupes existants"
 
 #: ../src/libs/filters/misc.c:404
 msgid ""
@@ -35588,7 +35587,7 @@ msgid ""
 "the currently selected images"
 msgstr ""
 "Définir les informations de géolocalisation\n"
-"pour les images sélectionnées."
+"pour les images sélectionnées"
 
 #: ../src/libs/geotagging.c:382
 msgid "apply offset and geo-location"
@@ -35603,8 +35602,8 @@ msgid ""
 "apply offset and geo-location to matching images\n"
 "double operation: two ctrl+z to undo"
 msgstr ""
-"Applique un décalage et une géolocalisation aux images sélectionnées.\n"
-"Deux opérations : faire deux Ctrl+Z pour défaire."
+"Applique un décalage et une géolocalisation aux images sélectionnées\n"
+"Double opérations : faire deux Ctrl+Z pour défaire"
 
 #: ../src/libs/geotagging.c:387 ../src/libs/geotagging.c:1994
 msgid "apply geo-location to matching images"
@@ -35648,8 +35647,8 @@ msgid ""
 "enter the new date/time (YYYY:MM:DD hh:mm:ss[.sss])\n"
 "key in the new numbers or scroll over the cell"
 msgstr ""
-"Entrer la nouvelle date/heure (aaaa:mm:jj hh:mm:ss[.sss])\n"
-"ou utiliser la molette sur les cellules."
+"Entrer la nouvelle date/heure (AAAA:MM:JJ hh:mm:ss[.sss])\n"
+"ou utiliser la molette sur les cellules"
 
 #: ../src/libs/geotagging.c:1809
 msgid "original date/time"
@@ -35690,8 +35689,8 @@ msgid ""
 "press enter to confirm, so that the asterisk * disappears"
 msgstr ""
 "Commencer à taper pour obtenir une liste des valeurs possibles et "
-"sélectionner une zone.\n"
-"Touche Entrée pour confirmer, ainsi l’astérisque * sera supprimée."
+"sélectionner le fuseau horaire.\n"
+"Presser Entrée pour confirmer, ainsi l’astérisque * sera supprimée"
 
 # "un ficher" ou "le fichier" ?
 #. gpx
@@ -35723,11 +35722,11 @@ msgid ""
 "- more detailed time information hovering the row"
 msgstr ""
 "Liste des segments de piste dans le fichier GPX, pour chaque segment :\n"
-" • La date et l’heure de début en heure locale (LT),\n"
-" • Le nombre de points de suivi,\n"
-" • Le nombre d’images à géolocaliser en fonction de la date, de l’heure, du "
-"décalage et du fuseau horaire des images.\n"
-"Informations plus détaillées en survolant la ligne."
+" • La date/heure de début en heure locale (LT)\n"
+" • Le nombre de points de suivi\n"
+" • Le nombre d’images à géolocaliser en fonction de la date/heure, du "
+"décalage et du fuseau horaire des images\n"
+" • Informations plus détaillées en survolant la ligne"
 
 #. the gpx_view_button is invisible and the label and tooltip of cannot be displayed on GUI.
 #. but label is use in "shortcuts" dialog.
@@ -35842,7 +35841,7 @@ msgid ""
 "ctrl+click to truncate history to the selected item"
 msgstr ""
 "Génère l’historique minimum qui produit la même image.\n"
-"Ctrl+clic pour tronquer l’historique à la sélection."
+"Ctrl+clic pour tronquer l’historique à l'étape sélectionnée"
 
 #: ../src/libs/history.c:178
 msgid "create a style from the current history stack"
@@ -36026,7 +36025,7 @@ msgstr ""
 
 #: ../src/libs/image.c:537 ../src/libs/image.c:539
 msgid "rotate selected images 90 degrees CCW"
-msgstr "Tourne de 90 degrés (sens anti-horaire)"
+msgstr "Tourne l'image sélectionnée de 90 degrés (sens anti-horaire)"
 
 #: ../src/libs/image.c:549 ../src/libs/image.c:551
 msgid "rotate selected images 90 degrees CW"
@@ -36125,9 +36124,9 @@ msgid ""
 msgstr ""
 "Met à jour toutes les informations de l’image pour correspondre à celles du "
 "fichier\n"
-"Attention : Remise à défaut des étoiles sauf si « Ignorer la notation EXIF » "
+"Attention : Remise à défaut des étoiles sauf si « Ignorer la notation EXIF » "
 "dans\n"
-"le module « Importer » est sélectionné."
+"le module « Importer » est sélectionné"
 
 #: ../src/libs/image.c:651
 msgid "set selection as monochrome images and activate monochrome workflow"
@@ -36244,7 +36243,7 @@ msgstr "Modifié"
 msgid "file 'modified date/time', may be different from 'Exif date/time'"
 msgstr ""
 "Les date et heure de modification du fichier peuvent être différentes de "
-"celles de l’EXIF."
+"celles de l’EXIF"
 
 #: ../src/libs/import.c:1912
 msgid "show/hide thumbnails"
@@ -36284,8 +36283,8 @@ msgstr ""
 "De plus amples informations peuvent être trouvée dans le manuel de "
 "Darktable.\n"
 "\n"
-"Vérifiez les préférences dans la section « Importer ».\n"
-"Et ajustez si nécessaire la valeur de « Nommage du répertoire de base »."
+"Vérifiez les Préférences dans la section « Importer ».\n"
+"Et ajustez si nécessaire la valeur de « Nommage du répertoire de base »"
 
 #: ../src/libs/import.c:2338
 msgid "_come back & check"
@@ -36315,9 +36314,9 @@ msgid ""
 "folders"
 msgstr ""
 "Copie et optionnellement renomme les images avant des les ajouter à la "
-"bibliothèque.\n"
+"bibliothèque\n"
 "Des règles de renommage peuvent être définies ainsi que le répertoire de "
-"destination."
+"destination"
 
 #: ../src/libs/import.c:2434
 msgid "parameters"
@@ -36537,18 +36536,18 @@ msgid ""
 " - press enter to validate the new name, escape to cancel the edit\n"
 "right-click for other actions: delete location and go to collection"
 msgstr ""
-"Liste des emplacements utilisateur.\n"
-"Cliquer pour montrer ou cacher un emplacement sur la carte :\n"
-" • Utiliser la molette pour changer la taille,\n"
-" • Maj ou Ctrl pour modifier la largeur ou la hauteur,\n"
-" • Cliquer+déplacer dans la forme pour changer sa position,\n"
-" • Ctrl+clic pour déplacer une image à l’intérieur de son emplacement.\n"
+"Liste des emplacements utilisateur,\n"
+"cliquer pour montrer ou cacher un emplacement sur la carte :\n"
+" • Molette dans la forme pour en changer la taille,\n"
+" • Maj ou Ctrl pour modifier la largeur ou la hauteur\n"
+" • Cliquer+déplacer dans la forme pour changer sa position\n"
+" • Ctrl+clic pour déplacer une image à l’intérieur de son emplacement\n"
 "Ctrl+clic pour éditer le nom d’un emplacement :\n"
-" • Un trait vertical « | » permet de créer un nom hiérarchique.\n"
-" • Pour supprimer un groupe d’emplacements effacer son nom.\n"
-" • Touche Entrée pour valider le nouveau nom, Échap pour annuler l’édition.\n"
-"Clic-droit pour les autres actions, effacer un emplacement ou aller dans la "
-"collection correspondante."
+" • Un trait vertical « | » permet de créer un nom hiérarchique\n"
+" • Pour supprimer un groupe d’emplacements effacer son nom\n"
+" • Presser Entrée pour valider le nouveau nom, Échap pour annuler l’édition\n"
+"Clic-droit pour les autres actions : effacer un emplacement et aller dans la "
+"collection"
 
 #: ../src/libs/map_locations.c:993
 msgid ""
@@ -36558,7 +36557,7 @@ msgid ""
 msgstr ""
 "Sélectionner la forme de l’emplacement sur la carte, cercle ou rectangle\n"
 "ou même polygone si disponible (sélectionner un lieu auparavant depuis le "
-"module « Trouver un lieu »)."
+"module « Trouver un lieu »)"
 
 #: ../src/libs/map_locations.c:997
 msgid "add a new location on the center of the visible map"
@@ -36583,7 +36582,8 @@ msgstr "Source"
 #: ../src/libs/map_settings.c:90
 msgid "select the source of the map. some entries might not work"
 msgstr ""
-"Sélectionne l’origine de la carte. Certaines peuvent ne pas fonctionner."
+"Sélectionne l’origine de la carte. Certaines options peuvent ne pas "
+"fonctionner"
 
 #: ../src/libs/masks_flexi_host.c:73
 msgid ""
@@ -36603,7 +36603,7 @@ msgid ""
 "the currently selected images"
 msgstr ""
 "Modifier les champs des métadonnées\n"
-"des images sélectionnées."
+"des images sélectionnées"
 
 #: ../src/libs/metadata.c:629
 msgid ""
@@ -36616,10 +36616,10 @@ msgid ""
 msgstr ""
 "Texte des métadonnées\n"
 "Ctrl+Entrée insère une nouvelle ligne (peut ne pas être compatible avec le "
-"standard des métadonnées).\n"
-"Si « Laisser non modifié » les images ont des métadonnées différentes,\n"
-"dans ce cas, un clic-droit donne la possibilité de choisir l’une d’elles.\n"
-"Touche Échap pour quitter le dialogue."
+"standard des métadonnées)\n"
+"Si « Laisser non modifié » les images ont des métadonnées différentes\n"
+"dans ce cas, un clic-droit donne la possibilité de choisir l’une d’elles\n"
+"Échap pour quitter le dialogue"
 
 #: ../src/libs/metadata.c:640
 msgid "<leave unchanged>"
@@ -36651,10 +36651,10 @@ msgid ""
 "it will be visible from metadata editor, collection and import module\n"
 "it will be also exported"
 msgstr ""
-"Cocher si les métadonnées correspondantes sont intéressantes.\n"
+"Cocher si les métadonnées correspondantes vous sont intéressantes\n"
 "Elles seront visibles depuis l’éditeur de métadonnées, les modules de "
-"collecte et d’importation,\n"
-"et seront également exportées."
+"collecte et d’importation\n"
+"et seront également exportées"
 
 #: ../src/libs/metadata.c:951 ../src/libs/tagging.c:1947
 #: ../src/libs/tagging.c:2097
@@ -36867,8 +36867,8 @@ msgid ""
 "double-click to jump to film roll\n"
 "%s"
 msgstr ""
-"Double clic pour aller à la pellicule\n"
-"%s."
+"Double-clic pour aller à la pellicule\n"
+"%s"
 
 #: ../src/libs/metadata_view.c:784
 #, c-format
@@ -36908,7 +36908,7 @@ msgid ""
 msgstr ""
 "Glisser-déposer une ligne à la fois jusqu’à obtenir l’ordre souhaité\n"
 "Décocher pour masquer les métadonnées non voulues\n"
-"Si des réglages différents sont nécessaires utiliser les préréglages."
+"Si des réglages différents sont nécessaires utiliser les préréglages"
 
 #: ../src/libs/metadata_view.c:1626
 msgid "jump to film roll"
@@ -36958,14 +36958,14 @@ msgstr "Aller au module complet « %s »"
 #: ../src/libs/modulegroups.c:1086
 #, c-format
 msgid "close `%s` before switching to quick access panel"
-msgstr "Fermez « %s » avant de passer au panneau d’accès rapide."
+msgstr "Fermez « %s » avant de passer au panneau d’accès rapide"
 
 #: ../src/libs/modulegroups.c:1105
 #, c-format
 msgid "finish mask work in `%s` before switching to quick access panel"
 msgstr ""
 "Terminez le travail sur le masque dans « %s » avant de passer au panneau "
-"d’accès rapide."
+"d’accès rapide"
 
 #: ../src/libs/modulegroups.c:1735 ../src/libs/modulegroups.c:1832
 #: ../src/libs/modulegroups.c:1869 ../src/libs/modulegroups.c:1923
@@ -37133,7 +37133,7 @@ msgid ""
 "right-click tab icon to add/remove widgets"
 msgstr ""
 "Panneau d’accès rapide.\n"
-"« Clic-droit » sur les icônes des onglets pour ajouter/supprimer des widgets."
+"Clic-droit sur les icônes des onglets pour ajouter/supprimer des widgets"
 
 #: ../src/libs/modulegroups.c:3287
 msgid "quick access panel"
@@ -37153,7 +37153,7 @@ msgid ""
 "ctrl+click to manage"
 msgstr ""
 "Préréglages\n"
-"Ctrl+clic pour gérer."
+"Ctrl+clic pour gérer"
 
 #: ../src/libs/modulegroups.c:3325
 msgid "search modules"
@@ -37246,7 +37246,7 @@ msgstr "Déplace le groupe vers la droite"
 
 #: ../src/libs/modulegroups.c:4006
 msgid "rename preset"
-msgstr "Renommer ce préréglage"
+msgstr "Renommer le préréglage"
 
 #: ../src/libs/modulegroups.c:4009
 msgid "_rename"
@@ -37274,7 +37274,7 @@ msgstr "Dupliquer ce préréglage"
 
 #: ../src/libs/modulegroups.c:4317
 msgid "rename the preset"
-msgstr "Renommer ce préréglage"
+msgstr "Renommer le préréglage"
 
 #: ../src/libs/modulegroups.c:4321
 msgid "create a new empty preset"
@@ -37333,7 +37333,7 @@ msgid ""
 "click or drag to position zoomed area in center view"
 msgstr ""
 "Navigation\n"
-"Cliquer ou déplacer pour positionner la zone dans la vue centrale."
+"Cliquer ou déplacer pour positionner la zone dans la vue centrale"
 
 #: ../src/libs/navigation.c:250
 msgid "hide navigation thumbnail"
@@ -37398,23 +37398,23 @@ msgstr "Impossible de charger le modèle IA de débruitage RAW linéaire"
 
 #: ../src/libs/neural_restore.c:1355
 msgid "raw denoise: unsupported raw datatype"
-msgstr "Débruitage RAW : Données RAW non supportées"
+msgstr "Débruitage RAW : type de données RAW non supporté"
 
 #: ../src/libs/neural_restore.c:1488
 msgid "raw denoise: cannot load source image"
-msgstr "Débruitage RAW : impossible de charger l’image"
+msgstr "Débruitage RAW : impossible de charger l’image source"
 
 #: ../src/libs/neural_restore.c:1514
 msgid "raw denoise: image is not in a supported raw sensor format"
-msgstr "Débruitage RAW : l’image n’est pas dans un format RAW supporté"
+msgstr "Débruitage RAW : l’image n’est pas dans un format de capteur supporté"
 
 #: ../src/libs/neural_restore.c:1542 ../src/libs/neural_restore.c:2920
 msgid ""
 "raw denoise: this image is already demosaiced (sRaw / computational raw); "
 "results may be limited"
 msgstr ""
-"Débruitage RAW : cette image est déjà dématricée (sRAW / RAW "
-"computationnel) ; les résultats peuvent être limités."
+"Débruitage RAW : cette image est déjà dématricée (sRAW / RAW computationnel) "
+"; les résultats peuvent être limités"
 
 #: ../src/libs/neural_restore.c:1560
 #, c-format
@@ -37493,7 +37493,7 @@ msgstr ""
 
 #: ../src/libs/neural_restore.c:1897
 msgid "wide-gamut preserved, not denoised"
-msgstr "Gamut large préservé, pas débruité."
+msgstr "Gamut large préservé, non débruité"
 
 #: ../src/libs/neural_restore.c:1898
 msgid "wide-gamut clipped"
@@ -37554,9 +37554,9 @@ msgid ""
 "100% applies the full AI model output; lower values bring back luminance "
 "texture and grain while keeping color noise suppressed"
 msgstr ""
-"100% applique la sortie complète du modèle IA ; des valeurs plus basses "
+"100% applique la sortie complète du modèle IA ; des valeurs plus basses "
 "réintroduisent la texture de luminance et le grain tout en conservant la "
-"suppression du bruit chromatique."
+"suppression du bruit chromatique"
 
 #: ../src/libs/neural_restore.c:4562
 msgid "upscale factor"
@@ -37608,9 +37608,9 @@ msgid ""
 "off, all pixels are denoised but wide-gamut colors may be clipped; only "
 "affects denoise"
 msgstr ""
-"Lorsque positionné, les pixels hors gamut sRGB ne sont pas débruités ; "
+"Lorsque positionné, les pixels hors gamut sRGB ne sont pas débruités ; "
 "lorsque non positionné les pixels sont débruités mais les couleurs de gamut "
-"large peuvent être écrêtées ; affecte uniquement le débruitage."
+"large peuvent être écrêtées ; affecte uniquement le débruitage"
 
 #: ../src/libs/neural_restore.c:4713
 msgid "add to the current collection"
@@ -37659,7 +37659,7 @@ msgstr "Impossible d’appliquer le profil d’impression « %s »"
 
 #: ../src/libs/print_settings.c:665
 msgid "Windows printing failed"
-msgstr "L'impression sous Windows a échoué."
+msgstr "L'impression sous Windows a échoué"
 
 #: ../src/libs/print_settings.c:679
 msgid "failed to create temporary PDF for printing"
@@ -37675,12 +37675,12 @@ msgstr "Aucun contexte de paramètres"
 
 #: ../src/libs/print_settings.c:897
 msgid "could not open print ticket provider"
-msgstr "Impossible d’ouvrir le fournisseur de tickets d’impression."
+msgstr "Impossible d’ouvrir le fournisseur de tickets d’impression"
 
 #: ../src/libs/print_settings.c:946
 msgid "could not convert printer settings to print ticket"
 msgstr ""
-"Impossible de convertir les paramètres de l’imprimante en ticket d’impression."
+"Impossible de convertir les paramètres de l’imprimante en ticket d’impression"
 
 #: ../src/libs/print_settings.c:975
 msgid "cannot print until a picture is selected"
@@ -37841,7 +37841,7 @@ msgid ""
 msgstr ""
 "Indique que le mode d’impression sans bordures doit être activé\n"
 "dans le pilote d’impression car les marges choisies sont\n"
-"en dessous de celles de l’imprimante."
+"en dessous de celles de l’imprimante"
 
 #. pack image dimension hbox here
 #: ../src/libs/print_settings.c:3286
@@ -37859,9 +37859,9 @@ msgid ""
 "click and drag on the page to place the area\n"
 "drag and drop image from film strip on it"
 msgstr ""
-"Ajouter une zone d’image.\n"
-"Clic+glisser sur la page pour placer la zone,\n"
-"puis y déposer une image depuis le bandeau."
+"Ajouter une zone d’image\n"
+"Clic+glisser sur la page pour placer la zone\n"
+"puis y déposer une image depuis le bandeau"
 
 #: ../src/libs/print_settings.c:3333
 msgid "delete image area"
@@ -38066,7 +38066,7 @@ msgid ""
 "in current collection"
 msgstr ""
 "Sélectionne les images non sélectionnées\n"
-"dans la collection actuelle."
+"dans la collection actuelle"
 
 #: ../src/libs/select.c:155
 msgid ""
@@ -38074,7 +38074,7 @@ msgid ""
 "film roll as the selected images"
 msgstr ""
 "Sélectionne toutes les images \n"
-"d’un même dossier."
+"d’un même dossier en tant que sélection"
 
 #: ../src/libs/select.c:159
 msgid ""
@@ -38082,7 +38082,7 @@ msgid ""
 "current collection"
 msgstr ""
 "Sélectionne les images intouchées\n"
-"dans la collection actuelle."
+"dans la collection actuelle"
 
 #: ../src/libs/session.c:47
 msgid "session"
@@ -38104,7 +38104,7 @@ msgid ""
 msgstr ""
 "Enregistre une étape spécifique et\n"
 "permet de le comparer à une autre\n"
-"ou de retourner à cette version."
+"ou de retourner à cette version"
 
 #: ../src/libs/snapshots.c:219
 msgctxt "snapshot sign"
@@ -38157,7 +38157,7 @@ msgstr "Basculer le dernier instantané"
 #: ../src/libs/snapshots.c:1204 ../src/libs/snapshots.c:1319
 #, c-format
 msgid "all %d snapshot slots are in use"
-msgstr "Tous les emplacements d’instantanés %d sont utilisés."
+msgstr "Tous les emplacements d’instantanés %d sont utilisés"
 
 #: ../src/libs/styles.c:60
 msgid ""
@@ -38165,7 +38165,7 @@ msgid ""
 "images or manage your styles"
 msgstr ""
 "Appliquer un style aux images sélectionnées\n"
-"ou gérer les styles."
+"ou gérer vos styles"
 
 #: ../src/libs/styles.c:257
 msgid "no images selected"
@@ -38216,8 +38216,8 @@ msgid ""
 "available styles,\n"
 "double-click to apply"
 msgstr ""
-"Styles disponibles, \n"
-"double clic pour appliquer."
+"Styles disponibles,\n"
+"double-clic pour appliquer"
 
 #: ../src/libs/styles.c:886 ../src/libs/styles.c:887
 msgid "filter style names"
@@ -38401,7 +38401,7 @@ msgstr "Synonymes : "
 #: ../src/libs/tagging.c:1969 ../src/libs/tagging.c:2123
 #: ../src/libs/tagging.c:2408
 msgid "empty tag is not allowed, aborting"
-msgstr "Mot-clé vide interdit, annulation."
+msgstr "Mot-clé vide interdit, annulation"
 
 #: ../src/libs/tagging.c:1980
 msgid "tag name already exists. aborting."
@@ -38425,7 +38425,7 @@ msgstr ""
 #: ../src/libs/tagging.c:2174 ../src/libs/tagging.c:2308
 #, c-format
 msgid "at least one new tag name (%s) already exists, aborting"
-msgstr "Au moins un nouveau mot-clé (%s) existe déjà, annulation."
+msgstr "Au moins un nouveau mot-clé (%s) existe déjà, annulation"
 
 #: ../src/libs/tagging.c:2366
 msgid "change path"
@@ -38523,10 +38523,10 @@ msgid ""
 "right-click for other actions on attached tag,\n"
 "Tab to give the focus to entry"
 msgstr ""
-"Mots-clés attachés.\n"
-" • Touche Suppr ou double clic pour détacher,\n"
-" • Clic-droit pour afficher le menu des actions du mot-clé sélectionné,\n"
-" • Touche Tab pour donner le focus à la zone d’entrée."
+"Mots-clés attachés\n"
+"Presser Suppr ou double clic pour détacher\n"
+"Clic-droit pour afficher le menu des actions du mot-clé sélectionné\n"
+"Presser Tab pour donner le focus à la zone d’entrée"
 
 #: ../src/libs/tagging.c:3623
 msgid "attach"
@@ -38571,10 +38571,10 @@ msgid ""
 "press Tab or Down key to go to the first matching tag\n"
 "press shift+Tab to select the first attached user tag"
 msgstr ""
-"Entrer le mot-clé, puis :\n"
-" • Touche Entrée pour l’attacher aux images sélectionnées,\n"
-" • Touches Tab ou Bas pour aller vers le premier mot-clé affiché,\n"
-" • Maj+Tab pour sélectionner le premier mot-clé utilisateur attaché."
+"Entrer le mot-clé, puis\n"
+"Presser Entrée pour l’attacher aux images sélectionnées\n"
+"Presser Tab ou Bas pour aller vers le premier mot-clé affiché\n"
+"Maj+Tab pour sélectionner le premier mot-clé utilisateur attaché"
 
 #: ../src/libs/tagging.c:3680 ../src/libs/tagging.c:3682
 msgid "clear entry"
@@ -38589,13 +38589,13 @@ msgid ""
 "right-click for other actions on selected tag\n"
 "shift+Tab to give the focus to entry"
 msgstr ""
-"Dictionnaire des mots-clés.\n"
-" • Touche Entrée ou double clic pour attacher le mot-clé choisi aux images "
-"sélectionnées,\n"
-" • Idem avec Maj+Entrée mais donne le focus à la zone de saisie,\n"
-" • Maj+clic pour développer complètement le mot-clé sélectionné,\n"
-" • Clic-droit pour les autres actions sur le mot-clé sélectionné,\n"
-" • Maj+Tab pour donner le focus à la zone de saisie."
+"Dictionnaire des mots-clés,\n"
+"Entrée ou double-clic pour attacher le mot-clé choisi aux images "
+"sélectionnées\n"
+"Idem avec Maj+Entrée et donne le focus à la zone de saisie\n"
+"Maj+clic pour développer complètement le mot-clé sélectionné\n"
+"Clic-droit pour les autres actions sur le mot-clé sélectionné\n"
+"Maj+Tab pour donner le focus à la zone de saisie"
 
 #: ../src/libs/tagging.c:3793
 msgid ""
@@ -38637,8 +38637,8 @@ msgstr "Ré-appliquer le mot-clé"
 msgid ""
 "tag shortcut is not active with tag tree view. please switch to list view"
 msgstr ""
-"Le raccourci de mots-clés n’est pas actif lorsque la vue est arborescente, "
-"changer pour la vue en liste."
+"Le raccourci de mots-clés n’est pas actif dans la vue arborescente. Changer "
+"pour la vue en liste"
 
 #: ../src/libs/tagging.c:4071
 msgid "tagging settings"
@@ -38857,8 +38857,8 @@ msgid ""
 "set -1 to never hide the overlay"
 msgstr ""
 "Temporisation avant que la superposition étendue soit cachée après chaque "
-"mouvement de souris,\n"
-"positionner à –1 pour ne jamais cacher le bloc."
+"mouvement de souris\n"
+"positionner à –1 pour ne jamais cacher le bloc"
 
 #: ../src/libs/tools/global_toolbox.c:257 ../src/libs/tools/global_toolbox.c:321
 msgid "timeout only available for block overlay"
@@ -38874,11 +38874,11 @@ msgstr "Prévisualisation des surimpressions"
 
 #: ../src/libs/tools/global_toolbox.c:357
 msgid "overlays not available here..."
-msgstr "Les surimpressions sont indisponibles ici"
+msgstr "Surimpressions indisponibles ici..."
 
 #: ../src/libs/tools/global_toolbox.c:419 ../src/libs/tools/global_toolbox.c:582
 msgid "create new workspace"
-msgstr "Créer un espace de travail"
+msgstr "Créer un nouvel espace de travail"
 
 #: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3885
 msgid "_create"
@@ -39040,23 +39040,23 @@ msgstr "Information de l’image"
 
 #: ../src/libs/tools/lighttable.c:114
 msgid "click to exit from full preview layout."
-msgstr "Cliquer pour sortir de l’aperçu plein écran"
+msgstr "Cliquer pour quitter l’aperçu plein écran."
 
 #: ../src/libs/tools/lighttable.c:116
 msgid "click to enter full preview layout."
-msgstr "Aperçu plein écran"
+msgstr "Cliquer pour l'aperçu plein écran."
 
 #: ../src/libs/tools/lighttable.c:119
 msgid "click to enter culling layout in fixed mode."
-msgstr "Vue sélection en mode fixe"
+msgstr "Cliquer pour la vue sélection en mode fixe."
 
 #: ../src/libs/tools/lighttable.c:121 ../src/libs/tools/lighttable.c:126
 msgid "click to exit culling layout."
-msgstr "Cliquer pour quitter la vue sélection"
+msgstr "Cliquer pour quitter la vue sélection."
 
 #: ../src/libs/tools/lighttable.c:124
 msgid "click to enter culling layout in dynamic mode."
-msgstr "Vue sélection en mode dynamique"
+msgstr "Cliquer pour la vue sélection en mode dynamique."
 
 #: ../src/libs/tools/lighttable.c:136
 msgid "click to allow browsing all images from the collection."
@@ -39081,7 +39081,7 @@ msgstr "Sélection"
 
 #: ../src/libs/tools/lighttable.c:488
 msgid "click to enter filemanager layout."
-msgstr "Vue navigateur de fichiers"
+msgstr "Cliquer pour la vue explorateur de fichiers."
 
 #: ../src/libs/tools/lighttable.c:490
 msgid "toggle filemanager layout"
@@ -39089,7 +39089,7 @@ msgstr "Basculer la vue navigateur de fichiers"
 
 #: ../src/libs/tools/lighttable.c:499
 msgid "click to enter zoomable lighttable layout."
-msgstr "Vue table lumineuse zoomable"
+msgstr "Cliquer pour la vue Table lumineuse zoomable."
 
 #: ../src/libs/tools/lighttable.c:501
 msgid "toggle zoomable lighttable layout"
@@ -39137,7 +39137,7 @@ msgstr "Midi"
 
 #: ../src/libs/tools/midi.c:221
 msgid "using absolute encoding; reinitialise to switch to relative"
-msgstr "Encodage absolu utilisé, réinitialiser pour repasser en relatif."
+msgstr "Encodage absolu utilisé ;réinitialiser pour repasser en relatif"
 
 #: ../src/libs/tools/midi.c:225
 #, c-format
@@ -39478,7 +39478,7 @@ msgstr "Accès rapide aux préréglages"
 
 #: ../src/views/darkroom.c:3217
 msgid "quick access for applying any of your styles"
-msgstr "Accès rapide aux styles"
+msgstr "Accès rapide pour appliquer un de vos styles"
 
 #: ../src/views/darkroom.c:3219
 msgid "quick access to styles"
@@ -39510,8 +39510,8 @@ msgid ""
 "toggle color assessment conditions\n"
 "right-click for options"
 msgstr ""
-"Basculer l’évaluation de couleur.\n"
-"Clic-droit pour les options."
+"Basculer l’évaluation de couleur\n"
+"Clic-droit pour les options"
 
 #: ../src/views/darkroom.c:3267
 msgid "color assessment"
@@ -39562,7 +39562,7 @@ msgid ""
 "right-click for options"
 msgstr ""
 "Basculer les zones sur-exposées RAW.\n"
-"Clic-droit pour les options."
+"Clic-droit pour les options"
 
 #: ../src/views/darkroom.c:3364
 msgid "select how to mark the clipped pixels"
@@ -39589,8 +39589,8 @@ msgid ""
 "select the solid color to indicate overexposure.\n"
 "will only be used if mode = mark with solid color"
 msgstr ""
-"Sélectionner la couleur pour marquer les sur-expositions.\n"
-"À utiliser uniquement si le mode est « marquer avec une couleur unie »."
+"Sélectionner la couleur pour marquer les sur-expositions\n"
+"À utiliser uniquement si le mode est Marquer avec une couleur unie"
 
 #: ../src/views/darkroom.c:3377
 msgctxt "solidcolor"
@@ -39627,20 +39627,20 @@ msgid ""
 "toggle clipping indication\n"
 "right-click for options"
 msgstr ""
-"Basculer les zones tronquées.\n"
-"Clic-droit pour les options."
+"Basculer les zones tronquées\n"
+"Clic-droit pour les options"
 
 #: ../src/views/darkroom.c:3432
 msgid "clipping preview mode"
-msgstr "Seuil de troncature"
+msgstr "mode aperçu du seuil de troncature"
 
 #: ../src/views/darkroom.c:3433
 msgid ""
 "select the metric you want to preview\n"
 "full gamut is the combination of all other modes"
 msgstr ""
-"Sélectionne le mode de prévisualisation.\n"
-"« Gamut complet » est la combinaison de tous les autres modes."
+"Sélectionne le mode de prévisualisation\n"
+"Gamut complet est la combinaison de tous les autres modes"
 
 #: ../src/views/darkroom.c:3437
 msgid "full gamut"
@@ -39712,7 +39712,7 @@ msgid ""
 "right-click for profile options"
 msgstr ""
 "Basculer l’épreuvage écran,\n"
-"clic-droit pour les options de profil."
+"clic-droit pour les options de profil"
 
 #: ../src/views/darkroom.c:3493
 msgid "softproof"
@@ -39723,8 +39723,8 @@ msgid ""
 "toggle gamut checking\n"
 "right-click for profile options"
 msgstr ""
-"Basculer la vérification de gamut,\n"
-"clic-droit pour les options de profil."
+"Basculer la vérification de gamut\n"
+"clic-droit pour les options de profil"
 
 #: ../src/views/darkroom.c:3539 ../src/views/darkroom.c:3545
 #: ../src/views/darkroom.c:3554 ../src/views/darkroom.c:3556
@@ -39764,8 +39764,8 @@ msgid ""
 "toggle guide lines\n"
 "right-click for guides options"
 msgstr ""
-"Basculer les lignes guides,\n"
-"clic-droit pour les options des guides."
+"Basculer les lignes guides\n"
+"clic-droit pour les options des guides"
 
 #: ../src/views/darkroom.c:3656
 msgid "show/hide the blend mask panel of the focused module"
@@ -39795,7 +39795,7 @@ msgstr "Zoom en gros plan"
 #. zoom in/out/min/max
 #: ../src/views/darkroom.c:3705 ../src/views/lighttable.c:1328
 msgid "zoom in"
-msgstr "Zoom"
+msgstr "Zoom in"
 
 #: ../src/views/darkroom.c:3707 ../src/views/lighttable.c:1332
 msgid "zoom out"
@@ -39874,7 +39874,7 @@ msgstr "Appliquer le fichier sidecar cloné « %s » ?"
 
 #: ../src/views/darkroom.c:3842
 msgid "apply sidecar"
-msgstr "Appliquer l’XMP"
+msgstr "Appliquer le fichier sidecar"
 
 #: ../src/views/darkroom.c:3846
 msgid ""
@@ -39895,7 +39895,7 @@ msgstr "_Remplacer l’historique"
 #: ../src/views/darkroom.c:3860 ../src/views/darkroom.c:3870
 #, c-format
 msgid "error loading sidecar '%s'"
-msgstr "Erreur de chargement de l’XMP « %s »"
+msgstr "Erreur de chargement du sidecar « %s »"
 
 #: ../src/views/darkroom.c:3862
 #, c-format
@@ -39909,9 +39909,11 @@ msgid ""
 msgid_plural ""
 "%d duplicates of the current image will be created, one per dropped sidecar."
 msgstr[0] ""
-"%d clone de l’image actuelle sera créé, un pour chaque fichier XMP déposé."
+"%d clone de l’image actuelle sera créé, un pour chaque fichier sidecar "
+"déposé."
 msgstr[1] ""
-"%d clones de l’image actuelle seront créés, un pour chaque fichier XMP déposé."
+"%d clones de l’image actuelle seront créés, un pour chaque fichier sidecar "
+"déposé."
 
 #: ../src/views/darkroom.c:3882
 msgid "create duplicates"
@@ -39921,12 +39923,12 @@ msgstr "Créer des clones"
 #, c-format
 msgid "created %u duplicate from dropped sidecars"
 msgid_plural "created %u duplicates from dropped sidecars"
-msgstr[0] "%u clone créé à partir des fichiers XMP déposés"
-msgstr[1] "%u clones créés à partir des fichiers XMP déposés"
+msgstr[0] "%u clone créé à partir des fichiers sidecar déposés"
+msgstr[1] "%u clones créés à partir des fichiers sidecar déposés"
 
 #: ../src/views/darkroom.c:3905
 msgid "error loading the dropped sidecars"
-msgstr "Erreur de chargement de l’XMP déposé"
+msgstr "Erreur de chargement du fichier sidecar déposé"
 
 #: ../src/views/darkroom.c:5013
 msgid "keyboard shortcut slider precision: fine"
@@ -40147,7 +40149,7 @@ msgstr "Fin des images"
 #: ../src/views/slideshow.c:391
 msgid "end of images. press any key to return to lighttable mode"
 msgstr ""
-"Fin des images, appuyez sur une touche pour revenir à la table lumineuse."
+"Fin des images, appuyez sur une touche pour revenir à la Table lumineuse"
 
 #: ../src/views/slideshow.c:525
 msgid "waiting to start slideshow"
