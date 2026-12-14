@@ -3,15 +3,16 @@ msgstr ""
 "Project-Id-Version: darktable 3.9\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 07:19+0100\n"
-"PO-Revision-Date: 2026-12-07 09:53+0100\n"
-"Last-Translator: manu' <github@pintor.me>\n"
-"Language-Team: \n"
-"Language: fr_FR\n"
+"PO-Revision-Date: 2026-12-14 17:29+0000\n"
+"Last-Translator: manu' <manu-p@users.noreply.hosted.weblate.org>\n"
+"Language-Team: French <https://hosted.weblate.org/projects/darktable/"
+"darktable-ui/fr/>\n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.10\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../build/bin/conf_gen.h:156
 msgctxt "preferences"
@@ -275,7 +276,7 @@ msgid ""
 msgstr ""
 "Ignore la notation EXIF.\n"
 "Si non positionnée et qu’une notation EXIF est trouvée, celle-ci remplace la "
-"notation initiale."
+"notation initiale"
 
 #: ../build/bin/conf_gen.h:1707
 msgid "import job"
@@ -299,7 +300,7 @@ msgstr ""
 "Entrer une date/heure valide (au format « aaaa:mm:jj [hh:mm:ss.sss] ») si "
 "vous voulez surcharger la date/heure lors de l’expansion des variables : $"
 "(YEAR), $(MONTH), $(DAY), $(HOUR), $(MINUTE), $(SECONDS), $(MSEC).\n"
-"Laisser vide sinon."
+"Laisser vide sinon"
 
 #: ../build/bin/conf_gen.h:1725
 msgid "keep this window open"
@@ -511,7 +512,7 @@ msgid ""
 "influence the calculation time"
 msgstr ""
 "Augmente ou diminue la zone spatiale d’un groupe d’images sur la carte. Peut "
-"influencer le temps de calcul."
+"influencer le temps de calcul"
 
 #: ../build/bin/conf_gen.h:3004
 msgid "min images per group"
@@ -816,9 +817,9 @@ msgid ""
 "most cameras don't store the time zone in EXIF. give the correct time zone so "
 "the GPX data can be correctly matched"
 msgstr ""
-"La plupart des boîtiers n’enregistrent pas le fuseau horaire dans les données "
-"EXIF.\n"
-"En donnant le fuseau correct, les données GPX pourront être recalées."
+"La plupart des boîtiers n’enregistrent pas le fuseau horaire dans les "
+"données EXIF.\n"
+"En donnant le fuseau correct, les données GPX pourront être recalées"
 
 #: ../build/bin/conf_gen.h:5436
 msgctxt "preferences"
@@ -881,7 +882,7 @@ msgid ""
 "<b>maximum (union)</b> keeps the stronger shape, as a classic drawn mask did"
 msgstr ""
 "<b>Maximum (union)</b> conserve la forme la plus forte, comme dans un masque "
-"dessiné classique."
+"dessiné classique"
 
 #: ../build/bin/masks_group_presets_strings.h:4
 msgid ""
@@ -889,8 +890,8 @@ msgid ""
 "<b>minimum (intersection)</b> keeps the weaker of the two"
 msgstr ""
 "<b>Produit (intersection douce)</b> fusionne progressivement les bords "
-"adoucis ; \n"
-"<b>minimum (intersection)</b> conserve la plus faible des deux formes."
+"adoucis ; \n"
+"<b>minimum (intersection)</b> conserve la plus faible des deux formes"
 
 #: ../build/bin/masks_group_presets_strings.h:5
 msgid ""
@@ -898,7 +899,7 @@ msgid ""
 "overlapping shapes blend smoothly"
 msgstr ""
 "Le mode <b>Écran (union douce)</b>, utilisé ici, fusionne en douceur les "
-"bords adoucis des formes qui se chevauchent."
+"bords adoucis des formes qui se chevauchent"
 
 #: ../build/bin/masks_group_presets_strings.h:6
 msgid ""
@@ -906,7 +907,7 @@ msgid ""
 "transitions between feathered areas"
 msgstr ""
 "Les modes <b>écran</b> et <b>produit</b>, leurs variantes douces, assurent "
-"des transitions plus progressives entre les zones adoucies."
+"des transitions plus progressives entre les zones adoucies"
 
 #: ../build/bin/masks_group_presets_strings.h:7
 msgid ""
@@ -932,12 +933,12 @@ msgid ""
 "add parametric channels here to select the area to mask, e.g. by color or "
 "brightness"
 msgstr ""
-"Ajoutez ici des canaux paramétriques pour sélectionner la zone à masquer, par "
-"exemple selon la couleur ou la luminosité."
+"Ajoutez ici des canaux paramétriques pour sélectionner la zone à masquer, "
+"par exemple selon la couleur ou la luminosité"
 
 #: ../build/bin/masks_group_presets_strings.h:10
 msgid "alternatively, <b>invert</b> the output of the <b>drawn</b> group"
-msgstr "Alternativement <b>inverser</b> la sortie du groupe <b>dessiné</b>."
+msgstr "Alternativement <b>inverser</b> la sortie du groupe <b>dessiné</b>"
 
 #: ../build/bin/masks_group_presets_strings.h:11
 msgid ""
@@ -945,11 +946,11 @@ msgid ""
 "by <b>any</b> channel"
 msgstr ""
 "Changez d’opérateur pour choisir un type d’<b>union</b> afin de masquer les "
-"pixels sélectionnés par <b>au moins un</b> canal."
+"pixels sélectionnés par <b>au moins un</b> canal"
 
 #: ../build/bin/masks_group_presets_strings.h:12
 msgid "draw shapes or add AI objects here to mask an area"
-msgstr "Dessinez des formes ou ajoutez des objets IA ici pour masquer une zone."
+msgstr "Dessinez des formes ou ajoutez des objets IA ici pour masquer une zone"
 
 #: ../build/bin/masks_group_presets_strings.h:13
 msgid "drawn (classic)"
@@ -977,7 +978,7 @@ msgid ""
 "<b>drawn</b> shapes"
 msgstr ""
 "Masquez une zone à l’aide de canaux <b>paramétriques</b>, puis affinez la "
-"sélection avec des formes <b>dessinées</b>."
+"sélection avec des formes <b>dessinées</b>"
 
 #: ../build/bin/masks_group_presets_strings.h:19
 msgid ""
@@ -1013,7 +1014,7 @@ msgid ""
 "elements <b>here</b> to remove the spill"
 msgstr ""
 "Commencez par créer un masque dans le groupe <b>dessiné et paramétrique</b>, "
-"puis ajoutez des éléments <b>ici</b> pour supprimer les débordements."
+"puis ajoutez des éléments <b>ici</b> pour supprimer les débordements"
 
 #: ../build/bin/masks_group_presets_strings.h:24
 msgid ""
@@ -1021,12 +1022,12 @@ msgid ""
 "then move on to the <b>drawn</b> group"
 msgstr ""
 "Commencez par sélectionner le groupe <b>paramétrique</b> et y ajouter des "
-"canaux, puis passez au groupe <b>dessiné</b>."
+"canaux, puis passez au groupe <b>dessiné</b>"
 
 #: ../build/bin/masks_group_presets_strings.h:25
 msgid "subtract unwanted spill from a drawn + parametric mask"
 msgstr ""
-"Soustraire les débordements indésirables d’un masque dessiné et paramétrique."
+"Soustraire les débordements indésirables d’un masque dessiné et paramétrique"
 
 #: ../build/bin/masks_group_presets_strings.h:26
 msgid ""
@@ -1034,7 +1035,7 @@ msgid ""
 "<b>all</b> shapes"
 msgstr ""
 "Utilisez <b>minimum</b> ou <b>produit</b> pour ne masquer que les pixels "
-"couverts par <b>toutes</b> les formes."
+"couverts par <b>toutes</b> les formes"
 
 #: ../build/bin/masks_group_presets_strings.h:27
 msgid ""
@@ -1042,7 +1043,7 @@ msgid ""
 "<b>drawn</b> group instead"
 msgstr ""
 "Utilisez plutôt l’opérateur <b>différence</b> pour exclure la zone masquée "
-"par le groupe <b>dessiné</b>."
+"par le groupe <b>dessiné</b>"
 
 #: ../build/bin/masks_group_presets_strings.h:28
 msgid ""
@@ -1050,23 +1051,23 @@ msgid ""
 "are masked"
 msgstr ""
 "Avec les opérateurs d’<b>union</b>, les pixels couverts par <b>n’importe "
-"laquelle</b> des formes sont masqués."
+"laquelle</b> des formes sont masqués"
 
 #: ../build/bin/masks_group_presets_strings.h:29
 msgid ""
 "with the <b>intersection</b> operators, only the area where the two groups "
 "overlap is masked"
 msgstr ""
-"Avec les opérateurs d’<b>intersection</b>,\n"
-"seule la zone de chevauchement des deux groupes est masquée."
+"Avec les opérateurs d’<b>intersection</b>, seule la zone de chevauchement "
+"des deux groupes est masquée"
 
 #: ../build/bin/masks_group_presets_strings.h:30
 msgid ""
 "with the <b>intersection</b> operators, only the pixels selected by <b>all</"
 "b> channels are masked"
 msgstr ""
-"Avec les opérateurs d’<b>intersection</b>,\n"
-"seuls les pixels sélectionnés par <b>tous</b> les canaux sont masqués."
+"Avec les opérateurs d’<b>intersection</b>, seuls les pixels sélectionnés par "
+"<b>tous</b> les canaux sont masqués"
 
 #: ../build/bin/preferences_gen.h:80 ../build/bin/preferences_gen.h:120
 #: ../src/gui/preferences_ai.c:47 ../src/gui/preferences_ai.c:61
@@ -1106,15 +1107,15 @@ msgid ""
 "<b>darker:</b> good for dimly-lit rooms"
 msgstr ""
 "L’environnement autour de la photo influence la façon dont on perçoit ses "
-"couleurs et ses tonalités pendant l’édition. Le gris est recommandé, car "
-"c’est la couleur la plus neutre : il ne guide pas ton regard dans une "
+"couleurs et ses tonalités pendant l’édition. Le gris est recommandé car "
+"c’est la couleur la plus neutre : il ne guide pas votre regard dans une "
 "direction particulière.\n"
 "\n"
-"<b>gris</b> : idéal pour un travail précis des couleurs\n"
+"<b>gris :</b> idéal pour un travail précis des couleurs\n"
 "\n"
-"<b>foncé</b> : moins distrayant autour de ton image\n"
+"<b>foncé :</b> moins distrayant autour de ton image\n"
 "\n"
-"<b>plus foncé</b> : adapté aux pièces faiblement éclairées"
+"<b>plus foncé :</b> adapté aux pièces faiblement éclairées"
 
 #: ../build/bin/preferences_gen.h:2773 ../src/control/jobs/control_jobs.c:3317
 #: ../src/libs/import.c:185
@@ -1193,9 +1194,9 @@ msgid ""
 "(PICTURES_FOLDER)</b>, which expands to your system's pictures folder: <i>~/"
 "Pictures</i> on macOS and Linux, <i>C:/Users/username/Pictures</i> on Windows"
 msgstr ""
-"Le répertoire où les nouvelles pellicules importées sont stockées; le défaut "
-"est <b>$(PICTURES_FOLDER)</b>, qui correspond au dossier images de votre "
-"système : <i>~/Pictures</i> sur macOS et Linux, <i>C:/Users/username/"
+"Le répertoire où les nouvelles pellicules importées sont stockées ; le "
+"défaut est <b>$(PICTURES_FOLDER)</b>, qui correspond au dossier images de "
+"votre système : <i>~/Pictures</i> sur macOS et Linux, <i>C:/Users/username/"
 "Pictures</i> sur Windows"
 
 #: ../build/bin/preferences_gen.h:2810
@@ -1322,14 +1323,14 @@ msgid ""
 "<b>disabled</b> actions apply to the current selection (less error prone)"
 msgstr ""
 "Dans la table lumineuse, où le tri est fait, vous pouvez appliquer des "
-"actions (e.g. notation) sur l’image survolée ou sur les images "
-"sélectionnées :\n"
+"actions (e.g. notation) sur l’image survolée ou sur les images sélectionnées "
+":\n"
 "\n"
-" • Activé - les actions sont appliquées sur l’image survolée (moins de "
+"<b>Activé</b> les actions sont appliquées sur l’image survolée (moins de "
 "clique)\n"
 "\n"
-" • Désactivé - les actions sont appliquées sur la sélection courante (moins "
-"sujet à l’erreur)"
+"<b>Désactivé</b> les actions sont appliquées sur la sélection courante "
+"(moins sujet à l’erreur)"
 
 #: ../build/bin/preferences_gen.h:2938
 msgid "expand a single utility module at a time"
@@ -1398,16 +1399,14 @@ msgid ""
 "(more details in the manual)"
 msgstr ""
 "Si la taille de la miniature est plus grande que cette valeur, elle sera "
-"créée\n"
-"en utilisant le RAW à la place de la miniature JPEG embarquée (mieux mais "
-"plus lent).\n"
-"\n"
-" • Toujours –  pour une meilleure qualité des miniatures et des "
-"prévisualisations d’image.\n"
-" • Jamais – pour des rendus rapides.\n"
-" • Auto – pour utiliser la miniature JPEG tant qu’assez grande pour la taille "
-"demandée.\n"
-"(plus de détails dans le manuel)."
+"créée en utilisant le RAW à la place de la miniature JPEG embarquée (mieux "
+"mais plus lent).\n"
+"Si vous souhaitez que toutes les miniatures et images pré-visualisées soient "
+"de la meilleure qualité, vous devez choisir l'option \"toujours\".\n"
+"Pour un affichage plus rapide, choisissez l'option \"jamais\"\n"
+"L'option \"auto\" privilégie le JPEG intégré sauf lorsque la taille de la "
+"miniature dépasse la résolution du JPEG intégré\n"
+"(plus de détails dans le manuel)"
 
 #: ../build/bin/preferences_gen.h:3048
 msgid "high quality processing from size"
@@ -1424,9 +1423,9 @@ msgstr ""
 "Si la taille de la miniature est plus grande que cette valeur, elle sera "
 "créée\n"
 "en utilisant le développement de haute qualité (mieux mais plus lent).\n"
-"Pour des miniatures et un cache ayant la meilleure qualité, l’option "
-"« Toujours »\n"
-"doit être sélectionnée (plus de détails dans le manuel)."
+"Pour des miniatures et un cache ayant la meilleure qualité, l’option « "
+"Toujours »\n"
+"doit être sélectionnée (plus de détails dans le manuel)"
 
 #: ../build/bin/preferences_gen.h:3066
 msgid "enable disk backend for thumbnail cache"
@@ -1534,8 +1533,8 @@ msgstr ""
 "superposition\n"
 "et présentation graphique, en fonction de tailles de miniatures séparées par "
 "« | ».\n"
-"Par exemple « 120|400 » définit trois catégories de tailles : jusqu’à 120 px, "
-"120-400 px et plus de 400 px."
+"Par exemple « 120|400 » définit trois catégories de tailles : jusqu’à 120 "
+"px, 120-400 px et plus de 400 px"
 
 #: ../build/bin/preferences_gen.h:3174
 msgid "pattern for the thumbnail extended overlay text"
@@ -1576,7 +1575,7 @@ msgstr "Format de la ligne d’information sur l’image"
 
 #: ../build/bin/preferences_gen.h:3271
 msgid "see manual for a list of the tags you can use."
-msgstr "Voir le manuel pour connaître toutes les étiquettes utilisables"
+msgstr "Voir le manuel pour connaître toutes les étiquettes utilisables."
 
 #: ../build/bin/preferences_gen.h:3280
 msgid "position of the image information line"
@@ -1613,9 +1612,9 @@ msgid ""
 "show gray loading screen when navigating between images in the darkroom\n"
 "disable to just show a toast message"
 msgstr ""
-"Affiche un écran gris de chargement lors de la navigation entre les images de "
-"la chambre noire.\n"
-"Désactiver pour afficher uniquement un message."
+"Affiche un écran gris de chargement lors de la navigation entre les images "
+"de la Chambre noire.\n"
+"Désactiver pour afficher uniquement un message"
 
 #: ../build/bin/preferences_gen.h:3355
 msgid "modules"
@@ -1665,7 +1664,7 @@ msgid ""
 "the current group - ignore modules in other groups"
 msgstr ""
 "Si un seul module doit être développé, replie seulement les modules\n"
-"dans le groupe actuel et ignore les modules des autres groupes."
+"dans le groupe actuel et ignore les modules des autres groupes"
 
 #: ../build/bin/preferences_gen.h:3451
 msgid "expand the module when it is activated, and collapse it when disabled"
@@ -1677,7 +1676,7 @@ msgid ""
 "enabled or disabled."
 msgstr ""
 "Développe ou réduit automatiquement un module lorsqu’il est activé ou "
-"désactivé"
+"désactivé."
 
 #: ../build/bin/preferences_gen.h:3468
 msgid "scroll processing modules to the top when expanded"
@@ -1769,8 +1768,8 @@ msgstr "Interpolation des pixels (mise à l’échelle)"
 msgid ""
 "pixel interpolator used for scaling (bilinear, bicubic, lanczos2, lanczos3)."
 msgstr ""
-"Algorithme utilisé pour la mise à l’échelle (Bilinéaire, Bicubique, Lanczos2, "
-"Lanczos3)"
+"Algorithme utilisé pour la mise à l’échelle (Bilinéaire, Bicubique, "
+"Lanczos2, Lanczos3)."
 
 #: ../build/bin/preferences_gen.h:3606
 msgid "LUT 3D root folder"
@@ -1796,7 +1795,7 @@ msgid ""
 msgstr ""
 "Ce répertoire (et ses sous-répertoires) contient les fichiers LUT utilisés "
 "par le module\n"
-"3D LUT (nécessite un redémarrage)."
+"3D LUT (nécessite un redémarrage)"
 
 #: ../build/bin/preferences_gen.h:3630
 msgid "raster mask files root folder"
@@ -1809,7 +1808,7 @@ msgid ""
 msgstr ""
 "Ce répertoire (et ses sous-répertoires) contient les fichiers PFM/PNG "
 "utilisés par le module\n"
-"« Importer un masque raster » (nécessite un redémarrage)."
+"« Importer un masque raster » (nécessite un redémarrage)"
 
 #: ../build/bin/preferences_gen.h:3654
 msgid "auto-apply pixel workflow defaults"
@@ -1869,7 +1868,7 @@ msgstr ""
 "Cette courbe est utilisée uniquement lorsque l’option « Flux de travail par "
 "défaut » est positionnée à « Relatif à l’affichage ».\n"
 "Pour ne pas utiliser de courbe de base par défaut, cette même option doit "
-"être positionnée à « Aucun »."
+"être positionnée à « Aucun »"
 
 #: ../build/bin/preferences_gen.h:3689
 msgid "detect monochrome previews"
@@ -1883,7 +1882,7 @@ msgstr ""
 "Beaucoup d’images monochromes peuvent être identifiées via les EXIF ou les "
 "données des miniatures.\n"
 "Attention, cela réduit les performances lors de l’importation et la lecture "
-"des données EXIF."
+"des données EXIF"
 
 #: ../build/bin/preferences_gen.h:3706
 msgid "show warning messages"
@@ -2120,14 +2119,14 @@ msgid ""
 "GPUs,\n"
 " - 'very fast GPU': process both pixelpipes sequentially on the GPU."
 msgstr ""
-"Définit comment l’image complète et la prévisualisation sont traitées sur les "
-"système avec OpenCL :\n"
-" • Défaut – le GPU est utilisé pour le rendu de l’image complète et le CPU "
-"pour la prévisualisation (changeable des les préférences)\n"
-" • GPU multiples – ils traiteront l’image complète et la prévisualisation en "
-"parallèle sur des GPUs différents\n"
-" • GPU très rapide – utilise le GPU séquentiellement pour l’image et la "
-"prévisualisation"
+"Définit comment l’image complète et la prévisualisation sont traitées sur "
+"les système avec OpenCL :\n"
+" • \"Défaut\" : le GPU est utilisé pour le rendu de l’image complète et le "
+"CPU pour la prévisualisation (changeable des les préférences)\n"
+" • \"GPU multiples\" : ils traiteront l’image complète et la "
+"prévisualisation en parallèle sur des GPUs différents\n"
+" • \"GPU très rapide\" :utilise le GPU séquentiellement pour l’image et la "
+"prévisualisation."
 
 #: ../build/bin/preferences_gen.h:4003
 msgid "OpenCL drivers"
@@ -2135,7 +2134,7 @@ msgstr "Pilotes OpenCL"
 
 #: ../build/bin/preferences_gen.h:4013
 msgid "Intel GPU"
-msgstr "Intel GPU"
+msgstr "GPU Intel"
 
 #: ../build/bin/preferences_gen.h:4021
 msgid "Intel(R) OpenCL Graphics for all supported platforms (vendor provided)"
@@ -2191,7 +2190,7 @@ msgid ""
 msgstr ""
 "Langage de calcul portable, exécute OpenCL sur le processeur. Généralement "
 "plus lent que le code CPU de Darktable, il est surtout utile pour les tests. "
-"Seule plateforme autorisée à utiliser des périphériques CPU."
+"Seule plateforme autorisée à utiliser des périphériques CPU"
 
 #: ../build/bin/preferences_gen.h:4135
 msgid "Microsoft OpenCLOn12"
@@ -2215,7 +2214,7 @@ msgid ""
 "driver is available"
 msgstr ""
 "Si défini, toutes les plateformes non spécifiées sont acceptées. À activer "
-"seulement si aucun pilote constructeur n’est disponible."
+"seulement si aucun pilote constructeur n’est disponible"
 
 #: ../build/bin/preferences_gen.h:4170
 msgid "OpenCL devices"
@@ -2269,7 +2268,7 @@ msgstr "Demander avant de déplacer des images vers un autre dossier"
 
 #: ../build/bin/preferences_gen.h:4268
 msgid "always ask the user before any image file is moved."
-msgstr "Toujours demander avant de déplacer une image"
+msgstr "Toujours demander avant de déplacer une image."
 
 #: ../build/bin/preferences_gen.h:4277
 msgid "ask before copying images to new film roll folder"
@@ -2444,21 +2443,21 @@ msgid ""
 "<b>on import:</b> an XMP file is created when the image is imported, and "
 "updated after each change"
 msgstr ""
-"Les fichiers XMP contiennent les informations sur l’ensemble des étapes\n"
-"de développement, notation, mots-clés et les label de couleur à coté de vos "
+"Les fichiers XMP contiennent les informations sur l’ensemble des étapes de "
+"développement, notation, mots-clés et les label de couleur à coté de vos "
 "images dans un format ouvert et lisible par d’autres applications, et "
 "permettre une sauvegarde d’urgence si la base de données est perdue.\n"
 "\n"
-" • Jamais : toutes les informations sur le développement sont enregistrées \n"
-"uniquement dans la base de données; si elle est perdue ou corrompue, les "
+"<b>Jamais :</b> les informations sur le développement sont enregistrées "
+"uniquement dans la base de données ; si elle est perdue ou corrompue, les "
 "développements ne pourront pas être récupérés\n"
 "\n"
-" • Après édition – l’XMP est créé après toute modification intentionnelle "
-"(i.e. non auto-appliquée) de l’image et mise à jour après chaque session de "
-"développement\n"
+"<b>Après édition :</b> le fichier XMP est créé après toute modification "
+"intentionnelle (i.e. non auto-appliquée) de l’image et mise à jour après "
+"chaque session de développement\n"
 "\n"
-" • À l’importation – l’XMP est créé immédiatement après l’importation de "
-"l’image, et après chaque changement."
+"<b>À l’importation :</b> le fichier XMP est créé immédiatement après "
+"l’importation de l’image, et après chaque changement"
 
 #: ../build/bin/preferences_gen.h:4552
 msgid "store XMP tags in compressed format"
@@ -2600,19 +2599,19 @@ msgid ""
 "<b>disabled:</b> the mouse wheel adjusts the control under the pointer and "
 "with <i>Ctrl+Alt</i> scrolls the panel."
 msgstr ""
-"Dans la chambre noire, ou vous développez vos images, tous les contrôles sont "
-"listés dans le panneau de droite; vous pouvez choisir si vous voulez utiliser "
-"la molette de la souris ou le geste sur le pavé tactile pour faire défiler le "
-"panneau, ou pour changer les valeurs des contrôles sous le pointeur; cette "
-"dernière option permet un développement plus rapide, mais peut être "
-"dangereuse car vous pouvez changer les valeurs du module sans vous en "
-"apercevoir if vous n’y êtes pas habitué\n"
+"Dans la chambre noire, ou vous développez vos images, tous les contrôles "
+"sont listés dans le panneau de droite ; vous pouvez choisir si vous voulez "
+"utiliser la molette de la souris ou le geste sur le pavé tactile pour faire "
+"défiler le panneau, ou pour changer les valeurs des contrôles sous le "
+"pointeur ; cette dernière option permet un développement plus rapide, mais "
+"peut être dangereuse car vous pouvez changer les valeurs du module sans vous "
+"en apercevoir if vous n’y êtes pas habitué\n"
 "\n"
-" • Activé - la molette de la souris fait défiler le panneau des modules et "
-"<i>Ctrl+Alt</i> ajuste la valeur du contrôle\n"
+"<b>Activé :</b> la molette de la souris fait défiler le panneau des modules "
+"et avec <i>Ctrl+Alt</i> ajuste la valeur du contrôle\n"
 "\n"
-" • Désactivé - la molette de la souris ajuste le contrôle sous le pointeur et "
-"<i>Ctrl+Alt</i> fait défiler le panneau."
+"<b>Désactivé :</b> la molette de la souris ajuste le contrôle sous le "
+"pointeur et avec <i>Ctrl+Alt</i> fait défiler le panneau."
 
 #: ../build/bin/preferences_gen.h:4767
 msgid "enable touchpad gestures in darkroom"
@@ -2628,14 +2627,12 @@ msgid ""
 "in and out."
 msgstr ""
 "Utiliser les gestes à deux doigts du pavé tactile en Chambre noire pour le "
-"défilement et le zoom par pincement.\n"
-"\n"
-" • « Activé » : les gestes de pincement du pavé tactile permettent de zoomer/"
-"dézoomer sur l’image, et le défilement à deux doigts permet de la déplacer. "
-"Ctrl + molette conserve le comportement hérité (zoom classique).\n"
-" • « Désactivé » : les gestes du pavé tactile sont ignorés, et la Chambre "
-"noire utilise le comportement hérité de la molette, y compris Ctrl + molette "
-"pour zoomer/dézoomer."
+"défilement et le zoom par pincement. <b>Activé » :</b> les gestes de "
+"pincement du pavé tactile permettent de zoomer/dézoomer sur l’image, et le "
+"défilement à deux doigts permet de la déplacer. <i>Ctrl+molette</i> conserve "
+"le comportement hérité (zoom classique). <b>Désactivé :</b> les gestes du "
+"pavé tactile sont ignorés, et la Chambre noire utilise le comportement "
+"hérité de la molette, y compris <i>Ctrl+molette</i> pour zoomer/dézoomer."
 
 #: ../build/bin/preferences_gen.h:4784
 msgid "constrain darkroom zoom between screen fit and 100%"
@@ -4511,7 +4508,7 @@ msgstr "JzAzBz (2021)"
 
 #: ../build/lib/darktable/plugins/introspection_colorbalancergb.c:604
 msgid "darktable UCS (2022)"
-msgstr "darktable UCS (2022)"
+msgstr "Darktable UCS (2022)"
 
 #: ../build/lib/darktable/plugins/introspection_colorcontrast.c:54
 #: ../build/lib/darktable/plugins/introspection_colorcontrast.c:121
@@ -7386,11 +7383,11 @@ msgstr "Modèle IA « %s » : manque input_size dans le manifest"
 #: ../src/common/ai/restore_raw_linear.c:585
 #: ../src/common/ai/restore_raw_linear.c:1014
 msgid "AI raw denoise: GPU inference failed, falling back to CPU"
-msgstr "Débruitage RAW IA : échec de l’inférence GPU, repli sur CPU "
+msgstr "Débruitage RAW IA : échec de l’inférence GPU, repli sur CPU"
 
 #: ../src/common/ai/restore_rgb.c:668
 msgid "AI denoise: GPU inference failed, falling back to CPU"
-msgstr "Débruitage IA : échec de l’inférence GPU, repli sur CPU "
+msgstr "Débruitage IA : échec de l’inférence GPU, repli sur CPU"
 
 #: ../src/common/ai_models.c:75 ../src/iop/atrous.c:815
 #: ../src/libs/neural_restore.c:1556 ../src/libs/neural_restore.c:4520
@@ -7476,7 +7473,7 @@ msgstr "Format de dépôt incorrect"
 #: ../src/common/ai_models.c:1964 ../src/common/ai_models.c:2468
 #, c-format
 msgid "no compatible ai model release found for darktable %s"
-msgstr "Pas de modèle IA compatible trouvé pour Darktable « %s » "
+msgstr "Pas de modèle IA compatible trouvé pour Darktable « %s »"
 
 #: ../src/common/ai_models.c:1980
 #, c-format
@@ -8197,8 +8194,7 @@ msgstr "BRV (pour test)"
 #, c-format
 msgid ""
 "profile `%s' not usable as histogram profile. it has been replaced by sRGB!"
-msgstr ""
-"Profil de sortie « %s » non approprié pour l’histogramme, remplacé par sRVB."
+msgstr "Profil « %s » non approprié pour l’histogramme, remplacé par sRVB !"
 
 #: ../src/common/colorspaces.c:2068
 msgid "no filename"
@@ -8261,8 +8257,8 @@ msgstr "Rendu intégré DNG"
 msgid ""
 "display profile file `%s' is unusable, using the system's display profile"
 msgstr ""
-"Le fichier de profil d'affichage `%s' est inutilisable, utilisation du profil "
-"d'affichage du système"
+"Le fichier de profil d'affichage « %s » est inutilisable, utilisation du "
+"profil d'affichage du système"
 
 #: ../src/common/cups_print.c:447
 #, c-format
@@ -8314,7 +8310,7 @@ msgstr ""
 #: ../src/common/darktable.c:658
 #, c-format
 msgid "found strange path `%s'"
-msgstr "Chemin étrange trouvé : « %s »"
+msgstr "Chemin étrange trouvé « %s »"
 
 #: ../src/common/darktable.c:673
 #, c-format
@@ -8329,7 +8325,7 @@ msgstr "Le fichier « %s » a un format non supporté !"
 #: ../src/common/darktable.c:699
 #, c-format
 msgid "file `%s' has unknown format!"
-msgstr "Le fichier « %s » possède un format inconnu."
+msgstr "Le fichier « %s » possède un format inconnu !"
 
 #: ../src/common/darktable.c:712 ../src/control/jobs/control_jobs.c:3075
 #: ../src/control/jobs/control_jobs.c:3130
@@ -8527,9 +8523,8 @@ msgid ""
 " 'avoid_atomics' 'micro_nap' 'pinned_memory' 'roundupwd' 'roundupht' "
 "'eventhandles' 'async' 'disable' 'magic' 'advantage' 'unified'"
 msgstr ""
-"« avoid_atomics »  « micro_nap »  « pinned_memory »  « roundupwd »  "
-"« roundupht »  « eventhandles »  « async »  « disable »  « magic » "
-"« advantage » « unified »"
+" « avoid_atomics » « micro_nap » « pinned_memory » « roundupwd » « roundupht "
+"» « eventhandles » « async » « disable » « magic » « advantage » « unified »"
 
 #: ../src/common/darktable.c:3183 ../src/common/darktable.c:3202
 msgid "you may tune as before except 'magic'"
@@ -8608,8 +8603,8 @@ msgid ""
 " 'micro_nap' 'pinned_memory' 'eventhandles' 'async' 'disabled' 'advantage' "
 "'unified_fraction'"
 msgstr ""
-"« micro_nap »  « pinned_memory »  « eventhandles »  « async »  « disabled »  "
-"« advantage » « unified_fraction »"
+" « micro_nap » « pinned_memory » « eventhandles » « async » « disabled » « "
+"advantage » « unified_fraction »"
 
 #: ../src/common/database.c:3238
 msgid "creator"
@@ -8690,41 +8685,41 @@ msgid ""
 "</i>\n"
 msgstr ""
 "\n"
-"<b>Désolé, impossible de lancer Darktable car la base de données est "
-"verrouillée.</b> \n"
+"  Désolé, impossible de lancer Darktable (la base de données est verrouillée)"
 "\n"
-"Comment résoudre ce problème ? \n"
 "\n"
-"1 - Si une autre instance de Darktable est déjà ouverte, cliquer « Annuler » "
-"et soit utiliser cette instance, \n"
-"      soit la fermer avant de redémarrer Darktable (le processus <i><b>%d</"
-"b></i> a créé les verrous). \n"
+"Comment résoudre ce problème ? \n"
 "\n"
-"2 - Si vous avez quitter Darktable ces dernières minutes, il se peut qu’il "
+"1 - Si une autre instance de Darktable est déjà ouverte, \n"
+"      cliquer « Annuler » et soit utiliser cette instance, \n"
+"      soit la fermer avant de redémarrer Darktable (le processus <i><b>%d</b>"
+"</i> a créé les verrous). \n"
+"\n"
+"2 - Si vous avez quitté Darktable ces dernières minutes, il se peut qu’il "
 "soit encore en fonctionnement en arrière plan \n"
 "     pour exporter des images, mettre à jour des fichier XMP ou faire une "
 "maintenance de la base de données. \n"
 "     Essayer à nouveau lorsque l’exécution est terminée. \n"
 "\n"
-"3 - Si vous n’êtes pas certain de pouvoir interagir correctement avec les "
+"3 - Si vous n’êtes pas certain⋅e de pouvoir interagir correctement avec les "
 "processus de l’OS, \n"
 "      il serait plus sûr de relancer la session de l’utilisateur ou de "
 "redémarrer l’ordinateur dans quelques instants (quelques minutes). \n"
-"      Ceci fermera tous les programmes en cours et pourrait fermer la base de "
-"données correctement. \n"
+"      Ceci fermera tous les programmes en cours et pourrait fermer la base "
+"de données correctement. \n"
 "\n"
-"4 - Si cela a été fait ou qu’aucune autre instance de Darktable ne s’exécute, "
-"la dernière exécution \n"
-"      ne s’est probablement pas terminée correctement. \n"
+"4 - Si cela a été fait ou êtes certain⋅e qu’aucune autre instance de "
+"Darktable ne s’exécute, \n"
+"      la dernière exécution ne s’est probablement pas terminée correctement. "
+"\n"
 "      Cliquer « Supprimer les verrous de la base de données » pour supprimer "
-"les fichiers verrous \n"
-"      <i>data.db.lock</i> et <i>%s</i>. \n"
+"les fichiers verrous <i>data.db.lock</i> et <i>%s</i>. \n"
 "\n"
-"      <b><u>Attention !</u> ne pas supprimer ces fichiers verrous si une "
+"\n"
+"      <i><u>Attention !</u> ne pas supprimer ces fichiers verrous si une "
 "instance de Darktable est en cours \n"
 "      d’exécution, sinon le risque existe de sérieuses incohérences dans la "
-"base de données.</b> \n"
-"\n"
+"base de données.</i>\n"
 
 #: ../src/common/database.c:3883
 msgid "error starting darktable"
@@ -9124,7 +9119,7 @@ msgstr[1] "%d copies locales ont été synchronisées"
 
 #: ../src/common/image.c:3770
 msgid "<b>WARNING</b>: camera is missing samples!"
-msgstr "<b>Attention</b>, échantillons manquants pour le boîtier."
+msgstr "<b>ATTENTION</b> : échantillons manquants pour le boîtier !"
 
 # semble être la suite de la phrase précédente,
 # minuscule initiale
@@ -9309,7 +9304,7 @@ msgstr ""
 #: ../src/common/mipmap_cache.c:1399 ../src/imageio/imageio.c:1105
 #, c-format
 msgid "image `%s' is not available!"
-msgstr "Image « %s » non disponible"
+msgstr "Image « %s » non disponible !"
 
 #: ../src/common/mipmap_cache.c:1403 ../src/imageio/imageio.c:1113
 #, c-format
@@ -9553,7 +9548,7 @@ msgstr "Le style « %s » a été créé"
 
 #: ../src/common/styles.c:873 ../src/dtgtk/culling.c:1468
 msgid "no image selected!"
-msgstr "Aucune image sélectionnée."
+msgstr "Aucune image sélectionnée !"
 
 #: ../src/common/styles.c:946
 #, c-format
@@ -10018,7 +10013,7 @@ msgstr[1] "Capture de %d images"
 
 #: ../src/control/jobs/camera_jobs.c:121
 msgid "please set your camera to manual mode first!"
-msgstr "Merci de régler le boîtier en mode manuel."
+msgstr "Merci de régler d'abord le boîtier en mode manuel !"
 
 #: ../src/control/jobs/camera_jobs.c:217
 msgid "capture images"
@@ -10054,8 +10049,8 @@ msgstr "Échec de la création du dossier de destination, abandon du déplacemen
 #, c-format
 msgid "writing sidecar file"
 msgid_plural "writing %zu sidecar files"
-msgstr[0] " Écrire le fichier XMP"
-msgstr[1] " Écrire les %zu fichiers XMP"
+msgstr[0] "Écrire le fichier sidecar"
+msgstr[1] "Écrire les %zu fichiers sidecar"
 
 #: ../src/control/jobs/control_jobs.c:547
 msgid "unable to allocate memory for HDR merge"
@@ -10067,7 +10062,7 @@ msgstr "Le bracketing d’exposition marche uniquement sur les images RAW."
 
 #: ../src/control/jobs/control_jobs.c:571
 msgid "images have to be of same size and orientation!"
-msgstr "Les images doivent avoir les mêmes taille et orientation."
+msgstr "Les images doivent avoir les mêmes taille et orientation !"
 
 #: ../src/control/jobs/control_jobs.c:714
 #, c-format
@@ -10515,11 +10510,11 @@ msgstr "Supprimer"
 
 #: ../src/control/jobs/control_jobs.c:2679
 msgid "no images nor styles selected!"
-msgstr "Pas d’image ou de style sélectionné."
+msgstr "Pas d’image ou de style sélectionné !"
 
 #: ../src/control/jobs/control_jobs.c:2683
 msgid "no styles selected!"
-msgstr "Pas de style sélectionné."
+msgstr "Pas de style sélectionné !"
 
 #: ../src/control/jobs/control_jobs.c:2687
 msgid "no images selected!"
@@ -11293,11 +11288,11 @@ msgid ""
 "the buttons on the way elsewhere costs nothing."
 msgstr ""
 "Lorsque cette option est activée (par défaut), le survol d’un bouton d’ajout "
-"d’élément paramétrique \n"
+"d’élément paramétrique\n"
 "affiche le canal correspondant dans la vue centrale, afin de pouvoir le "
-"visualiser avant de l’ajouter. \n"
+"visualiser avant de l’ajouter.\n"
 "La prévisualisation commence après une courte pause pour ne pas gêner le "
-"passage du curseur. "
+"passage du curseur."
 
 #: ../src/develop/blend_gui.c:3093
 msgid "editing options"
@@ -12140,7 +12135,7 @@ msgstr "Placer dans un nouveau groupe de"
 
 #: ../src/develop/blend_gui.c:10570
 msgid "group together in a new group of"
-msgstr "Regrouper dans un nouveau groupe de "
+msgstr "Regrouper dans un nouveau groupe de"
 
 #. delete button label and tooltip will be updated based on trash pref
 #: ../src/develop/blend_gui.c:10654 ../src/develop/imageop.c:4828
@@ -13403,7 +13398,7 @@ msgstr ""
 #, c-format
 msgid "%s: module `%s' has unknown version %d, using default parameters"
 msgstr ""
-"%s: module `%s’ a une version %d inconnue, les paramètres par défaut sont "
+"%s : module « %s » a une version %d inconnue, les paramètres par défaut sont "
 "utilisés"
 
 #: ../src/develop/develop.c:2800
@@ -13674,7 +13669,7 @@ msgstr "Impossible de trouver un XMP venant de Lightroom !"
 #: ../src/develop/lightroom.c:1695
 #, c-format
 msgid "`%s' is not a Lightroom XMP!"
-msgstr "« %s » N’est pas un fichier XMP de Lightroom"
+msgstr "« %s » n’est pas un fichier XMP de Lightroom !"
 
 #: ../src/develop/lightroom.c:2126
 #, c-format
@@ -13732,8 +13727,8 @@ msgid ""
 "<b>size</b>: scroll, <b>hardness</b>: shift+scroll\n"
 "<b>opacity</b>: ctrl+scroll (%d%%), <b>rotate</b>: ctrl+drag"
 msgstr ""
-"<b>Taille</b> : molette • <b>Dureté</b> : Maj+molette\n"
-"<b>Opacité</b> : Ctrl+molette (%d%%) • <b>Rotation</b>: Ctrl+déplacer"
+"<b>Taille</b> : molette, <b>Dureté</b>  : Maj+molette\n"
+"<b>Opacité</b> : Ctrl+molette (%d%%), <b>Rotation</b> : Ctrl+déplacer"
 
 #: ../src/develop/masks/brush.c:3420 ../src/develop/masks/brush.c:3435
 #: ../src/develop/masks/path.c:5923
@@ -14641,8 +14636,8 @@ msgid ""
 "  - some drivers don't support needed number of events,\n"
 "  - too small headroom settings while using 'use all device memory'."
 msgstr ""
-"Erreur rencontré dans l’OpenCL; désactivé pour cette session ! Quelques "
-"causes possibles :\n"
+"Erreur rencontré dans l’OpenCL ; désactivé pour cette session ! Quelques "
+"causes possibles :\n"
 " • Pas assez de ressources OpenCL à cause des préférences choisies. Tester "
 "avec les valeurs par défaut,\n"
 " • Pilote bugué sur certains périphériques. Exécuter Darktable avec l’option "
@@ -14787,7 +14782,7 @@ msgstr "Relative"
 # se termine par : comme séparateur dans la bulle des critères étoiles
 #: ../src/dtgtk/range.c:609
 msgid "selected"
-msgstr "Sélectionne :"
+msgstr "Sélectionné(s)"
 
 #: ../src/dtgtk/range.c:655 ../src/dtgtk/range.c:1804 ../src/dtgtk/range.c:1855
 #: ../src/libs/colorpicker.c:55
@@ -14917,7 +14912,7 @@ msgstr "Utiliser le module « Importer »"
 
 #: ../src/dtgtk/thumbtable.c:1405
 msgid "press and hold '<b>h</b>' to show all active keyboard shortcuts"
-msgstr "Presser et tenir <b>« h »</b> pour afficher tous les raccourcis actifs"
+msgstr "Presser et tenir \"<b>h</b>\" pour afficher tous les raccourcis actifs"
 
 #: ../src/dtgtk/thumbtable.c:1406
 msgid "to open the online manual click "
@@ -16352,7 +16347,7 @@ msgid ""
 "default: 0.5"
 msgstr ""
 "Centre, aussi connu comme moyenne d’une fonctionne de pondération gaussienne "
-"(0 <= moyenne <= 1); défaut 0.5"
+"(0 <= moyenne <= 1) ; défaut 0.5"
 
 #: ../src/external/lua-scripts/official/enfuse.lua:147
 msgid "exposure optimum"
@@ -16364,7 +16359,7 @@ msgid ""
 "optimum <=1); default 0.5"
 msgstr ""
 "Valeur d’exposition optimale, généralement le maximum d’une fonction de "
-"pondération (0 <= optimum <= 1); défaut 0.5"
+"pondération (0 <= optimum <= 1) ; défaut 0.5"
 
 #: ../src/external/lua-scripts/official/enfuse.lua:157
 msgid "depth"
@@ -16380,7 +16375,7 @@ msgstr "Forcer la fusion dans l’espace couleur sélectionné"
 
 #: ../src/external/lua-scripts/official/enfuse.lua:174
 msgid "run enfuse"
-msgstr "Exécuter « enfuse » "
+msgstr "Exécuter « enfuse »"
 
 #: ../src/external/lua-scripts/official/enfuse.lua:174
 msgid "enfuse not installed"
@@ -17197,7 +17192,7 @@ msgstr "Impossible d’ouvrir le fichier de signets"
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #: ../src/external/lua-scripts/official/recent_bookmarks.lua:275
 msgid " only  runs on Linux"
-msgstr "S’exécute seulement sur Linux"
+msgstr " S’exécute seulement sur Linux"
 
 #: ../src/external/lua-scripts/official/recent_bookmarks.lua:281
 msgid "recent bookmarks file not found"
@@ -17626,7 +17621,7 @@ msgstr "Sélectionne les clones d’une collection"
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #: ../src/external/lua-scripts/official/select_duplicates.lua:131
 msgid " create collection from selection"
-msgstr "Créer une collection depuis la sélection"
+msgstr " Créer une collection depuis la sélection"
 
 #: ../src/external/lua-scripts/official/select_duplicates.lua:132
 msgid "create collection of selected duplicates"
@@ -18207,8 +18202,7 @@ msgstr "Conserver les fichiers JPEG"
 
 #: ../src/external/lua-scripts/official/use_paired_jpg_as_mipmap.lua:135
 msgid "don't delete JPEGs after copying them to mipmap folder"
-msgstr ""
-"Ne pas supprimer les JPEG après les avoir copiés dans le dossier mipmap "
+msgstr "Ne pas supprimer les JPEG après les avoir copiés dans le dossier mipmap"
 
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #. A L I A S E S
@@ -19294,7 +19288,7 @@ msgstr ""
 # des raccourcis lorsqu’activée
 #: ../src/gui/accelerators.c:1339
 msgid "click to open shortcut configuration"
-msgstr " • Cliquer pour ouvrir le panneau de configuration des raccourcis"
+msgstr "Cliquer pour ouvrir le panneau de configuration des raccourcis"
 
 #: ../src/gui/accelerators.c:1340
 msgid "ctrl+click to add to quick access panel\n"
@@ -19308,13 +19302,13 @@ msgstr "Ctrl+clic pour supprimer du panneau d’accès rapide\n"
 # des raccourcis lorsqu'activée
 #: ../src/gui/accelerators.c:1342
 msgid "scroll to change default speed"
-msgstr " • Molette pour changer la vitesse"
+msgstr "Molette de la souris pour changer la vitesse par défaut"
 
 # 3e ligne de la liste dans la bulle d’aide de l’icône de définition
 # des raccourcis lorsqu’activée
 #: ../src/gui/accelerators.c:1343
 msgid "right-click to exit mapping mode"
-msgstr " • Clic-droit pour quitter le mode mappage"
+msgstr "Clic-droit pour quitter le mode mappage"
 
 #: ../src/gui/accelerators.c:1402
 msgid "ctrl+v"
@@ -19569,12 +19563,12 @@ msgid ""
 "it is recommended to export your current\n"
 "shortcuts before adding these.\n"
 msgstr ""
-"Ajouter des exemples de raccourcis ?\n"
+"Ajouter des exemples de raccourcis ?\n"
 "\n"
 "Ceci écrasera tous raccourcis existants\n"
 "utilisant la même combinaison de touche+souris.\n"
 "Il sera possible de défaire cette action pendant la\n"
-"session en cours en cliquant sur  « Restaurer... »\n"
+"session en cours en cliquant sur « Restaurer... »\n"
 "et en choisissant de supprimer les nouveaux raccourcis.\n"
 "\n"
 "Il est recommandé d’exporter les raccourcis actuels\n"
@@ -19701,10 +19695,10 @@ msgstr ""
 "des modules ou les pipette de sélection de couleur attachées aux réglettes, "
 "avec les <i>replis</i> activés il est possible d’utiliser les mêmes "
 "raccourcis simples et de changer leur <i>élément</i> ou <i>effet</i> en "
-"ajoutant des Clics souris.\n"
+"ajoutant des clics souris.\n"
 "\n"
-"<i>Cliquer <b>trois fois</b> pour supprimer définitivement cette notification."
-"</i>"
+"<i>Cliquer <b>trois fois</b> pour supprimer définitivement cette "
+"notification</i>"
 
 #: ../src/gui/accelerators.c:3886
 msgid "reinitialising input devices"
@@ -20050,7 +20044,7 @@ msgstr "Ne pas montrer plus de %d lignes"
 
 #: ../src/gui/gtkentry.c:37
 msgid "$(ROLL.NAME[n]) - roll of the input image, n: levels used"
-msgstr "$(ROLL.NAME[n]) - Dossier de l’image, n: niveau hiérarchique"
+msgstr "$(ROLL.NAME[n]) - Dossier de l’image, n : niveau hiérarchique"
 
 #: ../src/gui/gtkentry.c:40
 msgid "$(FILE.BASE_NAME) - basename of the input image without extension"
@@ -20554,7 +20548,7 @@ msgstr ""
 #: ../src/gui/preferences.c:690
 msgctxt "usercss"
 msgid "save CSS and apply"
-msgstr " Sauvegarder et appliquer "
+msgstr "Sauvegarder le CSS et l'appliquer"
 
 #: ../src/gui/preferences.c:698
 msgid "click to save and apply the CSS tweaks entered in this editor"
@@ -20672,7 +20666,7 @@ msgstr ""
 #: ../src/gui/preferences.c:1611
 #, c-format
 msgid "device %d headroom in MB"
-msgstr "device %d headroom in MB"
+msgstr "Headroom périphérique %d en Mo"
 
 #: ../src/gui/preferences.c:1622
 msgid ""
@@ -20799,7 +20793,7 @@ msgstr "Échec du téléchargement du modèle"
 
 #: ../src/gui/preferences_ai.c:1321
 msgid "retrieving the list of models…"
-msgstr "Récupération de la liste des modèles..."
+msgstr "Récupération de la liste des modèles…"
 
 #: ../src/gui/preferences_ai.c:1343
 msgid "nothing to install from here"
@@ -20977,7 +20971,7 @@ msgid ""
 "Restart darktable to apply."
 msgstr ""
 "Bibliothèque ONNX « %s » détectée.\n"
-"Redémarrage de Darktable nécessaire. "
+"Redémarrage nécessaire de Darktable."
 
 #: ../src/gui/preferences_ai.c:2241
 #, c-format
@@ -21095,7 +21089,7 @@ msgstr "Détecter"
 
 #: ../src/gui/preferences_ai.c:2603
 msgid "search for a system-installed ONNX Runtime library"
-msgstr "Recherche d’une bibliothèque système ONNX "
+msgstr "Recherche d’une bibliothèque système ONNX"
 
 #: ../src/gui/preferences_ai.c:2638
 msgid "models"
@@ -21132,7 +21126,7 @@ msgstr "Installer un modèle depuis un fichier « .dtmodel » local"
 
 #: ../src/gui/preferences_ai.c:2857
 msgid "install from repository…"
-msgstr "Installer depuis dépôt..."
+msgstr "Installer depuis dépôt…"
 
 #: ../src/gui/preferences_ai.c:2859
 msgid ""
@@ -21240,7 +21234,7 @@ msgstr ""
 #: ../src/gui/presets.c:183
 #, c-format
 msgid "preset `%s' is write-protected, can't delete!"
-msgstr "Le préréglage « %s » est protégé et ne peut être supprimé"
+msgstr "Le préréglage « %s » est protégé en écriture et ne peut être supprimé !"
 
 #: ../src/gui/presets.c:190 ../src/gui/presets.c:415 ../src/libs/lib.c:255
 #: ../src/libs/modulegroups.c:4219
@@ -21413,7 +21407,7 @@ msgstr "∞"
 #: ../src/gui/presets.c:887
 #, c-format
 msgid "preset `%s' is write-protected! can't edit it!"
-msgstr "Le préréglage « %s » est protégé et ne peut être édité"
+msgstr "Le préréglage « %s » est protégé en écriture et ne peut être édité !"
 
 #: ../src/gui/presets.c:919 ../src/libs/lib.c:186
 msgid "update preset?"
@@ -21838,11 +21832,11 @@ msgid ""
 "4:2:0 - color sampling rate halved horizontally and vertically"
 msgstr ""
 "Sous-échantillonnage de la chrominance pour l’encodeur AVIF.\n"
-" • Auto : Le sous-échantillonnage est déterminé par la valeur de la qualité\n"
-"                 (5-80: YUV420, 81-90: YUV422, 91-100: YUV444)\n"
-" • 4:4:4 : Pas de sous-échantillonnage\n"
-" • 4:2:2 : Échantillonnage couleur réduit de moité horizontalement\n"
-" • 4:2:0 : Échantillonnage couleur réduit de moité horizontalement et "
+"Auto : Le sous-échantillonnage est déterminé par la valeur de la qualité\n"
+"                 (5-80 : YUV420, 81-90 : YUV422, 91-100 : YUV444)\n"
+"4:4:4 : Pas de sous-échantillonnage\n"
+"4:2:2 : Échantillonnage couleur réduit de moité horizontalement\n"
+"4:2:0 : Échantillonnage couleur réduit de moité horizontalement et "
 "verticalement"
 
 #: ../src/imageio/format/avif.c:1053 ../src/imageio/format/heif.c:808
@@ -21870,8 +21864,8 @@ msgid ""
 "do a 1:1 copy of the selected files.\n"
 "the global options below do not apply!"
 msgstr ""
-"Effectue une copie conforme des fichiers.\n"
-"Les options ci-dessous ne s’appliquent pas."
+"Effectue une copie conforme des fichiers sélectionnés.\n"
+"Les options globales ci-dessous ne s’appliquent pas !"
 
 #: ../src/imageio/format/exr.cc:246
 msgid ""
@@ -22074,7 +22068,7 @@ msgstr "Taille des bords non valide, 0 est utilisé"
 #: ../src/imageio/storage/piwigo.c:1370
 #, c-format
 msgid "could not export to file `%s'!"
-msgstr "Impossible d’exporter le fichier « %s »"
+msgstr "Impossible d’exporter le fichier « %s » !"
 
 #: ../src/imageio/format/pdf.c:426
 msgid "PDF"
@@ -22206,9 +22200,9 @@ msgid ""
 "draft -- images are replaced with boxes\n"
 "debug -- only show the outlines and bounding boxes"
 msgstr ""
-" • Normal – affiche les images dans le PDF\n"
-" • Épreuve – les images sont remplacées par des boîtes\n"
-" • Débogage – montre uniquement le contours de leurs emplacements"
+"Normal – affiche les images dans le PDF\n"
+"Épreuve – les images sont remplacées par des boîtes\n"
+"Débogage – montre uniquement le contours de leurs emplacements"
 
 #: ../src/imageio/format/pdf.c:710 ../src/libs/tools/lighttable.c:440
 #: ../src/libs/tools/lighttable.c:452
@@ -22311,8 +22305,8 @@ msgstr "Export réduit à « %dx%d » à cause d’une contrainte mémoire"
 msgid ""
 "<span foreground='red'><b>WARNING</b></span>: camera is not fully supported!"
 msgstr ""
-"<span foreground='red’><b>ATTENTION</b></span> : boîtier non complètement "
-"supporté"
+"<span foreground='red'><b>ATTENTION</b></span> : boîtier non totalement "
+"supporté !"
 
 #: ../src/imageio/imageio_libraw.c:482
 #, c-format
@@ -22332,7 +22326,7 @@ msgstr "Copier dans le presse-papier"
 #: ../src/imageio/storage/gallery.c:336 ../src/imageio/storage/latex.c:285
 #, c-format
 msgid "could not create directory `%s'!"
-msgstr "Impossible de créer le dossier « %s »"
+msgstr "Impossible de créer le dossier « %s » !"
 
 #: ../src/imageio/storage/clipboard.c:256
 #, c-format
@@ -22398,7 +22392,7 @@ msgstr ""
 #: ../src/imageio/storage/disk.c:469
 #, c-format
 msgid "could not write to directory `%s'!"
-msgstr "Impossible d’écrire dans le répertoire « %s »"
+msgstr "Impossible d’écrire dans le répertoire « %s » !"
 
 #: ../src/imageio/storage/disk.c:505
 #, c-format
@@ -22412,7 +22406,7 @@ msgstr[1] "%d/%d, « %s » sautés"
 msgid "%d/%d skipping (not modified since export) `%s'"
 msgid_plural "%d/%d skipping (not modified since export) `%s'"
 msgstr[0] "%d/%d sauter (non modifié depuis le dernier export) « %s »"
-msgstr[1] "%d/%d sauter (non modifié depuis le dernier export) « %s »"
+msgstr[1] "%d/%d sauter (non modifiés depuis le dernier export) « %s »"
 
 #: ../src/imageio/storage/disk.c:591 ../src/imageio/storage/email.c:197
 #: ../src/imageio/storage/gallery.c:482 ../src/imageio/storage/latex.c:387
@@ -22454,7 +22448,7 @@ msgstr "Images exportées depuis Darktable"
 
 #: ../src/imageio/storage/email.c:388 ../src/imageio/storage/email.c:466
 msgid "could not launch email client!"
-msgstr "Impossible de lancer le client de messagerie."
+msgstr "Impossible de lancer le client de messagerie !"
 
 #: ../src/imageio/storage/gallery.c:88
 msgid "website gallery"
@@ -22876,7 +22870,7 @@ msgstr "Courbe de mappage de tonalité"
 #: ../src/iop/agx.c:2132
 msgctxt "section"
 msgid "advanced curve parameters"
-msgstr "Paramètres avancés de la courbe "
+msgstr "Paramètres avancés de la courbe"
 
 #: ../src/iop/agx.c:2149
 msgid ""
@@ -22947,7 +22941,7 @@ msgstr ""
 "Décale la représentation (mais pas la puissance en sortie) du pivot\n"
 "le long de l’axe des Y de la courbe.\n"
 "Le contraste proche du pivot n’est pas affecté,\n"
-"mais les ombres et hautes-lumières le sont; vous pouvez contrer l’effet \n"
+"mais les ombres et hautes-lumières le sont ; vous pouvez contrer l’effet \n"
 "avec le réglage du contraste ou avec les contrôles du pied / épaule."
 
 #: ../src/iop/agx.c:2218
@@ -23719,10 +23713,7 @@ msgstr "Relatif à l’affichage"
 
 #: ../src/iop/basecurve.c:2100
 msgid "abscissa: input, ordinate: output. works on RGB channels"
-msgstr ""
-" • Abscisse : entrée\n"
-" • Ordonnée : sortie\n"
-"Fonctionne sur les canaux RVB."
+msgstr "Abscisse : entrée, Ordonnée : sortie. Fonctionne sur les canaux RVB"
 
 #: ../src/iop/basecurve.c:2107 ../src/iop/basicadj.c:635
 #: ../src/iop/rgbcurve.c:1568 ../src/iop/rgblevels.c:1095
@@ -24615,8 +24606,8 @@ msgid ""
 "exposure compensation: \t%+.2f EV\n"
 "black offset: \t%+.4f"
 msgstr ""
-"Compensation d'exposition :   %+.2f EV\n"
-"Décalage du noir :   %+.4f"
+"Compensation d'exposition :\t%+.2f EV\n"
+"Décalage du noir : \t%+.4f"
 
 #: ../src/iop/channelmixerrgb.c:1557
 msgid ""
@@ -24710,8 +24701,8 @@ msgid ""
 "%s"
 msgstr ""
 "\n"
-"<b>Rapport sur la qualité du profil : %s</b>\n"
-"ΔE de sortie :     moyenne %.2f ;     max. %.2f\n"
+"<b>Rapport sur la qualité du profil : %s</b>\n"
+"ΔE de sortie : \tmoyenne %.2f ; \tmax. %.2f\n"
 "\n"
 "<b>Valeurs de normalisation</b>\n"
 "%s"
@@ -25056,11 +25047,11 @@ msgid ""
 "\"measure\" simply shows how an input color is mapped by the CAT\n"
 "and can be used to sample a target."
 msgstr ""
-" • Correction – ajuste automatiquement l’illuminant \n"
+"\"Correction\" ajuste automatiquement l’illuminant\n"
 "pour que la couleur de l’entrée soit mappée sur la cible\n"
-" • Mesure – montre simplement comment une couleur d’entrée est mappée par le "
+"\"Mesure\" montre simplement comment une couleur d’entrée est mappée par le "
 "CAT,\n"
-"et peut être utilisée pour échantillonner la cible"
+"et peut être utilisée pour échantillonner la cible."
 
 #: ../src/iop/channelmixerrgb.c:4966 ../src/iop/exposure.c:1330
 msgid "correction"
@@ -26827,21 +26818,21 @@ msgstr "Défini par le profil"
 msgid ""
 "can't extract matrix from colorspace `%s', it will be replaced by Rec2020 RGB!"
 msgstr ""
-"Impossible d’extraire la matrice depuis l’espace « %s », il sera remplacé par "
-"Rec2020 RVB."
+"Impossible d’extraire la matrice depuis l’espace « %s », elle sera remplacé "
+"par Rec2020 RVB !"
 
 #: ../src/iop/colorin.c:1829
 #, c-format
 msgid "`%s' color matrix not found!"
-msgstr "Matrice de couleur « %s » non trouvée"
+msgstr "Matrice de couleur « %s » non trouvée !"
 
 #: ../src/iop/colorin.c:1867
 msgid "input profile could not be generated!"
-msgstr "Impossible de générer le profil d’entrée."
+msgstr "Impossible de générer le profil d’entrée !"
 
 #: ../src/iop/colorin.c:1977
 msgid "unsupported input profile has been replaced by linear Rec709 RGB!"
-msgstr "Profil d’entrée non supporté, remplacé par linéaire RVB Rec709."
+msgstr "Profil d’entrée non supporté, remplacé par linéaire RVB Rec709 !"
 
 #: ../src/iop/colorin.c:2297
 msgid "external ICC profiles"
@@ -26997,15 +26988,15 @@ msgstr "Relatif à l’affichage, non-linéaire, RVB"
 
 #: ../src/iop/colorout.c:1212
 msgid "missing softproof profile has been replaced by sRGB!"
-msgstr "Profil d’épreuvage non trouvé, remplacé par sRVB."
+msgstr "Profil d’épreuvage non trouvé, remplacé par sRVB !"
 
 #: ../src/iop/colorout.c:1218
 msgid "missing output profile has been replaced by sRGB!"
-msgstr "Profil de sortie non trouvé, remplacé par sRVB."
+msgstr "Profil de sortie non trouvé, remplacé par sRVB !"
 
 #: ../src/iop/colorout.c:1248
 msgid "unsupported output profile has been replaced by sRGB!"
-msgstr "Profil de sortie non supporté, remplacé par sRVB."
+msgstr "Profil de sortie non supporté, remplacé par sRVB !"
 
 #: ../src/iop/colorout.c:1493
 msgid "output intent"
@@ -27472,7 +27463,7 @@ msgstr "Impossible d’équilibrer les verts"
 #: ../src/iop/demosaic.c:1826
 #, c-format
 msgid "`%s' color matrix not found for 4bayer image!"
-msgstr "Matrice de couleur « %s » non trouvée pour une image de Bayer"
+msgstr "Matrice de couleur « %s » non trouvée pour une image de Bayer4 !"
 
 #: ../src/iop/demosaic.c:2147
 msgid ""
@@ -28468,9 +28459,9 @@ msgid ""
 "\"measure\" simply shows how an input color is mapped by\n"
 "the exposure compensation and can be used to define a target."
 msgstr ""
-" • Correction – ajuste l’exposition automatiquement pour que\n"
+"\"Correction\" ajuste l’exposition automatiquement pour que\n"
 "la luminosité de l’entrée soit mappée sur la cible.\n"
-" • Mesure – montre simplement comment une couleur d’entrée est mappée\n"
+"\"Mesure\" montre simplement comment une couleur d’entrée est mappée\n"
 "par la compensation d’exposition, et peut être utilisé pour définir la cible."
 
 #: ../src/iop/exposure.c:1343
@@ -28999,9 +28990,9 @@ msgid ""
 "v3 is darktable 3.0 desaturation method, same as color balance.\n"
 "v4 is a newer desaturation method, based on spectral purity of light."
 msgstr ""
-" • V3 est la méthode de désaturation de Darktable 3.0, la même que la balance "
+"V3 est la méthode de désaturation de Darktable 3.0, la même que la balance "
 "de couleur,\n"
-" • V4 est la nouvelle méthode de désaturation basée sur la pureté du spectre "
+"V4 est la nouvelle méthode de désaturation, basée sur la pureté du spectre "
 "de la lumière."
 
 #: ../src/iop/filmicrgb.c:4576
@@ -29983,7 +29974,7 @@ msgstr ""
 
 #: ../src/iop/liquify.c:3662
 msgid "warps|nodes count:"
-msgstr "Nombres de formes|points : "
+msgstr "Nombres de formes|points :"
 
 #: ../src/iop/liquify.c:3667
 msgid ""
@@ -30918,7 +30909,7 @@ msgstr "Absent du fichier XMP"
 #: ../src/iop/rasterfile.c:413
 #, c-format
 msgid "folder: %s"
-msgstr "Dossier: %s"
+msgstr "Dossier : %s"
 
 #: ../src/iop/rasterfile.c:415
 msgid "no mask imported"
@@ -31024,7 +31015,7 @@ msgid ""
 msgstr ""
 "Définit les informations techniques du capteur.\n"
 "\n"
-"Changer les valeurs avec prudence."
+"Changer les valeurs avec prudence !"
 
 #: ../src/iop/rawprepare.c:185
 msgid "passthrough"
@@ -31258,12 +31249,12 @@ msgid ""
 "top line indicates that the scale is visible at current zoom level\n"
 "bottom line indicates that the scale has shapes on it"
 msgstr ""
-" • Curseur du haut pour ajuster le début de la fusion.\n"
-" • Curseur du bas pour ajuster le nombre d’échelles de décomposition.\n"
-"L’échelle actuelle est indiquée par un point.\n"
+"Curseur du haut pour ajuster le début de la fusion\n"
+"Curseur du bas pour ajuster le nombre d’échelles de décomposition\n"
+"L’échelle actuelle est indiquée par un point\n"
 "Les lignes au-dessus indiquent que l’échelle est visible au niveau de zoom "
-"actuel.\n"
-"Les échelles comportant des formes sont soulignées."
+"actuel\n"
+"Les échelles comportant des formes sont soulignées"
 
 #: ../src/iop/retouch.c:2548
 msgid "display masks"
@@ -31473,7 +31464,7 @@ msgid ""
 msgstr ""
 "Module interne spécifiant des informations techniques du capteur,\n"
 "\n"
-"Vous ne devriez pas changer les valeurs."
+"Vous ne devriez pas changer les valeurs !"
 
 #: ../src/iop/satcurvergb.c:180
 msgid "saturation curve"
@@ -32051,7 +32042,7 @@ msgstr "Le dépôt de données n’a pas pu être atteint."
 #: ../src/iop/spektrafilm.c:4976
 #, c-format
 msgid "download data pack %s"
-msgstr "Télécharger le pack de données  %s"
+msgstr "Télécharger le pack de données %s"
 
 #: ../src/iop/spektrafilm.c:4977
 #, c-format
@@ -33006,7 +32997,7 @@ msgstr "Géométrique, RAW"
 msgid "spot module is limited to 64 shapes. please add a new instance!"
 msgstr ""
 "Le module « Correction des taches » est limité à 64 formes, merci d’utiliser "
-"une nouvelle instance."
+"une nouvelle instance !"
 
 #: ../src/iop/spots.c:870
 msgid "number of strokes:"
@@ -33045,7 +33036,7 @@ msgstr "Matrice de couleur « %s » non trouvée pour l’image"
 #: ../src/iop/temperature.c:1601
 #, c-format
 msgid "failed to read camera white balance information from `%s'!"
-msgstr "Impossible de récupérer la balance des blancs du boîtier pour « %s »"
+msgstr "Impossible de récupérer la balance des blancs du boîtier de « %s » !"
 
 #. old "camera". reason for change: all other RAW development
 #. tools use "As Shot" or "shot"
@@ -33524,17 +33515,16 @@ msgid ""
 "'averaged EIGF' is a geometric mean of 'no' and 'exposure-independent guided "
 "filter' methods"
 msgstr ""
-" • Non – affecte le contraste global et local (sûr si seul du contraste est "
+"\"Non\" affecte le contraste global et local (sûr si seul du contraste est "
 "ajouté)\n"
-" • Filtre guidé – affecte seulement le contraste global et essaie de "
+"\"Filtre guidé\" affecte seulement le contraste global et essaie de "
 "préserver le contraste local\n"
-" • Filtre guidé moyenné – une moyenne géométrique des méthodes « Non » et  "
-"« Filtre guidé »\n"
-" • EIGF – un Filtre Guidé Indépendant de l’Exposition, qui adoucit les ombres "
-"et les hautes lumières\n"
-"de la même façon (contrairement au filtre guidé qui adoucit plus les hautes-"
-"lumières)\n"
-" • Moyenne EIGF – une moyenne géométrique des méthodes « Non » et « EIGF »"
+"\"Filtre guidé moyenné\" une moyenne géométrique des méthodes « Non » et « "
+"Filtre guidé »\n"
+"\"EIGF\" un Filtre Guidé Indépendant de l’Exposition, qui adoucit les ombres "
+"et les hautes lumières de la même façon (contrairement au filtre guidé qui "
+"adoucit plus les hautes-lumières)\n"
+"\"Moyenne EIGF\" une moyenne géométrique des méthodes « Non » et « EIGF »"
 
 #: ../src/iop/toneequal.c:3915
 msgid ""
@@ -34060,7 +34050,7 @@ msgid ""
 msgstr ""
 "Utiliser <, ≤, >, ≥, <>, =, [;] comme opérateurs.\n"
 "Entrer les dates au format «  aaaa:mm:jj hh:mm:ss.sss » (seule l’année est "
-"requise)."
+"requise)"
 
 #: ../src/libs/collect.c:2804
 #, no-c-format
@@ -34568,7 +34558,7 @@ msgstr "Export sur disque"
 #: ../src/libs/export.c:465
 #, c-format
 msgid "could not login to storage `%s'!"
-msgstr "Impossible de se connecter au stockage « %s »"
+msgstr "Impossible de se connecter au stockage « %s » !"
 
 #: ../src/libs/export.c:637
 #, c-format
@@ -34760,22 +34750,22 @@ msgid ""
 "destination medium and do nothing else. mainly used when proofing colors.\n"
 "(not suited for photography)."
 msgstr ""
-" • Perceptif – permet de faire passer progressivement les couleurs hors gamut "
+"• Perceptif : permet de faire passer progressivement les couleurs hors gamut "
 "dans le gamut,\n"
 "en préservant les dégradés mais en affectant les couleurs dans le gamut au "
 "cours du processus.\n"
 "Noter que le rendu perceptif est souvent une LUT propriétaire qui dépend de "
 "l’espace de destination.\n"
 "\n"
-" • Colorimétrie relative – conserve la luminance tout en réduisant le moins "
+"• Colorimétrie relative : conserve la luminance tout en réduisant le moins "
 "possible\n"
 "la saturation jusqu’à ce que les couleurs s’intègrent dans le gamut.\n"
 "\n"
-" • Saturation – conçu pour présenter des logos commerciaux accrocheurs en "
+"• Saturation : conçu pour présenter des logos commerciaux accrocheurs en "
 "préservant la saturation\n"
 "(non adapté à la photographie).\n"
 "\n"
-" • Colorimétrie absolue – adapte le point blanc de l’image au point blanc du "
+"• Colorimétrie absolue : adapte le point blanc de l’image au point blanc du "
 "support de destination\n"
 "et ne rien faire d’autre. Principalement utilisé lors de l’épreuvage des "
 "couleurs\n"
@@ -35040,13 +35030,13 @@ msgstr "Prises dans les 30 derniers jours"
 # commence par ' • ' car fait partie d’une liste
 #: ../src/libs/filtering.c:739
 msgid "click or click&#38;drag to select one or multiple values"
-msgstr " • Clic ou clic+déplacer pour sélectionner une ou plusieurs valeurs"
+msgstr "Clic ou clic+déplacer pour sélectionner une ou plusieurs valeurs"
 
 # commence par ' • ' car fait partie de la liste ci-dessus
 #: ../src/libs/filtering.c:740
 msgid "right-click opens a menu to select the available values"
 msgstr ""
-" • Clic-droit pour ouvrir un menu afin de sélectionner une valeur disponible"
+"Clic-droit pour ouvrir un menu afin de sélectionner une valeur disponible"
 
 #: ../src/libs/filtering.c:848
 #, c-format
@@ -35116,7 +35106,7 @@ msgstr "Définit comment cette règle interagit avec la précédente"
 
 #: ../src/libs/filtering.c:1579
 msgid " (off)"
-msgstr "(désactivé)"
+msgstr " (désactivé)"
 
 #: ../src/libs/filtering.c:1795
 msgid "you can't add more rules."
@@ -35301,16 +35291,16 @@ msgid ""
 "click to select filename\n"
 "ctrl+click to select multiple values"
 msgstr ""
-" • Clic pour sélectionner le nom de fichier,\n"
-" • Ctrl+clic pour sélectionner plusieurs valeurs."
+"Clic pour sélectionner le nom de fichier\n"
+"Ctrl+clic pour sélectionner plusieurs valeurs"
 
 #: ../src/libs/filters/filename.c:399
 msgid ""
 "click to select extension\n"
 "ctrl+click to select multiple values"
 msgstr ""
-" • Clic pour sélectionner l’extension,\n"
-" • Ctrl+clic pour sélectionner plusieurs valeurs."
+"Clic pour sélectionner l’extension\n"
+"Ctrl+clic pour sélectionner plusieurs valeurs"
 
 #. the button to close the popup
 #: ../src/libs/filters/filename.c:421 ../src/libs/filters/misc.c:463
@@ -35471,8 +35461,8 @@ msgid ""
 "click to select\n"
 "ctrl+click to select multiple values"
 msgstr ""
-" • Clic pour sélectionner\n"
-" • Ctrl+clic pour sélectionner plusieurs valeurs"
+"Clic pour sélectionner\n"
+"Ctrl+clic pour sélectionner plusieurs valeurs"
 
 #: ../src/libs/filters/module_order.c:167
 msgid "filter images based on their module order"
@@ -35800,10 +35790,10 @@ msgstr ""
 "Affiche la séquence des modifications\n"
 " • Cliquer sur une entrée pour retourner temporairement\n"
 "    à cette étape d’édition.\n"
-"    (Attention: toute modification sera faite depuis cette étape,\n"
+"    (Attention : toute modification sera faite depuis cette étape,\n"
 "     les changements au delà seront perdus).\n"
 "• Maj+clic pour donner le focus à ce module sans changer\n"
-"   l’état d’édition."
+"   l’état d’édition"
 
 #: ../src/libs/history.c:165
 msgid "compress history stack"
@@ -36878,8 +36868,8 @@ msgid ""
 "untick to hide metadata which are not of interest for you\n"
 "if different settings are needed, use presets"
 msgstr ""
-" • Glisser-déposer une ligne à la fois jusqu’à obtenir l’ordre souhaité,\n"
-" • Décocher pour masquer les métadonnées non voulues.\n"
+"Glisser-déposer une ligne à la fois jusqu’à obtenir l’ordre souhaité\n"
+"Décocher pour masquer les métadonnées non voulues\n"
 "Si des réglages différents sont nécessaires utiliser les préréglages."
 
 #: ../src/libs/metadata_view.c:1626
@@ -37226,7 +37216,7 @@ msgstr "_Renommer"
 
 #: ../src/libs/modulegroups.c:4014
 msgid "a preset with this name already exists!"
-msgstr "Un préréglage avec ce nom existe déjà."
+msgstr "Un préréglage avec ce nom existe déjà !"
 
 #: ../src/libs/modulegroups.c:4023
 msgid "new preset name:"
@@ -37627,7 +37617,7 @@ msgstr "Erreur de récupération du profil de sortie pour l’image %d"
 #: ../src/libs/print_settings.c:443
 #, c-format
 msgid "cannot apply printer profile `%s'"
-msgstr "Impossible d’appliquer le profil d’impression « %s » !"
+msgstr "Impossible d’appliquer le profil d’impression « %s »"
 
 #: ../src/libs/print_settings.c:665
 msgid "Windows printing failed"
@@ -37761,9 +37751,9 @@ msgid ""
 msgstr ""
 "Facteur d’agrandissement de l’image par rapport à la résolution (DPI) de "
 "l’imprimante.\n"
-"  < 1 signifie que l’image est réduite (meilleure qualité),\n"
-"  > 1 signifie que l’image est agrandie (une valeur trop grande peut donner\n"
-"une qualité d’impression médiocre)."
+" < 1 signifie que l’image est réduite (meilleure qualité),\n"
+" > 1 signifie que l’image est agrandie\n"
+" une valeur trop grande peut donner une qualité d’impression médiocre"
 
 #. d->b_top  = gtk_spin_button_new_with_range(0, 10000, 1);
 #: ../src/libs/print_settings.c:3202
@@ -38309,11 +38299,11 @@ msgid_plural ""
 "do you really want to delete the tag `%s'?\n"
 "<u>%d</u> images are assigned this tag!"
 msgstr[0] ""
-"Voulez-vous vraiment supprimer le mot-clé « %s » ?\n"
-"Il est assigné à %d image."
+"Voulez-vous vraiment supprimer le mot-clé « %s » ?\n"
+"Il est assigné à <u>%d</u> image !"
 msgstr[1] ""
-"Voulez-vous vraiment supprimer le mot-clé « %s » ?\n"
-"Il est assigné à %d images."
+"Voulez-vous vraiment supprimer le mot-clé « %s » ?\n"
+"Il est assigné à <u>%d</u> images !"
 
 # lorsque l’action n’engendre pas de suppression physique, on emploie le terme "enlever"
 #: ../src/libs/tagging.c:1788
@@ -38856,7 +38846,7 @@ msgstr "Nom de l’espace de travail"
 
 #: ../src/libs/tools/global_toolbox.c:464
 msgid "name:"
-msgstr "Nom : "
+msgstr "Nom :"
 
 #: ../src/libs/tools/global_toolbox.c:484
 msgid "enter a workspace name"
@@ -39301,7 +39291,7 @@ msgstr "Déposé le fichier XMP ici pour l’appliquer"
 #. fail :(
 #: ../src/views/darkroom.c:1329 ../src/views/print.c:318
 msgid "no image to open!"
-msgstr "Aucune image à ouvrir."
+msgstr "Aucune image à ouvrir !"
 
 #: ../src/views/darkroom.c:1355
 msgid "file not found"
@@ -39836,7 +39826,7 @@ msgstr "Synchroniser la sélection"
 #: ../src/views/darkroom.c:3841
 #, c-format
 msgid "apply the dropped sidecar '%s'?"
-msgstr "Applique l’XMP déposé « %s »"
+msgstr "Appliquer le fichier sidecar cloné « %s » ?"
 
 #: ../src/views/darkroom.c:3842
 msgid "apply sidecar"
