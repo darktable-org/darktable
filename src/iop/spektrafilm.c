@@ -506,12 +506,12 @@ typedef struct dt_iop_spektrafilm_gui_data_t
 } dt_iop_spektrafilm_gui_data_t;
 
 static const struct { const char *label; float mm; } _format_presets[] = {
-  { "half-frame",  24.0f }, { "35mm",  36.0f }, { "6x6",   56.0f },
-  { "6x7",         69.0f }, { "6x9",   84.0f }, { "4x5",  120.0f },
-  { "8x10",       244.0f },
-  { "Super 8",      5.79f }, { "16mm", 10.26f }, { "Super 16", 12.52f },
-  { "Super 35",    24.89f }, { "VistaVision", 37.72f },
-  { "65mm 5-perf", 52.63f }, { "IMAX 15-perf", 69.6f },
+  { N_("half-frame"),  24.0f }, { N_("35mm"),  36.0f }, { N_("6x6"),   56.0f },
+  { N_("6x7"),         69.0f }, { N_("6x9"),   84.0f }, { N_("4x5"),  120.0f },
+  { N_("8x10"),       244.0f },
+  { N_("Super 8"),      5.79f }, { N_("16mm"), 10.26f }, { N_("Super 16"), 12.52f },
+  { N_("Super 35"),    24.89f }, { N_("VistaVision"), 37.72f },
+  { N_("65mm 5-perf"), 52.63f }, { N_("IMAX 15-perf"), 69.6f },
 };
 #define FORMAT_PRESETS_N ((int)(sizeof(_format_presets) / sizeof(_format_presets[0])))
 #define FORMAT_PRESET_CUSTOM FORMAT_PRESETS_N
