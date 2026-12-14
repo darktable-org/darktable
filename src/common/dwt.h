@@ -102,8 +102,7 @@ static inline int dwt_interleave_rows(const int rowid, const int height, const i
 #ifdef HAVE_OPENCL
 typedef struct dt_dwt_cl_global_t
 {
-  int kernel_dwt_add_img_to_layer;
-  int kernel_dwt_subtract_layer;
+  int kernel_dwt_mix_layer;
   int kernel_dwt_hat_transform_col;
   int kernel_dwt_hat_transform_row;
 } dt_dwt_cl_global_t;

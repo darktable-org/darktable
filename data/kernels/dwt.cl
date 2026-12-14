@@ -1,6 +1,6 @@
 /*
     This file is part of darktable,
-    copyright (c) 2017 edgardo hoszowski.
+    copyright (c) 2017-2026 darktable developers..
 
     darktable is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,29 +19,16 @@
 #include "common.h"
 
 kernel void
-dwt_add_img_to_layer(global float4 *img, global float4 *layer, int width, int height)
+dwt_mix_layer(global float4 *img, global float4 *layer, int width, int height, const int mode)
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
 
   if(x >= width || y >= height) return;
 
-  const int idx = mad24(y, width, x);
+  const int k = mad24(y, width, x);
 
-  layer[idx] += img[idx];
-}
-
-kernel void
-dwt_subtract_layer(global float4 *bl, global float4 *bh, int width, int height, const float lpass_mult)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-
-  if(x >= width || y >= height) return;
-
-  const int idx = mad24(y, width, x);
-
-  bh[idx] -= bl[idx];
+  layer[k] = layer[k] + (mode ? -img[k] : img[k]);
 }
 
 kernel void
@@ -155,18 +142,6 @@ rawdenoise_scatter(global const float *fimg,
   write_imagef(out, (int2)(col, row), d * d);
 }
 
-kernel void
-rawdenoise_clear(global float *buf,
-                 const int width,
-                 const int height)
-{
-  const int x = get_global_id(0);
-  const int y = get_global_id(1);
-  if(x >= width || y >= height) return;
-
-  buf[mad24(y, width, x)] = 0.0f;
-}
-
 // dwt_denoise_vert_1ch(): rows vscale apart, reflected at the edges
 kernel void
 rawdenoise_dwt_vert(global const float *in,
@@ -204,7 +179,7 @@ rawdenoise_dwt_horiz(global const float *coarse,
   const int k = mul24(row, width);
   const int left = abs(col - hscale);
   const int right = col + hscale < width ? col + hscale : 2 * (width - 1) - (col + hscale);
-  const float hat = (2.0f * coarse[k + col] + coarse[k + left] + coarse[k + right]) / 16.0f;
+  const float hat = (2.0f * coarse[k + col] + coarse[k + left] + coarse[k + right]) * 0.0625f; // / 16.0f
   const float diff = img[k + col] - hat;
   const float sum = accum[k + col] + (fmax(diff - thold, 0.0f) + fmin(diff + thold, 0.0f));
   accum[k + col] = sum;
