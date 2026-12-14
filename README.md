@@ -394,10 +394,11 @@ There are many ways you can contribute to the darktable project:
 * Be part of the [community](#community)
 * Write a blog about darktable
 * Create a tutorial for darktable
-* Help expand the [user wiki](https://github.com/darktable-org/darktable/wiki) or [user manual](https://github.com/darktable-org/dtdocs)
+* Help expand the [user manual](https://github.com/darktable-org/dtdocs)
 * Answer questions on the [user Matrix room](https://matrix.to/#/#darktable-user:matrix.org) or the [pixls.us forum](https://discuss.pixls.us/c/software/darktable/19)
 * Share your ideas on the [developer Matrix room](https://matrix.to/#/#darktable-dev:matrix.org)
 * Test [releases](https://www.darktable.org/install/)
+* [Translate](https://github.com/darktable-org/darktable/blob/master/doc/TRANSLATORS.md) darktable. French Translations are facilitated through [Weblate](https://hosted.weblate.org/projects/darktable/darktable-ui/fr/).
 * Review [pull requests](https://github.com/darktable-org/darktable/pulls) and work on [issues](https://github.com/darktable-org/darktable/issues)
 * Start [hacking on darktable](https://www.darktable.org/development/) and see [developer's guide](https://github.com/darktable-org/darktable/wiki/Developer's-guide) and [contributing.md](https://github.com/darktable-org/darktable/blob/master/CONTRIBUTING.md)
 
