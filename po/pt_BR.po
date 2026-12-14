@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: darktable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 22:00-0300\n"
-"PO-Revision-Date: 2026-12-14 17:47-0300\n"
+"PO-Revision-Date: 2026-12-15 15:50-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@gmail.com>\n"
 "Language-Team: Portuguese <darktable-dev@lists.darktable.org>\n"
 "Language: pt_BR\n"
@@ -1941,7 +1941,7 @@ msgstr ""
 
 #: ../build/bin/preferences_gen.h:3800
 msgid "shadow lift for feature detection (gamma)"
-msgstr ""
+msgstr "elevação de sombras para detecção de características (gama)"
 
 #: ../build/bin/preferences_gen.h:3815
 msgid ""
@@ -11079,7 +11079,7 @@ msgstr ""
 
 #: ../src/develop/blend_gui.c:3037
 msgid "auto-fold runs"
-msgstr ""
+msgstr "rodadas de auto-fold"
 
 #: ../src/develop/blend_gui.c:3038
 msgid ""
@@ -11091,6 +11091,13 @@ msgid ""
 "is never folded away from it.\n"
 "default 3."
 msgstr ""
+"uma rodada dessa quantidade de elementos ou mais, uma após a outra,\n"
+"mostra apenas seu elemento no topo, com uma linha representando o\n"
+"resto, que os abre. grupos nunca são encolhidos, e terminam uma\n"
+"rodada, então a estrutura da máscara continua na visão.\n"
+"uma rodada que segura a seleção, ou a forma sendo desenhada,\n"
+"nunca é mandada para fora.\n"
+"default 3."
 
 #: ../src/develop/blend_gui.c:3049
 msgid "runs of 3"
@@ -11169,6 +11176,12 @@ msgid ""
 "the preview only starts after a short pause, so passing over\n"
 "the buttons on the way elsewhere costs nothing."
 msgstr ""
+"quando habilitado (default), deixar o ponteiro do mouse sobre um dos\n"
+"botões adiciona-elemento-paramétrico mostra aquele canal na visão central,\n"
+"para que você possa ver como um canal fica antes de adicionar um elemento\n"
+"a ele.\n"
+"a pré-visualização só começa após uma breve pausa, então passar o mouse\n"
+"pelos botões no caminho para outro lugar não custa nada."
 
 #: ../src/develop/blend_gui.c:3096
 msgid "editing options"
@@ -11360,6 +11373,15 @@ msgid ""
 "double-click to reset\n"
 "press 'm' to toggle mask view"
 msgstr ""
+"ajuste baseado em imagem de entrada recebida por este módulo:\n"
+"- marcadores superiores: opacidade cheia (máscara 100%)\n"
+"- marcadores inferiores: zero opacodade (máscara 0%)\n"
+"- entre marcadores superiores e inferiores: opacidade de transição\n"
+"\n"
+"arraste o marcador para ajustar\n"
+"clique-direito para entrar valor numérico preciso\n"
+"clique-duplo para resetar\n"
+"pressione 'm' para alternar visão da máscara"
 
 #: ../src/develop/blend_gui.c:3704
 msgid ""
@@ -11373,6 +11395,15 @@ msgid ""
 "double-click to reset\n"
 "press 'm' to toggle mask view"
 msgstr ""
+"ajuste baseado em saída não mesclada deste módulo:\n"
+"- marcadores superiores: opacidade cheia (máscara 100%)\n"
+"- marcadores inferiores: zero opacodade (máscara 0%)\n"
+"- entre marcadores superiores e inferiores: opacidade de transição\n"
+"\n"
+"arraste o marcador para ajustar\n"
+"clique-direito para entrar valor numérico preciso\n"
+"clique-duplo para resetar\n"
+"pressione 'm' para alternar visão da máscara<"
 
 #: ../src/develop/blend_gui.c:3718
 msgid "press 'a' to toggle display modes"
@@ -11452,6 +11483,8 @@ msgid ""
 "width of the soft edge around the shape, over which\n"
 "it fades from full opacity to none"
 msgstr ""
+"largura da borda suave ao redor da forma, pela qual\n"
+"ela desvanece de opacidade completa até nenhuma"
 
 #: ../src/develop/blend_gui.c:5642
 msgid "rotation of the shape"
@@ -11505,7 +11538,7 @@ msgstr "refinar borda da máscara"
 msgid ""
 "snap the mask boundary to nearby image edges on each click, which recovers "
 "notches the model missed and costs a few hundred ms"
-msgstr ""
+msgstr "grudar a máscara nas bordas mais próximas da imagem a cada clique, que recupera detalhes que o modelo perdeu e cusam algumas centenas de mstra"
 
 #: ../src/develop/blend_gui.c:5659
 msgid "apply as paths"
@@ -11540,6 +11573,8 @@ msgid ""
 "the unit of the step and of the slider: image pixels, or a percentage\n"
 "of the largest dimension of the path as it is before it is resized"
 msgstr ""
+"a unidade do passo do deslizador: pixels da imagem, ou uma porcentagem\n"
+"da maior dimensão do caminho como era antes de mudar de tamanho"
 
 #: ../src/develop/blend_gui.c:6119
 msgid "pixels"
@@ -11694,6 +11729,10 @@ msgid ""
 "element selects nothing.\n"
 "restore the source module, or remove this element"
 msgstr ""
+"esta máscara de pixels não tem máscara para ler: o módulo do qual ela vem\n"
+"está desligado, ou não mais tem uma máscara, ou não existe mais,\n"
+"então este elemento não seleciona nada.\n"
+"restaure o módulo de origem, ou remova este elemento"
 
 #: ../src/develop/blend_gui.c:7825
 msgid ""
@@ -11739,7 +11778,7 @@ msgstr "tela"
 msgid ""
 "like maximum (union), but overlapping feathered edges merge smoothly, "
 "without a seam"
-msgstr ""
+msgstr "comom máximo (uniã), mas bordas enevoadas que se sobrepõem mesclam suavemente, sem emenda"
 
 #: ../src/develop/blend_gui.c:8514
 msgid "sum (additive union)"
@@ -11753,7 +11792,7 @@ msgstr "soma"
 msgid ""
 "like maximum (union), but opacities add up where members overlap, clipped at "
 "full opacity"
-msgstr ""
+msgstr "como máximo (união), mas as opacodades somam onde os membros se sobrepõem, recortados na opacidade máxima"
 
 #: ../src/develop/blend_gui.c:8519
 msgid "minimum (intersection)"
@@ -11779,7 +11818,7 @@ msgstr "produto"
 msgid ""
 "like minimum (intersection), but feathered edges fade together smoothly: "
 "strong only where every member is"
-msgstr ""
+msgstr "como mínimo (interseção), mas as bordas enevoadas desvanecem juntas suavemente: forte somente onde todo membro está"
 
 #: ../src/develop/blend_gui.c:8528
 msgid "difference"
@@ -11797,7 +11836,7 @@ msgstr "exclusão"
 msgid ""
 "areas covered by an odd number of members: where two overlap they cancel, a "
 "third brings the area back"
-msgstr ""
+msgstr "áreas cobertas por um número ímpar de membros: onde dois se sobrepõem eles se cancelam, um terceiro traz a área de volta"
 
 #. _update_add_target_hints appends where the group goes
 #: ../src/develop/blend_gui.c:8577
@@ -11828,6 +11867,11 @@ msgid ""
 "inversion and refinements\n"
 "click to select it"
 msgstr ""
+"usada %d vezes nesta máscara\n"
+"esta forma é compartilhada: editá-la a muda em toda linha\n"
+"onde ela aparece, enquanto cada linha mantém sua opacidade,\n"
+"inversão e refinamentos\n"
+"clique para selecioná-la"
 
 #: ../src/develop/blend_gui.c:9625
 #, c-format
@@ -11838,6 +11882,11 @@ msgid ""
 "refinements stay separate\n"
 "shift+click to give this module its own copy"
 msgstr ""
+"vinculada com %s\n"
+"este objeto de IA é compartilhadp: editá-la a muda em todo módulo\n"
+"com o qual ele é vinculado, enquanto cada linha mantém sua opacidade,\n"
+"inversão e refinamentos permanece separados\n"
+"shift-clique para dar a este módulo sua própria cópia"
 
 #: ../src/develop/blend_gui.c:9630
 #, c-format
@@ -11848,6 +11897,11 @@ msgid ""
 "refinements stay separate\n"
 "shift+click to give this module its own copy"
 msgstr ""
+"vinculada com %s\n"
+"esta forma é compartilhada: editá-la a muda em toda linha\n"
+"onde ela aparece, enquanto cada linha mantém sua opacidade,\n"
+"inversão e refinamentos\n"
+"shift-clique para dar a este módulo sua própria cópia"
 
 #: ../src/develop/blend_gui.c:9640
 #, c-format
@@ -12019,6 +12073,8 @@ msgid ""
 "applied on top of -- not instead of -- each member's own opacity, the two "
 "multiply together"
 msgstr ""
+"opacidade: %.0f%%\n"
+"apicada em cima de -- não ao invé da -- opacidade de cada membro, as duas são mutiplicadas"
 
 #: ../src/develop/blend_gui.c:12783
 msgid "nothing to simplify: groups with a name of their own are kept"
@@ -12031,7 +12087,7 @@ msgstr "nada a simplificar"
 #: ../src/develop/blend_gui.c:13496 ../src/develop/blend_gui.c:13507
 msgid ""
 "this shape has not been added yet -- finish drawing it on canvas to add it"
-msgstr ""
+msgstr "a forma ainda não foi adicionada -- termine de desenhá-la na tela para adicionar"
 
 #: ../src/develop/blend_gui.c:13535
 msgid "opacity of the next shape, before it is placed"
@@ -12039,57 +12095,71 @@ msgstr "opacidade da próxima forma, antes de ser colocada"
 
 #: ../src/develop/blend_gui.c:13546
 msgid "fade-out border the next node placed on this path will start with"
-msgstr ""
+msgstr "borda de esvanecimento cmo a qual o próximo nó colocado neste caminho iniciará"
 
 #: ../src/develop/blend_gui.c:13553
 msgid ""
 "radius of the next circle, before it is placed --\n"
 "same as scrolling on canvas"
 msgstr ""
+"raio do próximo círculo, antes dele ser colocado --\n"
+"o mesmo que rolar na tela"
 
 #: ../src/develop/blend_gui.c:13558
 msgid ""
 "fade-out border of the next circle, before it is placed --\n"
 "same as shift+scrolling on canvas"
 msgstr ""
+"borda de esvanecimento do próximo círculo, antes dele ser colocado --\n"
+"o memo que shift+rolar na tela"
 
 #: ../src/develop/blend_gui.c:13569
 msgid ""
 "size of the next ellipse, before it is placed --\n"
 "same as scrolling on canvas"
 msgstr ""
+"tamanho da próxima elipse, antes dela ser colocada --\n"
+"o mesmo que rolar na tela"
 
 #: ../src/develop/blend_gui.c:13574
 msgid ""
 "fade-out border of the next ellipse, before it is placed --\n"
 "same as shift+scrolling on canvas"
 msgstr ""
+"borda de esvanecimento da próxima elipse, antes dela ser colocada --\n"
+"o memo que shift+rolar na tela"
 
 #: ../src/develop/blend_gui.c:13579
 msgid ""
 "rotation of the next ellipse, before it is placed --\n"
 "same as ctrl+shift+scrolling on canvas"
 msgstr ""
+"rotação da próxima elipse, antes dela ser colocada --\n"
+"o mesmo qeu crtl+shift+rolar na tela"
 
 #: ../src/develop/blend_gui.c:13592
 msgid ""
 "curvature of the next gradient, before it is placed --\n"
 "same as scrolling on canvas"
 msgstr ""
+"curvatura do próximo gradiente, antes dele ser colocado --\n"
+"o mesmo que rolar na tela"
 
 #: ../src/develop/blend_gui.c:13601
 msgid ""
 "compression of the next gradient, before it is placed --\n"
 "same as shift+scrolling on canvas"
 msgstr ""
+"compressão do próximo gradiente, antes dele ser colocado --\n"
+"o mesmo que shift+rolar na tela"
 
 #: ../src/develop/blend_gui.c:13610
 msgid "width of the next brush stroke -- same as scrolling on canvas"
-msgstr ""
+msgstr "largura da próxima pincelada -- o mesmo que rolar na tela"
 
 #: ../src/develop/blend_gui.c:13615
 msgid "hardness of the next brush stroke -- same as shift+scrolling on canvas"
-msgstr ""
+msgstr "dureza da próxima pincelada -- o mesmo que shift+rolar na tela"
 
 #: ../src/develop/blend_gui.c:13644
 msgid ""
@@ -13615,17 +13685,17 @@ msgstr ""
 #: ../src/develop/masks/masks.c:2511
 #, c-format
 msgid "Image ID=%d has insane ellipse mask: radii=%.3f/%.3f, border=%.3f"
-msgstr ""
+msgstr "Imagem ID=%d tem máscara de elipse inválida: raios=%.3f/%.3f, borda=%3f"
 
 #: ../src/develop/masks/masks.c:2528
 #, c-format
 msgid "Image ID=%d has insane path mask: borders=%.3f/%.3f"
-msgstr ""
+msgstr "Imagem ID=%d tem máscara de caminho inválida: bordas=%3f/%3f"
 
 #: ../src/develop/masks/masks.c:2544
 #, c-format
 msgid "Image ID=%d has insane brush mask: borders=%.3f/%.3f"
-msgstr ""
+msgstr "Imagem ID=%d tem máscara de pincel inválida: bordas=%3f/%3f"
 
 #: ../src/develop/masks/masks.c:2578
 #, c-format
@@ -14076,7 +14146,7 @@ msgstr ""
 
 #: ../src/develop/masks_gui_presets.c:230
 msgid "apply mask layout preset?"
-msgstr ""
+msgstr "aplicar pré-definição de disposição da máscara"
 
 #: ../src/develop/masks_gui_presets.c:231
 msgid ""
@@ -14092,14 +14162,14 @@ msgstr ""
 
 #: ../src/develop/masks_gui_presets.c:263
 msgid "this group is nested too deep to add a group to it"
-msgstr ""
+msgstr "este grupo está aninhado profundo demais para que um grupo deja adicionado a ele"
 
 #: ../src/develop/masks_gui_presets.c:269
 #, c-format
 msgid "%d group of the preset would nest too deep and was left out"
 msgid_plural "%d groups of the preset would nest too deep and were left out"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d grupo da pré-definição ficaria aninhado profundamente demais e foi deixado de lado"
+msgstr[1] "%d grupos da pré-definição ficariam aninhados profundamente demais e foram deixados de lado"
 
 #: ../src/develop/masks_gui_presets.c:431
 msgid ""
