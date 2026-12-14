@@ -1911,15 +1911,6 @@ static void _paint_surface(cairo_t *cr,
   const dt_frame_geometry_t no_preview = { 0 };
   const dt_frame_geometry_t *pg = preview ? dt_frame_geometry(preview) : &no_preview;
 
-  // the frame may come from another render, as a snapshot's or a duplicate's
-  // preview does, painted with this port's view. Its scale and coverage say
-  // nothing of the port's pipe: it is painted as it is, neither replaced by
-  // the preview nor taken as a reason to run the pipe again, or each paint
-  // would make the pipe dirty and its next run the next paint, endlessly
-  dt_frame_t *own = dt_dev_pixelpipe_frame(port->pipe);
-  const gboolean own_frame = frame == own;
-  dt_frame_unref(own);
-
   float pts[14];
   memcpy(pts, g->zoom_pos, sizeof(dt_dev_zoom_pos_t));
   memcpy(pts + 6, pg->zoom_pos, sizeof(dt_dev_zoom_pos_t));
