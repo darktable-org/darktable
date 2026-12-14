@@ -1372,6 +1372,11 @@ changes (where available).
 
 - Ensure image group_id points to an existing image.
 
+- Fixed old edits that used the deprecated channel mixer for a
+  monochrome conversion showing an entirely black image. Edits already
+  saved by an affected version need red, green and blue set back to 1
+  in their own output channels.
+
 ## Lua
 
 ### API Version
