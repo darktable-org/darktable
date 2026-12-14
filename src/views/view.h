@@ -664,6 +664,8 @@ void dt_view_paint_pixbuf(cairo_t *cr,
                           const size_t processed_height,
                           const dt_window_t window);
 
+/** paint port's view of frame, a render other than port's pipe's (a
+ * snapshot, a duplicate's preview); NULL paints the frame of port's pipe */
 void dt_view_paint_surface(cairo_t *cr,
                            const size_t width,
                            const size_t height,
