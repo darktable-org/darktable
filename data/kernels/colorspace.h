@@ -101,9 +101,9 @@ static inline float4 XYZ_to_Lab(float4 xyz)
 static inline float4 lab_f_inv(float4 x)
 {
   const float4 epsilon = 0.20689655172413796f; // cbrtf(216.0f/24389.0f
-  const float4 kappa = 0x1.c3a5eep+9f; // 24389.0f / 27.0f;
+  const float4 ikappa = 0x1.22354Ep-10; // 27.0f / 24389.0f;
   /* fp32_div_4() for the CPU's correctly rounded division by kappa */
-  return (x > epsilon) ? x*x*x : fp32_div_4((float4)116.0f * x - (float4)16.0f, kappa);
+  return (x > epsilon) ? x*x*x : ((float4)116.0f * x - (float4)16.0f) * ikappa;
 }
 
 

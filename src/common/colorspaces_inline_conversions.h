@@ -88,8 +88,8 @@ DT_OMP_DECLARE_SIMD(simdlen(4))
 static inline float lab_f_inv(const float x)
 {
   const float epsilon = 0.20689655172413796f; // cbrtf(216.0f/24389.0f);
-  const float kappa = 24389.0f / 27.0f;
-  return (x > epsilon) ? x * x * x : (116.0f * x - 16.0f) / kappa;
+  const float ikappa = 0x1.22354Ep-10; // 27.0f / 24389.0f;
+  return (x > epsilon) ? x * x * x : (116.0f * x - 16.0f) * ikappa;
 }
 
 /** uses D50 white point. */
