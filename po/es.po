@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 01:25-0600\n"
-"PO-Revision-Date: 2026-12-14 16:26-0600\n"
+"POT-Creation-Date: 2026-12-15 12:50-0600\n"
+"PO-Revision-Date: 2026-12-15 15:37-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -135,6 +135,20 @@ msgstr "Múltiples GPU"
 msgctxt "preferences"
 msgid "very fast GPU"
 msgstr "GPU muy rápido"
+
+# dt•v5.8
+#: ../build/bin/conf_gen.h:732
+msgid "tuned GPU memory"
+msgstr "Memoria de GPU optimizada"
+
+# dt•v5.0*dt•v5.2
+#: ../build/bin/conf_gen.h:733
+msgid ""
+"if enabled on a system with multiple OpenCL devices you may specify a safety "
+"margin per device (headroom, default is 600MB)"
+msgstr ""
+"Si se activa en un sistema con varios dispositivos OpenCL, puede especificar "
+"un margen de seguridad por dispositivo (espacio libre predefinido en 600 MB)"
 
 #: ../build/bin/conf_gen.h:1199 ../build/bin/preferences_gen.h:5270
 msgctxt "preferences"
@@ -981,9 +995,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:12
-#, fuzzy
 msgid "draw shapes or add AI objects here to mask an area"
-msgstr "dibujar formas o añadir objetos de IA aquí para ocultar una área"
+msgstr "Traza figuras o añade objetos de IA aquí para enmascarar un área"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:13
@@ -1883,7 +1896,7 @@ msgstr ""
 # dt•v5.2
 #: ../build/bin/preferences_gen.h:3630
 msgid "raster mask files root folder"
-msgstr "Carpeta raíz de archivos de máscaras de matriz de pixeles"
+msgstr "Carpeta raíz de archivos de máscaras de imagen matricial"
 
 # dt•v5.2
 #: ../build/bin/preferences_gen.h:3645
@@ -1892,8 +1905,8 @@ msgid ""
 "import module. (restart required)"
 msgstr ""
 "Esta carpeta (y subcarpetas) contienen los archivos PFM/PNG utilizados por el "
-"módulo de importación de máscaras de matriz de pixeles. Es necesario "
-"reiniciar darktable."
+"módulo de importación de máscaras de imagen matricial. Es necesario reiniciar "
+"darktable."
 
 #: ../build/bin/preferences_gen.h:3654
 msgid "auto-apply pixel workflow defaults"
@@ -2305,15 +2318,14 @@ msgstr "PoCL"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:4126
-#, fuzzy
 msgid ""
 "portable computing language, runs OpenCL on the CPU. usually slower than "
 "darktable's own CPU code, mostly useful for testing. the only platform "
 "allowed to use CPU devices"
 msgstr ""
-"lenguaje de cálculo portable, ejecuta OpenCL en el CPU. Generalmente más "
-"lento que el propio código CPU de darktable, útiles principalmente para "
-"pruebas. La única plataforma que permite el uso de dispositivos CPU"
+"Lenguaje de computación portátil, ejecuta OpenCL en la CPU. Suele ser más "
+"lento que el código de CPU propio de darktable; funcional principalmente para "
+"pruebas. Es la única plataforma autorizada para usar dispositivos de CPU."
 
 #: ../build/bin/preferences_gen.h:4135
 msgid "Microsoft OpenCLOn12"
@@ -2864,31 +2876,27 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:4900
-#, fuzzy
 msgid "convert to the display profile in darktable"
-msgstr "convertir a la perfil de visualización en darktable"
+msgstr "Convertir al perfil de pantalla dentro de darktable"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:4908
-#, fuzzy
 msgid ""
 "convert images to the display profile in darktable, and do not give them to "
 "the color management of the system. use this setting only as a workaround for "
 "compositor or driver bugs"
 msgstr ""
-"convertir imágenes a la perfil de visualización en darktable, y no darlas al "
-"manejo de color del sistema. Utilice esta configuración solo como una "
-"solución de trabajo alrededor para errores de compositor o controlador"
+"Convierte las imágenes al perfil de pantalla en darktable y no las delega a "
+"la gestión de color del sistema. Use este ajuste solo como solución "
+"alternativa para errores del compositor o del controlador."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:4917
-#, fuzzy
 msgid "display profile file"
-msgstr "archivo de perfil de visualización"
+msgstr "Archivo de perfil de pantalla"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:4930
-#, fuzzy
 msgid ""
 "the absolute path of an ICC profile. darktable uses this profile as the "
 "display profile for both windows, instead of the profile from the system. if "
@@ -2898,14 +2906,13 @@ msgid ""
 "management of the system. where the system converts the colors of all "
 "applications itself, as macOS does, the colors are then converted twice"
 msgstr ""
-"la ruta absoluta de un perfil ICC. darktable utiliza este perfil como perfil "
-"de visualización para las ventanas, en lugar del perfil del sistema. Si el "
-"campo está vacío o el archivo no es un perfil RGB legible, darktable utiliza "
-"el perfil del sistema.\n"
-"Esta configuración no tiene efecto en una ventana que darktable entrega al "
-"manejo de color del sistema. Donde el sistema convierte los colores de todas "
-"las aplicaciones por sí mismo, como hace macOS, los colores se convierten dos "
-"veces"
+"La ruta absoluta de un perfil ICC. darktable usa este perfil como perfil de "
+"pantalla para ambas ventanas, en lugar del perfil del sistema. Si el campo "
+"está vacío, o el archivo no es un perfil RGB legible, darktable usa el perfil "
+"del sistema.\n"
+"Este ajuste no tiene efecto en una ventana que darktable delega a la gestión "
+"de color del sistema. Donde el sistema convierte los colores de todas las "
+"aplicaciones (tal como hace macOS), los colores se convierten dos veces."
 
 #: ../build/bin/preferences_gen.h:4939
 msgid "order or exclude MIDI devices"
@@ -3912,7 +3919,7 @@ msgstr "preservar los colores"
 #: ../src/iop/clipping.c:1915 ../src/iop/clipping.c:2097
 #: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:500
 #: ../src/libs/collect.c:2398 ../src/libs/colorpicker.c:53
-#: ../src/libs/export.c:109 ../src/libs/export.c:1194
+#: ../src/libs/export.c:109 ../src/libs/export.c:1233
 #: ../src/libs/filters/module_order.c:164 ../src/libs/live_view.c:370
 #: ../src/libs/print_settings.c:1579 ../src/libs/print_settings.c:1597
 #: ../src/libs/scopes/vectorscope.c:62
@@ -4168,7 +4175,7 @@ msgid "landscape"
 msgstr "horizontal"
 
 #: ../build/lib/darktable/plugins/introspection_borders.c:356
-#: ../src/iop/relight.c:263 ../src/libs/export.c:1541
+#: ../src/iop/relight.c:263 ../src/libs/export.c:1580
 #: ../src/libs/metadata_view.c:167 ../src/libs/print_settings.c:3172
 msgid "width"
 msgstr "anchura"
@@ -4176,7 +4183,7 @@ msgstr "anchura"
 #: ../build/lib/darktable/plugins/introspection_borders.c:357
 #: ../build/lib/darktable/plugins/introspection_overlay.c:309
 #: ../build/lib/darktable/plugins/introspection_watermark.c:326
-#: ../src/libs/export.c:1547 ../src/libs/metadata_view.c:168
+#: ../src/libs/export.c:1586 ../src/libs/metadata_view.c:168
 #: ../src/libs/print_settings.c:3176
 msgid "height"
 msgstr "altura"
@@ -5669,7 +5676,7 @@ msgstr "activar reconstrucción de luces"
 #: ../src/develop/imageop_gui.c:171 ../src/gui/preferences_ai.c:282
 #: ../src/imageio/format/avif.c:992 ../src/imageio/format/pdf.c:653
 #: ../src/imageio/format/pdf.c:672 ../src/imageio/format/tiff.c:919
-#: ../src/libs/export.c:1603 ../src/libs/export.c:1611 ../src/libs/export.c:1619
+#: ../src/libs/export.c:1642 ../src/libs/export.c:1650 ../src/libs/export.c:1658
 #: ../src/libs/metadata_view.c:726
 msgid "no"
 msgstr "no"
@@ -5830,7 +5837,7 @@ msgstr "compensación de tonos medios"
 
 #: ../build/lib/darktable/plugins/introspection_highlights.c:121
 #: ../build/lib/darktable/plugins/introspection_highlights.c:214
-#: ../src/views/darkroom.c:3374
+#: ../src/views/darkroom.c:3372
 msgid "clipping threshold"
 msgstr "umbral superior"
 
@@ -5990,9 +5997,9 @@ msgstr "correcciones"
 #: ../src/develop/blend_gui.c:19929 ../src/iop/bilat.c:434
 #: ../src/iop/colorbalance.c:1744 ../src/iop/denoiseprofile.c:3743
 #: ../src/iop/exposure.c:1293 ../src/iop/levels.c:691
-#: ../src/iop/profile_gamma.c:649 ../src/libs/export.c:1684
+#: ../src/iop/profile_gamma.c:649 ../src/libs/export.c:1725
 #: ../src/libs/image.c:635 ../src/libs/print_settings.c:3496
-#: ../src/libs/styles.c:912 ../src/views/darkroom.c:3348
+#: ../src/libs/styles.c:912 ../src/views/darkroom.c:3346
 msgid "mode"
 msgstr "modo"
 
@@ -6145,8 +6152,8 @@ msgstr "anulado"
 
 #. move left/right/up/down
 #: ../build/lib/darktable/plugins/introspection_liquify.c:429
-#: ../src/views/darkroom.c:2871 ../src/views/darkroom.c:3676
-#: ../src/views/darkroom.c:3680 ../src/views/lighttable.c:1034
+#: ../src/views/darkroom.c:2869 ../src/views/darkroom.c:3674
+#: ../src/views/darkroom.c:3678 ../src/views/lighttable.c:1034
 #: ../src/views/lighttable.c:1043 ../src/views/lighttable.c:1253
 #: ../src/views/lighttable.c:1264 ../src/views/lighttable.c:1275
 #: ../src/views/lighttable.c:1286 ../src/views/lighttable.c:1297
@@ -6209,7 +6216,7 @@ msgstr "interpolado"
 
 #: ../build/lib/darktable/plugins/introspection_liquify.c:486
 #: ../src/libs/geotagging.c:958 ../src/libs/tools/lighttable.c:446
-#: ../src/libs/tools/lighttable.c:533 ../src/views/darkroom.c:2840
+#: ../src/libs/tools/lighttable.c:533 ../src/views/darkroom.c:2838
 msgid "preview"
 msgstr "Vista previa"
 
@@ -6784,13 +6791,13 @@ msgstr "exposición de prevelado"
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:556
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1005
 msgid "preflash M filter shift"
-msgstr "ajuste de filtro magenta de prevelado"
+msgstr "ajuste de filtro M de prevelado"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:562
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1009
 msgid "preflash Y filter shift"
-msgstr "ajuste de filtro amarillo de prevelado"
+msgstr "ajuste de filtro A de prevelado"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:568
@@ -6802,7 +6809,7 @@ msgstr "escanear la película (omitir la impresión)"
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:574
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1017
 msgid "enable halation and scatter"
-msgstr "habilitar efecto de halo y dispersión"
+msgstr "habilitar dispersión y efecto de halo"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:580
@@ -6850,61 +6857,61 @@ msgstr "protección de realce"
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:622
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1049
 msgid "enable diffusion filter"
-msgstr "activar filtro de difusión"
+msgstr "activar filtro difusor"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:628
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1053
 msgid "diffusion filter type"
-msgstr "tipo de filtro de difusión"
+msgstr "tipo de filtro difusor"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:634
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1057
 msgid "diffusion strength"
-msgstr "intensidad de difusión"
+msgstr "intensidad difusora"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:640
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1061
 msgid "diffusion size"
-msgstr "extensión de la difusión"
+msgstr "extensión difusora"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:646
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1065
 msgid "diffusion halo warmth"
-msgstr "calidez del halo de difusión"
+msgstr "calidez del halo difusor"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:652
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1069
 msgid "enable print diffusion"
-msgstr "activar difusión de positivado"
+msgstr "activar difusor de positivado"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:658
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1073
 msgid "print diffusion filter type"
-msgstr "filtro de difusión de positivado"
+msgstr "filtro difusor de positivado"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:664
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1077
 msgid "print diffusion strength"
-msgstr "intensidad de difusión de positivado"
+msgstr "intensidad difusora de positivado"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:670
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1081
 msgid "print diffusion size"
-msgstr "extensión de la difusión de positivado"
+msgstr "extensión difusora de positivado"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:676
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1085
 msgid "print diffusion halo warmth"
-msgstr "calidez del halo de difusión de positivado"
+msgstr "calidez del halo difusor de positivado"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:682
@@ -6964,7 +6971,7 @@ msgstr "borde largo del fotograma"
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:736
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:1125
 msgid "pre-compression boost"
-msgstr "realce de precompresión"
+msgstr "refuerzo de precompresión"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_spektrafilm.c:742
@@ -7449,8 +7456,8 @@ msgstr "Lista deplegable"
 #: ../src/gui/accelerators.c:154 ../src/gui/accelerators.c:167
 #: ../src/gui/accelerators.c:436 ../src/gui/color_picker_proxy.c:416
 #: ../src/libs/filters/rating_range.c:259 ../src/libs/modulegroups.c:3241
-#: ../src/libs/tagging.c:3628 ../src/views/darkroom.c:3324
-#: ../src/views/darkroom.c:3392 ../src/views/darkroom.c:3615
+#: ../src/libs/tagging.c:3628 ../src/views/darkroom.c:3322
+#: ../src/views/darkroom.c:3390 ../src/views/darkroom.c:3613
 msgid "toggle"
 msgstr "alternar"
 
@@ -7481,7 +7488,7 @@ msgstr "alternar"
 #: ../src/libs/tagging.c:2052 ../src/libs/tagging.c:2363
 #: ../src/libs/tagging.c:2914 ../src/libs/tagging.c:2956
 #: ../src/libs/tagging.c:4068 ../src/libs/tools/global_toolbox.c:421
-#: ../src/views/darkroom.c:3833 ../src/views/darkroom.c:3869
+#: ../src/views/darkroom.c:3831 ../src/views/darkroom.c:3867
 msgid "_cancel"
 msgstr "_cancelar"
 
@@ -8508,7 +8515,7 @@ msgid "work profile"
 msgstr "perfil de trabajo"
 
 #: ../src/common/colorspaces.c:1772 ../src/common/colorspaces.c:2102
-#: ../src/views/darkroom.c:3539
+#: ../src/views/darkroom.c:3537
 msgid "softproof profile"
 msgstr "perfil (impresión)"
 
@@ -8625,24 +8632,22 @@ msgstr "P3 HLG"
 
 # dt•v5.8
 #: ../src/common/colorspaces.c:2122
-#, fuzzy
 msgid "DNG forward matrix"
-msgstr "matriz de avance DNG"
+msgstr "Matriz directa DNG"
 
 # dt•v5.8
 #: ../src/common/colorspaces.c:2124
-#, fuzzy
 msgid "DNG embedded look"
-msgstr "aspecto incrustado DNG"
+msgstr "Estilo incrustado DNG"
 
 # dt•v5.8
 #: ../src/common/colorspaces.c:2258
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "display profile file `%s' is unusable, using the system's display profile"
 msgstr ""
-"el archivo de perfil de visualización `%s' es inutilizable, se utilizará el "
-"perfil de visualización del sistema"
+"El archivo de perfil de pantalla «%s» no es utilizable; se usará el perfil de "
+"pantalla del sistema"
 
 #: ../src/common/cups_print.c:447
 #, c-format
@@ -9379,12 +9384,12 @@ msgstr ""
 "El filtro guiado rápido independiente de la exposición no pudo reservar "
 "memoria. Verifique la configuración de la RAM."
 
-#: ../src/common/exif.cc:6969
+#: ../src/common/exif.cc:6973
 #, c-format
 msgid "cannot read XMP file '%s': '%s'"
 msgstr "No se puede leer el archivo XMP «%s»: «%s»"
 
-#: ../src/common/exif.cc:7028 ../src/common/exif.cc:7041
+#: ../src/common/exif.cc:7032 ../src/common/exif.cc:7045
 #, c-format
 msgid "cannot write XMP file '%s': '%s'"
 msgstr "No se puede escribir en el archivo XMP «%s»: «%s»"
@@ -9434,9 +9439,8 @@ msgstr "Necesita copiar el historial de una imagen antes de pegarlo en otra"
 
 # dt•v5.8
 #: ../src/common/history.c:1258
-#, fuzzy
 msgid "raster masks could not be copied to the pasted history"
-msgstr "no se pudieron copiar las máscaras de píxeles al historial de pegado"
+msgstr "No se pudieron copiar las máscaras de píxeles al historial de pegado"
 
 # dt•v5.8
 #: ../src/common/history.c:1454
@@ -9846,7 +9850,7 @@ msgstr "Generando %s programa de OpenCL para %s"
 msgid "mm"
 msgstr "mm"
 
-#: ../src/common/pdf.h:90 ../src/libs/export.c:684 ../src/libs/export.c:1559
+#: ../src/common/pdf.h:90 ../src/libs/export.c:713 ../src/libs/export.c:1598
 #: ../src/libs/print_settings.c:96
 msgid "cm"
 msgstr "cm"
@@ -10050,7 +10054,7 @@ msgstr "sin información"
 #: ../src/develop/imageop_gui.c:172 ../src/gui/preferences_ai.c:282
 #: ../src/imageio/format/avif.c:992 ../src/imageio/format/pdf.c:653
 #: ../src/imageio/format/pdf.c:672 ../src/imageio/format/tiff.c:919
-#: ../src/libs/export.c:1603 ../src/libs/export.c:1611 ../src/libs/export.c:1619
+#: ../src/libs/export.c:1642 ../src/libs/export.c:1650 ../src/libs/export.c:1658
 #: ../src/libs/metadata_view.c:726
 msgid "yes"
 msgstr "sí"
@@ -10163,7 +10167,7 @@ msgstr "luz de sol del atardecer"
 msgid "underwater"
 msgstr "submarino"
 
-#: ../src/common/wb_presets.c:88 ../src/views/darkroom.c:3433
+#: ../src/common/wb_presets.c:88 ../src/views/darkroom.c:3431
 msgid "black & white"
 msgstr "blanco y negro"
 
@@ -10192,7 +10196,7 @@ msgstr ""
 "preajustes"
 
 #: ../src/control/control.c:67 ../src/gui/accelerators.c:164
-#: ../src/views/darkroom.c:2772
+#: ../src/views/darkroom.c:2770
 msgid "hold"
 msgstr "mantener"
 
@@ -10820,7 +10824,7 @@ msgstr "No hay imágenes para exportar."
 msgid "exporting %d / %d to %s"
 msgstr "Exportando %d / %d a %s"
 
-#: ../src/control/jobs/control_jobs.c:2123 ../src/views/darkroom.c:1336
+#: ../src/control/jobs/control_jobs.c:2123 ../src/views/darkroom.c:1334
 #: ../src/views/print.c:331
 #, c-format
 msgid "image `%s' is currently unavailable"
@@ -11367,7 +11371,7 @@ msgstr "máscara paramétrica"
 #: ../src/develop/blend_gui.c:18279 ../src/develop/masks/raster.c:53
 #: ../src/develop/masks_gui_panel_host.c:100
 msgid "raster mask"
-msgstr "máscara de matriz de pixeles"
+msgstr "máscara de imagen matricial"
 
 #: ../src/develop/blend_gui.c:171 ../src/develop/masks_gui_panel_host.c:99
 msgid "drawn & parametric mask"
@@ -11511,7 +11515,7 @@ msgstr "copias independientes"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1555
 msgid "add raster mask"
-msgstr "añadir máscara de matriz de pixeles"
+msgstr "añadir máscara de imagen matricial"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1559
@@ -12461,7 +12465,6 @@ msgstr "Doble pulsación restablece a 0"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6331 ../src/develop/blend_gui.c:18966
-#, fuzzy
 msgid "shrink or grow"
 msgstr "reducir o ampliar"
 
@@ -13259,7 +13262,7 @@ msgstr "máscaras paramétricas"
 #: ../src/develop/blend_gui.c:13977
 #, fuzzy
 msgid "raster masks"
-msgstr "máscara de matriz de pixeles"
+msgstr "máscara de imagen matricial"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13978
@@ -13379,7 +13382,7 @@ msgstr ""
 #: ../src/iop/toneequal.c:3809 ../src/iop/toneequal.c:3812
 #: ../src/iop/toneequal.c:3815 ../src/iop/toneequal.c:3818
 #: ../src/iop/toneequal.c:3869 ../src/iop/toneequal.c:3879
-#: ../src/iop/toneequal.c:3939 ../src/views/darkroom.c:3442
+#: ../src/iop/toneequal.c:3939 ../src/views/darkroom.c:3440
 msgid " EV"
 msgstr " EV"
 
@@ -13749,8 +13752,8 @@ msgid ""
 "restructure the selection: wrap it in a new group, compose it\n"
 "into a larger mask or, for a group, simplify it"
 msgstr ""
-"Reorganiza la selección: la integrar en un grupo nuevo, la conformar\n"
-"en una máscara más grande o, si es un grupo, la reduce."
+"Reorganiza la selección: la integra en un grupo nuevo, la conforma\n"
+"en una máscara más grande o la reduce dentro de un grupo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18721
@@ -14385,7 +14388,7 @@ msgid "failed to create pinned develop"
 msgstr "No se pudo crear el revelado anclado"
 
 # dt•v5.6
-#: ../src/develop/develop.c:558 ../src/views/darkroom.c:5552
+#: ../src/develop/develop.c:558 ../src/views/darkroom.c:5550
 msgid "pin current image"
 msgstr "Anclar la imagen actual"
 
@@ -14431,7 +14434,7 @@ msgid "duplicate module, can't move new instance after the base one\n"
 msgstr ""
 "Módulo duplicado: no es posible mover el duplicado después del módulo base.\n"
 
-#: ../src/develop/imageop.c:1158 ../src/views/darkroom.c:3239
+#: ../src/develop/imageop.c:1158 ../src/views/darkroom.c:3237
 msgid "new instance"
 msgstr "nuevo módulo"
 
@@ -14537,8 +14540,8 @@ msgstr[1] "%d objetos AI"
 #, c-format
 msgid "%d raster mask"
 msgid_plural "%d raster masks"
-msgstr[0] "%d máscara de matriz de pixeles"
-msgstr[1] "%d máscaras de matriz de pixeles"
+msgstr[0] "%d máscara de imagen matricial"
+msgstr[1] "%d máscaras de imagen matricial"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3448
@@ -14620,7 +14623,7 @@ msgstr ""
 
 #: ../src/develop/imageop.c:4830 ../src/develop/imageop.c:4840
 #: ../src/develop/masks_gui_panel_host.c:329 ../src/gui/accelerators.c:177
-#: ../src/libs/lib.c:1519 ../src/views/darkroom.c:3237
+#: ../src/libs/lib.c:1519 ../src/views/darkroom.c:3235
 msgid "show"
 msgstr "mostrar"
 
@@ -14645,7 +14648,7 @@ msgid "presets"
 msgstr "preajustes"
 
 #. global <focused> shortcuts
-#: ../src/develop/imageop.c:4843 ../src/views/darkroom.c:3236
+#: ../src/develop/imageop.c:4843 ../src/views/darkroom.c:3234
 msgid "enable"
 msgstr "habilitar"
 
@@ -15842,9 +15845,9 @@ msgid ""
 "'%s' as that is processed later in the pixel pipe.\n"
 "raster mask is ignored."
 msgstr ""
-"El módulo «%s» no puede obtener la máscara de matriz de pixeles del módulo\n"
+"El módulo «%s» no puede obtener la máscara de imagen matricial del módulo\n"
 "«%s», ya que se procesa en una posición posterior en el orden de procesado.\n"
-"Se ha omitido la máscara de matriz de pixeles."
+"Se ha omitido la máscara de imagen matricial."
 
 # dt•v5.6
 #: ../src/develop/tiling.c:820 ../src/develop/tiling.c:1157
@@ -20336,7 +20339,7 @@ msgstr "panorámica"
 #: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
 #: ../src/iop/ashift.c:6174 ../src/iop/clipping.c:1917
 #: ../src/iop/clipping.c:2098 ../src/iop/clipping.c:2114
-#: ../src/views/darkroom.c:3676 ../src/views/lighttable.c:1264
+#: ../src/views/darkroom.c:3674 ../src/views/lighttable.c:1264
 msgid "horizontal"
 msgstr "horizontal"
 
@@ -20344,7 +20347,7 @@ msgstr "horizontal"
 #: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
 #: ../src/iop/ashift.c:6172 ../src/iop/clipping.c:1916
 #: ../src/iop/clipping.c:2099 ../src/iop/clipping.c:2113
-#: ../src/views/darkroom.c:3680 ../src/views/lighttable.c:1275
+#: ../src/views/darkroom.c:3678 ../src/views/lighttable.c:1275
 msgid "vertical"
 msgstr "vertical"
 
@@ -21184,7 +21187,7 @@ msgstr "Una pulsación corta restablece las teclas bloqueadas"
 msgid "pick color from image"
 msgstr "Seleccionar un color de la imagen"
 
-#: ../src/gui/gtk.c:305 ../src/views/darkroom.c:5749
+#: ../src/gui/gtk.c:305 ../src/views/darkroom.c:5747
 msgid "darktable - darkroom preview"
 msgstr "darktable: vista previa del cuarto oscuro"
 
@@ -21700,7 +21703,7 @@ msgid "global guide overlay settings"
 msgstr "Configuración general de la retícula"
 
 #: ../src/gui/guides.c:834 ../src/gui/guides.c:843 ../src/gui/guides.c:850
-#: ../src/gui/guides.c:865 ../src/views/darkroom.c:3614
+#: ../src/gui/guides.c:865 ../src/views/darkroom.c:3612
 msgid "guide lines"
 msgstr "retícula"
 
@@ -23767,8 +23770,8 @@ msgstr ""
 "Ejemplos: 10 mm, 1 in"
 
 #. dpi
-#: ../src/imageio/format/pdf.c:638 ../src/libs/export.c:1536
-#: ../src/libs/export.c:1564
+#: ../src/imageio/format/pdf.c:638 ../src/libs/export.c:1575
+#: ../src/libs/export.c:1603
 msgid "dpi"
 msgstr "ppp"
 
@@ -23999,7 +24002,7 @@ msgstr[1] "%d imágenes copiadas al portapapeles"
 msgid "could not copy to clipboard"
 msgstr "no se pudo copiar al portapapeles"
 
-#: ../src/imageio/storage/disk.c:79 ../src/libs/export.c:1315
+#: ../src/imageio/storage/disk.c:79 ../src/libs/export.c:1354
 msgid "file on disk"
 msgstr "archivo en disco"
 
@@ -25310,7 +25313,7 @@ msgstr "más pequeños"
 msgid "finest"
 msgstr "los más pequeños"
 
-#: ../src/iop/atrous.c:1679 ../src/libs/export.c:1557 ../src/libs/export.c:1573
+#: ../src/iop/atrous.c:1679 ../src/libs/export.c:1596 ../src/libs/export.c:1612
 msgid "x"
 msgstr "x"
 
@@ -28887,28 +28890,28 @@ msgstr "salida"
 msgid "rendering intent"
 msgstr "representación de color"
 
-#: ../src/iop/colorout.c:1496 ../src/libs/export.c:1675
+#: ../src/iop/colorout.c:1496 ../src/libs/export.c:1716
 #: ../src/libs/print_settings.c:3110 ../src/libs/print_settings.c:3461
-#: ../src/views/darkroom.c:3517
+#: ../src/views/darkroom.c:3515
 msgid "perceptual"
 msgstr "perceptivo"
 
-#: ../src/iop/colorout.c:1497 ../src/libs/export.c:1676
+#: ../src/iop/colorout.c:1497 ../src/libs/export.c:1717
 #: ../src/libs/print_settings.c:3111 ../src/libs/print_settings.c:3462
-#: ../src/views/darkroom.c:3518
+#: ../src/views/darkroom.c:3516
 msgid "relative colorimetric"
 msgstr "colorimétrico relativo"
 
-#: ../src/iop/colorout.c:1498 ../src/libs/export.c:1677
+#: ../src/iop/colorout.c:1498 ../src/libs/export.c:1718
 #: ../src/libs/print_settings.c:3112 ../src/libs/print_settings.c:3463
-#: ../src/views/darkroom.c:3519
+#: ../src/views/darkroom.c:3517
 msgctxt "rendering intent"
 msgid "saturation"
 msgstr "saturación"
 
-#: ../src/iop/colorout.c:1499 ../src/libs/export.c:1678
+#: ../src/iop/colorout.c:1499 ../src/libs/export.c:1719
 #: ../src/libs/print_settings.c:3113 ../src/libs/print_settings.c:3464
-#: ../src/views/darkroom.c:3520
+#: ../src/views/darkroom.c:3518
 msgid "absolute colorimetric"
 msgstr "colorimétrico absoluto"
 
@@ -29590,10 +29593,9 @@ msgstr "nitidez de captura"
 
 # dt•v5.8
 #: ../src/iop/demosaicscale.c:38
-#, fuzzy
 msgctxt "modulename"
 msgid "crop and scale input"
-msgstr "recorte y escala de entrada"
+msgstr "recorte y escalado de entrada"
 
 #: ../src/iop/denoiseprofile.c:812
 msgid "wavelets: chroma only"
@@ -29681,7 +29683,7 @@ msgstr "varianza del verde: "
 msgid "variance blue: "
 msgstr "varianza del azul: "
 
-#: ../src/iop/denoiseprofile.c:3735 ../src/libs/export.c:1624
+#: ../src/iop/denoiseprofile.c:3735 ../src/libs/export.c:1663
 #: ../src/libs/neural_restore.c:4655 ../src/libs/print_settings.c:3053
 #: ../src/libs/print_settings.c:3407
 msgid "profile"
@@ -30637,7 +30639,7 @@ msgstr ""
 "Disminuir si las sombras o las luces o ambas están sobresaturadas."
 
 #. Add export intent combo
-#: ../src/iop/filmic.c:1582 ../src/libs/export.c:1656
+#: ../src/iop/filmic.c:1582 ../src/libs/export.c:1697
 #: ../src/libs/print_settings.c:3108 ../src/libs/print_settings.c:3457
 msgid "intent"
 msgstr "propósito"
@@ -31816,7 +31818,7 @@ msgstr "Distancia al motivo principal"
 #. scale
 #. upscale page: scale factor selector
 #: ../src/iop/lens.cc:4957 ../src/iop/overlay.c:1616 ../src/iop/vignette.c:1052
-#: ../src/iop/watermark.c:1512 ../src/libs/export.c:1582
+#: ../src/iop/watermark.c:1512 ../src/libs/export.c:1621
 #: ../src/libs/neural_restore.c:4561
 msgid "scale"
 msgstr "escala"
@@ -32698,9 +32700,9 @@ msgid "how much to smooth colors"
 msgstr "Grado de suavizado de los colores"
 
 #. color scheme
-#: ../src/iop/overexposed.c:78 ../src/views/darkroom.c:3391
-#: ../src/views/darkroom.c:3416 ../src/views/darkroom.c:3428
-#: ../src/views/darkroom.c:3443 ../src/views/darkroom.c:3461
+#: ../src/iop/overexposed.c:78 ../src/views/darkroom.c:3389
+#: ../src/views/darkroom.c:3414 ../src/views/darkroom.c:3426
+#: ../src/views/darkroom.c:3441 ../src/views/darkroom.c:3459
 msgid "overexposed"
 msgstr "sobreexposición"
 
@@ -32934,7 +32936,7 @@ msgstr "método de mapeo de tonos"
 # dt•v5.2
 #: ../src/iop/rasterfile.c:100
 msgid "external raster masks"
-msgstr "máscara de matriz de pixeles externa"
+msgstr "máscara de imagen matricial externa"
 
 # dt•v5.2
 #: ../src/iop/rasterfile.c:105
@@ -32971,7 +32973,7 @@ msgstr[1] "%d máscaras extraídas del archivo de matriz de pixeles"
 #: ../src/iop/rasterfile.c:362
 #, c-format
 msgid "can't read raster mask file '%s'"
-msgstr "No se puede leer el archivo de máscara de matriz de pixeles «%s»"
+msgstr "No se puede leer el archivo de máscara de imagen matricial «%s»"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:401
@@ -32987,9 +32989,8 @@ msgstr "máscara %.8s"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:407
-#, fuzzy
 msgid "missing from sidecar"
-msgstr "falta en el sidecar"
+msgstr "Falta en el archivo asociado"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:413
@@ -32999,20 +33000,19 @@ msgstr "carpeta: %s"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:415
-#, fuzzy
 msgid "no mask imported"
-msgstr "no se ha importado máscara"
+msgstr "No se ha importado ninguna máscara"
 
 # dt•v5.2
 #: ../src/iop/rasterfile.c:426
 msgid "select raster mask file"
-msgstr "Seleccione el archivo de máscara de matriz de pixeles"
+msgstr "Seleccione el archivo de máscara de imagen matricial"
 
 # dt•v5.2
 #: ../src/iop/rasterfile.c:451
 msgid "raster mask files root folder not defined"
 msgstr ""
-"La carpeta raíz de archivos de máscaras de matriz de pixeles no está definida"
+"La carpeta raíz de archivos de máscaras de imagen matricial no está definida"
 
 # dt•v5.2
 #: ../src/iop/rasterfile.c:475
@@ -33023,50 +33023,50 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:510
-#, fuzzy
 msgid "cannot write the raster mask sidecar for this image"
-msgstr "No se pudo crear la carpeta de máscaras de matriz de pixeles"
+msgstr ""
+"El archivo asociado de la máscara de imagen matricial no se puede escribir "
+"para esta imagen"
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:534
-#, fuzzy
 msgid ""
 "import a PNG or PFM file as a raster mask\n"
 "it is stored in the image's .dtdata sidecar and travels with the image"
 msgstr ""
-"importa un archivo PNG o PFM como máscara raster\n"
-"se almacena en el sidecar .dtdata de la imagen y viaja con la imagen"
+"Importa un archivo PNG o PFM como máscara de imagen matricial.\n"
+"Se almacena en el archivo asociado .dtdata de la imagen y se conserva junto "
+"con ella."
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:536
-#, fuzzy
 msgid ""
 "select a PNG or PFM file from the raster mask root folder\n"
 "sidecar files are disabled in preferences, so the mask is referenced by its "
 "path"
 msgstr ""
-"selecciona un archivo PNG o PFM desde la raíz de la carpeta de máscaras "
-"raster\n"
-"los archivos sidecar están deshabilitados en las preferencias, por lo que la "
-"máscara se refiere por su ruta"
+"Selecciona un archivo PNG o PFM de la carpeta raíz de máscaras de imagen "
+"matricial.\n"
+"Los archivos asociados están desactivados en las preferencias, por lo que la "
+"máscara se referencia mediante su ruta."
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:898
-#, fuzzy
 msgid "select the RGB channels taken into account when a color file is imported"
-msgstr "Seleccione el canal RGB para generar la máscara de matriz de pixeles"
+msgstr ""
+"Seleccione los canales RGB que se consideren al importar un archivo a color."
 
 # dt•v5.8
 #: ../src/iop/rasterfile.c:911
-#, fuzzy
 msgid ""
 "the raster mask this instance uses\n"
 "importing another file replaces it; masks no longer used by any\n"
 "history item are removed from the sidecar when leaving the darkroom"
 msgstr ""
-"la máscara raster que se utiliza en esta instancia\n"
-"importar otro archivo la reemplaza; las máscaras ya no utilizadas por ningún\n"
-"elemento de la historia se eliminan del sidecar al salir del darkroom"
+"Indica la máscara de imagen matricial que usa para este módulo\n"
+"Importar otro archivo la reemplaza. Las máscaras que ya no usa ningún "
+"elemento del historial\n"
+"se eliminan del archivo auxiliar al salir del cuarto oscuro."
 
 # dt•v5.6
 #. Vectorize button
@@ -33098,9 +33098,9 @@ msgstr ""
 
 #. * let's fill the encapsulating widgets
 #. mode of operation
-#: ../src/iop/rawoverexposed.c:75 ../src/views/darkroom.c:3323
-#: ../src/views/darkroom.c:3347 ../src/views/darkroom.c:3357
-#: ../src/views/darkroom.c:3373
+#: ../src/iop/rawoverexposed.c:75 ../src/views/darkroom.c:3321
+#: ../src/views/darkroom.c:3345 ../src/views/darkroom.c:3355
+#: ../src/views/darkroom.c:3371
 msgid "raw overexposed"
 msgstr "archivo en bruto sobreexpuesto"
 
@@ -33677,7 +33677,7 @@ msgstr ""
 "modula espacialmente la fuerza de las curvas con un filtro guiado consciente "
 "de bordes, basado en la saturación local, para reducir los halos"
 
-#: ../src/iop/satcurvergb.c:2201 ../src/libs/export.c:1576
+#: ../src/iop/satcurvergb.c:2201 ../src/libs/export.c:1615
 #: ../src/libs/tools/global_toolbox.c:220
 msgid "px"
 msgstr "px"
@@ -34726,7 +34726,7 @@ msgstr ""
 #: ../src/iop/spektrafilm.c:6405 ../src/iop/spektrafilm.c:6609
 msgctxt "section"
 msgid "diffusion"
-msgstr "difusión"
+msgstr "difusor"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6417
@@ -34842,62 +34842,57 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6532
-#, fuzzy
 msgid ""
 "compensate print exposure for film exposure changes, printing to a\n"
 "fixed density. disable to let film exposure change brightness."
 msgstr ""
-"compensación de la exposición de la impresión para cambios en la exposición "
-"de la película, imprimiendo a\n"
-"una densidad fija. Desactivar para permitir que la exposición de la película "
-"cambie la luminosidad."
+"Compensa la exposición de positivado a una densidad fija ante cambios en la "
+"exposición de la película.\n"
+"Desactive para que la exposición de la película modifique el brillo."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6537
-#, fuzzy
 msgid "print contrast (morphs the paper's density curves)"
-msgstr "contraste de la impresión (morpha las curvas de densidad del papel)"
+msgstr "Contraste de positivado (modifica las curvas de densidad del papel)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6546
-#, fuzzy
 msgid ""
 "print development time. snaps to the nearest time the paper was\n"
 "characterized at; 0 uses its own default."
 msgstr ""
-"tiempo de desarrollo de la impresión. Se ajusta al tiempo más cercano en que "
-"el papel\n"
-"fue caracterizado; 0 usa su propio valor predeterminado."
+"Tiempo de revelado del positivado. Se ajusta al tiempo más cercano al que se\n"
+"caracterizó el papel; 0 utiliza su valor predeterminado."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6553
-#, fuzzy
 msgid ""
 "gamma of the paper's red-sensitive (cyan-forming) layer alone, on top\n"
 "of the overall print gamma. grades out crossover, which filtration cannot."
 msgstr ""
-"gamma de la capa roja sensible (cian-formadora) del papel, sobre la gamma de "
-"impresión general. Grada el cruce, que la filtración no puede."
+"Gamma solamente de la capa sensible al rojo del papel (formadora de cian),\n"
+"sobre la gamma general de positivado. Corrige la desviación cromática "
+"cruzada, lo que el filtrado no puede hacer."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6559
-#, fuzzy
 msgid ""
 "gamma of the paper's green-sensitive (magenta-forming) layer\n"
 "alone, on top of the overall print gamma."
 msgstr ""
-"gamma de la capa verde sensible (magenta-formadora) del papel\n"
-"sobre la gamma de impresión general."
+"Gamma solamente de la capa sensible al verde del papel (formadora de "
+"magenta),\n"
+"sobre la gamma general de positivado."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6565
-#, fuzzy
 msgid ""
 "gamma of the paper's blue-sensitive (yellow-forming) layer alone,\n"
 "on top of the overall print gamma."
 msgstr ""
-"gamma de la capa azul sensible (amarillo-formadora) del papel solo,\n"
-"sobre la gamma de impresión general."
+"Gamma solamente de la capa sensible al azul del papel (formadora de "
+"amarillo),\n"
+"sobre la gamma general de positivado."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6568
@@ -34913,15 +34908,15 @@ msgstr " CC"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6573
-#, fuzzy
 msgid "magenta enlarger filtration, Kodak CC units from neutral"
-msgstr "filtración de ampliación magenta, unidades Kodak CC desde neutro"
+msgstr ""
+"Filtrado magenta de la ampliadora. Unidades CC de Kodak desde el neutro."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6578
-#, fuzzy
 msgid "yellow enlarger filtration, Kodak CC units from neutral"
-msgstr "filtración de ampliación amarilla, unidades Kodak CC desde neutro"
+msgstr ""
+"Filtrado amarillo de la ampliadora. Unidades CC de Kodak desde el neutro."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6582
@@ -35216,21 +35211,19 @@ msgstr "escáner"
 #. module does. A position at the top would imply an input control, and its
 #. picker reads the processed image.
 #: ../src/iop/spektrafilm.c:6794
-#, fuzzy
 msgctxt "section"
 msgid "output"
-msgstr "salida"
+msgstr "resultado"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6799
-#, fuzzy
 msgid ""
 "brightens the midtones before the gamut compressor, with the\n"
 "highlights rolling off. use post-compression scale to place white."
 msgstr ""
-"oscurece los tonos medios antes del comprimidor de gamut, con los\n"
-"brillantes suavizándose. Utilice el factor de escala post-compresión para "
-"colocar el blanco."
+"Aclara los tonos medios antes del compresor de gama, con una\n"
+"transición suave en las luces altas. Use «escala de postcompresión» para "
+"fijar el blanco."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6803
@@ -35310,10 +35303,9 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6843
-#, fuzzy
 msgctxt "section"
 msgid "black and white point"
-msgstr "punto negro y blanco"
+msgstr "puntos negro y blanco"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6850
@@ -36635,7 +36627,7 @@ msgstr "detalles de la captura"
 msgid "collections settings"
 msgstr "Parámetros de las colecciones"
 
-#: ../src/libs/collect.c:4053 ../src/libs/export.c:1455
+#: ../src/libs/collect.c:4053 ../src/libs/export.c:1494
 #: ../src/libs/metadata.c:1107 ../src/libs/metadata_view.c:1547
 #: ../src/libs/recentcollect.c:315 ../src/libs/styles.c:1056
 #: ../src/libs/tagging.c:4095
@@ -37054,36 +37046,36 @@ msgstr ""
 "el revelado aplicado \n"
 "a las imágenes seleccionadas."
 
-#: ../src/libs/export.c:352
+#: ../src/libs/export.c:375
 msgid "invalid format for export selected"
 msgstr "Formato no válido para la exportación elegida"
 
-#: ../src/libs/export.c:357
+#: ../src/libs/export.c:380
 msgid "invalid storage for export selected"
 msgstr "Almacenamiento no válido para la exportación elegida"
 
-#: ../src/libs/export.c:369
+#: ../src/libs/export.c:392
 msgid "export to disk"
 msgstr "exportar al disco"
 
 # dt•v5.2
-#: ../src/libs/export.c:465
+#: ../src/libs/export.c:492
 #, c-format
 msgid "could not login to storage `%s'!"
 msgstr "No es posible acceder al almacenamiento «%s»"
 
-#: ../src/libs/export.c:637
+#: ../src/libs/export.c:666
 #, c-format
 msgid "which is equal to %s × %s px"
 msgstr "Lo que equivale a %s × %s px"
 
-#: ../src/libs/export.c:684
+#: ../src/libs/export.c:713
 msgctxt "unit"
 msgid "in"
 msgstr "in"
 
 # dt•v5.0
-#: ../src/libs/export.c:1200
+#: ../src/libs/export.c:1239
 #, c-format
 msgid ""
 "style to be applied on export:\n"
@@ -37092,21 +37084,21 @@ msgstr ""
 "Estilo que se va a aplicar en la exportación:\n"
 "<b>%s</b>"
 
-#: ../src/libs/export.c:1254 ../src/libs/print_settings.c:1656
-#: ../src/views/darkroom.c:2073
+#: ../src/libs/export.c:1293 ../src/libs/print_settings.c:1656
+#: ../src/views/darkroom.c:2071
 msgid "no styles have been created yet"
 msgstr "No se han creado estilos aún"
 
-#: ../src/libs/export.c:1467
+#: ../src/libs/export.c:1506
 msgid "target storage"
 msgstr "guardar en"
 
-#: ../src/libs/export.c:1491
+#: ../src/libs/export.c:1530
 msgid "file format"
 msgstr "formato de archivo"
 
 # dt•v5.8
-#: ../src/libs/export.c:1493
+#: ../src/libs/export.c:1532
 #, fuzzy
 msgid ""
 "images will be exported according to the format specified here\n"
@@ -37127,35 +37119,35 @@ msgstr ""
 "usuario seleccione <b>todos</b> los cuadros de verificación de metadatos en "
 "las preferencias del módulo de exportación"
 
-#: ../src/libs/export.c:1514
+#: ../src/libs/export.c:1553
 msgid "set size"
 msgstr "fijar tamaño"
 
-#: ../src/libs/export.c:1515
+#: ../src/libs/export.c:1554
 msgid "choose a method for setting the output size"
 msgstr "Elegir un método para establecer el tamaño de la salida"
 
-#: ../src/libs/export.c:1518
+#: ../src/libs/export.c:1557
 msgid "in pixels (for file)"
 msgstr "en pixeles (para archivo)"
 
-#: ../src/libs/export.c:1519
+#: ../src/libs/export.c:1558
 msgid "in cm (for print)"
 msgstr "en cm (para imprimir)"
 
-#: ../src/libs/export.c:1520
+#: ../src/libs/export.c:1559
 msgid "in inch (for print)"
 msgstr "en pulgadas (para imprimir)"
 
-#: ../src/libs/export.c:1521
+#: ../src/libs/export.c:1560
 msgid "by scale (for file)"
 msgstr "a escala (para archivo)"
 
-#: ../src/libs/export.c:1524
+#: ../src/libs/export.c:1563
 msgid "print width"
 msgstr "anchura de la impresión"
 
-#: ../src/libs/export.c:1526 ../src/libs/export.c:1543
+#: ../src/libs/export.c:1565 ../src/libs/export.c:1582
 msgid ""
 "maximum output width limit.\n"
 "click middle mouse button to reset to 0."
@@ -37163,11 +37155,11 @@ msgstr ""
 "Límite máximo de la anchura en la salida.\n"
 "Pulse el botón central del ratón para restablecer a 0."
 
-#: ../src/libs/export.c:1530
+#: ../src/libs/export.c:1569
 msgid "print height"
 msgstr "altura de la impresión"
 
-#: ../src/libs/export.c:1532 ../src/libs/export.c:1549
+#: ../src/libs/export.c:1571 ../src/libs/export.c:1588
 msgid ""
 "maximum output height limit.\n"
 "click middle mouse button to reset to 0."
@@ -37175,15 +37167,15 @@ msgstr ""
 "Límite máximo de la altura en la salida.\n"
 "Pulse el botón central del ratón para restablecer a 0."
 
-#: ../src/libs/export.c:1538
+#: ../src/libs/export.c:1577
 msgid "resolution in dot per inch"
 msgstr "Resolución en puntos por pulgada"
 
-#: ../src/libs/export.c:1562
+#: ../src/libs/export.c:1601
 msgid "@"
 msgstr "@"
 
-#: ../src/libs/export.c:1584
+#: ../src/libs/export.c:1623
 msgid ""
 "it can be an integer, decimal number or simple fraction.\n"
 "zero or empty values are equal to 1.\n"
@@ -37193,51 +37185,51 @@ msgstr ""
 "Dejar el valor de cero o el campo vacío, es equivalente a ingresar 1.\n"
 "Pulse el botón medio del ratón para restablecer a 1."
 
-#: ../src/libs/export.c:1599
+#: ../src/libs/export.c:1638
 msgid "allow upscaling"
 msgstr "permitir redimensionado"
 
-#: ../src/libs/export.c:1607
+#: ../src/libs/export.c:1646
 msgid "high quality resampling"
 msgstr "remuestreo de alta calidad"
 
-#: ../src/libs/export.c:1608
+#: ../src/libs/export.c:1647
 msgid "do high quality resampling during export"
 msgstr "Hacer un remuestreo de alta calidad durante la exportación"
 
-#: ../src/libs/export.c:1615
+#: ../src/libs/export.c:1654
 msgid "store masks"
 msgstr "guardar máscaras"
 
-#: ../src/libs/export.c:1616
+#: ../src/libs/export.c:1655
 msgid "store masks as layers in exported images. only works for some formats."
 msgstr ""
 "Almacena las máscaras como capas en las imágenes exportadas. Sólo funciona "
 "con algunos formatos."
 
-#: ../src/libs/export.c:1625 ../src/libs/export.c:1674
+#: ../src/libs/export.c:1664 ../src/libs/export.c:1715
 #: ../src/libs/neural_restore.c:4656 ../src/libs/print_settings.c:1712
 #: ../src/libs/print_settings.c:3413 ../src/libs/print_settings.c:3460
 msgid "image settings"
 msgstr "configuración de la imagen"
 
-#: ../src/libs/export.c:1635 ../src/libs/print_settings.c:3448
+#: ../src/libs/export.c:1674 ../src/libs/print_settings.c:3448
 msgid "output ICC profiles"
 msgstr "perfiles ICC de salida"
 
 # dt•v5.8
-#: ../src/libs/export.c:1644
+#: ../src/libs/export.c:1683
 #, fuzzy
 msgid "PQ peak"
 msgstr "PQ pico"
 
 # dt•v5.8
-#: ../src/libs/export.c:1646
+#: ../src/libs/export.c:1685
 msgid " nits"
 msgstr "nits"
 
 # dt•v5.8
-#: ../src/libs/export.c:1649
+#: ../src/libs/export.c:1690
 #, fuzzy
 msgid ""
 "the brightest highlight of a PQ (HDR) export, in nits.\n"
@@ -37248,7 +37240,7 @@ msgstr ""
 "los tonemapeadores que siguen la salida mapean su blanco a este valor.\n"
 "las exportaciones HLG siempre pican a 1000 nits."
 
-#: ../src/libs/export.c:1657
+#: ../src/libs/export.c:1698
 msgid ""
 "• perceptual: smoothly moves out-of-gamut colors into gamut, preserving "
 "gradations,\n"
@@ -37287,66 +37279,66 @@ msgstr ""
 "Se utiliza principalmente para hacer pruebas de colores.\n"
 "(No apto para la fotografía)."
 
-#: ../src/libs/export.c:1685 ../src/libs/print_settings.c:3497
+#: ../src/libs/export.c:1726 ../src/libs/print_settings.c:3497
 msgid ""
 "whether the style items are appended to the history or replacing the history"
 msgstr "Los elementos del estilo se anexan al historial o se reemplazan"
 
-#: ../src/libs/export.c:1688 ../src/libs/print_settings.c:3499
+#: ../src/libs/export.c:1729 ../src/libs/print_settings.c:3499
 msgid "replace history"
 msgstr "reemplazar al historial"
 
-#: ../src/libs/export.c:1688 ../src/libs/print_settings.c:3499
+#: ../src/libs/export.c:1729 ../src/libs/print_settings.c:3499
 msgid "append history"
 msgstr "incorporar al historial"
 
 # dt•v5.0
-#: ../src/libs/export.c:1694
+#: ../src/libs/export.c:1735
 msgid "select style to be applied on export"
 msgstr "Seleccione el estilo que se aplicará al exportar"
 
-#: ../src/libs/export.c:1701
+#: ../src/libs/export.c:1742
 msgid "temporary style to use while exporting"
 msgstr "Estilo temporal para ser aplicado al exportar"
 
-#: ../src/libs/export.c:1702 ../src/libs/print_settings.c:3480
+#: ../src/libs/export.c:1743 ../src/libs/print_settings.c:3480
 msgid "style"
 msgstr "estilo"
 
 # dt•v5.2
-#: ../src/libs/export.c:1724
+#: ../src/libs/export.c:1765
 msgctxt "actionbutton"
 msgid "start export"
 msgstr "exportar"
 
-#: ../src/libs/export.c:1730
+#: ../src/libs/export.c:1771
 msgctxt "section"
 msgid "storage options"
 msgstr "opciones de almacenamiento"
 
-#: ../src/libs/export.c:1732
+#: ../src/libs/export.c:1773
 msgctxt "section"
 msgid "format options"
 msgstr "opciones de formato"
 
-#: ../src/libs/export.c:1734
+#: ../src/libs/export.c:1775
 msgctxt "section"
 msgid "global options"
 msgstr "opciones generales"
 
 # dt•v5.2
-#: ../src/libs/export.c:1744
+#: ../src/libs/export.c:1785
 msgid "multi-preset export"
 msgstr "exportación múltiple"
 
 # dt•v5.2
-#: ../src/libs/export.c:1747
+#: ../src/libs/export.c:1788
 msgid "export the selected images with multiple presets"
 msgstr "Exportar con múltiples preajustes seleccionados"
 
 # dt•v5.2
 # v5.4
-#: ../src/libs/export.c:1773
+#: ../src/libs/export.c:1814
 msgctxt "actionbutton"
 msgid "start batch export"
 msgstr "exportar multiselección"
@@ -38454,11 +38446,11 @@ msgstr "máscara de desenfoque"
 
 #: ../src/libs/history.c:1143
 msgid "raster mask instance"
-msgstr "máscaras de matriz de pixeles"
+msgstr "máscaras de imagen matricial"
 
 #: ../src/libs/history.c:1144
 msgid "raster mask id"
-msgstr "id. de máscaras de matriz de pixeles"
+msgstr "id. de máscaras de imagen matricial"
 
 #: ../src/libs/history.c:1145
 msgid "invert mask"
@@ -40377,7 +40369,7 @@ msgstr "gestión de color en el controlador de la impresora"
 msgid "printer ICC profiles"
 msgstr "Perfiles ICC de la impresora"
 
-#: ../src/libs/print_settings.c:3119 ../src/views/darkroom.c:3530
+#: ../src/libs/print_settings.c:3119 ../src/views/darkroom.c:3528
 msgid "black point compensation"
 msgstr "compensación de punto negro"
 
@@ -41545,7 +41537,7 @@ msgid "create new workspace"
 msgstr "crear nuevo espacio de trabajo"
 
 # dt•v5.8
-#: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3870
+#: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3868
 msgid "_create"
 msgstr "_crear"
 
@@ -41909,19 +41901,19 @@ msgid "per-script configuration options"
 msgstr "opciones de configuración por guion"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:746
+#: ../src/views/darkroom.c:744
 #, fuzzy
 msgid "drop image files here to add them to the collection"
 msgstr "arrastra los archivos de imagen aquí para añadirlos a la colección"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:773
+#: ../src/views/darkroom.c:771
 #, fuzzy, c-format
 msgid "the mask is empty - blend mode %s - blend opacity %.0f%%"
 msgstr "la máscara está vacía - modo mezcla %s - opacidad de mezcla %.0f%%"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:946
+#: ../src/views/darkroom.c:944
 #, c-format
 msgid ""
 "file `%s' is not available, switching to lighttable now.\n"
@@ -41936,7 +41928,7 @@ msgstr ""
 " se puedan acceder en las mismas ubicaciones que cuando se importaron."
 
 # dt•v5.0
-#: ../src/views/darkroom.c:953
+#: ../src/views/darkroom.c:951
 #, c-format
 msgid ""
 "file `%s' appears corrupt, switching to lighttable now.\n"
@@ -41948,7 +41940,7 @@ msgstr ""
 "Verifique que la imagen fue copiada correctamente desde la cámara."
 
 # dt•v5.0
-#: ../src/views/darkroom.c:959
+#: ../src/views/darkroom.c:957
 #, c-format
 msgid "file `%s' is not in any recognized format, switching to lighttable now."
 msgstr ""
@@ -41956,7 +41948,7 @@ msgstr ""
 "luz."
 
 # dt•v5.0
-#: ../src/views/darkroom.c:964
+#: ../src/views/darkroom.c:962
 #, c-format
 msgid ""
 "file `%s' is from an unsupported camera model, switching to lighttable now."
@@ -41965,7 +41957,7 @@ msgstr ""
 "mesa de luz."
 
 # dt•v5.0
-#: ../src/views/darkroom.c:969
+#: ../src/views/darkroom.c:967
 #, c-format
 msgid ""
 "file `%s' uses an unsupported feature, switching to lighttable now.\n"
@@ -41984,7 +41976,7 @@ msgstr ""
 "y las notas de esta versión de darktable)."
 
 # dt•v5.0
-#: ../src/views/darkroom.c:977
+#: ../src/views/darkroom.c:975
 #, c-format
 msgid ""
 "error while reading file `%s', switching to lighttable now.\n"
@@ -41996,7 +41988,7 @@ msgstr ""
 "\n"
 "Verifique que el archivo no haya sido interrimpido."
 
-#: ../src/views/darkroom.c:983
+#: ../src/views/darkroom.c:981
 #, c-format
 msgid ""
 "darktable could not load `%s', switching to lighttable now.\n"
@@ -42018,22 +42010,22 @@ msgstr ""
 "Si está seguro que el modelo es compatible, considere reportar el problema\n"
 "en https://github.com/darktable-org/darktable."
 
-#: ../src/views/darkroom.c:1013
+#: ../src/views/darkroom.c:1011
 #, c-format
 msgctxt "darkroom"
 msgid "loading `%s' ..."
 msgstr "Cargando «%s» ..."
 
-#: ../src/views/darkroom.c:1259 ../src/views/darkroom.c:3494
+#: ../src/views/darkroom.c:1257 ../src/views/darkroom.c:3492
 msgid "gamut check"
 msgstr "revisión de gama"
 
-#: ../src/views/darkroom.c:1260
+#: ../src/views/darkroom.c:1258
 msgid "soft proof"
 msgstr "prueba de impresión"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:1290
+#: ../src/views/darkroom.c:1288
 #, fuzzy
 msgid "drop XMP sidecar files here to apply edits"
 msgstr ""
@@ -42041,52 +42033,52 @@ msgstr ""
 "y aplicarlo a las imágenes seleccionadas"
 
 #. fail :(
-#: ../src/views/darkroom.c:1320 ../src/views/print.c:318
+#: ../src/views/darkroom.c:1318 ../src/views/print.c:318
 msgid "no image to open!"
 msgstr "No hay ninguna imagen para abrir"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1346
+#: ../src/views/darkroom.c:1344
 msgid "file not found"
 msgstr "Archivo no encontrado"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1350
+#: ../src/views/darkroom.c:1348
 msgid "unspecified failure"
 msgstr "Fallo indeterminado"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1353
+#: ../src/views/darkroom.c:1351
 msgid "unsupported file format"
 msgstr "Formato de archivo incompatible"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1356
+#: ../src/views/darkroom.c:1354
 msgid "unsupported camera model"
 msgstr "Modelo de cámara incompatible"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1359
+#: ../src/views/darkroom.c:1357
 msgid "unsupported feature in file"
 msgstr "Atributo del archivo incompatible"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1362
+#: ../src/views/darkroom.c:1360
 msgid "file appears corrupt"
 msgstr "El archivo puede estar dañado"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1365
+#: ../src/views/darkroom.c:1363
 msgid "I/O error"
 msgstr "Error de entrada/salida"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1368
+#: ../src/views/darkroom.c:1366
 msgid "cache full"
 msgstr "Cache llena"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:1371
+#: ../src/views/darkroom.c:1369
 #, c-format
 msgid ""
 "image `%s' could not be loaded\n"
@@ -42096,133 +42088,133 @@ msgstr ""
 "%s"
 
 # dt•v5.4
-#: ../src/views/darkroom.c:1410 ../src/views/darkroom.c:1784
+#: ../src/views/darkroom.c:1408 ../src/views/darkroom.c:1782
 msgid "can't change image in GIMP plugin mode"
 msgstr "No se puede cambiar la imagen en el modo complementario de GIMP"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:1847
+#: ../src/views/darkroom.c:1845
 msgid "past end of collection, looped to first image"
 msgstr "Después del final de la colección, se vuelve a la primera imagen"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:1849
+#: ../src/views/darkroom.c:1847
 msgid "past beginning of collection, looped to last image"
 msgstr "Antes del inicio de la colección, se vuelve a la última imagen"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2938
+#: ../src/views/darkroom.c:2936
 msgid "no visible modules"
 msgstr "módulos no visibles"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2968 ../src/views/darkroom.c:3123
+#: ../src/views/darkroom.c:2966 ../src/views/darkroom.c:3121
 #, c-format
 msgid "focused instance '%s' of '%s'"
 msgstr "Duplicado «%s» del módulo «%s» en foco"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2970 ../src/views/darkroom.c:3127
+#: ../src/views/darkroom.c:2968 ../src/views/darkroom.c:3125
 #, c-format
 msgid "focused module '%s'"
 msgstr "Módulo «%s» en foco"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2978 ../src/views/darkroom.c:3008
-#: ../src/views/darkroom.c:3017 ../src/views/darkroom.c:3041
-#: ../src/views/darkroom.c:3083
+#: ../src/views/darkroom.c:2976 ../src/views/darkroom.c:3006
+#: ../src/views/darkroom.c:3015 ../src/views/darkroom.c:3039
+#: ../src/views/darkroom.c:3081
 msgid "no focused module"
 msgstr "Ningún módulo en foco"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2980
+#: ../src/views/darkroom.c:2978
 #, c-format
 msgid "'%s' cannot be enabled or disabled"
 msgstr "No es posible activar o desactivar «%s»"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2990
+#: ../src/views/darkroom.c:2988
 #, c-format
 msgid "enabled instance '%s' of '%s'"
 msgstr "Duplicado «%s» del módulo «%s» activado"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2992
+#: ../src/views/darkroom.c:2990
 #, c-format
 msgid "disabled instance '%s' of '%s'"
 msgstr "Duplicado «%s» del módulo «%s» desactivado"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2997
+#: ../src/views/darkroom.c:2995
 #, c-format
 msgid "enabled module '%s'"
 msgstr "Módulo «%s» habilitado"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:2999
+#: ../src/views/darkroom.c:2997
 #, c-format
 msgid "disabled module '%s'"
 msgstr "Módulo «%s» desactivado"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:3019 ../src/views/darkroom.c:3043
+#: ../src/views/darkroom.c:3017 ../src/views/darkroom.c:3041
 #, c-format
 msgid "'%s' does not support multiple instances"
 msgstr "«%s» no acepta duplicados del módulo"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:3028
+#: ../src/views/darkroom.c:3026
 #, c-format
 msgid "added instance '%s' of '%s'"
 msgstr "Duplicado «%s» del módulo «%s» añadido"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:3032
+#: ../src/views/darkroom.c:3030
 #, c-format
 msgid "added instance of '%s'"
 msgstr "Duplicado del módulo «%s» añadido"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:3051
+#: ../src/views/darkroom.c:3049
 #, c-format
 msgid "deleted instance '%s' of '%s'"
 msgstr "Duplicado «%s» del módulo «%s» eliminado"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:3053
+#: ../src/views/darkroom.c:3051
 #, c-format
 msgid "deleted instance of '%s'"
 msgstr "Duplicado de módulo de «%s» eliminado"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:3100
+#: ../src/views/darkroom.c:3098
 #, c-format
 msgid "only one instance of '%s'"
 msgstr "Único módulo de «%s»"
 
 # dt•v5.6
 #. cycle through visible modules and their instances
-#: ../src/views/darkroom.c:3165 ../src/views/darkroom.c:3233
+#: ../src/views/darkroom.c:3163 ../src/views/darkroom.c:3231
 msgid "cycle modules"
 msgstr "módulos cíclicos"
 
-#: ../src/views/darkroom.c:3189 ../src/views/darkroom.c:3191
+#: ../src/views/darkroom.c:3187 ../src/views/darkroom.c:3189
 msgid "quick access to presets"
 msgstr "Acceso rápido a los preajustes"
 
-#: ../src/views/darkroom.c:3202
+#: ../src/views/darkroom.c:3200
 msgid "quick access for applying any of your styles"
 msgstr "Acceso rápido para utilizar cualquiera de los estilos"
 
-#: ../src/views/darkroom.c:3204
+#: ../src/views/darkroom.c:3202
 msgid "quick access to styles"
 msgstr "Acceso rápido a los estilos"
 
-#: ../src/views/darkroom.c:3215
+#: ../src/views/darkroom.c:3213
 msgid "display a second darkroom image window"
 msgstr "Abrir en otra ventana la vista previa de la imagen del cuarto oscuro"
 
-#: ../src/views/darkroom.c:3217
+#: ../src/views/darkroom.c:3215
 msgid "second window"
 msgstr "2ª ventana"
 
@@ -42231,17 +42223,17 @@ msgstr "2ª ventana"
 #. shortcut works independently of the pin button widget.  The pin button
 #. is wired to this same action in _darkroom_ui_second_window_init() for
 #. right-click shortcut assignment and tooltip display.
-#: ../src/views/darkroom.c:3229 ../src/views/darkroom.c:5565
+#: ../src/views/darkroom.c:3227 ../src/views/darkroom.c:5563
 msgid "toggle pinned state in second window"
 msgstr "Alternar fijado en la 2ª ventana"
 
 # dt•v5.6
-#: ../src/views/darkroom.c:3241
+#: ../src/views/darkroom.c:3239
 msgid "delete instance"
 msgstr "eliminar módulo"
 
 # dt•v5.0*dt•v5.2
-#: ../src/views/darkroom.c:3250
+#: ../src/views/darkroom.c:3248
 msgid ""
 "toggle color assessment conditions\n"
 "right-click for options"
@@ -42249,22 +42241,22 @@ msgstr ""
 "Activar condiciones para la evaluación de color.\n"
 "Pulse botón secundario para ver más opciones."
 
-#: ../src/views/darkroom.c:3252
+#: ../src/views/darkroom.c:3250
 msgid "color assessment"
 msgstr "evaluación del color"
 
 # dt•v5.2
-#: ../src/views/darkroom.c:3273 ../src/views/darkroom.c:3286
+#: ../src/views/darkroom.c:3271 ../src/views/darkroom.c:3284
 msgid "color_assessment"
 msgstr "evaluación del color"
 
 # dt•v5.2
-#: ../src/views/darkroom.c:3273
+#: ../src/views/darkroom.c:3271
 msgid "total border width relative to screen"
 msgstr "Anchura total del borde en relación con la pantalla"
 
 # dt•v5.2
-#: ../src/views/darkroom.c:3275
+#: ../src/views/darkroom.c:3273
 msgid ""
 "total border width in relation to the screen size for the assessment mode.\n"
 "this includes the outer gray part plus the inner white frame."
@@ -42274,18 +42266,18 @@ msgstr ""
 "Incluye la parte gris externa más el marco blanco interno."
 
 # dt•v5.2
-#: ../src/views/darkroom.c:3286
+#: ../src/views/darkroom.c:3284
 msgid "white border ratio"
 msgstr "relación de aspecto del borde blanco"
 
 # dt•v5.2
-#: ../src/views/darkroom.c:3288
+#: ../src/views/darkroom.c:3286
 msgid "the border ratio specifies the fraction of the white part of the border."
 msgstr ""
 "La proporción del borde especifica la fracción de la parte blanca del borde."
 
 # dt•v5.0
-#: ../src/views/darkroom.c:3300
+#: ../src/views/darkroom.c:3298
 msgid ""
 "toggle high quality processing. if activated darktable processes image data "
 "as it does while exporting"
@@ -42293,12 +42285,12 @@ msgstr ""
 "Activa el procesamiento de alta calidad. darktable revela la imagen con los "
 "parámetros tales como cuando se va a exportar."
 
-#: ../src/views/darkroom.c:3303
+#: ../src/views/darkroom.c:3301
 msgid "high quality processing"
 msgstr "procesado de alta calidad"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:3321
+#: ../src/views/darkroom.c:3319
 msgid ""
 "toggle indication of raw overexposure\n"
 "right-click for options"
@@ -42306,27 +42298,27 @@ msgstr ""
 "Activa el indicador de sobreexposición de la imagen virgen.\n"
 "Pulse botón secundario para ver más opciones."
 
-#: ../src/views/darkroom.c:3349
+#: ../src/views/darkroom.c:3347
 msgid "select how to mark the clipped pixels"
 msgstr "seleccione como marcar los pixeles cortados"
 
-#: ../src/views/darkroom.c:3352
+#: ../src/views/darkroom.c:3350
 msgid "mark with CFA color"
 msgstr "marcar con color CFA"
 
-#: ../src/views/darkroom.c:3352
+#: ../src/views/darkroom.c:3350
 msgid "mark with solid color"
 msgstr "marcar con color sólido"
 
-#: ../src/views/darkroom.c:3353
+#: ../src/views/darkroom.c:3351
 msgid "false color"
 msgstr "color falso"
 
-#: ../src/views/darkroom.c:3358 ../src/views/darkroom.c:3429
+#: ../src/views/darkroom.c:3356 ../src/views/darkroom.c:3427
 msgid "color scheme"
 msgstr "esquema de color"
 
-#: ../src/views/darkroom.c:3359
+#: ../src/views/darkroom.c:3357
 msgid ""
 "select the solid color to indicate overexposure.\n"
 "will only be used if mode = mark with solid color"
@@ -42334,27 +42326,27 @@ msgstr ""
 "Seleccione el color sólido para indicar sobreexposición.\n"
 "Solo será utilizado si el modo = esta marcado con un color sólido."
 
-#: ../src/views/darkroom.c:3362
+#: ../src/views/darkroom.c:3360
 msgctxt "solidcolor"
 msgid "red"
 msgstr "rojo"
 
-#: ../src/views/darkroom.c:3363
+#: ../src/views/darkroom.c:3361
 msgctxt "solidcolor"
 msgid "green"
 msgstr "verde"
 
-#: ../src/views/darkroom.c:3364
+#: ../src/views/darkroom.c:3362
 msgctxt "solidcolor"
 msgid "blue"
 msgstr "azul"
 
-#: ../src/views/darkroom.c:3365
+#: ../src/views/darkroom.c:3363
 msgctxt "solidcolor"
 msgid "black"
 msgstr "negro"
 
-#: ../src/views/darkroom.c:3376
+#: ../src/views/darkroom.c:3374
 msgid ""
 "threshold of what shall be considered overexposed\n"
 "1.0 - white level\n"
@@ -42365,7 +42357,7 @@ msgstr ""
 "0.0 - nivel negro"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:3389
+#: ../src/views/darkroom.c:3387
 msgid ""
 "toggle clipping indication\n"
 "right-click for options"
@@ -42373,11 +42365,11 @@ msgstr ""
 "Activar el indicador de recorte en las luces/sombras.\n"
 "Pulse botón secundario para ver más opciones."
 
-#: ../src/views/darkroom.c:3417
+#: ../src/views/darkroom.c:3415
 msgid "clipping preview mode"
 msgstr "vista previa del recorte"
 
-#: ../src/views/darkroom.c:3418
+#: ../src/views/darkroom.c:3416
 msgid ""
 "select the metric you want to preview\n"
 "full gamut is the combination of all other modes"
@@ -42385,39 +42377,39 @@ msgstr ""
 "Establece la métrica mostrada.\n"
 "\"Toda la gama\" es una combinación de todas las demás métricas."
 
-#: ../src/views/darkroom.c:3422
+#: ../src/views/darkroom.c:3420
 msgid "full gamut"
 msgstr "Toda la gama"
 
-#: ../src/views/darkroom.c:3423
+#: ../src/views/darkroom.c:3421
 msgid "any RGB channel"
 msgstr "Cualquier canal RGB"
 
-#: ../src/views/darkroom.c:3424
+#: ../src/views/darkroom.c:3422
 msgid "luminance only"
 msgstr "Sólo luminancia"
 
-#: ../src/views/darkroom.c:3424
+#: ../src/views/darkroom.c:3422
 msgid "saturation only"
 msgstr "Sólo saturación"
 
-#: ../src/views/darkroom.c:3430
+#: ../src/views/darkroom.c:3428
 msgid "select colors to indicate clipping"
 msgstr "Selección de colores para indicar el recorte en las luces/sombras"
 
-#: ../src/views/darkroom.c:3434
+#: ../src/views/darkroom.c:3432
 msgid "red & blue"
 msgstr "rojo y azul"
 
-#: ../src/views/darkroom.c:3435
+#: ../src/views/darkroom.c:3433
 msgid "purple & green"
 msgstr "púrpura y verde"
 
-#: ../src/views/darkroom.c:3443
+#: ../src/views/darkroom.c:3441
 msgid "lower threshold"
 msgstr "umbral inferior"
 
-#: ../src/views/darkroom.c:3444
+#: ../src/views/darkroom.c:3442
 msgid ""
 "clipping threshold for the black point,\n"
 "in EV, relatively to white (0 EV).\n"
@@ -42438,11 +42430,11 @@ msgstr ""
 "• Impresiones típicas en papel brillante en blanco y negro reproducen negro a "
 "-9.00 EV"
 
-#: ../src/views/darkroom.c:3461
+#: ../src/views/darkroom.c:3459
 msgid "upper threshold"
 msgstr "umbral superior"
 
-#: ../src/views/darkroom.c:3463
+#: ../src/views/darkroom.c:3461
 #, no-c-format
 msgid ""
 "clipping threshold for the white point.\n"
@@ -42452,7 +42444,7 @@ msgstr ""
 "El 100% es el máximo de luminancia media."
 
 # dt•v5.0
-#: ../src/views/darkroom.c:3476
+#: ../src/views/darkroom.c:3474
 msgid ""
 "toggle softproofing\n"
 "right-click for profile options"
@@ -42460,12 +42452,12 @@ msgstr ""
 "Activar las pruebas en pantalla.\n"
 "Pulse el botón secundario para ver las opciones de perfil."
 
-#: ../src/views/darkroom.c:3478
+#: ../src/views/darkroom.c:3476
 msgid "softproof"
 msgstr "prueba en pantalla"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:3492
+#: ../src/views/darkroom.c:3490
 msgid ""
 "toggle gamut checking\n"
 "right-click for profile options"
@@ -42473,46 +42465,46 @@ msgstr ""
 "Activar la revisión de gama.\n"
 "Pulse el botón secundario para ver las opciones del perfil."
 
-#: ../src/views/darkroom.c:3524 ../src/views/darkroom.c:3530
-#: ../src/views/darkroom.c:3539 ../src/views/darkroom.c:3541
+#: ../src/views/darkroom.c:3522 ../src/views/darkroom.c:3528
+#: ../src/views/darkroom.c:3537 ../src/views/darkroom.c:3539
 msgid "profiles"
 msgstr "perfiles"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3524
+#: ../src/views/darkroom.c:3522
 #, fuzzy
 msgid "softproof intent"
 msgstr "perfil (impresión)"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3525
+#: ../src/views/darkroom.c:3523
 #, fuzzy
 msgid "rendering intent from the image to the softproof profile"
 msgstr "intención de representación de la imagen al perfil de prueba suave"
 
-#: ../src/views/darkroom.c:3541
+#: ../src/views/darkroom.c:3539
 msgid "histogram profile"
 msgstr "perfil del histograma"
 
 # dt•v5.2
-#: ../src/views/darkroom.c:3546
+#: ../src/views/darkroom.c:3544
 msgid "second preview window color assessment"
 msgstr "Evaluación de color de la ventana de previsualización"
 
-#: ../src/views/darkroom.c:3549
+#: ../src/views/darkroom.c:3547
 msgid "color assessment second preview"
 msgstr "Evaluación de color de la ventana de previsualización"
 
-#: ../src/views/darkroom.c:3577
+#: ../src/views/darkroom.c:3575
 msgid "softproof ICC profiles"
 msgstr "prueba de perfiles ICC"
 
-#: ../src/views/darkroom.c:3582
+#: ../src/views/darkroom.c:3580
 msgid "histogram and color picker ICC profiles"
 msgstr "histograma y selector de color de perfiles ICC"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:3612
+#: ../src/views/darkroom.c:3610
 msgid ""
 "toggle guide lines\n"
 "right-click for guides options"
@@ -42521,123 +42513,123 @@ msgstr ""
 "Pulse el botón secundario para ver las opciones disponibles."
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3641
+#: ../src/views/darkroom.c:3639
 #, fuzzy
 msgid "show/hide the blend mask panel of the focused module"
 msgstr "mostrar/ocultar el panel de máscara de mezcla del módulo enfocado"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3643
+#: ../src/views/darkroom.c:3641
 msgid "blend mask panel"
 msgstr "panel de máscara de fusión"
 
 #. Fullscreen preview key
-#: ../src/views/darkroom.c:3666
+#: ../src/views/darkroom.c:3664
 msgid "full preview"
 msgstr "vista previa completa"
 
 #. add an option to allow skip mouse events while other overlays are
 #. consuming mouse actions
-#: ../src/views/darkroom.c:3671
+#: ../src/views/darkroom.c:3669
 msgid "force pan/zoom/rotate with mouse"
 msgstr "forzar alejar/acercar/rotar con el ratón"
 
 #. Zoom shortcuts
-#: ../src/views/darkroom.c:3686
+#: ../src/views/darkroom.c:3684
 msgid "zoom close-up"
 msgstr "ampliar imagen"
 
 #. zoom in/out
 #. zoom in/out/min/max
-#: ../src/views/darkroom.c:3690 ../src/views/lighttable.c:1328
+#: ../src/views/darkroom.c:3688 ../src/views/lighttable.c:1328
 msgid "zoom in"
 msgstr "acercar"
 
-#: ../src/views/darkroom.c:3692 ../src/views/lighttable.c:1332
+#: ../src/views/darkroom.c:3690 ../src/views/lighttable.c:1332
 msgid "zoom out"
 msgstr "alejar"
 
 #. Shortcut to skip images
-#: ../src/views/darkroom.c:3696
+#: ../src/views/darkroom.c:3694
 msgid "image forward"
 msgstr "imagen siguiente"
 
-#: ../src/views/darkroom.c:3698
+#: ../src/views/darkroom.c:3696
 msgid "image back"
 msgstr "imagen anterior"
 
 #. cycle overlay colors
-#: ../src/views/darkroom.c:3702
+#: ../src/views/darkroom.c:3700
 msgid "cycle overlay colors"
 msgstr "ciclo de superposición de colores"
 
 #. toggle visibility of drawn masks for current gui module
-#: ../src/views/darkroom.c:3706
+#: ../src/views/darkroom.c:3704
 msgid "show drawn masks"
 msgstr "mostrar máscaras trazadas"
 
 #. brush size +/-
-#: ../src/views/darkroom.c:3710
+#: ../src/views/darkroom.c:3708
 msgid "increase brush size"
 msgstr "aumentar tamaño del pincel"
 
-#: ../src/views/darkroom.c:3712
+#: ../src/views/darkroom.c:3710
 msgid "decrease brush size"
 msgstr "reducir tamaño del pincel"
 
 #. brush hardness +/-
-#: ../src/views/darkroom.c:3721
+#: ../src/views/darkroom.c:3719
 msgid "increase brush hardness"
 msgstr "incrementar dureza del pincel"
 
-#: ../src/views/darkroom.c:3723
+#: ../src/views/darkroom.c:3721
 msgid "decrease brush hardness"
 msgstr "reducir dureza del pincel"
 
 #. brush opacity +/-
-#: ../src/views/darkroom.c:3727
+#: ../src/views/darkroom.c:3725
 msgid "increase brush opacity"
 msgstr "incrementar opacidad del pincel"
 
-#: ../src/views/darkroom.c:3729
+#: ../src/views/darkroom.c:3727
 msgid "decrease brush opacity"
 msgstr "reducir opacidad del pincel"
 
 #. undo/redo
-#: ../src/views/darkroom.c:3733 ../src/views/lighttable.c:1316
+#: ../src/views/darkroom.c:3731 ../src/views/lighttable.c:1316
 #: ../src/views/map.c:2506
 msgid "undo"
 msgstr "deshacer"
 
-#: ../src/views/darkroom.c:3735 ../src/views/lighttable.c:1318
+#: ../src/views/darkroom.c:3733 ../src/views/lighttable.c:1318
 #: ../src/views/map.c:2508
 msgid "redo"
 msgstr "rehacer"
 
 #. change the precision for adjusting sliders with keyboard shortcuts
-#: ../src/views/darkroom.c:3739
+#: ../src/views/darkroom.c:3737
 msgid "change keyboard shortcut slider precision"
 msgstr "Cambiar la precisión del control deslizante con un atajo de teclado"
 
 # dt•v5.0
-#: ../src/views/darkroom.c:3742
+#: ../src/views/darkroom.c:3740
 msgid "synchronize selection"
 msgstr "Sincronizar selección"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3826
+#: ../src/views/darkroom.c:3824
 #, fuzzy, c-format
 msgid "apply the dropped sidecar '%s'?"
 msgstr "¿Aplicar el ladocar '%s'?"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3827
+#: ../src/views/darkroom.c:3825
 #, fuzzy
 msgid "apply sidecar"
 msgstr "establecer %s"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3831
+#: ../src/views/darkroom.c:3829
 #, fuzzy
 msgid ""
 "replace the history of the current image, or create a duplicate and apply the "
@@ -42647,29 +42639,29 @@ msgstr ""
 "la historia a ella?"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3834
+#: ../src/views/darkroom.c:3832
 msgid "create _duplicate"
 msgstr "crear _duplicado"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3835
+#: ../src/views/darkroom.c:3833
 msgid "_replace history"
 msgstr "_reemplazar el historial"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3845 ../src/views/darkroom.c:3855
+#: ../src/views/darkroom.c:3843 ../src/views/darkroom.c:3853
 #, c-format
 msgid "error loading sidecar '%s'"
 msgstr "Error al cargar el archivo asociado «%s»"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3847
+#: ../src/views/darkroom.c:3845
 #, fuzzy, c-format
 msgid "applied '%s' to the current image"
 msgstr "se aplicó '%s' a la imagen actual"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3861
+#: ../src/views/darkroom.c:3859
 #, fuzzy, c-format
 msgid ""
 "%d duplicate of the current image will be created, one per dropped sidecar."
@@ -42681,12 +42673,12 @@ msgstr[1] ""
 "%d duplicados de la imagen actual se crearán, uno por cada sidecar soltado."
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3867
+#: ../src/views/darkroom.c:3865
 msgid "create duplicates"
 msgstr "crear duplicados"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3885
+#: ../src/views/darkroom.c:3883
 #, fuzzy, c-format
 msgid "created %u duplicate from dropped sidecars"
 msgid_plural "created %u duplicates from dropped sidecars"
@@ -42694,56 +42686,56 @@ msgstr[0] "se creó %u duplicado a partir de los sidecars soltados"
 msgstr[1] "se crearon %u duplicados a partir de los sidecars soltados"
 
 # dt•v5.8
-#: ../src/views/darkroom.c:3890
+#: ../src/views/darkroom.c:3888
 #, fuzzy
 msgid "error loading the dropped sidecars"
 msgstr "error cargando los sidecars soltados"
 
-#: ../src/views/darkroom.c:4995
+#: ../src/views/darkroom.c:4993
 msgid "keyboard shortcut slider precision: fine"
 msgstr "Precisión del control deslizante con el atajo de teclado: alta"
 
-#: ../src/views/darkroom.c:4997
+#: ../src/views/darkroom.c:4995
 msgid "keyboard shortcut slider precision: normal"
 msgstr "Precisión del control deslizante con el atajo de teclado: normal"
 
-#: ../src/views/darkroom.c:4999
+#: ../src/views/darkroom.c:4997
 msgid "keyboard shortcut slider precision: coarse"
 msgstr "Precisión del control deslizante con el atajo de teclado: baja"
 
-#: ../src/views/darkroom.c:5015
+#: ../src/views/darkroom.c:5013
 msgid "switch to lighttable"
 msgstr "cambiar a mesa de luz"
 
-#: ../src/views/darkroom.c:5017 ../src/views/lighttable.c:1162
+#: ../src/views/darkroom.c:5015 ../src/views/lighttable.c:1162
 msgid "zoom in the image"
 msgstr "ampliar la imagen"
 
-#: ../src/views/darkroom.c:5019
+#: ../src/views/darkroom.c:5017
 msgid "unbounded zoom in the image"
 msgstr "ampliar y reducir la vista de la imagen"
 
-#: ../src/views/darkroom.c:5021
+#: ../src/views/darkroom.c:5019
 msgid "zoom to 100% 200% and back"
 msgstr "ampliar a 100% y a 200% cíclicamente"
 
-#: ../src/views/darkroom.c:5023 ../src/views/lighttable.c:1167
+#: ../src/views/darkroom.c:5021 ../src/views/lighttable.c:1167
 msgid "pan a zoomed image"
 msgstr "Panorámica a imagen ampliada"
 
-#: ../src/views/darkroom.c:5026 ../src/views/lighttable.c:1220
+#: ../src/views/darkroom.c:5024 ../src/views/lighttable.c:1220
 msgid "[modules] expand module without closing others"
 msgstr "[módulos] desplegar el módulo sin cerrar los otros"
 
-#: ../src/views/darkroom.c:5027 ../src/views/lighttable.c:1221
+#: ../src/views/darkroom.c:5025 ../src/views/lighttable.c:1221
 msgid "[modules] expand module and close others"
 msgstr "[módulos] desplegar el módulo y plegar los demás"
 
-#: ../src/views/darkroom.c:5029
+#: ../src/views/darkroom.c:5027
 msgid "[modules] rename module"
 msgstr "[módulos] renombrar módulo"
 
-#: ../src/views/darkroom.c:5032
+#: ../src/views/darkroom.c:5030
 msgid "[modules] change module position in pipe"
 msgstr "[módulos] reordenar módulos (cambia el procesado)"
 
@@ -43038,15 +43030,6 @@ msgstr ""
 msgid "mouse actions"
 msgstr "acciones con el ratón"
 
-# dt•v5.0*dt•v5.2
-#~ msgid ""
-#~ "if enabled on a system with multiple OpenCL devices you may specify a "
-#~ "safety margin per device (headroom, default is 600MB)"
-#~ msgstr ""
-#~ "Si se activa en un sistema con varios dispositivos OpenCL, puede "
-#~ "especificar un margen de seguridad por dispositivo (espacio libre "
-#~ "predefinido en 600 MB)"
-
 # dt•v5.0
 #~ msgid "use condensed panels' controls in all views"
 #~ msgstr "Compacta los controles en los paneles en todas las vistas"
@@ -43181,7 +43164,7 @@ msgstr "acciones con el ratón"
 #~ msgstr "Alternar la polaridad de la máscara trazada"
 
 #~ msgid "toggle polarity of raster mask"
-#~ msgstr "Alternar polaridad de la máscara de matriz de pixeles"
+#~ msgstr "Alternar polaridad de la máscara de imagen matricial"
 
 #~ msgid "display mask and/or color channel"
 #~ msgstr "mostrar la máscara o el canal de color"
@@ -43242,16 +43225,16 @@ msgstr "acciones con el ratón"
 # dt•v5.2
 #~ msgid "set raster mask root folder in preferences"
 #~ msgstr ""
-#~ "Configure la carpeta raíz de archivos de máscaras de matriz de pixeles en "
+#~ "Configure la carpeta raíz de archivos de máscaras de imagen matricial en "
 #~ "las preferencias"
 
 # dt•v5.6
 #~ msgid "raster mask saved"
-#~ msgstr "Máscara de matriz de pixeles guardada"
+#~ msgstr "máscara de imagen matricial guardada"
 
 # dt•v5.2
 #~ msgid "failed to save raster mask"
-#~ msgstr "Falló al guardar la máscara de matriz de pixeles"
+#~ msgstr "Falló al guardar la máscara de imagen matricial"
 
 # dt•v5.6
 #, c-format
@@ -43335,7 +43318,7 @@ msgstr "acciones con el ratón"
 #~ "select the PFM/PNG file recorded as a raster mask,\n"
 #~ "CAUTION: path must be set in preferences/processing before choosing"
 #~ msgstr ""
-#~ "Elegir un archivo PFM/PNG como máscara de matriz de pixeles. \n"
+#~ "Elegir un archivo PFM/PNG como máscara de imagen matricial. \n"
 #~ "ADVERTENCIA: antes de elegir el archivo, la carpeta raíz se debe indicar "
 #~ "en Preferencias→procesamiento→procesamiento de imagen."
 
