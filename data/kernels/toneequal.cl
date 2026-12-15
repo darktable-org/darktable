@@ -240,14 +240,24 @@ kernel void toneequal_quantize(global const float *const in,
 }
 
 
-#define TONEEQ_DIV_float2(SUM, N) ((float2)(fp32_div((SUM).x, (float)(N)), fp32_div((SUM).y, (float)(N))))
-#define TONEEQ_DIV_float4(SUM, N) fp32_div_4((SUM), (float4)((float)(N)))
-#define TONEEQ_DIV(TYPE, SUM, N) TONEEQ_DIV_##TYPE(SUM, N)
+// the box mean macros take the division as an argument rather than pasting
+// it from TYPE: Apple's OpenCL defines float2/float4 as macros, so TYPE is
+// already expanded to __float2/__float4 when it reaches a ## paste
+static inline float2 _toneeq_div_2(const float2 sum, const int n)
+{
+  return (float2)(fp32_div(sum.x, (float)n), fp32_div(sum.y, (float)n));
+}
+
+static inline float4 _toneeq_div_4(const float4 sum, const int n)
+{
+  return fp32_div_4(sum, (float4)((float)n));
+}
+
 /* Separable box average over a window of size 2*radius + 1, mirroring
    dt_box_mean() from common/box_filters.cc. The window is clipped at the
    image borders and the average is taken over the samples actually seen,
    so input and output buffers must be distinct. */
-#define TONEEQ_BOX_MEAN_LINE(TYPE, LENGTH, STRIDE)                       \
+#define TONEEQ_BOX_MEAN_LINE(TYPE, DIV, LENGTH, STRIDE)                  \
   TYPE sum = (TYPE)0.0f;                                                 \
   int hits = 0;                                                          \
   int i;                                                                 \
@@ -264,7 +274,7 @@ kernel void toneequal_quantize(global const float *const in,
   {                                                                      \
     sum += in[(size_t)(i + radius) * STRIDE];                            \
     hits++;                                                              \
-    out[(size_t)i * STRIDE] = TONEEQ_DIV(TYPE, sum, hits);               \
+    out[(size_t)i * STRIDE] = DIV(sum, hits);                            \
   }                                                                      \
                                                                          \
   /* if radius > LENGTH/2 we can neither add nor remove values */        \
@@ -276,7 +286,7 @@ kernel void toneequal_quantize(global const float *const in,
   {                                                                      \
     sum -= in[(size_t)(i - radius - 1) * STRIDE];                        \
     sum += in[(size_t)(i + radius) * STRIDE];                            \
-    out[(size_t)i * STRIDE] = TONEEQ_DIV(TYPE, sum, hits);               \
+    out[(size_t)i * STRIDE] = DIV(sum, hits);                            \
   }                                                                      \
                                                                          \
   /* the end of the line, no more values to add to the average */        \
@@ -284,24 +294,24 @@ kernel void toneequal_quantize(global const float *const in,
   {                                                                      \
     sum -= in[(size_t)(i - radius - 1) * STRIDE];                        \
     hits--;                                                              \
-    out[(size_t)i * STRIDE] = TONEEQ_DIV(TYPE, sum, hits);               \
+    out[(size_t)i * STRIDE] = DIV(sum, hits);                            \
   }
 
-#define TONEEQ_BOX_MEAN_X(TYPE)                                          \
+#define TONEEQ_BOX_MEAN_X(TYPE, DIV)                                     \
   const int y = get_global_id(0);                                        \
   if(y >= height) return;                                                \
                                                                          \
   global const TYPE *const in = input + (size_t)y * width;               \
   global TYPE *const out = output + (size_t)y * width;                   \
-  TONEEQ_BOX_MEAN_LINE(TYPE, width, 1)
+  TONEEQ_BOX_MEAN_LINE(TYPE, DIV, width, 1)
 
-#define TONEEQ_BOX_MEAN_Y(TYPE)                                          \
+#define TONEEQ_BOX_MEAN_Y(TYPE, DIV)                                     \
   const int x = get_global_id(0);                                        \
   if(x >= width) return;                                                 \
                                                                          \
   global const TYPE *const in = input + x;                               \
   global TYPE *const out = output + x;                                   \
-  TONEEQ_BOX_MEAN_LINE(TYPE, height, width)
+  TONEEQ_BOX_MEAN_LINE(TYPE, DIV, height, width)
 
 kernel void toneequal_box_mean_x_2c(global const float2 *const input,
                                     global float2 *const output,
@@ -309,7 +319,7 @@ kernel void toneequal_box_mean_x_2c(global const float2 *const input,
                                     const int height,
                                     const int radius)
 {
-  TONEEQ_BOX_MEAN_X(float2)
+  TONEEQ_BOX_MEAN_X(float2, _toneeq_div_2)
 }
 
 kernel void toneequal_box_mean_y_2c(global const float2 *const input,
@@ -318,7 +328,7 @@ kernel void toneequal_box_mean_y_2c(global const float2 *const input,
                                     const int height,
                                     const int radius)
 {
-  TONEEQ_BOX_MEAN_Y(float2)
+  TONEEQ_BOX_MEAN_Y(float2, _toneeq_div_2)
 }
 
 kernel void toneequal_box_mean_x_4c(global const float4 *const input,
@@ -327,7 +337,7 @@ kernel void toneequal_box_mean_x_4c(global const float4 *const input,
                                     const int height,
                                     const int radius)
 {
-  TONEEQ_BOX_MEAN_X(float4)
+  TONEEQ_BOX_MEAN_X(float4, _toneeq_div_4)
 }
 
 kernel void toneequal_box_mean_y_4c(global const float4 *const input,
@@ -336,7 +346,7 @@ kernel void toneequal_box_mean_y_4c(global const float4 *const input,
                                     const int height,
                                     const int radius)
 {
-  TONEEQ_BOX_MEAN_Y(float4)
+  TONEEQ_BOX_MEAN_Y(float4, _toneeq_div_4)
 }
 
 
