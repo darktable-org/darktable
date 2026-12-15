@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:05+0100\n"
+"POT-Creation-Date: 2026-12-15 19:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5125,7 +5125,7 @@ msgstr ""
 
 #: ../build/lib/darktable/plugins/introspection_highlights.c:121
 #: ../build/lib/darktable/plugins/introspection_highlights.c:214
-#: ../src/views/darkroom.c:3374
+#: ../src/views/darkroom.c:3372
 msgid "clipping threshold"
 msgstr ""
 
@@ -5287,7 +5287,7 @@ msgstr ""
 #: ../src/iop/exposure.c:1293 ../src/iop/levels.c:691
 #: ../src/iop/profile_gamma.c:649 ../src/libs/export.c:1684
 #: ../src/libs/image.c:635 ../src/libs/print_settings.c:3496
-#: ../src/libs/styles.c:912 ../src/views/darkroom.c:3348
+#: ../src/libs/styles.c:912 ../src/views/darkroom.c:3346
 msgid "mode"
 msgstr ""
 
@@ -5439,8 +5439,8 @@ msgstr ""
 
 #. move left/right/up/down
 #: ../build/lib/darktable/plugins/introspection_liquify.c:429
-#: ../src/views/darkroom.c:2871 ../src/views/darkroom.c:3676
-#: ../src/views/darkroom.c:3680 ../src/views/lighttable.c:1034
+#: ../src/views/darkroom.c:2869 ../src/views/darkroom.c:3674
+#: ../src/views/darkroom.c:3678 ../src/views/lighttable.c:1034
 #: ../src/views/lighttable.c:1043 ../src/views/lighttable.c:1253
 #: ../src/views/lighttable.c:1264 ../src/views/lighttable.c:1275
 #: ../src/views/lighttable.c:1286 ../src/views/lighttable.c:1297
@@ -5497,7 +5497,7 @@ msgstr ""
 
 #: ../build/lib/darktable/plugins/introspection_liquify.c:486
 #: ../src/libs/geotagging.c:958 ../src/libs/tools/lighttable.c:446
-#: ../src/libs/tools/lighttable.c:533 ../src/views/darkroom.c:2840
+#: ../src/libs/tools/lighttable.c:533 ../src/views/darkroom.c:2838
 msgid "preview"
 msgstr ""
 
@@ -6643,8 +6643,8 @@ msgstr ""
 #: ../src/gui/accelerators.c:154 ../src/gui/accelerators.c:167
 #: ../src/gui/accelerators.c:436 ../src/gui/color_picker_proxy.c:416
 #: ../src/libs/filters/rating_range.c:259 ../src/libs/modulegroups.c:3241
-#: ../src/libs/tagging.c:3628 ../src/views/darkroom.c:3324
-#: ../src/views/darkroom.c:3392 ../src/views/darkroom.c:3615
+#: ../src/libs/tagging.c:3628 ../src/views/darkroom.c:3322
+#: ../src/views/darkroom.c:3390 ../src/views/darkroom.c:3613
 msgid "toggle"
 msgstr ""
 
@@ -6676,7 +6676,7 @@ msgstr ""
 #: ../src/libs/tagging.c:2052 ../src/libs/tagging.c:2363
 #: ../src/libs/tagging.c:2914 ../src/libs/tagging.c:2956
 #: ../src/libs/tagging.c:4068 ../src/libs/tools/global_toolbox.c:421
-#: ../src/views/darkroom.c:3833 ../src/views/darkroom.c:3869
+#: ../src/views/darkroom.c:3831 ../src/views/darkroom.c:3867
 msgid "_cancel"
 msgstr ""
 
@@ -7606,7 +7606,7 @@ msgid "work profile"
 msgstr ""
 
 #: ../src/common/colorspaces.c:1772 ../src/common/colorspaces.c:2102
-#: ../src/views/darkroom.c:3539
+#: ../src/views/darkroom.c:3537
 msgid "softproof profile"
 msgstr ""
 
@@ -9000,7 +9000,7 @@ msgstr ""
 msgid "underwater"
 msgstr ""
 
-#: ../src/common/wb_presets.c:88 ../src/views/darkroom.c:3433
+#: ../src/common/wb_presets.c:88 ../src/views/darkroom.c:3431
 msgid "black & white"
 msgstr ""
 
@@ -9025,7 +9025,7 @@ msgid "error in WB presets file, continuing without presets"
 msgstr ""
 
 #: ../src/control/control.c:67 ../src/gui/accelerators.c:164
-#: ../src/views/darkroom.c:2772
+#: ../src/views/darkroom.c:2770
 msgid "hold"
 msgstr ""
 
@@ -9598,7 +9598,7 @@ msgstr ""
 msgid "exporting %d / %d to %s"
 msgstr ""
 
-#: ../src/control/jobs/control_jobs.c:2123 ../src/views/darkroom.c:1336
+#: ../src/control/jobs/control_jobs.c:2123 ../src/views/darkroom.c:1334
 #: ../src/views/print.c:331
 #, c-format
 msgid "image `%s' is currently unavailable"
@@ -11490,7 +11490,7 @@ msgstr ""
 #: ../src/iop/toneequal.c:3809 ../src/iop/toneequal.c:3812
 #: ../src/iop/toneequal.c:3815 ../src/iop/toneequal.c:3818
 #: ../src/iop/toneequal.c:3869 ../src/iop/toneequal.c:3879
-#: ../src/iop/toneequal.c:3939 ../src/views/darkroom.c:3442
+#: ../src/iop/toneequal.c:3939 ../src/views/darkroom.c:3440
 msgid " EV"
 msgstr ""
 
@@ -12228,7 +12228,7 @@ msgstr ""
 msgid "failed to create pinned develop"
 msgstr ""
 
-#: ../src/develop/develop.c:558 ../src/views/darkroom.c:5552
+#: ../src/develop/develop.c:558 ../src/views/darkroom.c:5550
 msgid "pin current image"
 msgstr ""
 
@@ -12264,7 +12264,7 @@ msgstr ""
 msgid "duplicate module, can't move new instance after the base one\n"
 msgstr ""
 
-#: ../src/develop/imageop.c:1158 ../src/views/darkroom.c:3239
+#: ../src/develop/imageop.c:1158 ../src/views/darkroom.c:3237
 msgid "new instance"
 msgstr ""
 
@@ -12425,7 +12425,7 @@ msgstr ""
 
 #: ../src/develop/imageop.c:4830 ../src/develop/imageop.c:4840
 #: ../src/develop/masks_gui_panel_host.c:329 ../src/gui/accelerators.c:177
-#: ../src/libs/lib.c:1519 ../src/views/darkroom.c:3237
+#: ../src/libs/lib.c:1519 ../src/views/darkroom.c:3235
 msgid "show"
 msgstr ""
 
@@ -12450,7 +12450,7 @@ msgid "presets"
 msgstr ""
 
 #. global <focused> shortcuts
-#: ../src/develop/imageop.c:4843 ../src/views/darkroom.c:3236
+#: ../src/develop/imageop.c:4843 ../src/views/darkroom.c:3234
 msgid "enable"
 msgstr ""
 
@@ -17523,7 +17523,7 @@ msgstr ""
 #: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
 #: ../src/iop/ashift.c:6174 ../src/iop/clipping.c:1917
 #: ../src/iop/clipping.c:2098 ../src/iop/clipping.c:2114
-#: ../src/views/darkroom.c:3676 ../src/views/lighttable.c:1264
+#: ../src/views/darkroom.c:3674 ../src/views/lighttable.c:1264
 msgid "horizontal"
 msgstr ""
 
@@ -17531,7 +17531,7 @@ msgstr ""
 #: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
 #: ../src/iop/ashift.c:6172 ../src/iop/clipping.c:1916
 #: ../src/iop/clipping.c:2099 ../src/iop/clipping.c:2113
-#: ../src/views/darkroom.c:3680 ../src/views/lighttable.c:1275
+#: ../src/views/darkroom.c:3678 ../src/views/lighttable.c:1275
 msgid "vertical"
 msgstr ""
 
@@ -18263,7 +18263,7 @@ msgstr ""
 msgid "pick color from image"
 msgstr ""
 
-#: ../src/gui/gtk.c:305 ../src/views/darkroom.c:5749
+#: ../src/gui/gtk.c:305 ../src/views/darkroom.c:5747
 msgid "darktable - darkroom preview"
 msgstr ""
 
@@ -18719,7 +18719,7 @@ msgid "global guide overlay settings"
 msgstr ""
 
 #: ../src/gui/guides.c:834 ../src/gui/guides.c:843 ../src/gui/guides.c:850
-#: ../src/gui/guides.c:865 ../src/views/darkroom.c:3614
+#: ../src/gui/guides.c:865 ../src/views/darkroom.c:3612
 msgid "guide lines"
 msgstr ""
 
@@ -24661,26 +24661,26 @@ msgstr ""
 
 #: ../src/iop/colorout.c:1496 ../src/libs/export.c:1675
 #: ../src/libs/print_settings.c:3110 ../src/libs/print_settings.c:3461
-#: ../src/views/darkroom.c:3517
+#: ../src/views/darkroom.c:3515
 msgid "perceptual"
 msgstr ""
 
 #: ../src/iop/colorout.c:1497 ../src/libs/export.c:1676
 #: ../src/libs/print_settings.c:3111 ../src/libs/print_settings.c:3462
-#: ../src/views/darkroom.c:3518
+#: ../src/views/darkroom.c:3516
 msgid "relative colorimetric"
 msgstr ""
 
 #: ../src/iop/colorout.c:1498 ../src/libs/export.c:1677
 #: ../src/libs/print_settings.c:3112 ../src/libs/print_settings.c:3463
-#: ../src/views/darkroom.c:3519
+#: ../src/views/darkroom.c:3517
 msgctxt "rendering intent"
 msgid "saturation"
 msgstr ""
 
 #: ../src/iop/colorout.c:1499 ../src/libs/export.c:1678
 #: ../src/libs/print_settings.c:3113 ../src/libs/print_settings.c:3464
-#: ../src/views/darkroom.c:3520
+#: ../src/views/darkroom.c:3518
 msgid "absolute colorimetric"
 msgstr ""
 
@@ -27675,9 +27675,9 @@ msgid "how much to smooth colors"
 msgstr ""
 
 #. color scheme
-#: ../src/iop/overexposed.c:78 ../src/views/darkroom.c:3391
-#: ../src/views/darkroom.c:3416 ../src/views/darkroom.c:3428
-#: ../src/views/darkroom.c:3443 ../src/views/darkroom.c:3461
+#: ../src/iop/overexposed.c:78 ../src/views/darkroom.c:3389
+#: ../src/views/darkroom.c:3414 ../src/views/darkroom.c:3426
+#: ../src/views/darkroom.c:3441 ../src/views/darkroom.c:3459
 msgid "overexposed"
 msgstr ""
 
@@ -27995,9 +27995,9 @@ msgstr ""
 
 #. * let's fill the encapsulating widgets
 #. mode of operation
-#: ../src/iop/rawoverexposed.c:75 ../src/views/darkroom.c:3323
-#: ../src/views/darkroom.c:3347 ../src/views/darkroom.c:3357
-#: ../src/views/darkroom.c:3373
+#: ../src/iop/rawoverexposed.c:75 ../src/views/darkroom.c:3321
+#: ../src/views/darkroom.c:3345 ../src/views/darkroom.c:3355
+#: ../src/views/darkroom.c:3371
 msgid "raw overexposed"
 msgstr ""
 
@@ -31153,7 +31153,7 @@ msgid ""
 msgstr ""
 
 #: ../src/libs/export.c:1254 ../src/libs/print_settings.c:1656
-#: ../src/views/darkroom.c:2073
+#: ../src/views/darkroom.c:2071
 msgid "no styles have been created yet"
 msgstr ""
 
@@ -33975,7 +33975,7 @@ msgstr ""
 msgid "printer ICC profiles"
 msgstr ""
 
-#: ../src/libs/print_settings.c:3119 ../src/views/darkroom.c:3530
+#: ../src/libs/print_settings.c:3119 ../src/views/darkroom.c:3528
 msgid "black point compensation"
 msgstr ""
 
@@ -35040,7 +35040,7 @@ msgstr ""
 msgid "create new workspace"
 msgstr ""
 
-#: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3870
+#: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3868
 msgid "_create"
 msgstr ""
 
@@ -35356,16 +35356,16 @@ msgstr ""
 msgid "per-script configuration options"
 msgstr ""
 
-#: ../src/views/darkroom.c:746
+#: ../src/views/darkroom.c:744
 msgid "drop image files here to add them to the collection"
 msgstr ""
 
-#: ../src/views/darkroom.c:773
+#: ../src/views/darkroom.c:771
 #, c-format
 msgid "the mask is empty - blend mode %s - blend opacity %.0f%%"
 msgstr ""
 
-#: ../src/views/darkroom.c:946
+#: ../src/views/darkroom.c:944
 #, c-format
 msgid ""
 "file `%s' is not available, switching to lighttable now.\n"
@@ -35375,7 +35375,7 @@ msgid ""
 "can be accessed in the same locations as when you imported this image."
 msgstr ""
 
-#: ../src/views/darkroom.c:953
+#: ../src/views/darkroom.c:951
 #, c-format
 msgid ""
 "file `%s' appears corrupt, switching to lighttable now.\n"
@@ -35383,18 +35383,18 @@ msgid ""
 "please check that it was correctly and completely copied from the camera."
 msgstr ""
 
-#: ../src/views/darkroom.c:959
+#: ../src/views/darkroom.c:957
 #, c-format
 msgid "file `%s' is not in any recognized format, switching to lighttable now."
 msgstr ""
 
-#: ../src/views/darkroom.c:964
+#: ../src/views/darkroom.c:962
 #, c-format
 msgid ""
 "file `%s' is from an unsupported camera model, switching to lighttable now."
 msgstr ""
 
-#: ../src/views/darkroom.c:969
+#: ../src/views/darkroom.c:967
 #, c-format
 msgid ""
 "file `%s' uses an unsupported feature, switching to lighttable now.\n"
@@ -35406,7 +35406,7 @@ msgid ""
 "and the release notes for this version of darktable)"
 msgstr ""
 
-#: ../src/views/darkroom.c:977
+#: ../src/views/darkroom.c:975
 #, c-format
 msgid ""
 "error while reading file `%s', switching to lighttable now.\n"
@@ -35414,7 +35414,7 @@ msgid ""
 "please check that the file has not been truncated."
 msgstr ""
 
-#: ../src/views/darkroom.c:983
+#: ../src/views/darkroom.c:981
 #, c-format
 msgid ""
 "darktable could not load `%s', switching to lighttable now.\n"
@@ -35428,177 +35428,177 @@ msgid ""
 "at https://github.com/darktable-org/darktable"
 msgstr ""
 
-#: ../src/views/darkroom.c:1013
+#: ../src/views/darkroom.c:1011
 #, c-format
 msgctxt "darkroom"
 msgid "loading `%s' ..."
 msgstr ""
 
-#: ../src/views/darkroom.c:1259 ../src/views/darkroom.c:3494
+#: ../src/views/darkroom.c:1257 ../src/views/darkroom.c:3492
 msgid "gamut check"
 msgstr ""
 
-#: ../src/views/darkroom.c:1260
+#: ../src/views/darkroom.c:1258
 msgid "soft proof"
 msgstr ""
 
-#: ../src/views/darkroom.c:1290
+#: ../src/views/darkroom.c:1288
 msgid "drop XMP sidecar files here to apply edits"
 msgstr ""
 
 #. fail :(
-#: ../src/views/darkroom.c:1320 ../src/views/print.c:318
+#: ../src/views/darkroom.c:1318 ../src/views/print.c:318
 msgid "no image to open!"
 msgstr ""
 
-#: ../src/views/darkroom.c:1346
+#: ../src/views/darkroom.c:1344
 msgid "file not found"
 msgstr ""
 
-#: ../src/views/darkroom.c:1350
+#: ../src/views/darkroom.c:1348
 msgid "unspecified failure"
 msgstr ""
 
-#: ../src/views/darkroom.c:1353
+#: ../src/views/darkroom.c:1351
 msgid "unsupported file format"
 msgstr ""
 
-#: ../src/views/darkroom.c:1356
+#: ../src/views/darkroom.c:1354
 msgid "unsupported camera model"
 msgstr ""
 
-#: ../src/views/darkroom.c:1359
+#: ../src/views/darkroom.c:1357
 msgid "unsupported feature in file"
 msgstr ""
 
-#: ../src/views/darkroom.c:1362
+#: ../src/views/darkroom.c:1360
 msgid "file appears corrupt"
 msgstr ""
 
-#: ../src/views/darkroom.c:1365
+#: ../src/views/darkroom.c:1363
 msgid "I/O error"
 msgstr ""
 
-#: ../src/views/darkroom.c:1368
+#: ../src/views/darkroom.c:1366
 msgid "cache full"
 msgstr ""
 
-#: ../src/views/darkroom.c:1371
+#: ../src/views/darkroom.c:1369
 #, c-format
 msgid ""
 "image `%s' could not be loaded\n"
 "%s"
 msgstr ""
 
-#: ../src/views/darkroom.c:1410 ../src/views/darkroom.c:1784
+#: ../src/views/darkroom.c:1408 ../src/views/darkroom.c:1782
 msgid "can't change image in GIMP plugin mode"
 msgstr ""
 
-#: ../src/views/darkroom.c:1847
+#: ../src/views/darkroom.c:1845
 msgid "past end of collection, looped to first image"
 msgstr ""
 
-#: ../src/views/darkroom.c:1849
+#: ../src/views/darkroom.c:1847
 msgid "past beginning of collection, looped to last image"
 msgstr ""
 
-#: ../src/views/darkroom.c:2938
+#: ../src/views/darkroom.c:2936
 msgid "no visible modules"
 msgstr ""
 
-#: ../src/views/darkroom.c:2968 ../src/views/darkroom.c:3123
+#: ../src/views/darkroom.c:2966 ../src/views/darkroom.c:3121
 #, c-format
 msgid "focused instance '%s' of '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:2970 ../src/views/darkroom.c:3127
+#: ../src/views/darkroom.c:2968 ../src/views/darkroom.c:3125
 #, c-format
 msgid "focused module '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:2978 ../src/views/darkroom.c:3008
-#: ../src/views/darkroom.c:3017 ../src/views/darkroom.c:3041
-#: ../src/views/darkroom.c:3083
+#: ../src/views/darkroom.c:2976 ../src/views/darkroom.c:3006
+#: ../src/views/darkroom.c:3015 ../src/views/darkroom.c:3039
+#: ../src/views/darkroom.c:3081
 msgid "no focused module"
 msgstr ""
 
-#: ../src/views/darkroom.c:2980
+#: ../src/views/darkroom.c:2978
 #, c-format
 msgid "'%s' cannot be enabled or disabled"
 msgstr ""
 
-#: ../src/views/darkroom.c:2990
+#: ../src/views/darkroom.c:2988
 #, c-format
 msgid "enabled instance '%s' of '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:2992
+#: ../src/views/darkroom.c:2990
 #, c-format
 msgid "disabled instance '%s' of '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:2997
+#: ../src/views/darkroom.c:2995
 #, c-format
 msgid "enabled module '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:2999
+#: ../src/views/darkroom.c:2997
 #, c-format
 msgid "disabled module '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:3019 ../src/views/darkroom.c:3043
+#: ../src/views/darkroom.c:3017 ../src/views/darkroom.c:3041
 #, c-format
 msgid "'%s' does not support multiple instances"
 msgstr ""
 
-#: ../src/views/darkroom.c:3028
+#: ../src/views/darkroom.c:3026
 #, c-format
 msgid "added instance '%s' of '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:3032
+#: ../src/views/darkroom.c:3030
 #, c-format
 msgid "added instance of '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:3051
+#: ../src/views/darkroom.c:3049
 #, c-format
 msgid "deleted instance '%s' of '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:3053
+#: ../src/views/darkroom.c:3051
 #, c-format
 msgid "deleted instance of '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:3100
+#: ../src/views/darkroom.c:3098
 #, c-format
 msgid "only one instance of '%s'"
 msgstr ""
 
 #. cycle through visible modules and their instances
-#: ../src/views/darkroom.c:3165 ../src/views/darkroom.c:3233
+#: ../src/views/darkroom.c:3163 ../src/views/darkroom.c:3231
 msgid "cycle modules"
 msgstr ""
 
-#: ../src/views/darkroom.c:3189 ../src/views/darkroom.c:3191
+#: ../src/views/darkroom.c:3187 ../src/views/darkroom.c:3189
 msgid "quick access to presets"
 msgstr ""
 
-#: ../src/views/darkroom.c:3202
+#: ../src/views/darkroom.c:3200
 msgid "quick access for applying any of your styles"
 msgstr ""
 
-#: ../src/views/darkroom.c:3204
+#: ../src/views/darkroom.c:3202
 msgid "quick access to styles"
 msgstr ""
 
-#: ../src/views/darkroom.c:3215
+#: ../src/views/darkroom.c:3213
 msgid "display a second darkroom image window"
 msgstr ""
 
-#: ../src/views/darkroom.c:3217
+#: ../src/views/darkroom.c:3215
 msgid "second window"
 msgstr ""
 
@@ -35606,165 +35606,165 @@ msgstr ""
 #. shortcut works independently of the pin button widget.  The pin button
 #. is wired to this same action in _darkroom_ui_second_window_init() for
 #. right-click shortcut assignment and tooltip display.
-#: ../src/views/darkroom.c:3229 ../src/views/darkroom.c:5565
+#: ../src/views/darkroom.c:3227 ../src/views/darkroom.c:5563
 msgid "toggle pinned state in second window"
 msgstr ""
 
-#: ../src/views/darkroom.c:3241
+#: ../src/views/darkroom.c:3239
 msgid "delete instance"
 msgstr ""
 
-#: ../src/views/darkroom.c:3250
+#: ../src/views/darkroom.c:3248
 msgid ""
 "toggle color assessment conditions\n"
 "right-click for options"
 msgstr ""
 
-#: ../src/views/darkroom.c:3252
+#: ../src/views/darkroom.c:3250
 msgid "color assessment"
 msgstr ""
 
-#: ../src/views/darkroom.c:3273 ../src/views/darkroom.c:3286
+#: ../src/views/darkroom.c:3271 ../src/views/darkroom.c:3284
 msgid "color_assessment"
 msgstr ""
 
-#: ../src/views/darkroom.c:3273
+#: ../src/views/darkroom.c:3271
 msgid "total border width relative to screen"
 msgstr ""
 
-#: ../src/views/darkroom.c:3275
+#: ../src/views/darkroom.c:3273
 msgid ""
 "total border width in relation to the screen size for the assessment mode.\n"
 "this includes the outer gray part plus the inner white frame."
 msgstr ""
 
-#: ../src/views/darkroom.c:3286
+#: ../src/views/darkroom.c:3284
 msgid "white border ratio"
 msgstr ""
 
-#: ../src/views/darkroom.c:3288
+#: ../src/views/darkroom.c:3286
 msgid ""
 "the border ratio specifies the fraction of the white part of the border."
 msgstr ""
 
-#: ../src/views/darkroom.c:3300
+#: ../src/views/darkroom.c:3298
 msgid ""
 "toggle high quality processing. if activated darktable processes image data "
 "as it does while exporting"
 msgstr ""
 
-#: ../src/views/darkroom.c:3303
+#: ../src/views/darkroom.c:3301
 msgid "high quality processing"
 msgstr ""
 
-#: ../src/views/darkroom.c:3321
+#: ../src/views/darkroom.c:3319
 msgid ""
 "toggle indication of raw overexposure\n"
 "right-click for options"
 msgstr ""
 
-#: ../src/views/darkroom.c:3349
+#: ../src/views/darkroom.c:3347
 msgid "select how to mark the clipped pixels"
 msgstr ""
 
-#: ../src/views/darkroom.c:3352
+#: ../src/views/darkroom.c:3350
 msgid "mark with CFA color"
 msgstr ""
 
-#: ../src/views/darkroom.c:3352
+#: ../src/views/darkroom.c:3350
 msgid "mark with solid color"
 msgstr ""
 
-#: ../src/views/darkroom.c:3353
+#: ../src/views/darkroom.c:3351
 msgid "false color"
 msgstr ""
 
-#: ../src/views/darkroom.c:3358 ../src/views/darkroom.c:3429
+#: ../src/views/darkroom.c:3356 ../src/views/darkroom.c:3427
 msgid "color scheme"
 msgstr ""
 
-#: ../src/views/darkroom.c:3359
+#: ../src/views/darkroom.c:3357
 msgid ""
 "select the solid color to indicate overexposure.\n"
 "will only be used if mode = mark with solid color"
 msgstr ""
 
-#: ../src/views/darkroom.c:3362
+#: ../src/views/darkroom.c:3360
 msgctxt "solidcolor"
 msgid "red"
 msgstr ""
 
-#: ../src/views/darkroom.c:3363
+#: ../src/views/darkroom.c:3361
 msgctxt "solidcolor"
 msgid "green"
 msgstr ""
 
-#: ../src/views/darkroom.c:3364
+#: ../src/views/darkroom.c:3362
 msgctxt "solidcolor"
 msgid "blue"
 msgstr ""
 
-#: ../src/views/darkroom.c:3365
+#: ../src/views/darkroom.c:3363
 msgctxt "solidcolor"
 msgid "black"
 msgstr ""
 
-#: ../src/views/darkroom.c:3376
+#: ../src/views/darkroom.c:3374
 msgid ""
 "threshold of what shall be considered overexposed\n"
 "1.0 - white level\n"
 "0.0 - black level"
 msgstr ""
 
-#: ../src/views/darkroom.c:3389
+#: ../src/views/darkroom.c:3387
 msgid ""
 "toggle clipping indication\n"
 "right-click for options"
 msgstr ""
 
-#: ../src/views/darkroom.c:3417
+#: ../src/views/darkroom.c:3415
 msgid "clipping preview mode"
 msgstr ""
 
-#: ../src/views/darkroom.c:3418
+#: ../src/views/darkroom.c:3416
 msgid ""
 "select the metric you want to preview\n"
 "full gamut is the combination of all other modes"
 msgstr ""
 
-#: ../src/views/darkroom.c:3422
+#: ../src/views/darkroom.c:3420
 msgid "full gamut"
 msgstr ""
 
-#: ../src/views/darkroom.c:3423
+#: ../src/views/darkroom.c:3421
 msgid "any RGB channel"
 msgstr ""
 
-#: ../src/views/darkroom.c:3424
+#: ../src/views/darkroom.c:3422
 msgid "luminance only"
 msgstr ""
 
-#: ../src/views/darkroom.c:3424
+#: ../src/views/darkroom.c:3422
 msgid "saturation only"
 msgstr ""
 
-#: ../src/views/darkroom.c:3430
+#: ../src/views/darkroom.c:3428
 msgid "select colors to indicate clipping"
 msgstr ""
 
-#: ../src/views/darkroom.c:3434
+#: ../src/views/darkroom.c:3432
 msgid "red & blue"
 msgstr ""
 
-#: ../src/views/darkroom.c:3435
+#: ../src/views/darkroom.c:3433
 msgid "purple & green"
 msgstr ""
 
-#: ../src/views/darkroom.c:3443
+#: ../src/views/darkroom.c:3441
 msgid "lower threshold"
 msgstr ""
 
-#: ../src/views/darkroom.c:3444
+#: ../src/views/darkroom.c:3442
 msgid ""
 "clipping threshold for the black point,\n"
 "in EV, relatively to white (0 EV).\n"
@@ -35776,206 +35776,206 @@ msgid ""
 "typical B&W glossy prints produce black at -9.00 EV."
 msgstr ""
 
-#: ../src/views/darkroom.c:3461
+#: ../src/views/darkroom.c:3459
 msgid "upper threshold"
 msgstr ""
 
-#: ../src/views/darkroom.c:3463
+#: ../src/views/darkroom.c:3461
 #, no-c-format
 msgid ""
 "clipping threshold for the white point.\n"
 "100% is peak medium luminance."
 msgstr ""
 
-#: ../src/views/darkroom.c:3476
+#: ../src/views/darkroom.c:3474
 msgid ""
 "toggle softproofing\n"
 "right-click for profile options"
 msgstr ""
 
-#: ../src/views/darkroom.c:3478
+#: ../src/views/darkroom.c:3476
 msgid "softproof"
 msgstr ""
 
-#: ../src/views/darkroom.c:3492
+#: ../src/views/darkroom.c:3490
 msgid ""
 "toggle gamut checking\n"
 "right-click for profile options"
 msgstr ""
 
-#: ../src/views/darkroom.c:3524 ../src/views/darkroom.c:3530
-#: ../src/views/darkroom.c:3539 ../src/views/darkroom.c:3541
+#: ../src/views/darkroom.c:3522 ../src/views/darkroom.c:3528
+#: ../src/views/darkroom.c:3537 ../src/views/darkroom.c:3539
 msgid "profiles"
 msgstr ""
 
-#: ../src/views/darkroom.c:3524
+#: ../src/views/darkroom.c:3522
 msgid "softproof intent"
 msgstr ""
 
-#: ../src/views/darkroom.c:3525
+#: ../src/views/darkroom.c:3523
 msgid "rendering intent from the image to the softproof profile"
 msgstr ""
 
-#: ../src/views/darkroom.c:3541
+#: ../src/views/darkroom.c:3539
 msgid "histogram profile"
 msgstr ""
 
-#: ../src/views/darkroom.c:3546
+#: ../src/views/darkroom.c:3544
 msgid "second preview window color assessment"
 msgstr ""
 
-#: ../src/views/darkroom.c:3549
+#: ../src/views/darkroom.c:3547
 msgid "color assessment second preview"
 msgstr ""
 
-#: ../src/views/darkroom.c:3577
+#: ../src/views/darkroom.c:3575
 msgid "softproof ICC profiles"
 msgstr ""
 
-#: ../src/views/darkroom.c:3582
+#: ../src/views/darkroom.c:3580
 msgid "histogram and color picker ICC profiles"
 msgstr ""
 
-#: ../src/views/darkroom.c:3612
+#: ../src/views/darkroom.c:3610
 msgid ""
 "toggle guide lines\n"
 "right-click for guides options"
 msgstr ""
 
-#: ../src/views/darkroom.c:3641
+#: ../src/views/darkroom.c:3639
 msgid "show/hide the blend mask panel of the focused module"
 msgstr ""
 
-#: ../src/views/darkroom.c:3643
+#: ../src/views/darkroom.c:3641
 msgid "blend mask panel"
 msgstr ""
 
 #. Fullscreen preview key
-#: ../src/views/darkroom.c:3666
+#: ../src/views/darkroom.c:3664
 msgid "full preview"
 msgstr ""
 
 #. add an option to allow skip mouse events while other overlays are
 #. consuming mouse actions
-#: ../src/views/darkroom.c:3671
+#: ../src/views/darkroom.c:3669
 msgid "force pan/zoom/rotate with mouse"
 msgstr ""
 
 #. Zoom shortcuts
-#: ../src/views/darkroom.c:3686
+#: ../src/views/darkroom.c:3684
 msgid "zoom close-up"
 msgstr ""
 
 #. zoom in/out
 #. zoom in/out/min/max
-#: ../src/views/darkroom.c:3690 ../src/views/lighttable.c:1328
+#: ../src/views/darkroom.c:3688 ../src/views/lighttable.c:1328
 msgid "zoom in"
 msgstr ""
 
-#: ../src/views/darkroom.c:3692 ../src/views/lighttable.c:1332
+#: ../src/views/darkroom.c:3690 ../src/views/lighttable.c:1332
 msgid "zoom out"
 msgstr ""
 
 #. Shortcut to skip images
-#: ../src/views/darkroom.c:3696
+#: ../src/views/darkroom.c:3694
 msgid "image forward"
 msgstr ""
 
-#: ../src/views/darkroom.c:3698
+#: ../src/views/darkroom.c:3696
 msgid "image back"
 msgstr ""
 
 #. cycle overlay colors
-#: ../src/views/darkroom.c:3702
+#: ../src/views/darkroom.c:3700
 msgid "cycle overlay colors"
 msgstr ""
 
 #. toggle visibility of drawn masks for current gui module
-#: ../src/views/darkroom.c:3706
+#: ../src/views/darkroom.c:3704
 msgid "show drawn masks"
 msgstr ""
 
 #. brush size +/-
-#: ../src/views/darkroom.c:3710
+#: ../src/views/darkroom.c:3708
 msgid "increase brush size"
 msgstr ""
 
-#: ../src/views/darkroom.c:3712
+#: ../src/views/darkroom.c:3710
 msgid "decrease brush size"
 msgstr ""
 
 #. brush hardness +/-
-#: ../src/views/darkroom.c:3721
+#: ../src/views/darkroom.c:3719
 msgid "increase brush hardness"
 msgstr ""
 
-#: ../src/views/darkroom.c:3723
+#: ../src/views/darkroom.c:3721
 msgid "decrease brush hardness"
 msgstr ""
 
 #. brush opacity +/-
-#: ../src/views/darkroom.c:3727
+#: ../src/views/darkroom.c:3725
 msgid "increase brush opacity"
 msgstr ""
 
-#: ../src/views/darkroom.c:3729
+#: ../src/views/darkroom.c:3727
 msgid "decrease brush opacity"
 msgstr ""
 
 #. undo/redo
-#: ../src/views/darkroom.c:3733 ../src/views/lighttable.c:1316
+#: ../src/views/darkroom.c:3731 ../src/views/lighttable.c:1316
 #: ../src/views/map.c:2506
 msgid "undo"
 msgstr ""
 
-#: ../src/views/darkroom.c:3735 ../src/views/lighttable.c:1318
+#: ../src/views/darkroom.c:3733 ../src/views/lighttable.c:1318
 #: ../src/views/map.c:2508
 msgid "redo"
 msgstr ""
 
 #. change the precision for adjusting sliders with keyboard shortcuts
-#: ../src/views/darkroom.c:3739
+#: ../src/views/darkroom.c:3737
 msgid "change keyboard shortcut slider precision"
 msgstr ""
 
-#: ../src/views/darkroom.c:3742
+#: ../src/views/darkroom.c:3740
 msgid "synchronize selection"
 msgstr ""
 
-#: ../src/views/darkroom.c:3826
+#: ../src/views/darkroom.c:3824
 #, c-format
 msgid "apply the dropped sidecar '%s'?"
 msgstr ""
 
-#: ../src/views/darkroom.c:3827
+#: ../src/views/darkroom.c:3825
 msgid "apply sidecar"
 msgstr ""
 
-#: ../src/views/darkroom.c:3831
+#: ../src/views/darkroom.c:3829
 msgid ""
 "replace the history of the current image, or create a duplicate and apply "
 "the history to it?"
 msgstr ""
 
-#: ../src/views/darkroom.c:3834
+#: ../src/views/darkroom.c:3832
 msgid "create _duplicate"
 msgstr ""
 
-#: ../src/views/darkroom.c:3835
+#: ../src/views/darkroom.c:3833
 msgid "_replace history"
 msgstr ""
 
-#: ../src/views/darkroom.c:3845 ../src/views/darkroom.c:3855
+#: ../src/views/darkroom.c:3843 ../src/views/darkroom.c:3853
 #, c-format
 msgid "error loading sidecar '%s'"
 msgstr ""
 
-#: ../src/views/darkroom.c:3847
+#: ../src/views/darkroom.c:3845
 #, c-format
 msgid "applied '%s' to the current image"
 msgstr ""
 
-#: ../src/views/darkroom.c:3861
+#: ../src/views/darkroom.c:3859
 #, c-format
 msgid ""
 "%d duplicate of the current image will be created, one per dropped sidecar."
@@ -35984,66 +35984,66 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../src/views/darkroom.c:3867
+#: ../src/views/darkroom.c:3865
 msgid "create duplicates"
 msgstr ""
 
-#: ../src/views/darkroom.c:3885
+#: ../src/views/darkroom.c:3883
 #, c-format
 msgid "created %u duplicate from dropped sidecars"
 msgid_plural "created %u duplicates from dropped sidecars"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../src/views/darkroom.c:3890
+#: ../src/views/darkroom.c:3888
 msgid "error loading the dropped sidecars"
 msgstr ""
 
-#: ../src/views/darkroom.c:4995
+#: ../src/views/darkroom.c:4993
 msgid "keyboard shortcut slider precision: fine"
 msgstr ""
 
-#: ../src/views/darkroom.c:4997
+#: ../src/views/darkroom.c:4995
 msgid "keyboard shortcut slider precision: normal"
 msgstr ""
 
-#: ../src/views/darkroom.c:4999
+#: ../src/views/darkroom.c:4997
 msgid "keyboard shortcut slider precision: coarse"
 msgstr ""
 
-#: ../src/views/darkroom.c:5015
+#: ../src/views/darkroom.c:5013
 msgid "switch to lighttable"
 msgstr ""
 
-#: ../src/views/darkroom.c:5017 ../src/views/lighttable.c:1162
+#: ../src/views/darkroom.c:5015 ../src/views/lighttable.c:1162
 msgid "zoom in the image"
 msgstr ""
 
-#: ../src/views/darkroom.c:5019
+#: ../src/views/darkroom.c:5017
 msgid "unbounded zoom in the image"
 msgstr ""
 
-#: ../src/views/darkroom.c:5021
+#: ../src/views/darkroom.c:5019
 msgid "zoom to 100% 200% and back"
 msgstr ""
 
-#: ../src/views/darkroom.c:5023 ../src/views/lighttable.c:1167
+#: ../src/views/darkroom.c:5021 ../src/views/lighttable.c:1167
 msgid "pan a zoomed image"
 msgstr ""
 
-#: ../src/views/darkroom.c:5026 ../src/views/lighttable.c:1220
+#: ../src/views/darkroom.c:5024 ../src/views/lighttable.c:1220
 msgid "[modules] expand module without closing others"
 msgstr ""
 
-#: ../src/views/darkroom.c:5027 ../src/views/lighttable.c:1221
+#: ../src/views/darkroom.c:5025 ../src/views/lighttable.c:1221
 msgid "[modules] expand module and close others"
 msgstr ""
 
-#: ../src/views/darkroom.c:5029
+#: ../src/views/darkroom.c:5027
 msgid "[modules] rename module"
 msgstr ""
 
-#: ../src/views/darkroom.c:5032
+#: ../src/views/darkroom.c:5030
 msgid "[modules] change module position in pipe"
 msgstr ""
 
