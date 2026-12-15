@@ -45,7 +45,7 @@
 
 #include <glib.h>
 
-DT_MODULE(9)
+DT_MODULE(10)
 
 typedef enum dt_export_batch_cols_t
 {
@@ -258,72 +258,95 @@ static void _export_enable_callback(gpointer instance, dt_lib_module_t *self)
   dt_lib_gui_queue_update(self);
 }
 
-gboolean _is_int(double value)
+// the shortest representation that rounds back to the same double, in plain
+// decimal notation. the scale sanitizer (_scale_changed()) cannot parse
+// exponent notation, and %.17g would expand "0.33" to its exact but
+// unreadable "0.33000000000000002". values with no plain representation
+// within 17 decimal places fall back to %.17g
+static char *_format_scale(const double v)
 {
-  return (value == (int)value);
+  char buf[64];
+  char fmt[16];
+
+  for(int prec = 1; prec <= 17; prec++)
+  {
+    // g_ascii_formatd does not implement the '*' width/precision specifiers
+    snprintf(fmt, sizeof(fmt), "%%.%dg", prec);
+    g_ascii_formatd(buf, sizeof(buf), fmt, v);
+    if(!strchr(buf, 'e') && g_ascii_strtod(buf, NULL) == v)
+      return g_strdup(buf);
+  }
+  for(int prec = 1; prec <= 17; prec++)
+  {
+    snprintf(fmt, sizeof(fmt), "%%.%df", prec);
+    g_ascii_formatd(buf, sizeof(buf), fmt, v);
+    if(g_ascii_strtod(buf, NULL) == v)
+      return g_strdup(buf);
+  }
+
+  g_ascii_formatd(buf, sizeof(buf), "%.17g", v);
+  return g_strdup(buf);
+}
+
+// the scale string is part of the preset identity: the params blob is
+// compared byte-for-byte against the stored presets to decide which preset
+// is active, so equivalent spellings of the same value must serialize to
+// the same string or the active-preset label flickers. each piece is
+// therefore re-emitted with an exact round trip and a unit denominator is
+// dropped, so "2.0", "2" and "2/1" collapse to one string.
+// shortcut: unreduced fractions stay unreduced ("2/4" != "1/2"); reducing
+// would need rational reconstruction, and the spelling variants that occur
+// in practice are covered
+static char *_scale_canonical(const char *const scale_str)
+{
+  const char *pdiv = strchr(scale_str, '/');
+  char num[64] = "";
+  char den[64] = "";
+
+  if(pdiv)
+  {
+    g_strlcpy(num, scale_str, MIN(sizeof(num), (size_t)(pdiv - scale_str) + 1));
+    g_strlcpy(den, pdiv + 1, sizeof(den));
+  }
+  else
+  {
+    g_strlcpy(num, scale_str, sizeof(num));
+  }
+
+  char *num_str = NULL;
+  char *den_str = NULL;
+  // the entry and the export parser accept both separators; normalize to
+  // '.' and parse with the ascii functions so the canonical string never
+  // depends on the locale
+  g_strdelimit(num, ",", '.');
+  g_strdelimit(den, ",", '.');
+  if(num[0])
+    num_str = _format_scale(g_ascii_strtod(num, NULL));
+  if(den[0])
+    den_str = _format_scale(g_ascii_strtod(den, NULL));
+
+  char *result;
+  if(!den[0] || !strcmp(den_str, "1"))
+    result = g_strdup(num_str ? num_str : "");
+  else
+    result = g_strconcat(num_str ? num_str : "", "/", den_str, NULL);
+
+  g_free(num_str);
+  g_free(den_str);
+  return result;
 }
 
 static void _scale_optim()
 {
-  double num = 1.0, denum = 1.0;
-  dt_imageio_resizing_factor_get_and_parsing(&num, &denum);
-  gchar *scale_str = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
-  gchar _str[6] = "";
+  gchar *const scale = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
+  gchar *const canonical = _scale_canonical(scale);
+  g_free(scale);
 
-  gchar *pdiv = strchr(scale_str, '/');
-
-  gchar scale_buf[64] = "";
-  if(pdiv == NULL)
-  {
-    if(_is_int(num) && num > 0.0)
-    {
-      sprintf(_str, "%d", (int) num);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, scale_str, sizeof(scale_buf));
-    }
-  }
-  else if(pdiv-scale_str == 0)
-  {
-    if(_is_int(denum) && denum > 0.0)
-    {
-      sprintf(_str, "%d", (int) denum);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, "1/", sizeof(scale_buf));
-      g_strlcat(scale_buf, pdiv+1, sizeof(scale_buf));
-    }
-  }
-  else
-  {
-    if(_is_int(num) && num > 0.0)
-    {
-      sprintf(_str, "%d", (int) num);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, scale_str, sizeof(scale_buf));
-    }
-    g_strlcat(scale_buf, "/", sizeof(scale_buf));
-    if(_is_int(denum) && denum > 0.0)
-    {
-      sprintf(_str, "%d", (int) denum);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, pdiv+1, sizeof(scale_buf));
-    }
-  }
-  dt_conf_set_string(CONFIG_PREFIX "resizing_factor", scale_buf);
-
-  free(scale_str);
+  dt_conf_set_string(CONFIG_PREFIX "resizing_factor", canonical);
+  g_free(canonical);
 }
+
+static void _scale_changed(GtkEntry *spin, dt_lib_export_t *d);
 
 static void _export_with_current_settings(dt_lib_module_t *self)
 {
@@ -435,8 +458,12 @@ static void _export_with_current_settings(dt_lib_module_t *self)
   g_free(icc_filename);
 
   _scale_optim();
+  // the sanitizer in _scale_changed() only round-trips plain decimals and
+  // fractions, so do not feed it the canonical value written above
+  g_signal_handlers_block_by_func(d->scale, _scale_changed, d);
   gtk_entry_set_text(GTK_ENTRY(d->scale),
                      dt_conf_get_string_const(CONFIG_PREFIX "resizing_factor"));
+  g_signal_handlers_unblock_by_func(d->scale, _scale_changed, d);
 }
 
 static void _export_with_preset(const gchar *preset_name, dt_lib_module_t *self)
@@ -507,11 +534,13 @@ static void _scale_changed(GtkEntry *spin,
   const char *validSign = ",.0123456789";
   const gchar *value = gtk_entry_get_text(spin);
 
-  const int len = sizeof(value);
+  const int len = strlen(value);
   int i, j = 0, idec = 0, idiv = 0, pdiv = 0;
-  char new_value[30] = "";
+  char new_value[64] = "";
 
-  for(i = 0; i < len; i++)
+  // bound j by the buffer: len is the whole entry now, not a pointer-sized
+  // fragment of it
+  for(i = 0; i < len && j < (int)sizeof(new_value) - 1; i++)
   {
     char *val = strchr(validSign, value[i]);
     if(val == NULL)
@@ -986,6 +1015,16 @@ static void _storage_changed(GtkWidget *widget, dt_lib_module_t *self)
 static gboolean _export_may_be_pq(const dt_colorspaces_color_profile_type_t icctype)
 {
   return icctype == DT_COLORSPACE_NONE || dt_colorspaces_hdr_transfer(icctype) == DT_HDR_PQ;
+}
+
+// the PQ peak this machine exports with: the conf value, or the config
+// default when the key was never written. the slider clamps an unset conf
+// to its minimum, so params must not store the raw 0 or presets stop
+// matching across machines that did and did not write the key
+static int _pq_peak_effective(void)
+{
+  const int pq = dt_conf_get_int(CONFIG_PREFIX "pq_peak_nits");
+  return pq != 0 ? pq : dt_confgen_get_int(CONFIG_PREFIX "pq_peak_nits", DT_DEFAULT);
 }
 
 static void _update_pq_peak_visibility(dt_lib_export_t *d)
@@ -1644,7 +1683,9 @@ void gui_init(dt_lib_module_t *self)
   dt_bauhaus_widget_set_label(d->pq_peak, NULL, N_("PQ peak"));
   dt_bauhaus_slider_set_log_curve(d->pq_peak);
   dt_bauhaus_slider_set_format(d->pq_peak, _(" nits"));
-  dt_bauhaus_slider_set(d->pq_peak, dt_conf_get_int(CONFIG_PREFIX "pq_peak_nits"));
+  // the effective value: an unset key would clamp to the slider minimum
+  // and display a value that params never store
+  dt_bauhaus_slider_set(d->pq_peak, _pq_peak_effective());
   gtk_widget_set_tooltip_text(d->pq_peak,
                               _("the brightest highlight of a PQ (HDR) export, in nits.\n"
                                 "tone mappers that follow the output map their white to it.\n"
@@ -1885,6 +1926,57 @@ static int32_t _read_int32(const char **buf)
   return v;
 }
 
+// zero bytes that string semantics ignore but the byte comparison in
+// dt_lib_get_active_preset_name() does not: everything after the NUL of the
+// style string inside style[128], and the four padding bytes at the end of
+// the disk blob (between onsave_action and the trimmed vp pointer, see
+// src/imageio/storage/disk.c). get_params() never emits these, but stored
+// presets can carry them from the build or source that wrote them and then
+// never match again
+static void _scrub_padding_garbage(void *params)
+{
+  const char *scan = (const char *)params;
+  scan += 10 * sizeof(int32_t);
+  scan += strlen(scan) + 1; // scale
+  scan += strlen(scan) + 1; // metadata_export
+  scan += strlen(scan) + 1; // iccfilename
+  scan += strlen(scan) + 1; // format name
+  const char *const sname = scan;
+  scan += strlen(scan) + 1; // storage name
+  (void)_read_int32(&scan); // fversion
+  (void)_read_int32(&scan); // sversion
+  const int32_t fsize = _read_int32(&scan);
+  const int32_t ssize = _read_int32(&scan);
+  uint8_t *const fdata = (uint8_t *)scan;
+
+  const size_t style_off = offsetof(dt_imageio_module_data_t, style);
+  const size_t style_size = sizeof(((dt_imageio_module_data_t *)NULL)->style);
+  if(fsize >= (int)sizeof(dt_imageio_module_data_t))
+  {
+    const char *const style = (const char *)fdata + style_off;
+    const char *const end = memchr(style, 0, style_size);
+    const size_t len = end ? (size_t)(end - style) : style_size;
+    if(len < style_size) memset(fdata + style_off + len + 1, 0, style_size - len - 1);
+  }
+
+  // the serialized disk blob ends with the four padding bytes of the struct
+  // (filename + onsave_action + padding = params_size)
+  if(!g_strcmp0(sname, "disk")
+     && ssize >= (int)(DT_MAX_PATH_FOR_PARAMS + 2 * (int)sizeof(int)))
+    memset(fdata + fsize + ssize - 4, 0, 4);
+
+  // the filename field is a fixed-size buffer, so like style it can carry
+  // garbage after the string's NUL; zero the slack inside it
+  if(!g_strcmp0(sname, "disk") && ssize >= (int)DT_MAX_PATH_FOR_PARAMS)
+  {
+    uint8_t *const sdata = fdata + fsize;
+    const char *const end = memchr((const char *)sdata, 0, DT_MAX_PATH_FOR_PARAMS);
+    if(end)
+      memset((char *)end + 1, 0,
+             DT_MAX_PATH_FOR_PARAMS - (size_t)(end - (const char *)sdata) - 1);
+  }
+}
+
 void init_presets(dt_lib_module_t *self)
 {
   // TODO: store presets in db: dt_lib_presets_add(const char *name,
@@ -1897,8 +1989,9 @@ void init_presets(dt_lib_module_t *self)
   // params blobs of imageio libs.  - get all existing presets for
   // export from db, - extract the versions of the embedded
   // format/storage blob - check if it's up to date - if older than
-  // the module -> call its legacy_params and update the preset - drop
-  // presets that cannot be updated
+  // the module -> call its legacy_params and update the preset - keep
+  // presets of a newer module version: they stay in the db, hidden
+  // from the menu, and reappear when the user goes back to that build
 
   const int version = self->version();
 
@@ -1916,12 +2009,12 @@ void init_presets(dt_lib_module_t *self)
     if(op_version != version)
     {
       // shouldn't happen, we run legacy_params on the lib level
-      // before calling this
+      // before calling this. never delete: a preset saved by a newer
+      // build must survive a downgrade to master and reappear there
       dt_print(DT_DEBUG_ALWAYS,
                "[export_init_presets] found export preset '%s' with version %d,"
-               " version %d was expected. dropping preset",
+               " version %d was expected. keeping preset",
                name, op_version, version);
-      dt_presets_delete_at_rowid(rowid);
     }
     else
     {
@@ -2359,6 +2452,63 @@ void *legacy_params(dt_lib_module_t *self,
     *new_version = 9;
     return new_params;
   }
+  else if(old_version == 9)
+  {
+    // canonicalize the scale string, so that the preset identity no longer
+    // depends on how the value was spelled ("2.0" and "2" are the same
+    // scale). this runs on the version bump, so stored presets are updated
+
+    // format of v9:
+    //  - 10 x int32_t (max_width, max_height, upscale, high_quality,
+    //                  export_masks, iccintent, icctype, dimensions_type,
+    //                  print_dpi, pq_peak_nits)
+    //  - char* (scale)
+    //  - char* (metadata_export)
+    //  - char* (iccfilename)
+    //  - char* (format name)
+    //  - char* (storage name)
+    //  - old rest
+    const char *buf = (const char *)old_params;
+    buf += 10 * sizeof(int32_t);
+    const char *const scale = buf;
+    buf += strlen(scale) + 1;
+    const char *const tail = buf;
+    const size_t tail_size = old_params_size - (tail - (const char *)old_params);
+
+    gchar *const cscale = _scale_canonical(scale);
+    const size_t new_params_size =
+      10 * sizeof(int32_t) + strlen(cscale) + 1 + tail_size;
+    void *new_params = calloc(1, new_params_size);
+
+    char *dst = (char *)new_params;
+    memcpy(dst, old_params, 10 * sizeof(int32_t));
+
+    // pq_peak_nits == 0 is the "leave the PQ peak as it is" sentinel of the
+    // versions before this one and matches no machine whose effective peak
+    // is non-zero: resolve it here so the migrated preset matches this
+    // machine's module state
+    int32_t pq = 0;
+    int32_t icctype = 0;
+    memcpy(&pq, (const char *)old_params + 9 * sizeof(int32_t), sizeof(int32_t));
+    memcpy(&icctype, (const char *)old_params + 6 * sizeof(int32_t), sizeof(int32_t));
+    if(pq == 0 && _export_may_be_pq((dt_colorspaces_color_profile_type_t)icctype))
+    {
+      pq = _pq_peak_effective();
+      memcpy((uint8_t *)new_params + 9 * sizeof(int32_t), &pq, sizeof(int32_t));
+    }
+
+    dst += 10 * sizeof(int32_t);
+    memcpy(dst, cscale, strlen(cscale) + 1);
+    dst += strlen(cscale) + 1;
+    memcpy(dst, tail, tail_size);
+
+    _scrub_padding_garbage(new_params);
+
+    g_free(cscale);
+    *new_size = new_params_size;
+    *new_version = 10;
+    return new_params;
+  }
 
   return NULL;
 }
@@ -2404,10 +2554,13 @@ void *get_params(dt_lib_module_t *self, int *size)
   const int32_t dimensions_type = dt_conf_get_int(CONFIG_PREFIX "dimensions_type");
   const int32_t print_dpi = dt_conf_get_int(CONFIG_PREFIX "print_dpi");
   // 0 when the export cannot be PQ, so that applying the preset does not
-  // change a PQ peak that is hidden and unused for its profile
-  const int32_t pq_peak_nits =
-    _export_may_be_pq(icctype) ? dt_conf_get_int(CONFIG_PREFIX "pq_peak_nits") : 0;
-  gchar *scale = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
+  // change a PQ peak that is hidden and unused for its profile. otherwise
+  // the effective value, so machines that never wrote the key still match
+  // presets saved by machines that did
+  const int32_t pq_peak_nits = _export_may_be_pq(icctype) ? _pq_peak_effective() : 0;
+  gchar *raw_scale = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
+  gchar *scale = _scale_canonical(raw_scale);
+  g_free(raw_scale);
   const int32_t high_quality =
     dt_conf_get_bool(CONFIG_PREFIX "high_quality_processing") ? 1 : 0;
   const int32_t export_masks = dt_conf_get_bool(CONFIG_PREFIX "export_masks") ? 1 : 0;
