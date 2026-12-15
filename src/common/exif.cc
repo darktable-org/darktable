@@ -5408,7 +5408,7 @@ gboolean dt_exif_xmp_read(dt_image_t *img,
       if(num_masks > 0)
         history_end++;
 
-      if((history_end < 1) && preset_applied)
+      if((history_end < 0) && preset_applied)
       {
         preset_applied = -1;
         dt_print(DT_DEBUG_ALWAYS,
@@ -5417,7 +5417,7 @@ gboolean dt_exif_xmp_read(dt_image_t *img,
                  filename, img->id, history_end);
       }
 
-      const gboolean ok = dt_image_set_history_end(img->id, history_end);
+      const gboolean ok = dt_image_set_history_end(img->id, MAX(0, history_end));
 
       if(!ok)
       {
