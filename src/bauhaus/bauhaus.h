@@ -128,6 +128,13 @@ typedef struct dt_bauhaus_t
   // our custom signals
   guint signals[DT_BAUHAUS_LAST_SIGNAL];
 
+  // number of slider widgets whose primary button is currently held down.
+  // consumed by dt_dev_invalidate_all() to defer preview2 pipe restarts
+  // until the drag ends, so a reference view in the second window does
+  // not steal GPU cycles from the live full-pipe render while the user
+  // is actively editing.
+  int dragging_count;
+
   // resolves to the same css as the check part of a gtk check button, so
   // that toggles are drawn by the theme rather than from hardcoded colours
   GtkStyleContext *check_context;
@@ -166,6 +173,10 @@ typedef struct dt_bauhaus_t
 
 void dt_bauhaus_init();
 void dt_bauhaus_cleanup();
+
+// TRUE while at least one bauhaus slider is being dragged with the primary
+// mouse button. Used to defer preview2 pipe restarts during a drag.
+gboolean dt_bauhaus_is_dragging(void);
 
 // load theme colors, fonts, etc
 void dt_bauhaus_load_theme();

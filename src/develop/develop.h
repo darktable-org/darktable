@@ -499,6 +499,9 @@ void dt_dev_invalidate(dt_develop_t *dev);
 // also invalidates preview (which is unaffected by resize/zoom/pan)
 void dt_dev_invalidate_preview(dt_develop_t *dev);
 void dt_dev_invalidate_all(dt_develop_t *dev);
+// flush a preview2 invalidation that dt_dev_invalidate_all() deferred
+// while a bauhaus slider was being dragged; called from bauhaus on drag end
+void dt_dev_flush_pending_preview2(dt_develop_t *dev);
 void dt_dev_pipe_synch_all(dt_develop_t *dev);
 
 /**

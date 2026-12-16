@@ -193,7 +193,11 @@ static inline void dt_scopes_refresh(const dt_scopes_t *const scopes)
 static inline void dt_scopes_reprocess()
 {
   if(dt_view_get_current() == DT_VIEW_DARKROOM)
+  {
+    // the preview job skips a pipe that is not invalid
+    dt_dev_invalidate_preview(darktable.develop);
     dt_dev_process_preview(darktable.develop);
+  }
   else
     dt_control_queue_redraw_center();
 }

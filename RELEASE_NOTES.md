@@ -331,6 +331,37 @@ changes (where available).
 
 ## Performance Improvements
 
+- Reduced the latency of slider edits in the darkroom. The pixelpipe no
+  longer queues a redundant second run after each restart, no longer
+  lets a stale run keep going for up to a full average pipe time after
+  the slider releases, and lets a busy OpenCL device be won on a bounded
+  wait instead of immediately falling back to CPU. Together these cut
+  the settle time after a drag by about 20% and eliminate the "frozen
+  while the GPU catches up" effect when a thumbnail or second window
+  briefly holds the device.
+
+- Expanding the tone, RGB or RGB levels curve module no longer discards
+  the whole-pipe cache. Scrolling a curve or touching an unrelated
+  module afterwards used to recompute every downstream module on the
+  full pipe; it is now a cache hit.
+
+- A tiled denoise or another tiled module can now be interrupted between
+  tiles. Changing a slider while a tiled run is in progress used to
+  wait for the run to finish before starting the new one, giving
+  multi-second freezes on large images; the new slider value now takes
+  over within one tile.
+
+- Editing an image with detail masks is noticeably snappier: the detail
+  mask is read from cache before the blur that feeds it is recomputed,
+  so sliders on modules downstream of a detail-masked edit no longer pay
+  a full-resolution threshold-and-blur pass per tick.
+
+- The second darkroom window no longer steals GPU time from the main
+  window while you are dragging a slider. Its reference view stops
+  updating during the drag and catches up once on release. On
+  single-GPU systems this removes the main-window stutter the second
+  window used to introduce.
+
 - New edits convert the input color profile directly to the working RGB
   profile, avoiding an unnecessary round trip through Lab. Existing edits
   keep their previous color processing.

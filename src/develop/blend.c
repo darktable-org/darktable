@@ -265,24 +265,29 @@ static void _refine_with_detail_mask(dt_iop_module_t *self,
 {
   if(feqf(level, 0.0f, 1e-6f)) return;
 
-  const gboolean detail = (level > 0.0f);
-  const float threshold = _detail_mask_threshold(level, detail);
-
   dt_dev_pixelpipe_t *p = piece->pipe;
   if(p->scharr.data == NULL) goto error;
-
-  float *lum = dt_masks_calc_detail_mask(piece, threshold, detail);
-  if(lum == NULL) goto error;
 
   // src_hash encodes what the thresholded mask depends on (scharr data + slider value),
   // so the distortion cache is invalidated when the details slider changes.
   const dt_hash_t src_hash = dt_hash(p->scharr.hash, &level, sizeof(level));
 
-  // here we have the slightly blurred full detail mask available
-  float *warp_mask = dt_dev_distort_detail_mask(piece, lum, self, src_hash);
-  dt_free_align(lum);
+  // probe the distortion cache before computing the blurred threshold mask
+  float *warp_mask = dt_dev_distort_detail_mask(piece, NULL, self, src_hash);
+  if(warp_mask == NULL)
+  {
+    const gboolean detail = (level > 0.0f);
+    const float threshold = _detail_mask_threshold(level, detail);
 
-  if(warp_mask == NULL) goto error;
+    float *lum = dt_masks_calc_detail_mask(piece, threshold, detail);
+    if(lum == NULL) goto error;
+
+    // here we have the slightly blurred full detail mask available
+    warp_mask = dt_dev_distort_detail_mask(piece, lum, self, src_hash);
+    dt_free_align(lum);
+
+    if(warp_mask == NULL) goto error;
+  }
 
   dt_print_pipe(DT_DEBUG_PIPE,
        "refine with detail mask",
@@ -1424,45 +1429,51 @@ static void _refine_with_detail_mask_cl(dt_iop_module_t *self,
        "no detail data available", piece->pipe, self, devid, roi_in, roi_out);
     return;
   }
-  const int iwidth  = p->scharr.roi.width;
-  const int iheight = p->scharr.roi.height;
-
-  lum = dt_alloc_align_float((size_t)iwidth * iheight);
-  out = dt_opencl_alloc_device_buffer(devid, sizeof(float) * iwidth * iheight);
-  blur = dt_opencl_alloc_device_buffer(devid, sizeof(float) * iwidth * iheight);
-  if((lum == NULL) || (out == NULL) || (blur == NULL))
-    goto error;
-
-  err = dt_opencl_write_buffer_to_device(devid, p->scharr.data, out, 0, sizeof(float) * iwidth * iheight, TRUE);
-  if(err != CL_SUCCESS) goto error;
-
-  err = dt_opencl_enqueue_kernel_2d_args(devid, darktable.opencl->blendop->kernel_calc_blend, iwidth, iheight,
-          CLARG(out), CLARG(blur), CLARG(iwidth), CLARG(iheight), CLARG(threshold), CLARG(detail));
-  if(err != CL_SUCCESS) goto error;
-
-  err = dt_gaussian_fast_blur_cl_buffer(devid, blur, out, iwidth, iheight, 2.0f, 1, 0.0f, 1.0f);
-  if(err != CL_SUCCESS) goto error;
-
-  err = dt_opencl_read_buffer_from_device(devid, lum, out, 0, sizeof(float) * iwidth * iheight, TRUE);
-  if(err != CL_SUCCESS) goto error;
-
-  dt_opencl_release_mem_object(blur);
-  dt_opencl_release_mem_object(out);
-  out = NULL;
-  blur = NULL;
 
   // src_hash encodes what the thresholded mask depends on (scharr data + slider value),
   // so the distortion cache is invalidated when the details slider changes.
   const dt_hash_t src_hash = dt_hash(p->scharr.hash, &level, sizeof(level));
 
-  // here we have the slightly blurred full detail mask available
-  float *warp_mask = dt_dev_distort_detail_mask(piece, lum, self, src_hash);
-  dt_free_align(lum);
-  lum = NULL;
+  // probe the distortion cache before uploading scharr data and blurring on GPU
+  float *warp_mask = dt_dev_distort_detail_mask(piece, NULL, self, src_hash);
   if(warp_mask == NULL)
   {
-    err = DT_OPENCL_PROCESS_CL;
-    goto error;
+    const int iwidth  = p->scharr.roi.width;
+    const int iheight = p->scharr.roi.height;
+
+    lum = dt_alloc_align_float((size_t)iwidth * iheight);
+    out = dt_opencl_alloc_device_buffer(devid, sizeof(float) * iwidth * iheight);
+    blur = dt_opencl_alloc_device_buffer(devid, sizeof(float) * iwidth * iheight);
+    if((lum == NULL) || (out == NULL) || (blur == NULL))
+      goto error;
+
+    err = dt_opencl_write_buffer_to_device(devid, p->scharr.data, out, 0, sizeof(float) * iwidth * iheight, TRUE);
+    if(err != CL_SUCCESS) goto error;
+
+    err = dt_opencl_enqueue_kernel_2d_args(devid, darktable.opencl->blendop->kernel_calc_blend, iwidth, iheight,
+            CLARG(out), CLARG(blur), CLARG(iwidth), CLARG(iheight), CLARG(threshold), CLARG(detail));
+    if(err != CL_SUCCESS) goto error;
+
+    err = dt_gaussian_fast_blur_cl_buffer(devid, blur, out, iwidth, iheight, 2.0f, 1, 0.0f, 1.0f);
+    if(err != CL_SUCCESS) goto error;
+
+    err = dt_opencl_read_buffer_from_device(devid, lum, out, 0, sizeof(float) * iwidth * iheight, TRUE);
+    if(err != CL_SUCCESS) goto error;
+
+    dt_opencl_release_mem_object(blur);
+    dt_opencl_release_mem_object(out);
+    out = NULL;
+    blur = NULL;
+
+    // here we have the slightly blurred full detail mask available
+    warp_mask = dt_dev_distort_detail_mask(piece, lum, self, src_hash);
+    dt_free_align(lum);
+    lum = NULL;
+    if(warp_mask == NULL)
+    {
+      err = DT_OPENCL_PROCESS_CL;
+      goto error;
+    }
   }
   dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_VERBOSE,
        "refine with detail mask", piece->pipe, self, devid, roi_in, roi_out);

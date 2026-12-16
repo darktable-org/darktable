@@ -129,7 +129,7 @@ typedef enum dt_opencl_extensions_t
  */
 typedef struct dt_opencl_device_t
 {
-  dt_pthread_mutex_t lock;
+  gboolean busy;
   cl_device_id devid;
   cl_context context;
   cl_command_queue cmd_queue;
@@ -234,6 +234,8 @@ typedef struct dt_opencl_found_t
 typedef struct dt_opencl_t
 {
   dt_pthread_mutex_t lock;
+  GMutex device_lock;
+  GCond device_cond;
   gboolean inited;
   gboolean print_statistics;
   gboolean enabled;
