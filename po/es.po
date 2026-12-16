@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 12:50-0600\n"
-"PO-Revision-Date: 2026-12-15 15:37-0600\n"
+"POT-Creation-Date: 2026-12-16 00:44-0600\n"
+"PO-Revision-Date: 2026-12-16 00:58-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -88,7 +88,7 @@ msgctxt "preferences"
 msgid "default"
 msgstr "Preestablecido"
 
-#: ../build/bin/conf_gen.h:412 ../build/bin/conf_gen.h:4534
+#: ../build/bin/conf_gen.h:412 ../build/bin/conf_gen.h:4535
 msgctxt "preferences"
 msgid "large"
 msgstr "Extenso"
@@ -104,7 +104,7 @@ msgid "on import"
 msgstr "Al importar"
 
 #: ../build/bin/conf_gen.h:499 ../build/bin/conf_gen.h:1958
-#: ../build/bin/conf_gen.h:1979 ../build/bin/conf_gen.h:5514
+#: ../build/bin/conf_gen.h:1979 ../build/bin/conf_gen.h:5515
 #: ../build/bin/preferences_gen.h:3509
 msgctxt "preferences"
 msgid "always"
@@ -191,9 +191,9 @@ msgctxt "preferences"
 msgid "Hex"
 msgstr "Hex"
 
-#: ../build/bin/conf_gen.h:1225 ../build/bin/conf_gen.h:3014
-#: ../build/bin/conf_gen.h:4077 ../build/bin/conf_gen.h:4505
-#: ../build/bin/conf_gen.h:5281
+#: ../build/bin/conf_gen.h:1225 ../build/bin/conf_gen.h:3015
+#: ../build/bin/conf_gen.h:4078 ../build/bin/conf_gen.h:4506
+#: ../build/bin/conf_gen.h:5282
 msgctxt "preferences"
 msgid "none"
 msgstr "Ninguno"
@@ -373,8 +373,8 @@ msgctxt "preferences"
 msgid "8K"
 msgstr "8K"
 
-#: ../build/bin/conf_gen.h:1969 ../build/bin/conf_gen.h:4076
-#: ../build/bin/conf_gen.h:5517 ../build/bin/preferences_gen.h:4399
+#: ../build/bin/conf_gen.h:1969 ../build/bin/conf_gen.h:4077
+#: ../build/bin/conf_gen.h:5518 ../build/bin/preferences_gen.h:4399
 msgctxt "preferences"
 msgid "auto"
 msgstr "Automático"
@@ -447,88 +447,88 @@ msgid "pixels"
 msgstr "pixeles"
 
 # dt•v5.8
-#: ../build/bin/conf_gen.h:2136
-#, fuzzy, c-format
+#: ../build/bin/conf_gen.h:2137
+#, no-c-format
 msgctxt "preferences"
 msgid "% of path size"
 msgstr "% del tamaño del trazo"
 
 # dt•v5.8
-#: ../build/bin/conf_gen.h:2155
+#: ../build/bin/conf_gen.h:2156
 msgctxt "preferences"
 msgid "sharp"
 msgstr "nitidez"
 
-#: ../build/bin/conf_gen.h:2156 ../build/bin/conf_gen.h:5520
+#: ../build/bin/conf_gen.h:2157 ../build/bin/conf_gen.h:5521
 msgctxt "preferences"
 msgid "smooth"
 msgstr "Fluido"
 
-#: ../build/bin/conf_gen.h:2175 ../build/bin/preferences_gen.h:3372
+#: ../build/bin/conf_gen.h:2176 ../build/bin/preferences_gen.h:3372
 msgctxt "preferences"
 msgid "false color"
 msgstr "Color falso"
 
-#: ../build/bin/conf_gen.h:2176
+#: ../build/bin/conf_gen.h:2177
 msgctxt "preferences"
 msgid "grayscale"
 msgstr "escala de grises"
 
-#: ../build/bin/conf_gen.h:2195
+#: ../build/bin/conf_gen.h:2196
 msgctxt "preferences"
 msgid "top left"
 msgstr "Parte superior izquierda"
 
-#: ../build/bin/conf_gen.h:2196
+#: ../build/bin/conf_gen.h:2197
 msgctxt "preferences"
 msgid "top right"
 msgstr "Parte superior derecha"
 
-#: ../build/bin/conf_gen.h:2197
+#: ../build/bin/conf_gen.h:2198
 msgctxt "preferences"
 msgid "top center"
 msgstr "Parte superior central"
 
-#: ../build/bin/conf_gen.h:2198 ../build/bin/preferences_gen.h:3287
+#: ../build/bin/conf_gen.h:2199 ../build/bin/preferences_gen.h:3287
 msgctxt "preferences"
 msgid "bottom"
 msgstr "Parte inferior"
 
-#: ../build/bin/conf_gen.h:2199
+#: ../build/bin/conf_gen.h:2200
 msgctxt "preferences"
 msgid "hidden"
 msgstr "Oculto"
 
-#: ../build/bin/conf_gen.h:2968
+#: ../build/bin/conf_gen.h:2969
 msgid "show OSD"
 msgstr "mostrar OSD"
 
-#: ../build/bin/conf_gen.h:2969
+#: ../build/bin/conf_gen.h:2970
 msgid "toggle the visibility of the map overlays"
 msgstr "Cambiar la visibilidad del mapa superpuesto"
 
-#: ../build/bin/conf_gen.h:2977 ../src/libs/map_settings.c:119
+#: ../build/bin/conf_gen.h:2978 ../src/libs/map_settings.c:119
 msgid "filtered images"
 msgstr "imágenes filtradas"
 
-#: ../build/bin/conf_gen.h:2978
+#: ../build/bin/conf_gen.h:2979
 msgid "when set limit the images drawn to the current filmstrip"
 msgstr ""
 "Cuando está activada, limita las imágenes mostradas en la tira de imágenes"
 
-#: ../build/bin/conf_gen.h:2986
+#: ../build/bin/conf_gen.h:2987
 msgid "max images"
 msgstr "límite máximo"
 
-#: ../build/bin/conf_gen.h:2987
+#: ../build/bin/conf_gen.h:2988
 msgid "the maximum number of image thumbnails drawn on the map"
 msgstr "Cantidad máxima de miniaturas mostradas en el mapa"
 
-#: ../build/bin/conf_gen.h:2995
+#: ../build/bin/conf_gen.h:2996
 msgid "group size factor"
 msgstr "factor del tamaño de grupo"
 
-#: ../build/bin/conf_gen.h:2996
+#: ../build/bin/conf_gen.h:2997
 msgid ""
 "increase or decrease the spatial size of images groups on the map. can "
 "influence the calculation time"
@@ -536,11 +536,11 @@ msgstr ""
 "Aumentar o disminuir el tamaño espacial de los grupos de imágenes en el mapa. "
 "El valor podría afectar el tiempo de cálculo."
 
-#: ../build/bin/conf_gen.h:3004
+#: ../build/bin/conf_gen.h:3005
 msgid "min images per group"
 msgstr "cantidad mínima por grupo"
 
-#: ../build/bin/conf_gen.h:3005
+#: ../build/bin/conf_gen.h:3006
 msgid ""
 "the minimum number of images to set up an images group. can influence the "
 "calculation time."
@@ -548,21 +548,21 @@ msgstr ""
 "La cantidad mínima de imágenes que conformarán un grupo. Repercute en la "
 "velocidad de cálculo."
 
-#: ../build/bin/conf_gen.h:3012
+#: ../build/bin/conf_gen.h:3013
 msgctxt "preferences"
 msgid "thumbnail"
 msgstr "Miniatura"
 
-#: ../build/bin/conf_gen.h:3013
+#: ../build/bin/conf_gen.h:3014
 msgctxt "preferences"
 msgid "count"
 msgstr "Contador"
 
-#: ../build/bin/conf_gen.h:3016
+#: ../build/bin/conf_gen.h:3017
 msgid "thumbnail display"
 msgstr "visualización de miniaturas"
 
-#: ../build/bin/conf_gen.h:3017
+#: ../build/bin/conf_gen.h:3018
 msgid ""
 "three options are available: images thumbnails, only the count of images of "
 "the group or nothing"
@@ -570,277 +570,277 @@ msgstr ""
 "Existen tres opciones disponibles: miniaturas, sólo el recuento de imágenes "
 "del grupo o ninguno"
 
-#: ../build/bin/conf_gen.h:3034
+#: ../build/bin/conf_gen.h:3035
 msgid "max polygon points"
 msgstr "máximo de puntos de polígono"
 
-#: ../build/bin/conf_gen.h:3035
+#: ../build/bin/conf_gen.h:3036
 msgid "limit the number of points imported with polygon in find location module"
 msgstr ""
 "Limita el número de puntos del polígono importado en el módulo de «buscar "
 "ubicación»"
 
-#: ../build/bin/conf_gen.h:3583 ../build/bin/conf_gen.h:3595
+#: ../build/bin/conf_gen.h:3584 ../build/bin/conf_gen.h:3596
 msgctxt "preferences"
 msgid "bilinear"
 msgstr "Bilineal"
 
-#: ../build/bin/conf_gen.h:3584 ../build/bin/conf_gen.h:3596
+#: ../build/bin/conf_gen.h:3585 ../build/bin/conf_gen.h:3597
 #: ../build/bin/preferences_gen.h:3577
 msgctxt "preferences"
 msgid "bicubic"
 msgstr "Bicúbico"
 
-#: ../build/bin/conf_gen.h:3585 ../build/bin/conf_gen.h:3597
+#: ../build/bin/conf_gen.h:3586 ../build/bin/conf_gen.h:3598
 msgctxt "preferences"
 msgid "lanczos2"
 msgstr "Lanczos2"
 
-#: ../build/bin/conf_gen.h:3598 ../build/bin/preferences_gen.h:3595
+#: ../build/bin/conf_gen.h:3599 ../build/bin/preferences_gen.h:3595
 msgctxt "preferences"
 msgid "lanczos3"
 msgstr "Lanczos3"
 
-#: ../build/bin/conf_gen.h:4078
+#: ../build/bin/conf_gen.h:4079
 msgctxt "preferences"
 msgid "libsecret"
 msgstr "Libsecret"
 
-#: ../build/bin/conf_gen.h:4079
+#: ../build/bin/conf_gen.h:4080
 msgctxt "preferences"
 msgid "kwallet"
 msgstr "Kwallet"
 
-#: ../build/bin/conf_gen.h:4080
+#: ../build/bin/conf_gen.h:4081
 msgctxt "preferences"
 msgid "apple_keychain"
 msgstr "Llaveros de Apple"
 
-#: ../build/bin/conf_gen.h:4081
+#: ../build/bin/conf_gen.h:4082
 msgctxt "preferences"
 msgid "windows_credentials"
 msgstr "Credenciales de Windows"
 
-#: ../build/bin/conf_gen.h:4379
+#: ../build/bin/conf_gen.h:4380
 msgctxt "preferences"
 msgid "vectorscope"
 msgstr "Vectorscopio"
 
-#: ../build/bin/conf_gen.h:4380
+#: ../build/bin/conf_gen.h:4381
 msgctxt "preferences"
 msgid "waveform"
 msgstr "Oscilograma"
 
-#: ../build/bin/conf_gen.h:4381
+#: ../build/bin/conf_gen.h:4382
 msgctxt "preferences"
 msgid "split"
 msgstr "Dividido"
 
-#: ../build/bin/conf_gen.h:4382
+#: ../build/bin/conf_gen.h:4383
 msgctxt "preferences"
 msgid "RGB parade"
 msgstr "Canales paralelos RGB"
 
-#: ../build/bin/conf_gen.h:4383
+#: ../build/bin/conf_gen.h:4384
 msgctxt "preferences"
 msgid "histogram"
 msgstr "Histograma"
 
-#: ../build/bin/conf_gen.h:4393
+#: ../build/bin/conf_gen.h:4394
 msgctxt "preferences"
 msgid "left"
 msgstr "izquierdo"
 
-#: ../build/bin/conf_gen.h:4394 ../build/bin/preferences_gen.h:4871
+#: ../build/bin/conf_gen.h:4395 ../build/bin/preferences_gen.h:4871
 msgctxt "preferences"
 msgid "right"
 msgstr "derecho"
 
-#: ../build/bin/conf_gen.h:4413 ../build/bin/conf_gen.h:4458
+#: ../build/bin/conf_gen.h:4414 ../build/bin/conf_gen.h:4459
 msgctxt "preferences"
 msgid "logarithmic"
 msgstr "Logarítmico"
 
-#: ../build/bin/conf_gen.h:4414 ../build/bin/conf_gen.h:4459
+#: ../build/bin/conf_gen.h:4415 ../build/bin/conf_gen.h:4460
 msgctxt "preferences"
 msgid "linear"
 msgstr "Lineal"
 
-#: ../build/bin/conf_gen.h:4424
+#: ../build/bin/conf_gen.h:4425
 msgctxt "preferences"
 msgid "horizontal"
 msgstr "horizontal"
 
-#: ../build/bin/conf_gen.h:4425
+#: ../build/bin/conf_gen.h:4426
 msgctxt "preferences"
 msgid "vertical"
 msgstr "vertical"
 
-#: ../build/bin/conf_gen.h:4435
+#: ../build/bin/conf_gen.h:4436
 msgctxt "preferences"
 msgid "overlaid"
 msgstr "Superpuesto"
 
-#: ../build/bin/conf_gen.h:4436
+#: ../build/bin/conf_gen.h:4437
 msgctxt "preferences"
 msgid "parade"
 msgstr "Canales paralelos"
 
-#: ../build/bin/conf_gen.h:4446
+#: ../build/bin/conf_gen.h:4447
 msgctxt "preferences"
 msgid "u*v*"
 msgstr "u*v*"
 
-#: ../build/bin/conf_gen.h:4447
+#: ../build/bin/conf_gen.h:4448
 msgctxt "preferences"
 msgid "AzBz"
 msgstr "AzBz"
 
-#: ../build/bin/conf_gen.h:4448
+#: ../build/bin/conf_gen.h:4449
 msgctxt "preferences"
 msgid "RYB"
 msgstr "RYB"
 
-#: ../build/bin/conf_gen.h:4506
+#: ../build/bin/conf_gen.h:4507
 msgctxt "preferences"
 msgid "monochromatic"
 msgstr "monocromático"
 
-#: ../build/bin/conf_gen.h:4507
+#: ../build/bin/conf_gen.h:4508
 msgctxt "preferences"
 msgid "analogous"
 msgstr "análogo"
 
-#: ../build/bin/conf_gen.h:4508
+#: ../build/bin/conf_gen.h:4509
 msgctxt "preferences"
 msgid "analogous complementary"
 msgstr "complementario análogo"
 
-#: ../build/bin/conf_gen.h:4509
+#: ../build/bin/conf_gen.h:4510
 msgctxt "preferences"
 msgid "complementary"
 msgstr "complementario"
 
-#: ../build/bin/conf_gen.h:4510
+#: ../build/bin/conf_gen.h:4511
 msgctxt "preferences"
 msgid "split complementary"
 msgstr "complementario adyacente"
 
-#: ../build/bin/conf_gen.h:4511
+#: ../build/bin/conf_gen.h:4512
 msgctxt "preferences"
 msgid "dyad"
 msgstr "diada"
 
-#: ../build/bin/conf_gen.h:4512
+#: ../build/bin/conf_gen.h:4513
 msgctxt "preferences"
 msgid "triad"
 msgstr "triada"
 
-#: ../build/bin/conf_gen.h:4513
+#: ../build/bin/conf_gen.h:4514
 msgctxt "preferences"
 msgid "tetrad"
 msgstr "tétrada"
 
-#: ../build/bin/conf_gen.h:4514
+#: ../build/bin/conf_gen.h:4515
 msgctxt "preferences"
 msgid "square"
 msgstr "cuadrado"
 
-#: ../build/bin/conf_gen.h:4533
+#: ../build/bin/conf_gen.h:4534
 msgctxt "preferences"
 msgid "normal"
 msgstr "normal"
 
-#: ../build/bin/conf_gen.h:4535
+#: ../build/bin/conf_gen.h:4536
 msgctxt "preferences"
 msgid "narrow"
 msgstr "Estrecho"
 
-#: ../build/bin/conf_gen.h:4536
+#: ../build/bin/conf_gen.h:4537
 msgctxt "preferences"
 msgid "line"
 msgstr "lineal"
 
-#: ../build/bin/conf_gen.h:4996
+#: ../build/bin/conf_gen.h:4997
 msgctxt "preferences"
 msgid "mm"
 msgstr "mm"
 
-#: ../build/bin/conf_gen.h:4997
+#: ../build/bin/conf_gen.h:4998
 msgctxt "preferences"
 msgid "cm"
 msgstr "cm"
 
-#: ../build/bin/conf_gen.h:4998
+#: ../build/bin/conf_gen.h:4999
 msgctxt "preferences"
 msgid "inch"
 msgstr "pulgada"
 
 # dt•v5.6
-#: ../build/bin/conf_gen.h:5048 ../build/bin/preferences_gen.h:242
+#: ../build/bin/conf_gen.h:5049 ../build/bin/preferences_gen.h:242
 msgctxt "preferences"
 msgid "grey"
 msgstr "gris"
 
 # dt•v5.6
-#: ../build/bin/conf_gen.h:5049 ../build/bin/preferences_gen.h:243
+#: ../build/bin/conf_gen.h:5050 ../build/bin/preferences_gen.h:243
 msgctxt "preferences"
 msgid "dark"
 msgstr "oscuro"
 
 # dt•v5.6
-#: ../build/bin/conf_gen.h:5050 ../build/bin/preferences_gen.h:244
+#: ../build/bin/conf_gen.h:5051 ../build/bin/preferences_gen.h:244
 msgctxt "preferences"
 msgid "darker"
 msgstr "más oscuro"
 
-#: ../build/bin/conf_gen.h:5057 ../build/bin/preferences_gen.h:4889
+#: ../build/bin/conf_gen.h:5058 ../build/bin/preferences_gen.h:4889
 msgctxt "preferences"
 msgid "all"
 msgstr "Todas"
 
-#: ../build/bin/conf_gen.h:5058
+#: ../build/bin/conf_gen.h:5059
 msgctxt "preferences"
 msgid "xatom"
 msgstr "XAtom"
 
-#: ../build/bin/conf_gen.h:5059
+#: ../build/bin/conf_gen.h:5060
 msgctxt "preferences"
 msgid "colord"
 msgstr "colord"
 
-#: ../build/bin/conf_gen.h:5276 ../build/bin/preferences_gen.h:3661
+#: ../build/bin/conf_gen.h:5277 ../build/bin/preferences_gen.h:3661
 msgctxt "preferences"
 msgid "scene-referred (sigmoid)"
 msgstr "Basado en la escena (sigmoidal)"
 
-#: ../build/bin/conf_gen.h:5277
+#: ../build/bin/conf_gen.h:5278
 msgctxt "preferences"
 msgid "scene-referred (filmic)"
 msgstr "Basado en la escena (película rgb)"
 
 # dt•v5.4
-#: ../build/bin/conf_gen.h:5278
+#: ../build/bin/conf_gen.h:5279
 msgctxt "preferences"
 msgid "scene-referred (AgX)"
 msgstr "Basado en la escena (agx)"
 
 # dt•v5.8
-#: ../build/bin/conf_gen.h:5279
+#: ../build/bin/conf_gen.h:5280
 msgctxt "preferences"
 msgid "scene-referred (spektrafilm)"
 msgstr "Basado en la escena (spektrafilm)"
 
-#: ../build/bin/conf_gen.h:5280
+#: ../build/bin/conf_gen.h:5281
 msgctxt "preferences"
 msgid "display-referred (legacy)"
 msgstr "Basado en la pantalla (heredado)"
 
-#: ../build/bin/conf_gen.h:5419
+#: ../build/bin/conf_gen.h:5420
 msgid "camera time zone"
 msgstr "zona horaria en la cámara"
 
-#: ../build/bin/conf_gen.h:5420
+#: ../build/bin/conf_gen.h:5421
 msgid ""
 "most cameras don't store the time zone in EXIF. give the correct time zone so "
 "the GPX data can be correctly matched"
@@ -848,57 +848,57 @@ msgstr ""
 "La mayoría de las cámaras no almacenan la zona horaria en los datos Exif. "
 "Indique la zona horaria correcta para que coincida con los datos GPX."
 
-#: ../build/bin/conf_gen.h:5436
+#: ../build/bin/conf_gen.h:5437
 msgctxt "preferences"
 msgid "no color"
 msgstr "Sin color"
 
-#: ../build/bin/conf_gen.h:5437
+#: ../build/bin/conf_gen.h:5438
 msgctxt "preferences"
 msgid "illuminant color"
 msgstr "Color del iluminante"
 
-#: ../build/bin/conf_gen.h:5438
+#: ../build/bin/conf_gen.h:5439
 msgctxt "preferences"
 msgid "effect emulation"
 msgstr "Emulación de efecto"
 
-#: ../build/bin/conf_gen.h:5502
+#: ../build/bin/conf_gen.h:5503
 msgctxt "preferences"
 msgid "list"
 msgstr "Lista"
 
-#: ../build/bin/conf_gen.h:5503
+#: ../build/bin/conf_gen.h:5504
 msgctxt "preferences"
 msgid "tabs"
 msgstr "Pestañas"
 
-#: ../build/bin/conf_gen.h:5504
+#: ../build/bin/conf_gen.h:5505
 msgctxt "preferences"
 msgid "columns"
 msgstr "Columnas"
 
-#: ../build/bin/conf_gen.h:5515
+#: ../build/bin/conf_gen.h:5516
 msgctxt "preferences"
 msgid "active"
 msgstr "Dinámico"
 
-#: ../build/bin/conf_gen.h:5516
+#: ../build/bin/conf_gen.h:5517
 msgctxt "preferences"
 msgid "dim"
 msgstr "Atenuado"
 
-#: ../build/bin/conf_gen.h:5518
+#: ../build/bin/conf_gen.h:5519
 msgctxt "preferences"
 msgid "fade"
 msgstr "Desvanecido"
 
-#: ../build/bin/conf_gen.h:5519
+#: ../build/bin/conf_gen.h:5520
 msgctxt "preferences"
 msgid "fit"
 msgstr "Ajustado"
 
-#: ../build/bin/conf_gen.h:5521
+#: ../build/bin/conf_gen.h:5522
 msgctxt "preferences"
 msgid "glide"
 msgstr "Adaptado"
@@ -1062,7 +1062,7 @@ msgstr "paramétrica (clásica)"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:22
-#: ../src/develop/blend_gui.c:15251 ../src/develop/masks/parametric.c:51
+#: ../src/develop/blend_gui.c:15254 ../src/develop/masks/parametric.c:51
 msgid "parametric"
 msgstr "paramétrica"
 
@@ -3172,8 +3172,8 @@ msgstr "otoño"
 #: ../build/lib/darktable/plugins/introspection_colorequal.c:559
 #: ../build/lib/darktable/plugins/introspection_enlargecanvas.c:161
 #: ../src/common/collection.c:1489 ../src/common/color_vocabulary.c:324
-#: ../src/common/colorlabels.c:384 ../src/develop/blend_gui.c:3608
-#: ../src/develop/blend_gui.c:3656 ../src/develop/lightroom.c:1242
+#: ../src/common/colorlabels.c:384 ../src/develop/blend_gui.c:3609
+#: ../src/develop/blend_gui.c:3657 ../src/develop/lightroom.c:1242
 #: ../src/gui/gtk.c:6712 ../src/gui/preferences.c:522
 #: ../src/gui/preferences.c:547 ../src/gui/preferences.c:570
 #: ../src/iop/bilateral.cc:617 ../src/iop/channelmixer.c:617
@@ -3317,8 +3317,8 @@ msgstr "genérico"
 #: ../build/lib/darktable/plugins/introspection_colorequal.c:551
 #: ../build/lib/darktable/plugins/introspection_enlargecanvas.c:159
 #: ../src/common/collection.c:1487 ../src/common/color_vocabulary.c:277
-#: ../src/common/colorlabels.c:383 ../src/develop/blend_gui.c:3602
-#: ../src/develop/blend_gui.c:3650 ../src/develop/lightroom.c:1240
+#: ../src/common/colorlabels.c:383 ../src/develop/blend_gui.c:3603
+#: ../src/develop/blend_gui.c:3651 ../src/develop/lightroom.c:1240
 #: ../src/gui/gtk.c:6711 ../src/gui/guides.c:856 ../src/gui/preferences.c:521
 #: ../src/gui/preferences.c:546 ../src/gui/preferences.c:569
 #: ../src/iop/bilateral.cc:612 ../src/iop/channelmixer.c:616
@@ -3399,8 +3399,8 @@ msgstr "púrpura"
 #: ../build/lib/darktable/plugins/introspection_colorequal.c:539
 #: ../build/lib/darktable/plugins/introspection_enlargecanvas.c:160
 #: ../src/common/collection.c:1483 ../src/common/color_vocabulary.c:232
-#: ../src/common/colorlabels.c:381 ../src/develop/blend_gui.c:3596
-#: ../src/develop/blend_gui.c:3644 ../src/develop/lightroom.c:1236
+#: ../src/common/colorlabels.c:381 ../src/develop/blend_gui.c:3597
+#: ../src/develop/blend_gui.c:3645 ../src/develop/lightroom.c:1236
 #: ../src/gui/gtk.c:6710 ../src/gui/guides.c:855 ../src/iop/bilateral.cc:607
 #: ../src/iop/channelmixer.c:615 ../src/iop/channelmixer.c:625
 #: ../src/iop/channelmixerrgb.c:5060 ../src/iop/colorequal.c:3738
@@ -3506,7 +3506,7 @@ msgstr "brillo"
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:79
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:138
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:146
-#: ../src/develop/blend_gui.c:3576 ../src/iop/basicadj.c:647
+#: ../src/develop/blend_gui.c:3577 ../src/iop/basicadj.c:647
 #: ../src/iop/channelmixer.c:613 ../src/iop/colisa.c:273
 #: ../src/iop/colorbalance.c:1844 ../src/iop/colorbalancergb.c:1868
 #: ../src/iop/colorchecker.c:1607 ../src/iop/colorcontrast.c:77
@@ -3939,7 +3939,7 @@ msgstr "ninguno"
 #: ../build/lib/darktable/plugins/introspection_rgbcurve.c:252
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:154
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:271
-#: ../src/develop/blend_gui.c:3629 ../src/develop/blend_gui.c:3663
+#: ../src/develop/blend_gui.c:3630 ../src/develop/blend_gui.c:3664
 msgid "luminance"
 msgstr "luminancia"
 
@@ -4051,7 +4051,7 @@ msgstr "linealidad"
 #: ../build/lib/darktable/plugins/introspection_overlay.c:256
 #: ../build/lib/darktable/plugins/introspection_watermark.c:136
 #: ../build/lib/darktable/plugins/introspection_watermark.c:265
-#: ../src/develop/blend_gui.c:5641 ../src/iop/ashift.c:6006
+#: ../src/develop/blend_gui.c:5644 ../src/iop/ashift.c:6006
 msgid "rotation"
 msgstr "rotación"
 
@@ -4062,7 +4062,7 @@ msgstr "dirección"
 
 #: ../build/lib/darktable/plugins/introspection_blurs.c:125
 #: ../build/lib/darktable/plugins/introspection_blurs.c:202
-#: ../src/develop/blend_gui.c:5643
+#: ../src/develop/blend_gui.c:5646
 msgid "curvature"
 msgstr "curvatura"
 
@@ -4580,7 +4580,7 @@ msgstr "realce, gamma, incremento (sRGB)"
 #: ../build/lib/darktable/plugins/introspection_colorbalancergb.c:489
 #: ../build/lib/darktable/plugins/introspection_colorbalancergb.c:501
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:256
-#: ../src/develop/blend_gui.c:3622 ../src/develop/blend_gui.c:3670
+#: ../src/develop/blend_gui.c:3623 ../src/develop/blend_gui.c:3671
 #: ../src/iop/atrous.c:1782 ../src/iop/channelmixerrgb.c:4928
 #: ../src/iop/channelmixerrgb.c:5016 ../src/iop/colorbalancergb.c:1844
 #: ../src/iop/colorzones.c:2649 ../src/iop/denoiseprofile.c:3674
@@ -4604,8 +4604,8 @@ msgstr "crominancia"
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:73
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:134
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:142
-#: ../src/develop/blend_gui.c:3581 ../src/develop/blend_gui.c:3615
-#: ../src/develop/blend_gui.c:3677 ../src/iop/channelmixer.c:612
+#: ../src/develop/blend_gui.c:3582 ../src/develop/blend_gui.c:3616
+#: ../src/develop/blend_gui.c:3678 ../src/iop/channelmixer.c:612
 #: ../src/iop/channelmixerrgb.c:4922 ../src/iop/channelmixerrgb.c:5009
 #: ../src/iop/colorbalance.c:1828 ../src/iop/colorequal.c:3854
 #: ../src/iop/colorize.c:344 ../src/iop/colorreconstruction.c:1220
@@ -4835,7 +4835,7 @@ msgstr "saturación del nodo"
 
 #: ../build/lib/darktable/plugins/introspection_colorharmonizer.c:150
 #: ../build/lib/darktable/plugins/introspection_colorharmonizer.c:233
-#: ../src/develop/blend_gui.c:5651 ../src/develop/blend_gui.c:13710
+#: ../src/develop/blend_gui.c:5654 ../src/develop/blend_gui.c:13713
 msgid "smoothing"
 msgstr "suavizado"
 
@@ -4961,7 +4961,7 @@ msgid "process mode"
 msgstr "modo de proceso"
 
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:255
-#: ../src/develop/blend_gui.c:3560 ../src/iop/channelmixer.c:614
+#: ../src/develop/blend_gui.c:3561 ../src/iop/channelmixer.c:614
 #: ../src/iop/channelmixerrgb.c:5001 ../src/iop/colorchecker.c:1572
 #: ../src/iop/colorize.c:363 ../src/iop/colorzones.c:2648
 #: ../src/iop/exposure.c:1358
@@ -4970,7 +4970,7 @@ msgstr "luminosidad"
 
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:267
 #: ../build/lib/darktable/plugins/introspection_liquify.c:436
-#: ../src/develop/blend_gui.c:6138 ../src/iop/agx.c:2313 ../src/iop/agx.c:2882
+#: ../src/develop/blend_gui.c:6141 ../src/iop/agx.c:2313 ../src/iop/agx.c:2882
 #: ../src/iop/atrous.c:1372 ../src/iop/atrous.c:1376
 #: ../src/iop/denoiseprofile.c:3482 ../src/iop/rawdenoise.c:852
 #: ../src/iop/sigmoid.c:319
@@ -5588,7 +5588,7 @@ msgstr "luminancia blanca de destino"
 #: ../build/lib/darktable/plugins/introspection_filmicrgb.c:472
 #: ../build/lib/darktable/plugins/introspection_graduatednd.c:69
 #: ../build/lib/darktable/plugins/introspection_graduatednd.c:140
-#: ../src/develop/blend_gui.c:5635
+#: ../src/develop/blend_gui.c:5638
 msgid "hardness"
 msgstr "transición"
 
@@ -5994,7 +5994,7 @@ msgstr "correcciones"
 #: ../build/lib/darktable/plugins/introspection_rgbcurve.c:219
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:51
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:118
-#: ../src/develop/blend_gui.c:19929 ../src/iop/bilat.c:434
+#: ../src/develop/blend_gui.c:19932 ../src/iop/bilat.c:434
 #: ../src/iop/colorbalance.c:1744 ../src/iop/denoiseprofile.c:3743
 #: ../src/iop/exposure.c:1293 ../src/iop/levels.c:691
 #: ../src/iop/profile_gamma.c:649 ../src/libs/export.c:1725
@@ -7290,7 +7290,7 @@ msgstr "proporción anchura/altura"
 
 #: ../build/lib/darktable/plugins/introspection_vignette.c:146
 #: ../build/lib/darktable/plugins/introspection_vignette.c:237
-#: ../src/develop/blend_gui.c:5406 ../src/develop/blend_gui.c:13979
+#: ../src/develop/blend_gui.c:5409 ../src/develop/blend_gui.c:13982
 #: ../src/iop/vignette.c:1061
 msgid "shape"
 msgstr "figura"
@@ -7853,9 +7853,9 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/common/ai_models.c:2000
-#, fuzzy, c-format
+#, c-format
 msgid "malformed checksum for %s"
-msgstr "checksum malformado para %s"
+msgstr "Suma de verificación con formato incorrecto para %s"
 
 # dt•v5.0
 #: ../src/common/ai_models.c:2013
@@ -7917,9 +7917,8 @@ msgstr "Ocurrió un fallo al extraer el archivo"
 
 # dt•v5.8
 #: ../src/common/ai_models.c:2430
-#, fuzzy
 msgid "ai subsystem is not available"
-msgstr "el subsistema de inteligencia artificial no está disponible"
+msgstr "El subsistema de inteligencia artificial no está disponible"
 
 # dt•v5.8
 #: ../src/common/ai_models.c:2484
@@ -8203,8 +8202,8 @@ msgid_plural "<b>%d</b> images selected of <b>%d</b>"
 msgstr[0] "<b>%d</b> imagen seleccionada de <b>%d</b>"
 msgstr[1] "<b>%d</b> imágenes seleccionadas de <b>%d</b>"
 
-#: ../src/common/color_vocabulary.c:38 ../src/develop/blend_gui.c:3590
-#: ../src/develop/blend_gui.c:3638 ../src/gui/guides.c:854
+#: ../src/common/color_vocabulary.c:38 ../src/develop/blend_gui.c:3591
+#: ../src/develop/blend_gui.c:3639 ../src/gui/guides.c:854
 #: ../src/iop/channelmixerrgb.c:5071 ../src/iop/levels.c:678
 #: ../src/iop/rgblevels.c:955 ../src/iop/rgblevels.c:1065
 msgid "gray"
@@ -8560,7 +8559,7 @@ msgid "linear XYZ"
 msgstr "XYZ lineal"
 
 #: ../src/common/colorspaces.c:1891 ../src/common/colorspaces.c:2080
-#: ../src/develop/blend_gui.c:157 ../src/develop/blend_gui.c:3181
+#: ../src/develop/blend_gui.c:157 ../src/develop/blend_gui.c:3182
 #: ../src/libs/colorpicker.c:53 ../src/libs/colorpicker.c:370
 msgid "Lab"
 msgstr "Lab"
@@ -10389,7 +10388,7 @@ msgstr "%id %02dh %02dm %02ds"
 msgid "XMP"
 msgstr "XMP"
 
-#: ../src/control/crawler.c:1504 ../src/develop/blend_gui.c:13973
+#: ../src/control/crawler.c:1504 ../src/develop/blend_gui.c:13976
 #: ../src/imageio/storage/disk.c:277 ../src/imageio/storage/gallery.c:209
 #: ../src/imageio/storage/latex.c:187 ../src/imageio/storage/latex.c:201
 msgid "path"
@@ -11329,7 +11328,7 @@ msgctxt "blendoperation"
 msgid "reverse"
 msgstr "invertir"
 
-#: ../src/develop/blend_gui.c:153 ../src/develop/blend_gui.c:3176
+#: ../src/develop/blend_gui.c:153 ../src/develop/blend_gui.c:3177
 #: ../src/gui/preferences_ai.c:2788 ../src/gui/workspace.c:51
 #: ../src/gui/workspace.c:702 ../src/imageio/format/webp.c:442
 #: ../src/libs/styles.c:1034 ../src/libs/tools/global_toolbox.c:451
@@ -11341,11 +11340,11 @@ msgstr "predefinido"
 msgid "RAW"
 msgstr "imagen virgen"
 
-#: ../src/develop/blend_gui.c:159 ../src/develop/blend_gui.c:3183
+#: ../src/develop/blend_gui.c:159 ../src/develop/blend_gui.c:3184
 msgid "RGB (display)"
 msgstr "RGB (Pantalla)"
 
-#: ../src/develop/blend_gui.c:161 ../src/develop/blend_gui.c:3185
+#: ../src/develop/blend_gui.c:161 ../src/develop/blend_gui.c:3186
 msgid "RGB (scene)"
 msgstr "RGB (Escena)"
 
@@ -11357,7 +11356,7 @@ msgstr "uniformemente"
 msgid "drawn mask"
 msgstr "trazar máscara"
 
-#: ../src/develop/blend_gui.c:169 ../src/develop/blend_gui.c:13976
+#: ../src/develop/blend_gui.c:169 ../src/develop/blend_gui.c:13979
 #: ../src/develop/masks_gui_panel_host.c:97
 msgid "parametric mask"
 msgstr "máscara paramétrica"
@@ -11367,8 +11366,8 @@ msgstr "máscara paramétrica"
 #. it "raster mask #N"
 #. the prefix must match _form_type_prefix and _kind_name in blend_gui.c,
 #. which strip it from the name the row shows
-#: ../src/develop/blend_gui.c:170 ../src/develop/blend_gui.c:13977
-#: ../src/develop/blend_gui.c:18279 ../src/develop/masks/raster.c:53
+#: ../src/develop/blend_gui.c:170 ../src/develop/blend_gui.c:13980
+#: ../src/develop/blend_gui.c:18282 ../src/develop/masks/raster.c:53
 #: ../src/develop/masks_gui_panel_host.c:100
 msgid "raster mask"
 msgstr "máscara de imagen matricial"
@@ -11535,17 +11534,17 @@ msgstr "comprimir historial y limpiar formas no utilizadas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1826 ../src/develop/blend_gui.c:2251
-#: ../src/develop/blend_gui.c:2587 ../src/develop/blend_gui.c:18710
+#: ../src/develop/blend_gui.c:2587 ../src/develop/blend_gui.c:18713
 #, fuzzy
 msgid "the mask is locked"
 msgstr "la máscara está bloqueada"
 
-#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14488
+#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14491
 #: ../src/develop/imageop.c:3610
 msgid "output"
 msgstr "salida"
 
-#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14488
+#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14491
 #: ../src/develop/imageop.c:3610
 msgid "input"
 msgstr "entrada"
@@ -11693,39 +11692,35 @@ msgstr[1] ""
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3013
 msgid "interface options"
-msgstr "opciones de interfaz"
+msgstr "opciones de la interfaz"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3014
-#, fuzzy
 msgid "how the blend mask panel behaves"
-msgstr "Muestra y edita los elementos de la máscara"
+msgstr "Comportamiento del panel de máscaras de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3022
-#, fuzzy
 msgid "show preset help notes (beginners)"
-msgstr "mostrar notas de ayuda para preajustes ( principiantes )"
+msgstr "mostrar mensajes de ayuda para los preajustes (para principiantes)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3023
-#, fuzzy
 msgid ""
 "when enabled (default), a group made by a built-in group layout\n"
 "preset carries a help note on how to use it, shown in the help\n"
 "section while the group, or an element in it, is selected.\n"
 "when disabled, no help notes are shown."
 msgstr ""
-"cuando está habilitado (por defecto), un grupo creado por un diseño de grupo "
-"integrado\n"
-"preajuste lleva una nota de ayuda sobre cómo usarlo, mostrada en la sección "
-"de ayuda\n"
-"mientras se selecciona el grupo, o un elemento dentro de él.\n"
-"Cuando está deshabilitado, no se muestran notas de ayuda."
+"Cuando está activado (opción predeterminada), un grupo creado mediante un "
+"preajuste de diseño integrado de grupo\n"
+"muestra en la sección de ayuda un mensaje sobre cómo usarlo,\n"
+"mientras el grupo o un elemento perteneciente esté seleccionado.\n"
+"Cuando está desactivado, no se muestra nada."
 
 #: ../src/develop/blend_gui.c:3030
 msgid "show mask indicator in module headers"
-msgstr "Mostrar el indicador de máscara en el módulo plegado"
+msgstr "mostrar el indicador de máscara en el módulo plegado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3031
@@ -11791,43 +11786,36 @@ msgid "remember last shape's opacity"
 msgstr "recordar la opacidad de la última forma"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3063
-#, fuzzy, c-format
+#: ../src/develop/blend_gui.c:3064
+#, no-c-format
 msgid ""
 "when enabled (default), a new shape starts at the opacity\n"
 "last used by any shape, so adjusting opacity once carries\n"
 "over to every shape you add afterwards.\n"
 "when disabled, a new shape always starts at 100% opacity."
 msgstr ""
-"cuando está habilitado (por defecto), una nueva forma comienza con la "
-"opacidad\n"
-"últimamente utilizada por cualquier forma, por lo que ajustar la opacidad una "
-"vez\n"
-"se transfiere a cada forma que se agregue después.\n"
-"cuando está deshabilitado, una nueva forma siempre comienza con 100% de "
-"opacidad."
-
-# dt•v5.8
-#: ../src/develop/blend_gui.c:3070
-#, fuzzy
-msgid "parametric element options"
-msgstr "opciones del elemento paramétrico"
+"Cuando está activado (opción predeterminada), una nueva figura parte\n"
+"con la última opacidad usada por cualquiera previa, de modo que se mantiene\n"
+"con cada forma que se añada posteriormente.\n"
+"Cuando está desactivado, una figura nueva siempre parte del 100% de opacidad."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3071
-#, fuzzy
-msgid "how parametric elements are picked and previewed"
-msgstr "cómo se eligen y se visualizan los elementos paramétricos"
+msgid "parametric element options"
+msgstr "opciones para elementos paramétricos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3074
-#, fuzzy
+#: ../src/develop/blend_gui.c:3072
+msgid "how parametric elements are picked and previewed"
+msgstr "Manera en que se eligen y se visualizan los elementos paramétricos"
+
+# dt•v5.8
+#: ../src/develop/blend_gui.c:3075
 msgid "reuse the last picked area"
 msgstr "reutilizar la última área seleccionada"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3075
-#, fuzzy
+#: ../src/develop/blend_gui.c:3076
 msgid ""
 "when enabled (default), a parametric element's color picker\n"
 "starts from the area the module's last pick used, and sets the\n"
@@ -11838,28 +11826,25 @@ msgid ""
 "the image.\n"
 "when disabled, every pick waits for an area dragged on the image."
 msgstr ""
-"cuando está habilitado (por defecto), el selector de color de un elemento "
-"paramétrico\n"
-"comienza desde la área que el módulo seleccionó la última vez, y establece\n"
-"el rango a partir de ella: seleccione una área para un canal, luego haga "
-"clic\n"
-"en el selector del siguiente para establecer su rango a partir de la misma "
-"área.\n"
-"desplace sobre la imagen para seleccionar otra área.\n"
-"la primera selección en un módulo aún espera a que se desplace sobre una área "
-"en la imagen.\n"
-"cuando está deshabilitado, cada selección espera a que se desplace sobre una "
-"área en la imagen."
+"Cuando está activado (opción predeterminada), el selector de color de un "
+"elemento paramétrico\n"
+"parte del área que se usó en la última selección del módulo y establece el "
+"rango a partir de ella de inmediato:\n"
+"selecciona un área para un canal y luego pulsa en el selector de otro para "
+"establecer su rango a partir de la misma área.\n"
+"Arrastra sobre la imagen para seleccionar otra área.\n"
+"La primera selección en un módulo sigue esperando a que se arrastre un área "
+"sobre la imagen.\n"
+"Cuando está desactivado, cada selección espera a que se arrastre un área "
+"sobre la imagen."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3086 ../src/develop/blend_gui.c:19013
-#, fuzzy
+#: ../src/develop/blend_gui.c:3087 ../src/develop/blend_gui.c:19016
 msgid "preview channel under cursor"
-msgstr "previsualizar canal bajo el cursor"
+msgstr "previsualizar el canal debajo del cursor"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3087
-#, fuzzy
+#: ../src/develop/blend_gui.c:3088
 msgid ""
 "when enabled (default), resting the pointer on one of the\n"
 "add-parametric-element buttons displays that channel in the\n"
@@ -11868,136 +11853,128 @@ msgid ""
 "the preview only starts after a short pause, so passing over\n"
 "the buttons on the way elsewhere costs nothing."
 msgstr ""
-"cuando está habilitado (por defecto), posar el puntero sobre uno de los "
-"botones para agregar un elemento paramétrico\n"
-"despliega ese canal en la vista central, de modo que pueda ver cómo se ve un "
-"canal antes\n"
-"de agregar un elemento para él.\n"
-"la previsualización solo comienza después de un breve pausa, por lo que pasar "
-"sobre\n"
-"los botones en el camino por otro lugar no cuesta nada."
+"Cuando está activado (opción predeterminada), al situar el cursor sobre uno\n"
+"de los botones para añadir un elemento paramétrico se muestra ese canal en la "
+"vista central\n"
+"así se visualiza cómo luce un canal antes de añadirle algún elemento.\n"
+"La previsualización solo comienza tras una breve pausa,\n"
+"de modo que pasar por encima de los botones al desplazarte hacia otro lugar "
+"no tiene ningún efecto."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3096
+#: ../src/develop/blend_gui.c:3097
 msgid "editing options"
 msgstr "opciones de edición"
 
-#: ../src/develop/blend_gui.c:3099
+#: ../src/develop/blend_gui.c:3100
 msgid "scroll down to increase mask parameters"
-msgstr "Incrementar los parámetros de la máscara con desplazamiento hacia abajo"
+msgstr ""
+"Incrementar los parámetros de la máscara con dirección inversa "
+"(desplazamiento hacia abajo)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3100
-#, fuzzy
+#: ../src/develop/blend_gui.c:3101
 msgid ""
 "when using the mouse scroll wheel to change mask parameters,\n"
 "scroll down to increase the mask size, feather size, opacity,\n"
 "brush hardness and gradient curvature.\n"
 "when disabled (default), scrolling up increases these parameters."
 msgstr ""
-"Si se activa, al utilizar el panel táctil o la rueda del ratón para cambiar "
-"los parámetros de la máscara,\n"
-"desplazarse hacia abajo incrementa el tamaño, el difuminado, la opacidad, la "
-"dureza del pincel y la curvatura del gradiente.\n"
-"De manera predefinida, los parámetros se incrementan con desplazamiento hacia "
-"arriba."
+"Cuando está desactivado (opción predeterminada), desplazar la rueda del ratón "
+"hacia arriba aumenta\n"
+"los parámetros de la máscara, como su tamaño, área del difuminado, la "
+"opacidad,\n"
+"la dureza del pincel y la curvatura del degradado.\n"
+"Cuando se activa, se logra lo mismo pero desplazando hacia abajo."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3166
-#, fuzzy
+#: ../src/develop/blend_gui.c:3167
 msgid "instance settings"
-msgstr "configuración de la imagen"
+msgstr "configuración del módulo"
 
 # dt•v5.0
-#: ../src/develop/blend_gui.c:3172
+#: ../src/develop/blend_gui.c:3173
 #: ../src/external/lua-scripts/official/enfuse.lua:166
 msgid "blend colorspace"
-msgstr "Espacio de color de fusión"
+msgstr "espacio de color de fusión"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3173
-#, fuzzy
+#: ../src/develop/blend_gui.c:3174
 msgid ""
 "the colorspace the mask is blended in.\n"
 "parametric elements are tied to it"
 msgstr ""
-"el espacio de colores en el que se mezcla la máscara.\n"
-"los elementos paramétricos están ligados a él"
+"El espacio de color en el que se fusiona la máscara.\n"
+"Los elementos paramétricos están vinculados a él."
 
-#: ../src/develop/blend_gui.c:3556 ../src/develop/blend_gui.c:3623
-#: ../src/develop/blend_gui.c:19019 ../src/iop/tonecurve.c:1282
+#: ../src/develop/blend_gui.c:3557 ../src/develop/blend_gui.c:3624
+#: ../src/develop/blend_gui.c:19022 ../src/iop/tonecurve.c:1282
 msgid "L"
 msgstr "L"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3556
-#, fuzzy
+#: ../src/develop/blend_gui.c:3557
 msgid "add a parametric element selecting by lightness (L)"
-msgstr "agregar un elemento paramétrico seleccionando por luz (L)"
+msgstr "Añade un elemento paramétrico basado en luminosidad (L)"
 
-#: ../src/develop/blend_gui.c:3561 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3562 ../src/develop/blend_gui.c:19022
 #: ../src/iop/tonecurve.c:1283
 msgid "a"
 msgstr "a"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3561
-#, fuzzy
+#: ../src/develop/blend_gui.c:3562
 msgid "add a parametric element selecting by green/red (a)"
-msgstr "agregar un elemento paramétrico seleccionando por verde/rojo (a)"
+msgstr "Añade un elemento paramétrico basado en verde/rojo (a)"
 
-#: ../src/develop/blend_gui.c:3565
+#: ../src/develop/blend_gui.c:3566
 msgid "green/red"
 msgstr "verde / rojo"
 
-#: ../src/develop/blend_gui.c:3566 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3567 ../src/develop/blend_gui.c:19022
 #: ../src/iop/tonecurve.c:1284
 msgid "b"
 msgstr "b"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3566
-#, fuzzy
+#: ../src/develop/blend_gui.c:3567
 msgid "add a parametric element selecting by blue/yellow (b)"
-msgstr "añadir un elemento paramétrico seleccionando por azul/amarillo (b)"
+msgstr "Añade un elemento paramétrico basado en azul/amarillo (b)"
 
-#: ../src/develop/blend_gui.c:3570
+#: ../src/develop/blend_gui.c:3571
 msgid "blue/yellow"
 msgstr "azul / amarillo"
 
-#: ../src/develop/blend_gui.c:3571 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3572 ../src/develop/blend_gui.c:19022
 msgid "C"
 msgstr "C"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3571
-#, fuzzy
+#: ../src/develop/blend_gui.c:3572
 msgid "add a parametric element selecting by saturation (C)"
-msgstr "añadir un elemento paramétrico seleccionando por saturación (C)"
+msgstr "Añade un elemento paramétrico basado en saturación (C)"
 
-#: ../src/develop/blend_gui.c:3577 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3578 ../src/develop/blend_gui.c:19022
 msgid "h"
 msgstr "h"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3577
-#, fuzzy
+#: ../src/develop/blend_gui.c:3578
 msgid "add a parametric element selecting by hue (h)"
-msgstr "añadir un elemento paramétrico seleccionando por tono (h)"
+msgstr "Añade un elemento paramétrico basado en el tono (h)"
 
-#: ../src/develop/blend_gui.c:3585 ../src/develop/blend_gui.c:3633
-#: ../src/develop/blend_gui.c:19020
+#: ../src/develop/blend_gui.c:3586 ../src/develop/blend_gui.c:3634
+#: ../src/develop/blend_gui.c:19023
 msgid "g"
 msgstr "g"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3585 ../src/develop/blend_gui.c:3633
-#, fuzzy
+#: ../src/develop/blend_gui.c:3586 ../src/develop/blend_gui.c:3634
 msgid "add a parametric element selecting by gray (g)"
-msgstr "añadir un elemento paramétrico seleccionando por gris (g)"
+msgstr "Añade un elemento paramétrico basado en el gris (g)"
 
-#: ../src/develop/blend_gui.c:3591 ../src/develop/blend_gui.c:3639
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5060
+#: ../src/develop/blend_gui.c:3592 ../src/develop/blend_gui.c:3640
+#: ../src/develop/blend_gui.c:19023 ../src/iop/channelmixerrgb.c:5060
 #: ../src/iop/denoiseprofile.c:3666 ../src/iop/rawdenoise.c:987
 #: ../src/iop/rgbcurve.c:1491 ../src/iop/rgblevels.c:1031
 #: ../src/libs/filters/colors.c:190
@@ -12005,13 +11982,12 @@ msgid "R"
 msgstr "R"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3591 ../src/develop/blend_gui.c:3639
-#, fuzzy
+#: ../src/develop/blend_gui.c:3592 ../src/develop/blend_gui.c:3640
 msgid "add a parametric element selecting by red (R)"
-msgstr "añadir un elemento paramétrico seleccionando por rojo (R)"
+msgstr "Añade un elemento paramétrico basado en el rojo (R)"
 
-#: ../src/develop/blend_gui.c:3597 ../src/develop/blend_gui.c:3645
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5061
+#: ../src/develop/blend_gui.c:3598 ../src/develop/blend_gui.c:3646
+#: ../src/develop/blend_gui.c:19023 ../src/iop/channelmixerrgb.c:5061
 #: ../src/iop/denoiseprofile.c:3667 ../src/iop/rawdenoise.c:988
 #: ../src/iop/rgbcurve.c:1492 ../src/iop/rgblevels.c:1032
 #: ../src/libs/filters/colors.c:196
@@ -12019,13 +11995,12 @@ msgid "G"
 msgstr "G"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3597 ../src/develop/blend_gui.c:3645
-#, fuzzy
+#: ../src/develop/blend_gui.c:3598 ../src/develop/blend_gui.c:3646
 msgid "add a parametric element selecting by green (G)"
-msgstr "añadir un elemento paramétrico seleccionando por verde (G)"
+msgstr "Añade un elemento paramétrico basado en el verde (G)"
 
-#: ../src/develop/blend_gui.c:3603 ../src/develop/blend_gui.c:3651
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5062
+#: ../src/develop/blend_gui.c:3604 ../src/develop/blend_gui.c:3652
+#: ../src/develop/blend_gui.c:19023 ../src/iop/channelmixerrgb.c:5062
 #: ../src/iop/denoiseprofile.c:3668 ../src/iop/rawdenoise.c:989
 #: ../src/iop/rgbcurve.c:1493 ../src/iop/rgblevels.c:1033
 #: ../src/libs/filters/colors.c:199
@@ -12033,70 +12008,63 @@ msgid "B"
 msgstr "B"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3603 ../src/develop/blend_gui.c:3651
-#, fuzzy
+#: ../src/develop/blend_gui.c:3604 ../src/develop/blend_gui.c:3652
 msgid "add a parametric element selecting by blue (B)"
-msgstr "añadir un elemento paramétrico seleccionando por azul (B)"
+msgstr "Añade un elemento paramétrico basado en el azul (B)"
 
-#: ../src/develop/blend_gui.c:3609 ../src/develop/blend_gui.c:19020
+#: ../src/develop/blend_gui.c:3610 ../src/develop/blend_gui.c:19023
 msgid "H"
 msgstr "H"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3609
-#, fuzzy
+#: ../src/develop/blend_gui.c:3610
 msgid "add a parametric element selecting by hue (H)"
-msgstr "añadir un elemento paramétrico seleccionando por tono (H)"
+msgstr "Añade un elemento paramétrico basado en el tono (H)"
 
-#: ../src/develop/blend_gui.c:3616 ../src/develop/blend_gui.c:19020
+#: ../src/develop/blend_gui.c:3617 ../src/develop/blend_gui.c:19023
 msgid "S"
 msgstr "S"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3616
-#, fuzzy
+#: ../src/develop/blend_gui.c:3617
 msgid "add a parametric element selecting by chroma (S)"
-msgstr "añadir un elemento paramétrico seleccionando por cromacia (S)"
+msgstr "Añade un elemento paramétrico basado en croma (S)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3623
-#, fuzzy
+#: ../src/develop/blend_gui.c:3624
 msgid "add a parametric element selecting by luminance (L)"
-msgstr "añadir un elemento paramétrico seleccionando por luminancia (L)"
+msgstr "Añade un elemento paramétrico basado en luminancia (L)"
 
-#: ../src/develop/blend_gui.c:3657 ../src/develop/blend_gui.c:19021
+#: ../src/develop/blend_gui.c:3658 ../src/develop/blend_gui.c:19024
 msgid "Jz"
 msgstr "Jz"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3657
-#, fuzzy
+#: ../src/develop/blend_gui.c:3658
 msgid "add a parametric element selecting by luminance (Jz)"
-msgstr "añadir un elemento paramétrico seleccionando por luminancia (Jz)"
+msgstr "Añade un elemento paramétrico basado en luminancia (Jz)"
 
-#: ../src/develop/blend_gui.c:3664 ../src/develop/blend_gui.c:19021
+#: ../src/develop/blend_gui.c:3665 ../src/develop/blend_gui.c:19024
 msgid "Cz"
 msgstr "Cz"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3664
-#, fuzzy
+#: ../src/develop/blend_gui.c:3665
 msgid "add a parametric element selecting by chroma (Cz)"
-msgstr "añadir un elemento paramétrico seleccionando por cromacia (Cz)"
+msgstr "Añade un elemento paramétrico basado en croma (Cz)"
 
-#: ../src/develop/blend_gui.c:3671 ../src/develop/blend_gui.c:19021
+#: ../src/develop/blend_gui.c:3672 ../src/develop/blend_gui.c:19024
 msgid "hz"
 msgstr "hz"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3671
-#, fuzzy
+#: ../src/develop/blend_gui.c:3672
 msgid "add a parametric element selecting by hue (hz)"
-msgstr "agregar un elemento paramétrico seleccionando por tono (hz)"
+msgstr "Añade un elemento paramétrico basado en el tono (hz)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3696
-#, fuzzy, c-format
+#: ../src/develop/blend_gui.c:3698
+#, no-c-format
 msgid ""
 "adjustment based on input image received by this module:\n"
 "- upper markers: full opacity (100% mask)\n"
@@ -12108,19 +12076,19 @@ msgid ""
 "double-click to reset\n"
 "press 'm' to toggle mask view"
 msgstr ""
-"ajuste basado en la imagen de entrada recibida por este módulo:\n"
-"- marcadores superiores: opacidad completa (máscara 100%)\n"
-"- marcadores inferiores: opacidad cero (máscara 0%)\n"
-"- entre marcadores superiores/inferiores: transición de opacidad\n"
+"Ajustes basado en la imagen de entrada para este módulo:\n"
+"• marcadores superiores: opacidad total (máscara al 100 %)\n"
+"• marcadores inferiores: opacidad nula (máscara al 0 %)\n"
+"• entre los marcadores superiores e inferiores: transición de opacidad\n"
 "\n"
-"arrastre el marcador para ajustar\n"
-"haga clic derecho en el marcador para entrada numérica precisa\n"
-"doble clic para restablecer\n"
-"pulse 'm' para alternar la vista de la máscara"
+"Arrastre un marcador para configurar.\n"
+"Pulse sobre un marcador para introducir valores numéricos exactos.\n"
+"Doble pulsación para restablecer.\n"
+"Pulse 'M' para alternar la vista de máscara."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3704
-#, fuzzy, c-format
+#: ../src/develop/blend_gui.c:3707
+#, no-c-format
 msgid ""
 "adjustment based on unblended output of this module:\n"
 "- upper markers: full opacity (100% mask)\n"
@@ -12132,42 +12100,41 @@ msgid ""
 "double-click to reset\n"
 "press 'm' to toggle mask view"
 msgstr ""
-"ajuste basado en la salida no desenfocada de este módulo:\n"
-"- marcadores superiores: opacidad completa (máscara 100%)\n"
-"- marcadores inferiores: opacidad cero (máscara 0%)\n"
-"- entre marcadores superiores/inferiores: transición de opacidad\n"
+"Ajustes basado en la imagen de salida sin fusionar para este módulo:\n"
+"• marcadores superiores: opacidad total (máscara al 100 %)\n"
+"• marcadores inferiores: opacidad nula (máscara al 0 %)\n"
+"• entre los marcadores superiores e inferiores: transición de opacidad\n"
 "\n"
-"arrastre el marcador para ajustar\n"
-"haga clic derecho en el marcador para entrada numérica precisa\n"
-"doble clic para restablecer\n"
-"pulse 'm' para alternar la vista de la máscara"
+"Arrastre un marcador para configurar.\n"
+"Pulse sobre un marcador para introducir valores numéricos exactos.\n"
+"Doble pulsación para restablecer.\n"
+"Pulse 'M' para alternar la vista de máscara."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:3718
-#, fuzzy
+#: ../src/develop/blend_gui.c:3721
 msgid "press 'a' to toggle display modes"
-msgstr "pulse 'a' para alternar los modos de visualización"
+msgstr "Pulse 'A' para alternar entre los modos de visualización"
 
-#: ../src/develop/blend_gui.c:4169
+#: ../src/develop/blend_gui.c:4172
 #, c-format
 msgid "group #%d"
 msgstr "agrupar #%d"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5418 ../src/develop/blend_gui.c:11583
-#: ../src/develop/blend_gui.c:16840
+#: ../src/develop/blend_gui.c:5421 ../src/develop/blend_gui.c:11586
+#: ../src/develop/blend_gui.c:16843
 msgid "whole mask"
-msgstr "máscara completa"
+msgstr "máscara total"
 
 # dt•v5.8
 #. as the pending row names it (see _make_pending_shape_row)
-#: ../src/develop/blend_gui.c:5515 ../src/develop/blend_gui.c:13498
+#: ../src/develop/blend_gui.c:5518 ../src/develop/blend_gui.c:13501
 #, c-format
 msgid "new %s"
 msgstr "nuevo %s"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5516
+#: ../src/develop/blend_gui.c:5519
 #, fuzzy
 msgid "the shape being drawn: the sections below show its creation controls"
 msgstr ""
@@ -12175,7 +12142,7 @@ msgstr ""
 "controles de creación"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5523
+#: ../src/develop/blend_gui.c:5526
 #, fuzzy
 msgid ""
 "the element hovered on the canvas, or else the selected one: the sections "
@@ -12185,7 +12152,7 @@ msgstr ""
 "las secciones inferiores muestran y cambian sus controles y refinamientos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5526
+#: ../src/develop/blend_gui.c:5529
 #, fuzzy
 msgid ""
 "the element hovered on the canvas, or else the selected group: the sections "
@@ -12196,41 +12163,40 @@ msgstr ""
 "refinamientos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5528
-#, fuzzy
+#: ../src/develop/blend_gui.c:5531
 msgid ""
 "the element hovered on the canvas, or else the whole mask while no member is "
 "selected: the sections below show and change its controls and refinements"
 msgstr ""
-"el elemento sobre el que se está navegando en el lienzo, o la máscara "
-"completa si no se selecciona ningún miembro: las secciones inferiores "
-"muestran y cambian sus controles y refinamientos"
+"Elemento sobre el que se sitúa el cursor en el lienzo, o bien la máscara "
+"total mientras no haya ningún miembro seleccionado: las secciones de abajo "
+"muestran y modifican sus controles y ajustes precisos"
 
 #. Add opacity/scale sliders to table
-#: ../src/develop/blend_gui.c:5631 ../src/develop/blend_gui.c:12662
-#: ../src/develop/blend_gui.c:19968 ../src/iop/overlay.c:1605
+#: ../src/develop/blend_gui.c:5634 ../src/develop/blend_gui.c:12665
+#: ../src/develop/blend_gui.c:19971 ../src/iop/overlay.c:1605
 #: ../src/iop/watermark.c:1501
 msgid "opacity"
 msgstr "opacidad"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5632
+#: ../src/develop/blend_gui.c:5635
 #, fuzzy
 msgid "how strongly this element counts in the mask"
 msgstr "cómo fuertemente este elemento cuenta en la máscara"
 
-#: ../src/develop/blend_gui.c:5633 ../src/iop/bloom.c:381
+#: ../src/develop/blend_gui.c:5636 ../src/iop/bloom.c:381
 #: ../src/iop/soften.c:371 ../src/libs/camera.c:753
 msgid "size"
 msgstr "tamaño"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5634
+#: ../src/develop/blend_gui.c:5637
 msgid "size of the shape"
 msgstr "tamaño de la figura"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5636
+#: ../src/develop/blend_gui.c:5639
 #, fuzzy
 msgid ""
 "how much of the brush stroke's width is at full opacity\n"
@@ -12240,13 +12206,13 @@ msgstr ""
 "antes de comenzar a desvanecerse"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5638
+#: ../src/develop/blend_gui.c:5641
 #, fuzzy
 msgid "fade-out border"
 msgstr "borde de desvanecimiento"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5639
+#: ../src/develop/blend_gui.c:5642
 #, fuzzy
 msgid ""
 "width of the soft edge around the shape, over which\n"
@@ -12256,19 +12222,19 @@ msgstr ""
 "desvanece desde la opacidad máxima hasta ninguna"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5642
+#: ../src/develop/blend_gui.c:5645
 msgid "rotation of the shape"
 msgstr "Rotación de la figura"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5644
+#: ../src/develop/blend_gui.c:5647
 #, fuzzy
 msgid "how much the gradient's line bends: 0 is straight"
 msgstr "cómo se dobla la línea del gradiente: 0 es recta"
 
 #. compression
 #. Compression method combo box
-#: ../src/develop/blend_gui.c:5645 ../src/imageio/format/avif.c:1013
+#: ../src/develop/blend_gui.c:5648 ../src/imageio/format/avif.c:1013
 #: ../src/imageio/format/exr.cc:631 ../src/imageio/format/heif.c:788
 #: ../src/imageio/format/pdf.c:693 ../src/imageio/format/png.c:770
 #: ../src/imageio/format/tiff.c:898 ../src/imageio/format/webp.c:416
@@ -12277,7 +12243,7 @@ msgid "compression"
 msgstr "compresión"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5646
+#: ../src/develop/blend_gui.c:5649
 #, fuzzy
 msgid ""
 "width of the gradient's transition from full opacity\n"
@@ -12287,12 +12253,12 @@ msgstr ""
 "despacio a ninguna: menor lo hace más agudo"
 
 # dt•v5.6
-#: ../src/develop/blend_gui.c:5648
+#: ../src/develop/blend_gui.c:5651
 msgid "cleanup"
 msgstr "limpiar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5649
+#: ../src/develop/blend_gui.c:5652
 #, fuzzy
 msgid ""
 "discards small, stray outline fragments below this size\n"
@@ -12303,7 +12269,7 @@ msgstr ""
 "(píxeles trazados)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5652
+#: ../src/develop/blend_gui.c:5655
 #, fuzzy
 msgid ""
 "how closely the traced outline follows the AI selection's\n"
@@ -12313,12 +12279,12 @@ msgstr ""
 "mayor da esquinas más suaves y redondeadas"
 
 # dt•v5.6
-#: ../src/develop/blend_gui.c:5654
+#: ../src/develop/blend_gui.c:5657
 msgid "refine mask boundary"
 msgstr "perfeccionar los bordes de la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5655
+#: ../src/develop/blend_gui.c:5658
 #, fuzzy
 msgid ""
 "snap the mask boundary to nearby image edges on each click, which recovers "
@@ -12329,13 +12295,13 @@ msgstr ""
 "cientos de milisegundos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5659
+#: ../src/develop/blend_gui.c:5662
 #, fuzzy
 msgid "apply as paths"
 msgstr "establecer metadatos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5660
+#: ../src/develop/blend_gui.c:5663
 #, fuzzy
 msgid ""
 "trace the object into paths that can be edited node by node, instead of "
@@ -12348,29 +12314,29 @@ msgstr ""
 "«nunca»"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5920
+#: ../src/develop/blend_gui.c:5923
 #, fuzzy, c-format
 msgid "the value of %s cannot be lower than %.2f%%"
 msgstr "el valor de «%s» no puede ser menor que «%.2f%%»"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:5959
+#: ../src/develop/blend_gui.c:5962
 #, fuzzy
 msgid "shrink amount too large: the path would disappear"
 msgstr "cantidad de reducción demasiado grande: el camino desaparecería"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6102 ../src/develop/blend_gui.c:6347
+#: ../src/develop/blend_gui.c:6105 ../src/develop/blend_gui.c:6350
 #, fuzzy
 msgid "shrink or grow settings"
 msgstr "ajustes de reducción o crecimiento"
 
-#: ../src/develop/blend_gui.c:6113
+#: ../src/develop/blend_gui.c:6116
 msgid "unit"
 msgstr "unidad"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6115
+#: ../src/develop/blend_gui.c:6118
 #, fuzzy
 msgid ""
 "the unit of the step and of the slider: image pixels, or a percentage\n"
@@ -12381,24 +12347,24 @@ msgstr ""
 "redimensionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6119
+#: ../src/develop/blend_gui.c:6122
 msgid "pixels"
 msgstr "pixeles"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6119
+#: ../src/develop/blend_gui.c:6122
 #, fuzzy, no-c-format
 msgid "% of path size"
 msgstr "% del tamaño de la ruta"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6123
+#: ../src/develop/blend_gui.c:6126
 #, fuzzy
 msgid "tracing resolution"
 msgstr "resolución de trazado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6125
+#: ../src/develop/blend_gui.c:6128
 #, fuzzy
 msgid ""
 "size of the raster a path is traced on, in pixels along its longest side.\n"
@@ -12412,12 +12378,12 @@ msgstr ""
 "lentos.\n"
 "un camino pequeño nunca se traza con más finura que la imagen en la que está."
 
-#: ../src/develop/blend_gui.c:6132 ../src/iop/toneequal.c:3856
+#: ../src/develop/blend_gui.c:6135 ../src/iop/toneequal.c:3856
 msgid "curve smoothing"
 msgstr "suavizado de curva"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6134
+#: ../src/develop/blend_gui.c:6137
 #, fuzzy
 msgid ""
 "'smooth' follows the resized outline with few nodes and round curves.\n"
@@ -12428,25 +12394,25 @@ msgstr ""
 "'suave' lo traza como un polígono, lo que requiere muchos más nodos."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6138
+#: ../src/develop/blend_gui.c:6141
 msgid "sharp"
 msgstr "nitidez"
 
-#: ../src/develop/blend_gui.c:6296 ../src/develop/blend_gui.c:6331
-#: ../src/develop/blend_gui.c:12662 ../src/develop/blend_gui.c:13433
-#: ../src/develop/blend_gui.c:13639 ../src/develop/blend_gui.c:13663
-#: ../src/develop/blend_gui.c:13704 ../src/develop/blend_gui.c:13710
-#: ../src/develop/blend_gui.c:15697 ../src/develop/blend_gui.c:15717
-#: ../src/develop/blend_gui.c:19313 ../src/develop/blend_gui.c:19928
-#: ../src/develop/blend_gui.c:19958 ../src/develop/blend_gui.c:19968
-#: ../src/develop/blend_gui.c:20000 ../src/develop/blend_gui.c:20025
-#: ../src/develop/blend_gui.c:20035 ../src/develop/blend_gui.c:20044
-#: ../src/develop/blend_gui.c:20056
+#: ../src/develop/blend_gui.c:6299 ../src/develop/blend_gui.c:6334
+#: ../src/develop/blend_gui.c:12665 ../src/develop/blend_gui.c:13436
+#: ../src/develop/blend_gui.c:13642 ../src/develop/blend_gui.c:13666
+#: ../src/develop/blend_gui.c:13707 ../src/develop/blend_gui.c:13713
+#: ../src/develop/blend_gui.c:15700 ../src/develop/blend_gui.c:15720
+#: ../src/develop/blend_gui.c:19316 ../src/develop/blend_gui.c:19931
+#: ../src/develop/blend_gui.c:19961 ../src/develop/blend_gui.c:19971
+#: ../src/develop/blend_gui.c:20003 ../src/develop/blend_gui.c:20028
+#: ../src/develop/blend_gui.c:20038 ../src/develop/blend_gui.c:20047
+#: ../src/develop/blend_gui.c:20059
 msgid "blend"
 msgstr "fusión"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6306
+#: ../src/develop/blend_gui.c:6309
 #, fuzzy
 msgid "double-click to undo the edits made since the controls were shown"
 msgstr ""
@@ -12454,22 +12420,22 @@ msgstr ""
 "controles"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6307
+#: ../src/develop/blend_gui.c:6310
 msgid "double-click to reset to 100%"
 msgstr "Doble pulsación restablece al 100%"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6308
+#: ../src/develop/blend_gui.c:6311
 msgid "double-click to reset to 0"
 msgstr "Doble pulsación restablece a 0"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6331 ../src/develop/blend_gui.c:18966
+#: ../src/develop/blend_gui.c:6334 ../src/develop/blend_gui.c:18969
 msgid "shrink or grow"
 msgstr "reducir o ampliar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:6335
+#: ../src/develop/blend_gui.c:6338
 #, fuzzy
 msgid ""
 "grow (positive) or shrink (negative) this path's outline\n"
@@ -12486,14 +12452,14 @@ msgstr ""
 "sea el nuevo 0\n"
 "doble-clic para restablecer a 0"
 
-#: ../src/develop/blend_gui.c:6743 ../src/develop/masks/masks.c:3009
+#: ../src/develop/blend_gui.c:6746 ../src/develop/masks/masks.c:3009
 #: ../src/develop/masks/masks.c:3735
 #, c-format
 msgid "opacity: %.0f%%"
 msgstr "opacidad: %.0f%%"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7497
+#: ../src/develop/blend_gui.c:7500
 #, fuzzy
 msgid ""
 "disabled: adds nothing to the mask\n"
@@ -12503,7 +12469,7 @@ msgstr ""
 "clic para activar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7500
+#: ../src/develop/blend_gui.c:7503
 #, fuzzy
 msgid ""
 "soloed: only this is used\n"
@@ -12515,13 +12481,13 @@ msgstr ""
 "shift+clic para desmarcar solo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7503
+#: ../src/develop/blend_gui.c:7506
 #, fuzzy
 msgid "click to disable: add nothing to the mask"
 msgstr "clic para desactivar: no añade nada a la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7504
+#: ../src/develop/blend_gui.c:7507
 #, fuzzy
 msgid ""
 "click to disable: add nothing to the mask\n"
@@ -12531,25 +12497,25 @@ msgstr ""
 "shift+clic para solo: usar solo este"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7651
+#: ../src/develop/blend_gui.c:7654
 #, fuzzy
 msgid "opacity 0%: this module has no effect on the image"
 msgstr "opacidad 0%: este módulo no tiene efecto en la imagen"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7652
+#: ../src/develop/blend_gui.c:7655
 #, fuzzy, c-format
 msgid "opacity %.0f%%: this module has very little effect on the image"
 msgstr "opacidad %.0f%%: este módulo tiene muy poca influencia en la imagen"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7783
+#: ../src/develop/blend_gui.c:7786
 #, fuzzy
 msgid "this group contains at least one element that has no effect"
 msgstr "este grupo contiene al menos un elemento que no tiene efecto"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7788
+#: ../src/develop/blend_gui.c:7791
 #, fuzzy
 msgid ""
 "opacity 0%: this group is fully transparent and\n"
@@ -12559,13 +12525,13 @@ msgstr ""
 "no contribuye nada a la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7791
+#: ../src/develop/blend_gui.c:7794
 #, fuzzy, c-format
 msgid "opacity %.0f%%: this group has very little effect on the mask"
 msgstr "opacidad %.0f%%: este grupo tiene muy poca influencia en la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7798
+#: ../src/develop/blend_gui.c:7801
 #, fuzzy, c-format
 msgid ""
 "this group contains at least one member\n"
@@ -12575,7 +12541,7 @@ msgstr ""
 "con opacidad por debajo de %.0f%%"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7820
+#: ../src/develop/blend_gui.c:7823
 #, fuzzy
 msgid ""
 "this raster mask has no mask to read: the module it came from\n"
@@ -12590,7 +12556,7 @@ msgstr ""
 "Restaure el módulo fuente, o quite este elemento"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7825
+#: ../src/develop/blend_gui.c:7828
 #, fuzzy
 msgid ""
 "this channel's range still covers its whole span, so it does\n"
@@ -12600,7 +12566,7 @@ msgstr ""
 "restringe la máscara aún: reduzca el rango para tener un efecto"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7830
+#: ../src/develop/blend_gui.c:7833
 #, fuzzy
 msgid ""
 "opacity 0%: this element is fully transparent and\n"
@@ -12610,24 +12576,24 @@ msgstr ""
 "no contribuye nada a la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:7832
+#: ../src/develop/blend_gui.c:7835
 #, fuzzy, c-format
 msgid "opacity %.0f%%: this element has very little effect on the mask"
 msgstr "Opacidad %.0f%%: este elemento tiene muy poca influencia en la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8505
+#: ../src/develop/blend_gui.c:8508
 #, fuzzy
 msgid "maximum (union)"
 msgstr "Máximo (unión)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8505
+#: ../src/develop/blend_gui.c:8508
 msgid "maximum"
 msgstr "Máximo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8506
+#: ../src/develop/blend_gui.c:8509
 #, fuzzy
 msgid ""
 "everything any member covers: where members overlap, the stronger one wins"
@@ -12636,19 +12602,19 @@ msgstr ""
 "fuerte gana"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8509
+#: ../src/develop/blend_gui.c:8512
 #, fuzzy
 msgid "screen (smooth union)"
 msgstr "Superposición (unión suave)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8509
+#: ../src/develop/blend_gui.c:8512
 #, fuzzy
 msgid "screen"
 msgstr "Superposición"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8510
+#: ../src/develop/blend_gui.c:8513
 #, fuzzy
 msgid ""
 "like maximum (union), but overlapping feathered edges merge smoothly, without "
@@ -12658,18 +12624,18 @@ msgstr ""
 "suavemente, sin una juntura"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8514
+#: ../src/develop/blend_gui.c:8517
 #, fuzzy
 msgid "sum (additive union)"
 msgstr "Suma (unión aditiva)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8514
+#: ../src/develop/blend_gui.c:8517
 msgid "sum"
 msgstr "Suma"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8515
+#: ../src/develop/blend_gui.c:8518
 #, fuzzy
 msgid ""
 "like maximum (union), but opacities add up where members overlap, clipped at "
@@ -12679,35 +12645,35 @@ msgstr ""
 "superponen, recortadas en la opacidad completa"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8519
+#: ../src/develop/blend_gui.c:8522
 #, fuzzy
 msgid "minimum (intersection)"
 msgstr "mínimo (intersección)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8519
+#: ../src/develop/blend_gui.c:8522
 msgid "minimum"
 msgstr "Mínimo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8520
+#: ../src/develop/blend_gui.c:8523
 #, fuzzy
 msgid "only the area every member covers: the weaker one wins"
 msgstr "solo la área cubierta por cada miembro: el más débil gana"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8523
+#: ../src/develop/blend_gui.c:8526
 #, fuzzy
 msgid "product (smooth intersection)"
 msgstr "producto (intersección suave)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8523
+#: ../src/develop/blend_gui.c:8526
 msgid "product"
 msgstr "Producto"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8524
+#: ../src/develop/blend_gui.c:8527
 #, fuzzy
 msgid ""
 "like minimum (intersection), but feathered edges fade together smoothly: "
@@ -12717,23 +12683,23 @@ msgstr ""
 "suavemente: fuerte solo donde todos los miembros lo son"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8528
+#: ../src/develop/blend_gui.c:8531
 msgid "difference"
 msgstr "Diferencia"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8529
+#: ../src/develop/blend_gui.c:8532
 #, fuzzy
 msgid "the bottom member, minus every member above it"
 msgstr "el miembro inferior, menos cada miembro por encima de él"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8532
+#: ../src/develop/blend_gui.c:8535
 msgid "exclusion"
 msgstr "Exclusión"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8533
+#: ../src/develop/blend_gui.c:8536
 #, fuzzy
 msgid ""
 "areas covered by an odd number of members: where two overlap they cancel, a "
@@ -12744,7 +12710,7 @@ msgstr ""
 
 # dt•v5.8
 #. _update_add_target_hints appends where the group goes
-#: ../src/develop/blend_gui.c:8577
+#: ../src/develop/blend_gui.c:8580
 #, fuzzy
 msgid ""
 "add a new, empty group\n"
@@ -12754,13 +12720,13 @@ msgstr ""
 "clic para seleccionar su operador"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8611
+#: ../src/develop/blend_gui.c:8614
 #, fuzzy
 msgid "a: the members below, b: the next member up"
 msgstr "a: los miembros abajo, b: el miembro siguiente arriba"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:8978
+#: ../src/develop/blend_gui.c:8981
 #, fuzzy, c-format
 msgid "a group cannot go inside itself, and groups nest at most %d deep"
 msgstr ""
@@ -12768,7 +12734,7 @@ msgstr ""
 "profundidades"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:9615
+#: ../src/develop/blend_gui.c:9618
 #, fuzzy, c-format
 msgid ""
 "used %d times in this mask\n"
@@ -12785,7 +12751,7 @@ msgstr ""
 "haga clic para seleccionarlo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:9625
+#: ../src/develop/blend_gui.c:9628
 #, fuzzy, c-format
 msgid ""
 "linked with %s\n"
@@ -12801,7 +12767,7 @@ msgstr ""
 "shift+click para dar a este módulo su propia copia"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:9630
+#: ../src/develop/blend_gui.c:9633
 #, fuzzy, c-format
 msgid ""
 "linked with %s\n"
@@ -12817,7 +12783,7 @@ msgstr ""
 "shift+click para dar a este módulo su propia copia"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:9640
+#: ../src/develop/blend_gui.c:9643
 #, fuzzy, c-format
 msgid ""
 "%s\n"
@@ -12827,25 +12793,25 @@ msgstr ""
 "Ctrl+Clic para %s"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10026
+#: ../src/develop/blend_gui.c:10029
 #, fuzzy
 msgid "wrap in group..."
 msgstr "envolver en grupo..."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10026 ../src/develop/blend_gui.c:10663
+#: ../src/develop/blend_gui.c:10029 ../src/develop/blend_gui.c:10666
 #, fuzzy
 msgid "group together..."
 msgstr "agrupar juntos..."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10027
+#: ../src/develop/blend_gui.c:10030
 #, fuzzy
 msgid "put the selected item in a new group, where it is"
 msgstr "poner el elemento seleccionado en un nuevo grupo, donde está"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10028 ../src/develop/blend_gui.c:10664
+#: ../src/develop/blend_gui.c:10031 ../src/develop/blend_gui.c:10667
 #, fuzzy
 msgid ""
 "put the selected items together in a new group, where the topmost of them is. "
@@ -12855,7 +12821,7 @@ msgstr ""
 "superior de ellos está. Todos deben estar en el mismo grupo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10049
+#: ../src/develop/blend_gui.c:10052
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
@@ -12863,7 +12829,7 @@ msgstr[0] "%d elemento seleccionado"
 msgstr[1] "%d elementos seleccionados"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10065
+#: ../src/develop/blend_gui.c:10068
 #, fuzzy
 msgid ""
 "\n"
@@ -12873,64 +12839,64 @@ msgstr ""
 "no disponible: los elementos seleccionados no están todos en el mismo grupo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10514
+#: ../src/develop/blend_gui.c:10517
 #, fuzzy
 msgid "the selection has nowhere else to go"
 msgstr "la selección no puede ir a otro lugar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10518
+#: ../src/develop/blend_gui.c:10521
 #, fuzzy
 msgid "move into"
 msgstr "mover a"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10539 ../src/develop/blend_gui.c:11917
-#: ../src/develop/blend_gui.c:12698
+#: ../src/develop/blend_gui.c:10542 ../src/develop/blend_gui.c:11920
+#: ../src/develop/blend_gui.c:12701
 #, fuzzy
 msgid "this group is nested as deep as groups go"
 msgstr ""
 "este grupo está anidado tan profundamente como pueden estarlo los grupos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10572 ../src/develop/blend_gui.c:18558
+#: ../src/develop/blend_gui.c:10575 ../src/develop/blend_gui.c:18561
 #, fuzzy
 msgid "wrap in a new group of"
 msgstr "envolver en un nuevo grupo de"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10573
+#: ../src/develop/blend_gui.c:10576
 #, fuzzy
 msgid "group together in a new group of"
 msgstr "agrupar en un nuevo grupo de"
 
 #. delete button label and tooltip will be updated based on trash pref
-#: ../src/develop/blend_gui.c:10657 ../src/develop/imageop.c:4834
+#: ../src/develop/blend_gui.c:10660 ../src/develop/imageop.c:4834
 #: ../src/gui/accelerators.c:181 ../src/libs/image.c:294 ../src/libs/image.c:509
 msgid "delete"
 msgstr "borrar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10658
+#: ../src/develop/blend_gui.c:10661
 #, fuzzy
 msgid "delete the selected items, and the members of the groups among them"
 msgstr ""
 "borrar los elementos seleccionados, y los miembros de los grupos entre ellos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10660
+#: ../src/develop/blend_gui.c:10663
 #, fuzzy
 msgid "move into..."
 msgstr "mover a..."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10661
+#: ../src/develop/blend_gui.c:10664
 #, fuzzy
 msgid "move the selected items into another group, on top of it"
 msgstr "mover los elementos seleccionados a otro grupo, encima de él"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:10708
+#: ../src/develop/blend_gui.c:10711
 #, fuzzy
 msgid "drag and drop is off while several items are selected"
 msgstr ""
@@ -12938,7 +12904,7 @@ msgstr ""
 "elementos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11663
+#: ../src/develop/blend_gui.c:11666
 #, fuzzy
 msgid ""
 "\n"
@@ -12948,7 +12914,7 @@ msgstr ""
 "(deshabilitado para este objetivo: el ojo a la izquierda lo habilita de nuevo)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11665
+#: ../src/develop/blend_gui.c:11668
 msgid ""
 "\n"
 "(the target is empty, so there is nothing to refine: deselect it to refine "
@@ -12959,7 +12925,7 @@ msgstr ""
 "para refinar toda la máscara)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11693
+#: ../src/develop/blend_gui.c:11696
 #, fuzzy, c-format
 msgid ""
 "\n"
@@ -12969,7 +12935,7 @@ msgstr ""
 "(se añadió al grupo seleccionado, %s)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11694
+#: ../src/develop/blend_gui.c:11697
 msgid ""
 "\n"
 "(added to the whole mask)"
@@ -12978,7 +12944,7 @@ msgstr ""
 "(añadido a toda la máscara)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11705
+#: ../src/develop/blend_gui.c:11708
 msgid ""
 "\n"
 "rest the pointer here to preview this channel"
@@ -12987,7 +12953,7 @@ msgstr ""
 "Posicione el cursor aquí para previsualizar este canal"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11706 ../src/develop/blend_gui.c:11709
+#: ../src/develop/blend_gui.c:11709 ../src/develop/blend_gui.c:11712
 #, fuzzy
 msgid ""
 "\n"
@@ -12997,7 +12963,7 @@ msgstr ""
 "shift+click para alternar el sobreimpresionado persistente del canal"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11722
+#: ../src/develop/blend_gui.c:11725
 #, c-format
 msgid ""
 "\n"
@@ -13007,7 +12973,7 @@ msgstr ""
 "(anidada en %s)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11723
+#: ../src/develop/blend_gui.c:11726
 msgid ""
 "\n"
 "(nested in the whole mask)"
@@ -13016,25 +12982,24 @@ msgstr ""
 "(anidada en toda la máscara)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:11731 ../src/develop/blend_gui.c:19044
-#, fuzzy
+#: ../src/develop/blend_gui.c:11734 ../src/develop/blend_gui.c:19047
 msgid ""
 "link or copy shapes from other modules, copy their parametric\n"
 "channels, or add or use another module's whole mask\n"
 "(click to pick)"
 msgstr ""
-"enlazar o copiar formas de otros módulos, copiar sus canales paramétricos\n"
-"o agregar o usar la máscara completa de otro módulo\n"
-"(haga clic para seleccionar)"
+"Vincula o copia figuras de otros módulos, copia sus canales paramétricos,\n"
+"añade o usa la máscara total de otro módulo.\n"
+"(Pulsa para elegir)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:12502
+#: ../src/develop/blend_gui.c:12505
 #, fuzzy
 msgid "select group operator"
 msgstr "seleccionar operador de grupo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:12614
+#: ../src/develop/blend_gui.c:12617
 #, fuzzy, c-format
 msgid ""
 "opacity: %.0f%%\n"
@@ -13046,19 +13011,19 @@ msgstr ""
 "las dos se multiplican"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:12783
+#: ../src/develop/blend_gui.c:12786
 #, fuzzy
 msgid "nothing to simplify: groups with a name of their own are kept"
 msgstr ""
 "no hay nada que simplificar: se mantienen los grupos con un nombre propio"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:12784
+#: ../src/develop/blend_gui.c:12787
 msgid "nothing to simplify"
 msgstr "No hay nada que simplificar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13496 ../src/develop/blend_gui.c:13507
+#: ../src/develop/blend_gui.c:13499 ../src/develop/blend_gui.c:13510
 #, fuzzy
 msgid ""
 "this shape has not been added yet -- finish drawing it on canvas to add it"
@@ -13067,20 +13032,20 @@ msgstr ""
 "agregarla"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13535
+#: ../src/develop/blend_gui.c:13538
 #, fuzzy
 msgid "opacity of the next shape, before it is placed"
 msgstr "opacidad de la siguiente forma, antes de colocarla"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13546
+#: ../src/develop/blend_gui.c:13549
 #, fuzzy
 msgid "fade-out border the next node placed on this path will start with"
 msgstr ""
 "desvanecimiento borde el nodo siguiente colocado en este camino comenzará con"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13553
+#: ../src/develop/blend_gui.c:13556
 #, fuzzy
 msgid ""
 "radius of the next circle, before it is placed --\n"
@@ -13090,7 +13055,7 @@ msgstr ""
 "lo mismo que desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13558
+#: ../src/develop/blend_gui.c:13561
 #, fuzzy
 msgid ""
 "fade-out border of the next circle, before it is placed --\n"
@@ -13100,7 +13065,7 @@ msgstr ""
 "lo mismo que shift+desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13569
+#: ../src/develop/blend_gui.c:13572
 #, fuzzy
 msgid ""
 "size of the next ellipse, before it is placed --\n"
@@ -13110,7 +13075,7 @@ msgstr ""
 "lo mismo que desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13574
+#: ../src/develop/blend_gui.c:13577
 #, fuzzy
 msgid ""
 "fade-out border of the next ellipse, before it is placed --\n"
@@ -13120,7 +13085,7 @@ msgstr ""
 "lo mismo que shift+desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13579
+#: ../src/develop/blend_gui.c:13582
 #, fuzzy
 msgid ""
 "rotation of the next ellipse, before it is placed --\n"
@@ -13130,7 +13095,7 @@ msgstr ""
 "lo mismo que ctrl+shift+desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13592
+#: ../src/develop/blend_gui.c:13595
 #, fuzzy
 msgid ""
 "curvature of the next gradient, before it is placed --\n"
@@ -13140,7 +13105,7 @@ msgstr ""
 "lo mismo que desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13601
+#: ../src/develop/blend_gui.c:13604
 #, fuzzy
 msgid ""
 "compression of the next gradient, before it is placed --\n"
@@ -13150,14 +13115,14 @@ msgstr ""
 "lo mismo que shift+desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13610
+#: ../src/develop/blend_gui.c:13613
 #, fuzzy
 msgid "width of the next brush stroke -- same as scrolling on canvas"
 msgstr ""
 "ancho del siguiente trazo de pincel -- mismo que desplazamiento en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13615
+#: ../src/develop/blend_gui.c:13618
 #, fuzzy
 msgid "hardness of the next brush stroke -- same as shift+scrolling on canvas"
 msgstr ""
@@ -13165,7 +13130,7 @@ msgstr ""
 "lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13644
+#: ../src/develop/blend_gui.c:13647
 #, fuzzy
 msgid ""
 "how closely the traced outline follows the AI selection's raw edge.\n"
@@ -13180,7 +13145,7 @@ msgstr ""
 "lo mismo que desplazamiento en lienzo mientras se dibuja"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13669
+#: ../src/develop/blend_gui.c:13672
 #, fuzzy
 msgid ""
 "discards small, stray outline fragments below this size (in traced pixels).\n"
@@ -13194,87 +13159,87 @@ msgstr ""
 "partes genuinamente pequeñas de la selección.\n"
 "lo mismo que shift+desplazamiento en lienzo mientras se dibuja"
 
-#: ../src/develop/blend_gui.c:13704
+#: ../src/develop/blend_gui.c:13707
 msgid "pressure"
 msgstr "presión"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13903
+#: ../src/develop/blend_gui.c:13906
 #, fuzzy, c-format
 msgid "focus %s and show its mask panel"
 msgstr "enfoca %s y muestra su panel de máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13971
+#: ../src/develop/blend_gui.c:13974
 msgid "circles"
 msgstr "círculos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13971
+#: ../src/develop/blend_gui.c:13974
 msgid "circle"
 msgstr "círculo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13972
+#: ../src/develop/blend_gui.c:13975
 msgid "ellipses"
 msgstr "elipses"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13972
+#: ../src/develop/blend_gui.c:13975
 msgid "ellipse"
 msgstr "elipse"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13973
+#: ../src/develop/blend_gui.c:13976
 #, fuzzy
 msgid "paths"
 msgstr "rutas"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13974
+#: ../src/develop/blend_gui.c:13977
 #, fuzzy
 msgid "gradients"
 msgstr "gradientes"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13974
+#: ../src/develop/blend_gui.c:13977
 #, fuzzy
 msgid "gradient"
 msgstr "gradiente"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13975
+#: ../src/develop/blend_gui.c:13978
 msgid "brushes"
 msgstr "pinceles"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13975
+#: ../src/develop/blend_gui.c:13978
 msgid "brush"
 msgstr "pincel"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13976
+#: ../src/develop/blend_gui.c:13979
 #, fuzzy
 msgid "parametric masks"
 msgstr "máscaras paramétricas"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13977
+#: ../src/develop/blend_gui.c:13980
 #, fuzzy
 msgid "raster masks"
 msgstr "máscara de imagen matricial"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13978
+#: ../src/develop/blend_gui.c:13981
 msgid "AI objects"
 msgstr "Objetos de IA"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:13978
+#: ../src/develop/blend_gui.c:13981
 msgid "AI object"
 msgstr "Objeto de IA"
 
-#: ../src/develop/blend_gui.c:13979 ../src/iop/liquify.c:3691
+#: ../src/develop/blend_gui.c:13982 ../src/iop/liquify.c:3691
 #: ../src/iop/liquify.c:3697 ../src/iop/liquify.c:3703 ../src/iop/retouch.c:2446
 #: ../src/iop/retouch.c:2452 ../src/iop/retouch.c:2457 ../src/iop/retouch.c:2462
 #: ../src/iop/spots.c:880 ../src/iop/spots.c:885 ../src/iop/spots.c:890
@@ -13282,7 +13247,7 @@ msgid "shapes"
 msgstr "figuras"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:14427
+#: ../src/develop/blend_gui.c:14430
 #, fuzzy
 msgid ""
 "show the output slider\n"
@@ -13292,7 +13257,7 @@ msgstr ""
 "el deslizador de entrada siempre se muestra"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:14495
+#: ../src/develop/blend_gui.c:14498
 #, fuzzy
 msgid ""
 "switched off: this range does not refine the mask.\n"
@@ -13302,43 +13267,43 @@ msgstr ""
 "edite para volver a encenderlo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15257
+#: ../src/develop/blend_gui.c:15260
 #, fuzzy, c-format
 msgid "output picker of %s armed"
 msgstr "selector de salida de %s listo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15258
+#: ../src/develop/blend_gui.c:15261
 #, fuzzy, c-format
 msgid "input picker of %s armed"
 msgstr "selector de entrada de %s listo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15261
+#: ../src/develop/blend_gui.c:15264
 #, fuzzy, c-format
 msgid "output picker of %s unarmed"
 msgstr "selector de salida de %s desactivado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15262
+#: ../src/develop/blend_gui.c:15265
 #, fuzzy, c-format
 msgid "input picker of %s unarmed"
 msgstr "selector de entrada de %s desactivado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15268
+#: ../src/develop/blend_gui.c:15271
 #, fuzzy, c-format
 msgid "color picker of %s armed"
 msgstr "selector de color de %s listo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15270
+#: ../src/develop/blend_gui.c:15273
 #, fuzzy, c-format
 msgid "color picker of %s unarmed"
 msgstr "selector de color de %s desactivado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15641
+#: ../src/develop/blend_gui.c:15644
 #, fuzzy
 msgid ""
 "click: set the output range from an area picked on the image\n"
@@ -13351,7 +13316,7 @@ msgstr ""
 "crtl+shift+clic: seleccionar el color de la interfaz (área)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15644
+#: ../src/develop/blend_gui.c:15647
 #, fuzzy
 msgid ""
 "click: set the input range from an area picked on the image\n"
@@ -13364,7 +13329,7 @@ msgstr ""
 "(punto)\n"
 "crtl+shift+clic: seleccionar el color de la interfaz (área)"
 
-#: ../src/develop/blend_gui.c:15696 ../src/develop/blend_gui.c:19959
+#: ../src/develop/blend_gui.c:15699 ../src/develop/blend_gui.c:19962
 #: ../src/iop/agx.c:1987 ../src/iop/agx.c:2224 ../src/iop/agx.c:2233
 #: ../src/iop/basicadj.c:623 ../src/iop/colorbalancergb.c:2062
 #: ../src/iop/colorequal.c:3919 ../src/iop/exposure.c:1258
@@ -13386,12 +13351,12 @@ msgstr ""
 msgid " EV"
 msgstr " EV"
 
-#: ../src/develop/blend_gui.c:15697 ../src/develop/blend_gui.c:18969
+#: ../src/develop/blend_gui.c:15700 ../src/develop/blend_gui.c:18972
 msgid "boost factor"
 msgstr "factor de intensidad"
 
 # dt•v5.6
-#: ../src/develop/blend_gui.c:15704
+#: ../src/develop/blend_gui.c:15707
 msgid ""
 "adjust the channel boost factor.\n"
 "increase to allow matching values over 100%"
@@ -13400,31 +13365,31 @@ msgstr ""
 "Aumente para permitir valores de adaptación superiores al 100%"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15752
+#: ../src/develop/blend_gui.c:15755
 #, fuzzy
 msgid "output slider"
 msgstr "deslizador de salida"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:15752
+#: ../src/develop/blend_gui.c:15755
 #, fuzzy
 msgid "input slider"
 msgstr "deslizador de entrada"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16028
+#: ../src/develop/blend_gui.c:16031
 #, fuzzy, c-format
 msgid "focus %s and edit its mask on the canvas"
 msgstr "centrar %s y editar su máscara en el lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16080
+#: ../src/develop/blend_gui.c:16083
 #, fuzzy
 msgid "a group inside this group, shown below this row\n"
 msgstr "un grupo dentro de este grupo, mostrado debajo de esta fila"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16081
+#: ../src/develop/blend_gui.c:16084
 #, fuzzy
 msgid "click to select, click again to deselect\n"
 msgstr ""
@@ -13432,18 +13397,18 @@ msgstr ""
 "Use Ctrl+Clic para seleccionar varios elementos."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16085
+#: ../src/develop/blend_gui.c:16088
 #, fuzzy
 msgid "click its icon on the canvas to refine the selection\n"
 msgstr "Pulse para restringir la navegación a la selección de imágenes."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16086
+#: ../src/develop/blend_gui.c:16089
 msgid "alt+click to rename\n"
 msgstr "Para renombrar pulse Alt+Clic\n"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16087
+#: ../src/develop/blend_gui.c:16090
 #, fuzzy
 msgid "ctrl/cmd+click to select it with others, shift+click to select a range\n"
 msgstr ""
@@ -13451,13 +13416,13 @@ msgstr ""
 "seleccionar un rango"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16091
+#: ../src/develop/blend_gui.c:16094
 #, fuzzy, c-format
 msgid "%s to delete it, once selected\n"
 msgstr "%s para eliminarlo, una vez seleccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16093 ../src/develop/blend_gui.c:16936
+#: ../src/develop/blend_gui.c:16096 ../src/develop/blend_gui.c:16939
 #, fuzzy
 msgid ""
 "drag to rearrange: drop it onto a group to put it inside, onto the group's "
@@ -13467,35 +13432,35 @@ msgstr ""
 "borde superior o inferior del grupo para colocarlo a su lado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16187 ../src/develop/blend_gui.c:17021
+#: ../src/develop/blend_gui.c:16190 ../src/develop/blend_gui.c:17024
 #, fuzzy
 msgid "show/hide this group's members"
 msgstr "mostrar/ocultar los miembros de este grupo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16220
+#: ../src/develop/blend_gui.c:16223
 #, fuzzy
 msgid "invert this element: it selects what it left out"
 msgstr "invertir este elemento: selecciona lo que dejó de seleccionar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16634
+#: ../src/develop/blend_gui.c:16637
 msgid "previous page"
 msgstr "página anterior"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16634
+#: ../src/develop/blend_gui.c:16637
 msgid "next page"
 msgstr "página siguiente"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16700
+#: ../src/develop/blend_gui.c:16703
 #, c-format
 msgid "page %u of %u"
 msgstr "página %u de %u"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16870
+#: ../src/develop/blend_gui.c:16873
 #, fuzzy
 msgid ""
 "invert the whole mask\n"
@@ -13505,7 +13470,7 @@ msgstr ""
 "shift+click: invertir el inverso de cada miembro por separado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16872
+#: ../src/develop/blend_gui.c:16875
 #, fuzzy
 msgid ""
 "invert what this group gives\n"
@@ -13515,7 +13480,7 @@ msgstr ""
 "shift+click: invertir el inverso de cada miembro por separado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16918
+#: ../src/develop/blend_gui.c:16921
 #, fuzzy
 msgid ""
 "the whole mask: every member is inside it\n"
@@ -13526,13 +13491,13 @@ msgstr ""
 "máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16923
+#: ../src/develop/blend_gui.c:16926
 #, c-format
 msgid "%s to reset the mask, once selected"
-msgstr "Una vez seleccionada la máscara, %s para restaurar"
+msgstr "Una vez seleccionada la máscara, pulse %s para restaurar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16928
+#: ../src/develop/blend_gui.c:16931
 #, fuzzy
 msgid "empty group: select it, then draw a shape, or drop one here, to fill it"
 msgstr ""
@@ -13540,7 +13505,7 @@ msgstr ""
 "llenarlo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16930
+#: ../src/develop/blend_gui.c:16933
 #, fuzzy
 msgid ""
 "click to select this group, click again to select the whole mask\n"
@@ -13551,7 +13516,7 @@ msgstr ""
 "alt+click para renombrar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16933
+#: ../src/develop/blend_gui.c:16936
 #, fuzzy
 msgid "ctrl/cmd+click to select it with others, shift+click to select a range"
 msgstr ""
@@ -13559,13 +13524,13 @@ msgstr ""
 "rango"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16940
+#: ../src/develop/blend_gui.c:16943
 #, fuzzy, c-format
 msgid "%s to delete it and every member in it, once selected"
 msgstr "%s para eliminarlo y todo el miembro en él, una vez seleccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16953
+#: ../src/develop/blend_gui.c:16956
 #, fuzzy, c-format
 msgid ""
 "mask operator: %s (disabled)\n"
@@ -13579,7 +13544,7 @@ msgstr ""
 "click para cambiar el operador"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16957
+#: ../src/develop/blend_gui.c:16960
 #, fuzzy, c-format
 msgid ""
 "mask operator: %s\n"
@@ -13592,7 +13557,7 @@ msgstr ""
 "clic para cambiar el operador"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16961
+#: ../src/develop/blend_gui.c:16964
 #, fuzzy, c-format
 msgid ""
 "group operator: %s (disabled)\n"
@@ -13608,7 +13573,7 @@ msgstr ""
 "clic para cambiar el operador"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:16966
+#: ../src/develop/blend_gui.c:16969
 #, fuzzy, c-format
 msgid ""
 "group operator: %s\n"
@@ -13621,13 +13586,13 @@ msgstr ""
 "clic para cambiar el operador"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:17036
+#: ../src/develop/blend_gui.c:17039
 #, fuzzy
 msgid "this group has no members to show"
 msgstr "este grupo no tiene miembros que mostrar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:17539
+#: ../src/develop/blend_gui.c:17542
 #, c-format
 msgid "fold %d element below"
 msgid_plural "fold %d elements below"
@@ -13635,7 +13600,7 @@ msgstr[0] "plegar %d elemento debajo"
 msgstr[1] "plegar %d elementos debajo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:17540 ../src/develop/blend_gui.c:18024
+#: ../src/develop/blend_gui.c:17543 ../src/develop/blend_gui.c:18027
 #, c-format
 msgid "unfold %d element below"
 msgid_plural "unfold %d elements below"
@@ -13643,7 +13608,7 @@ msgstr[0] "desplegar %d elemento debajo"
 msgstr[1] "desplegar %d elementos debajo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:17988
+#: ../src/develop/blend_gui.c:17991
 #, c-format
 msgid "%d folded element"
 msgid_plural "%d folded elements"
@@ -13651,17 +13616,17 @@ msgstr[0] "%d elemento plegado"
 msgstr[1] "%d elementos plegados"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18053
+#: ../src/develop/blend_gui.c:18056
 msgid "this module does not support parametric masks"
 msgstr "Este módulo no admite máscaras paramétricas"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18413
+#: ../src/develop/blend_gui.c:18416
 msgid "reset the mask?"
 msgstr "¿Desea restablecer la máscara?"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18414
+#: ../src/develop/blend_gui.c:18417
 #, fuzzy
 msgid ""
 "this removes every member from this module's mask, starting over from the "
@@ -13671,13 +13636,13 @@ msgstr ""
 "nuevo con el diseño de grupo predeterminado. continuar?"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18555
+#: ../src/develop/blend_gui.c:18558
 #, fuzzy
 msgid "wrap in group"
 msgstr "envolver en grupo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18556
+#: ../src/develop/blend_gui.c:18559
 #, fuzzy
 msgid ""
 "put the selection in a new group of the chosen operator,\n"
@@ -13687,13 +13652,13 @@ msgstr ""
 "donde está, para combinarlo con lo que añadas a ese grupo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18559
+#: ../src/develop/blend_gui.c:18562
 #, fuzzy
 msgid "compose"
 msgstr "fotografía compuesta"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18560
+#: ../src/develop/blend_gui.c:18563
 #, fuzzy
 msgid ""
 "use the selection as a building block for a larger mask, for\n"
@@ -13707,19 +13672,19 @@ msgstr ""
 "empty group on top to draw into"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18564
+#: ../src/develop/blend_gui.c:18567
 #, fuzzy
 msgid "compose in a new group of"
 msgstr "componer en un nuevo grupo de"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18565
+#: ../src/develop/blend_gui.c:18568
 #, fuzzy
 msgid "simplify"
 msgstr "simplificar"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18567
+#: ../src/develop/blend_gui.c:18570
 #, fuzzy
 msgid ""
 "remove the groups inside this one that change nothing;\n"
@@ -13729,25 +13694,25 @@ msgstr ""
 "groups with a name of their own are kept"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18569
+#: ../src/develop/blend_gui.c:18572
 #, fuzzy
 msgid "only a group can be simplified"
 msgstr "sólo un grupo puede ser simplificado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18573
+#: ../src/develop/blend_gui.c:18576
 msgid "restructure"
 msgstr "reestructurar"
 
 # dt•v5.8
 #. why nothing is acted on, while it is not: a shape being drawn, a locked mask
-#: ../src/develop/blend_gui.c:18708
+#: ../src/develop/blend_gui.c:18711
 #, fuzzy
 msgid "the shape being drawn is not in the mask yet"
 msgstr "la forma que se está dibujando aún no está en la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18719
+#: ../src/develop/blend_gui.c:18722
 msgid ""
 "restructure the selection: wrap it in a new group, compose it\n"
 "into a larger mask or, for a group, simplify it"
@@ -13756,18 +13721,18 @@ msgstr ""
 "en una máscara más grande o la reduce dentro de un grupo."
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18721
+#: ../src/develop/blend_gui.c:18724
 msgid "nothing to restructure: this group cannot be restructured"
 msgstr "No hay nada que reorganizar: este grupo no puede ser reestructurado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18722
+#: ../src/develop/blend_gui.c:18725
 #, fuzzy
 msgid "this element cannot be restructured where it is"
 msgstr "este elemento no puede ser reestructurado en esta posición"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18724
+#: ../src/develop/blend_gui.c:18727
 #, fuzzy
 msgid ""
 "reset the mask: remove every member,\n"
@@ -13777,7 +13742,7 @@ msgstr ""
 "comenzando de nuevo desde el diseño de grupos predeterminado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18726
+#: ../src/develop/blend_gui.c:18729
 #, fuzzy
 msgid ""
 "delete this group and every member in it\n"
@@ -13787,7 +13752,7 @@ msgstr ""
 "shift+click: lo vacía, manteniendo el grupo con sus configuraciones y nombre"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18730
+#: ../src/develop/blend_gui.c:18733
 #, fuzzy
 msgid ""
 "delete this element here; the other rows and modules it is linked with keep it"
@@ -13796,13 +13761,13 @@ msgstr ""
 "mantienen"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18732
+#: ../src/develop/blend_gui.c:18735
 #, fuzzy
 msgid "delete this element from the mask"
 msgstr "borra este elemento de la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18746
+#: ../src/develop/blend_gui.c:18749
 #, fuzzy
 msgid ""
 "group layout presets: apply one within this group, replacing what it holds or "
@@ -13813,14 +13778,14 @@ msgstr ""
 "de la máscara como uno"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18750
+#: ../src/develop/blend_gui.c:18753
 #, fuzzy
 msgid "group layout presets do not apply to a raster mask"
 msgstr ""
 "los preajustes de disposición de grupos no se aplican a una máscara raster"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18751
+#: ../src/develop/blend_gui.c:18754
 #, fuzzy
 msgid "group layout presets apply within a group: select one, or the whole mask"
 msgstr ""
@@ -13828,13 +13793,13 @@ msgstr ""
 "selecciona uno, o toda la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18824
+#: ../src/develop/blend_gui.c:18827
 #, fuzzy, c-format
 msgid "channel '%s' is not supported by this module"
 msgstr "La imagen no es compatible para este proceso"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18917
+#: ../src/develop/blend_gui.c:18920
 #, fuzzy
 msgid "nothing selected in the mask panel has this control"
 msgstr ""
@@ -13845,23 +13810,23 @@ msgstr ""
 #. refinements', its content following the selection (see
 #. _controls_panel_sync), packed above them below. Built always, shown only
 #. while the controls are in it (see _controls_panel_show)
-#: ../src/develop/blend_gui.c:18964 ../src/develop/blend_gui.c:18966
-#: ../src/develop/blend_gui.c:18967 ../src/develop/blend_gui.c:18968
-#: ../src/develop/blend_gui.c:20201
+#: ../src/develop/blend_gui.c:18967 ../src/develop/blend_gui.c:18969
+#: ../src/develop/blend_gui.c:18970 ../src/develop/blend_gui.c:18971
+#: ../src/develop/blend_gui.c:20204
 msgid "controls"
 msgstr "controles"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18967
+#: ../src/develop/blend_gui.c:18970
 msgid "brush pressure"
 msgstr "presión de pincel"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18968
+#: ../src/develop/blend_gui.c:18971
 msgid "brush smoothing"
 msgstr "suavizado de pincel"
 
-#: ../src/develop/blend_gui.c:18970 ../src/develop/blend_gui.c:18971
+#: ../src/develop/blend_gui.c:18973 ../src/develop/blend_gui.c:18974
 #: ../src/iop/borders.c:1057 ../src/iop/borders.c:1071
 #: ../src/iop/colorzones.c:2664 ../src/iop/colorzones.c:2679
 #: ../src/iop/negadoctor.c:852 ../src/iop/negadoctor.c:914
@@ -13870,96 +13835,96 @@ msgstr "suavizado de pincel"
 msgid "pickers"
 msgstr "cuentagotas"
 
-#: ../src/develop/blend_gui.c:18970 ../src/iop/colorzones.c:2664
+#: ../src/develop/blend_gui.c:18973 ../src/iop/colorzones.c:2664
 #: ../src/iop/rgbcurve.c:1505
 msgid "show color"
 msgstr "mostrar color"
 
-#: ../src/develop/blend_gui.c:18971
+#: ../src/develop/blend_gui.c:18974
 msgid "set range"
 msgstr "fijar rango"
 
 #. Page masks
-#: ../src/develop/blend_gui.c:18989 ../src/iop/colorbalancergb.c:2003
+#: ../src/develop/blend_gui.c:18992 ../src/iop/colorbalancergb.c:2003
 msgid "masks"
 msgstr "máscaras"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18991
+#: ../src/develop/blend_gui.c:18994
 msgid "show/hide mask panel"
 msgstr "mostrar/ocultar panel de máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18993
+#: ../src/develop/blend_gui.c:18996
 msgid "add group in selected group"
 msgstr "agregar un grupo en un grupo seleccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18995
+#: ../src/develop/blend_gui.c:18998
 #, fuzzy
 msgid "invert all members of selected group"
 msgstr "inverso de todos los miembros del grupo seleccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18997
+#: ../src/develop/blend_gui.c:19000
 #, fuzzy
 msgid "invert output of selected group"
 msgstr "inverso de la salida del grupo seleccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:18999
+#: ../src/develop/blend_gui.c:19002
 #, fuzzy
 msgid "invert selected element"
 msgstr "invertir selección"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19001
+#: ../src/develop/blend_gui.c:19004
 msgid "delete selection"
 msgstr "eliminar selección"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19003
+#: ../src/develop/blend_gui.c:19006
 #, fuzzy
 msgid "move selection into group"
 msgstr "mover selección al grupo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19005
+#: ../src/develop/blend_gui.c:19008
 #, fuzzy
 msgid "group selection"
 msgstr "detener selección"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19007 ../src/develop/blend_gui.c:19071
+#: ../src/develop/blend_gui.c:19010 ../src/develop/blend_gui.c:19074
 #, fuzzy
 msgid "solo edit the selection"
 msgstr "editar solo la selección"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19009
+#: ../src/develop/blend_gui.c:19012
 #, fuzzy
 msgid "change operator of selected group"
 msgstr "cambiar operador del grupo seleccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19011
+#: ../src/develop/blend_gui.c:19014
 #, fuzzy
 msgid "disable/enable selected group"
 msgstr "desactivar/activar grupo seleccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19015
+#: ../src/develop/blend_gui.c:19018
 #, fuzzy
 msgid "sticky opacity"
 msgstr "opacidad de la máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19024
+#: ../src/develop/blend_gui.c:19027
 msgid "channel overlay"
 msgstr "mezclador de canal"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19076
+#: ../src/develop/blend_gui.c:19079
 #, fuzzy
 msgid ""
 "solo edit the selection\n"
@@ -13973,13 +13938,13 @@ msgstr ""
 "siguen contribuir al máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19087
+#: ../src/develop/blend_gui.c:19090
 #, fuzzy
 msgid "edit on canvas"
 msgstr "editar en lienzo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19088
+#: ../src/develop/blend_gui.c:19091
 #, fuzzy
 msgid "edit on canvas in restricted mode (no moving or resizing of shapes)"
 msgstr ""
@@ -13987,7 +13952,7 @@ msgstr ""
 "figuras inalterable)"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19093
+#: ../src/develop/blend_gui.c:19096
 #, fuzzy
 msgid ""
 "edit drawn mask elements on canvas\n"
@@ -13996,114 +13961,114 @@ msgstr ""
 "Muestra y edita las figuras en modo restringido (tamaño o posición de las "
 "figuras inalterable)"
 
-#: ../src/develop/blend_gui.c:19104 ../src/iop/retouch.c:2452
+#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2452
 #: ../src/iop/spots.c:881
 msgid "add path"
 msgstr "Trazar ruta"
 
-#: ../src/develop/blend_gui.c:19104 ../src/iop/retouch.c:2452
+#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2452
 #: ../src/iop/spots.c:881
 msgid "add multiple paths"
 msgstr "Añadir varias rutas"
 
-#: ../src/develop/blend_gui.c:19105 ../src/iop/retouch.c:2447
+#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2447
 msgid "add brush"
 msgstr "Trazar con pincel"
 
-#: ../src/develop/blend_gui.c:19105 ../src/iop/retouch.c:2447
+#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2447
 msgid "add multiple brush strokes"
 msgstr "Añadir varias pinceladas"
 
-#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2462
+#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2462
 #: ../src/iop/spots.c:891
 msgid "add circle"
 msgstr "Añadir círculo"
 
-#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2462
+#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2462
 #: ../src/iop/spots.c:891
 msgid "add multiple circles"
 msgstr "Añadir varios círculos"
 
-#: ../src/develop/blend_gui.c:19109 ../src/iop/retouch.c:2457
+#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2457
 #: ../src/iop/spots.c:886
 msgid "add ellipse"
 msgstr "Añadir elipse"
 
-#: ../src/develop/blend_gui.c:19109 ../src/iop/retouch.c:2457
+#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2457
 #: ../src/iop/spots.c:886
 msgid "add multiple ellipses"
 msgstr "Añadir varias elipses"
 
-#: ../src/develop/blend_gui.c:19111
+#: ../src/develop/blend_gui.c:19114
 msgid "add gradient"
 msgstr "Añadir gradiente"
 
-#: ../src/develop/blend_gui.c:19111
+#: ../src/develop/blend_gui.c:19114
 msgid "add multiple gradients"
 msgstr "Añadir varios gradientes"
 
 # dt•v5.6
-#: ../src/develop/blend_gui.c:19114
+#: ../src/develop/blend_gui.c:19117
 msgid "add AI object"
 msgstr "Añadir objeto de IA"
 
-#: ../src/develop/blend_gui.c:19395
+#: ../src/develop/blend_gui.c:19398
 msgid "normal & difference"
 msgstr "modos de diferencia y normal"
 
-#: ../src/develop/blend_gui.c:19400
+#: ../src/develop/blend_gui.c:19403
 msgid "lighten"
 msgstr "aclarar"
 
-#: ../src/develop/blend_gui.c:19407
+#: ../src/develop/blend_gui.c:19410
 msgid "darken"
 msgstr "oscurecer"
 
-#: ../src/develop/blend_gui.c:19414
+#: ../src/develop/blend_gui.c:19417
 msgid "contrast enhancing"
 msgstr "modos de mejora del contraste"
 
-#: ../src/develop/blend_gui.c:19421 ../src/develop/blend_gui.c:19444
+#: ../src/develop/blend_gui.c:19424 ../src/develop/blend_gui.c:19447
 msgid "color channel"
 msgstr "modos de canal de color"
 
-#: ../src/develop/blend_gui.c:19432 ../src/develop/blend_gui.c:19447
+#: ../src/develop/blend_gui.c:19435 ../src/develop/blend_gui.c:19450
 msgid "chromaticity & lightness"
 msgstr "modos de crominancia y luminosidad"
 
-#: ../src/develop/blend_gui.c:19439
+#: ../src/develop/blend_gui.c:19442
 msgid "normal & arithmetic"
 msgstr "modos aritméticos y normales"
 
 #. add deprecated blend mode
-#: ../src/develop/blend_gui.c:19459
+#: ../src/develop/blend_gui.c:19462
 msgid "deprecated"
 msgstr "modos obsoletos"
 
 #. should never happen: unknown blend mode
-#: ../src/develop/blend_gui.c:19463
+#: ../src/develop/blend_gui.c:19466
 #, c-format
 msgid "unknown blend mode '%d' in module '%s'"
 msgstr "Modo de fusión \"%d\" desconocido en el módulo \"%s\""
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19863
+#: ../src/develop/blend_gui.c:19866
 #, fuzzy
 msgid "mask enabled"
 msgstr "máscara habilitada"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19887
+#: ../src/develop/blend_gui.c:19890
 #, fuzzy
 msgid "display mask"
 msgstr "Mostrar máscara"
 
-#: ../src/develop/blend_gui.c:19894
+#: ../src/develop/blend_gui.c:19897
 msgid "temporarily switch off blend mask"
 msgstr "desactivar temporalmente la máscara de fusión"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19900
+#: ../src/develop/blend_gui.c:19903
 #, fuzzy
 msgid ""
 "temporarily switch off the mask, to compare\n"
@@ -14117,63 +14082,63 @@ msgstr ""
 "vuelve a estar habilitada cuando se sale del módulo"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:19905
+#: ../src/develop/blend_gui.c:19908
 #, fuzzy
 msgid "lock mask"
 msgstr "bloquear máscara"
 
 #. shown as "blend mode", against the mask members' own modes and
 #. operators; the action keeps its name (blend > mode), shortcuts with it
-#: ../src/develop/blend_gui.c:19932 ../src/libs/history.c:1128
+#: ../src/develop/blend_gui.c:19935 ../src/libs/history.c:1128
 msgid "blend mode"
 msgstr "modo de fusión"
 
-#: ../src/develop/blend_gui.c:19935
+#: ../src/develop/blend_gui.c:19938
 msgid "choose blending mode"
 msgstr "Elegir el modo de fusión"
 
-#: ../src/develop/blend_gui.c:19944
+#: ../src/develop/blend_gui.c:19947
 msgid "toggle blend order"
 msgstr "alternar el orden de fusión"
 
-#: ../src/develop/blend_gui.c:19951
+#: ../src/develop/blend_gui.c:19954
 msgid ""
 "toggle the blending order between the input and the output of the module,\n"
 "by default the output will be blended on top of the input,\n"
 "order can be reversed by clicking on the icon (input on top of output)"
 msgstr ""
-"Cambia el orden de mezcla entre la entrada y la salida del módulo,\n"
-"Por defecto, la salida se mezclará sobre la de entrada.\n"
-"El orden puede invertirse pulsando en el ícono (la entrada sobre la salida)."
+"Cambia el orden de fusión entre la entrada y la salida del módulo,\n"
+"Por omisión, la salida se fusionará sobre la de entrada.\n"
+"El orden se invierte pulsando el ícono (la entrada sobre la salida)."
 
-#: ../src/develop/blend_gui.c:19958
+#: ../src/develop/blend_gui.c:19961
 msgid "fulcrum"
 msgstr "punto de referencia"
 
-#: ../src/develop/blend_gui.c:19962
+#: ../src/develop/blend_gui.c:19965
 msgid "adjust the fulcrum used by some blending operations"
 msgstr "Adecúa el punto de referencia para algunas operaciones de fusión"
 
-#: ../src/develop/blend_gui.c:19971
+#: ../src/develop/blend_gui.c:19974
 msgid "set the opacity of the blending"
 msgstr "Opacidad de la fusión"
 
-#: ../src/develop/blend_gui.c:19991 ../src/libs/history.c:1135
+#: ../src/develop/blend_gui.c:19994 ../src/libs/history.c:1135
 msgid "combine masks"
 msgstr "combinar máscaras"
 
-#: ../src/develop/blend_gui.c:19993
+#: ../src/develop/blend_gui.c:19996
 msgid ""
 "how to combine individual drawn mask and different channels of parametric mask"
 msgstr ""
 "Modo de combinar las máscaras individuales y los diferentes canales de la "
 "máscara paramétrica"
 
-#: ../src/develop/blend_gui.c:20000
+#: ../src/develop/blend_gui.c:20003
 msgid "details threshold"
 msgstr "umbral de detalles"
 
-#: ../src/develop/blend_gui.c:20004
+#: ../src/develop/blend_gui.c:20007
 msgid ""
 "adjust the threshold for the details mask (using raw data),\n"
 "positive values select areas with strong details,\n"
@@ -14184,11 +14149,11 @@ msgstr ""
 "Los valores positivos seleccionan áreas con detalles marcados.\n"
 "Los valores negativos seleccionan áreas planas."
 
-#: ../src/develop/blend_gui.c:20016 ../src/libs/history.c:1138
+#: ../src/develop/blend_gui.c:20019 ../src/libs/history.c:1138
 msgid "feathering guide"
 msgstr "guía de difuminado"
 
-#: ../src/develop/blend_gui.c:20017
+#: ../src/develop/blend_gui.c:20020
 msgid ""
 "choose to guide mask by input or output image and\n"
 "choose to apply feathering before or after mask blur"
@@ -14196,11 +14161,11 @@ msgstr ""
 "Elegir la máscara guía para la imagen de entrada o salida y\n"
 "optar por aplicar el difuminado antes o después del desenfoque de máscara."
 
-#: ../src/develop/blend_gui.c:20025 ../src/libs/history.c:1137
+#: ../src/develop/blend_gui.c:20028 ../src/libs/history.c:1137
 msgid "feathering radius"
 msgstr "radio de difuminado"
 
-#: ../src/develop/blend_gui.c:20026 ../src/develop/blend_gui.c:20036
+#: ../src/develop/blend_gui.c:20029 ../src/develop/blend_gui.c:20039
 #: ../src/iop/colorbalancergb.c:2084 ../src/iop/colorequal.c:3934
 #: ../src/iop/colorequal.c:3961 ../src/iop/demosaic.c:2184
 #: ../src/iop/demosaic.c:2201 ../src/iop/diffuse.c:1819
@@ -14208,25 +14173,25 @@ msgstr "radio de difuminado"
 msgid " px"
 msgstr " px"
 
-#: ../src/develop/blend_gui.c:20028
+#: ../src/develop/blend_gui.c:20031
 msgid "spatial radius of feathering"
 msgstr "Extensión espacial del difuminado"
 
-#: ../src/develop/blend_gui.c:20035
+#: ../src/develop/blend_gui.c:20038
 msgid "blurring radius"
 msgstr "radio de desenfoque"
 
-#: ../src/develop/blend_gui.c:20038
+#: ../src/develop/blend_gui.c:20041
 msgid "radius for gaussian blur of blend mask"
 msgstr "Radio del desenfoque gaussiano de la máscara de fusión"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20045
+#: ../src/develop/blend_gui.c:20048
 #, fuzzy
 msgid "mask brightness"
 msgstr "brillo de máscara"
 
-#: ../src/develop/blend_gui.c:20049
+#: ../src/develop/blend_gui.c:20052
 msgid ""
 "shifts and tilts the tone curve of the blend mask to adjust its brightness\n"
 "without affecting fully transparent/fully opaque regions"
@@ -14234,11 +14199,11 @@ msgstr ""
 "Oscila la curva de tono de la máscara de fusión para ajustar el brillo,\n"
 "sin afectar las regiones totalmente transparentes u opacas."
 
-#: ../src/develop/blend_gui.c:20056 ../src/libs/history.c:1141
+#: ../src/develop/blend_gui.c:20059 ../src/libs/history.c:1141
 msgid "mask contrast"
 msgstr "contraste de la máscara"
 
-#: ../src/develop/blend_gui.c:20060
+#: ../src/develop/blend_gui.c:20063
 msgid ""
 "gives the tone curve of the blend mask an s-like shape to adjust its contrast"
 msgstr ""
@@ -14251,12 +14216,12 @@ msgstr ""
 #. the reset button by the arrow, so that the bar is about as heavy on
 #. either side of its title. Both go insensitive while there is nothing to
 #. reset or disable, which is what says there are no refinements
-#: ../src/develop/blend_gui.c:20071
+#: ../src/develop/blend_gui.c:20074
 msgid "refinements"
 msgstr "perfeccionado"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20073
+#: ../src/develop/blend_gui.c:20076
 #, fuzzy
 msgid ""
 "refines the selected member, or the whole mask if nothing is selected\n"
@@ -14266,19 +14231,19 @@ msgstr ""
 "clic para expandir o contraer"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20088
+#: ../src/develop/blend_gui.c:20091
 #, fuzzy
 msgid "toggle refinements section"
 msgstr "alternar sección de refinamientos"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20094
+#: ../src/develop/blend_gui.c:20097
 #, fuzzy
 msgid "reset the refinement of the current target"
 msgstr "¿Desea restablecer la configuración del atajo de teclado?"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20107
+#: ../src/develop/blend_gui.c:20110
 #, fuzzy
 msgid ""
 "disable the refinement of this target, keeping its settings\n"
@@ -14288,20 +14253,20 @@ msgstr ""
 "clic para activarlo nuevamente"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20135
+#: ../src/develop/blend_gui.c:20138
 #, fuzzy
 msgid "click to show or hide the mask panel"
 msgstr "Pulse para mostrar canal rojo"
 
 # dt•v5.8
 #. over the header's own "click to show or hide": the row names the module
-#: ../src/develop/blend_gui.c:20158
+#: ../src/develop/blend_gui.c:20161
 #, fuzzy
 msgid "focused module"
 msgstr "Ningún módulo en foco"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20203
+#: ../src/develop/blend_gui.c:20206
 #, fuzzy
 msgid ""
 "the controls of the selected member, or the creation controls of a shape "
@@ -14313,19 +14278,19 @@ msgstr ""
 "clic para expandir o contraer"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20221
+#: ../src/develop/blend_gui.c:20224
 msgid "toggle controls section"
 msgstr "Alternar la sección de controles"
 
 #. the help section: the note of the group new elements go to, a
 #. collapsible above the controls, filled by _help_panel_sync from a
 #. preset group's note and shown only while it has one
-#: ../src/develop/blend_gui.c:20246 ../src/libs/tools/global_toolbox.c:720
+#: ../src/develop/blend_gui.c:20249 ../src/libs/tools/global_toolbox.c:720
 msgid "help"
 msgstr "Ayuda"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20248
+#: ../src/develop/blend_gui.c:20251
 #, fuzzy
 msgid ""
 "how to use the selected group, from the group layout preset it was made from\n"
@@ -14341,7 +14306,7 @@ msgstr ""
 "clic para expandir o contraer"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20258
+#: ../src/develop/blend_gui.c:20261
 #, fuzzy
 msgid "toggle help section"
 msgstr "alternar la sección de ayuda"
@@ -14349,13 +14314,13 @@ msgstr "alternar la sección de ayuda"
 # dt•v5.8
 #. "mask consumers": the modules reading this one's raster mask, shown only
 #. while there are any (see _consumers_sync)
-#: ../src/develop/blend_gui.c:20319
+#: ../src/develop/blend_gui.c:20322
 #, fuzzy
 msgid "mask consumers"
 msgstr "consumidores de máscara"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20321
+#: ../src/develop/blend_gui.c:20324
 #, fuzzy
 msgid ""
 "the modules further down the pipe that use this module's mask as a raster "
@@ -14367,7 +14332,7 @@ msgstr ""
 "clic aquí para expandir o contraer"
 
 # dt•v5.8
-#: ../src/develop/blend_gui.c:20328
+#: ../src/develop/blend_gui.c:20331
 #, fuzzy
 msgid "toggle mask consumers section"
 msgstr "visualización de máscara"
@@ -15513,13 +15478,11 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1616
-#, fuzzy
 msgid "show the resize handle"
-msgstr "mostrar manilla de redimensionamiento"
+msgstr "mostrar la flecha de redimensionamiento"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1617
-#, fuzzy
 msgid ""
 "when enabled (default), the edge of the mask panel floating\n"
 "over the canvas carries a visible handle with an arrow showing\n"
@@ -15527,29 +15490,31 @@ msgid ""
 "when disabled, the handle is invisible, like the main panels',\n"
 "and still resizes the panel by dragging and hides it on a click."
 msgstr ""
-"cuando está habilitado (por defecto), el borde del panel de máscara flotante "
-"sobre el lienzo lleva un manillar visible con una flecha que indica hacia "
-"dónde se dobla el panel. Cuando está deshabilitado, el manillar es invisible, "
-"como los principales, y aún se puede redimensionar arrastrándolo y ocultarlo "
-"con un clic."
+"Cuando está activado (opción predeterminada), el borde del panel de máscaras "
+"que flota sobre el lienzo\n"
+"muestra un tirador visible con una flecha que indica hacia dónde se pliega el "
+"panel.\n"
+"Cuando está desactivado, el tirador es invisible (como el de los paneles "
+"principales) y sigue permitiendo\n"
+"redimensionar el panel al arrastrarlo u ocultarlo al pulsar."
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1628
-#, fuzzy
 msgid "show focused module under header"
-msgstr "mostrar módulo enfocado debajo del encabezado"
+msgstr "mostrar el nombre del módulo en edición bajo el encabezado"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1629
-#, fuzzy
 msgid ""
 "when enabled (default), a row under the panel's header\n"
 "names the module whose mask the panel shows, and its\n"
 "instance name, if it has one"
 msgstr ""
-"cuando está habilitado (por defecto), una fila debajo del encabezado del "
-"panel da nombre al módulo cuya máscara muestra el panel, y a su nombre de "
-"instancia, si tiene uno"
+"Cuando está activado (opción predeterminada), en una fila debajo del "
+"encabezado del panel\n"
+"se muestra el nombre del módulo y el nombre de su instancia (cuando se le "
+"asigna uno)\n"
+"al que pertenece la máscara."
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:230
@@ -15641,12 +15606,11 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:443
-#, fuzzy
 msgid ""
 "the preset goes into the mask whole, as a new group next to what it holds"
 msgstr ""
-"el preajuste entra en la máscara completa, como un nuevo grupo a su lado de "
-"lo que contiene"
+"El ajuste preestablecido se incorpora a la máscara total, como un grupo nuevo "
+"junto a lo que ya se contiene"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:451
@@ -34091,35 +34055,32 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1801
-#, fuzzy
 msgid ""
 "this data pack was made for a newer version of darktable\n"
 "update darktable to use it"
 msgstr ""
-"este paquete de datos fue creado para una versión más reciente de darktable\n"
-"actualice darktable para usarlo"
+"Este paquete de datos fue creado para una versión más reciente de darktable.\n"
+"Actualice darktable para usarlo."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1804
-#, fuzzy
 msgid ""
 "this data pack is too old for this version of darktable\n"
 "use the download button to fetch a current one"
 msgstr ""
-"este paquete de datos es demasiado antiguo para esta versión de darktable\n"
-"use el botón de descarga para obtener una actualizada"
+"Este paquete de datos es muy antiguo para esta versión de darktable.\n"
+"Pulse el botón de descarga para intentar actualizarlo."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1806
-#, fuzzy
 msgid ""
 "the data pack could not be read\n"
 "it may have downloaded incompletely -- use the download button to fetch it "
 "again"
 msgstr ""
-"no se pudo leer el paquete de datos\n"
-"posiblemente se descargó incompletamente -- use el botón de descarga para "
-"obtenerlo nuevamente"
+"No se pudo leer el paquete de datos.\n"
+"Es posible que se haya descargado de forma incompleta. Pulse nuevamente el "
+"botón de descarga para volver a intentar."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1837
@@ -34132,23 +34093,23 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1878
-#, fuzzy
 msgid ""
 "the installed data pack contains no film stocks\n"
 "it may have downloaded incompletely -- try fetching it again"
 msgstr ""
-"el paquete de datos instalado no contiene ningún tipo de película\n"
-"posiblemente se descargó incompletamente -- intente descargarlo nuevamente"
+"El paquete de datos instalado no contiene emulsiones.\n"
+"Es posible que se haya descargado de forma incompleta. Intente descargarlo "
+"nuevamente."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1905
-#, fuzzy
 msgid ""
 "the installed data pack contains no print papers\n"
 "it may have downloaded incompletely -- try fetching it again"
 msgstr ""
-"el paquete de datos instalado no contiene ningún tipo de papel de impresión\n"
-"posiblemente se descargó incompletamente -- intente descargarlo nuevamente"
+"El paquete de datos instalado no contiene papeles de positivado.\n"
+"Es posible que se haya descargado de forma incompleta. Intente descargarlo "
+"nuevamente."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1946
@@ -34157,52 +34118,51 @@ msgstr "El tipo de película o papel no pudo ser cargado"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:2029
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "developed with a spectral table this data pack does not carry\n"
 "recorded: %08x    rendering with: %s\n"
 "the matching pack can be fetched with the button below"
 msgstr ""
-"desarrollado con una tabla espectral, este paquete de datos no lleva\n"
-"registrado: %08x    renderizado con: %s\n"
-"el paquete correspondiente puede ser descargado con el botón inferior"
+"Revelado con una tabla espectral que este paquete de datos no tiene\n"
+"registrada: %08x Procesando con: %s\n"
+"El paquete correspondiente se puede obtener con el botón de abajo."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:2037
-#, fuzzy
 msgid ""
 "made before data packs carried an identity, and the pack it\n"
 "was made with is not installed: rendering with a later one\n"
 "the matching pack can be fetched with the button below"
 msgstr ""
-"creado antes de que los paquetes de datos contuvieran una identidad, y el "
-"paquete con el que se creó no está instalado: se renderizará con uno "
-"posterior\n"
-"el paquete correspondiente se puede obtener con el botón inferior"
+"Creado antes de que los paquetes de datos llevaran un identificador,\n"
+"y el paquete con el que se creó no está instalado: procesando con uno "
+"posterior.\n"
+"El paquete correspondiente se puede obtener con el botón de abajo"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:2043
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "developed with data pack %08x, which is not installed\n"
 "rendering with %s\n"
 "the matching pack can be fetched with the button below"
 msgstr ""
-"creado con el paquete de datos %08x, que no está instalado\n"
-"se renderizará con %s\n"
-"el paquete correspondiente se puede obtener con el botón inferior"
+"Revelado con el paquete de datos %08x, que no está instalado\n"
+"Procesando con %s\n"
+"El paquete correspondiente se puede obtener con el botón de abajo."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:2056
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "developed with a different spectral table\n"
 "recorded: %08x    installed: %s (%08x)\n"
 "the matching pack can be fetched with the button below"
 msgstr ""
-"creado con una tabla espectral diferente\n"
-"grabado: %08x    instalado: %s (%08x)\n"
-"el paquete correspondiente se puede obtener con el botón inferior"
+"Revelado con una tabla espectral diferente a la\n"
+"registrada: %08x Instalada: %s (%08x).\n"
+"El paquete correspondiente se puede obtener con el botón de abajo."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4396
@@ -34212,66 +34172,63 @@ msgstr "automático (%s)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4401
-#, fuzzy
 msgid "print paper. not used: the film is being scanned directly."
 msgstr ""
-"papel de impresión. no utilizado: se está escaneando directamente la película."
+"Papel de positivado. No se utiliza: la película obtiene directamente mediante "
+"el escáner."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4407
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "print paper. \"auto\" follows the film stock's own target print,\n"
 "currently %s. picking a paper pins it until you select auto again."
 msgstr ""
-"papel de impresión. «auto» sigue el objetivo de impresión de la película en "
-"cuestión,\n"
-"currentemente %s. elegir un papel lo fija hasta que selecciones de nuevo auto."
+"Papel de positivado. «automático» sigue el positivado objetivo de la propia "
+"emulsión, \n"
+"actualmente %s. Elegir un papel lo fija hasta que se vuelva a seleccionar "
+"«automático»."
 
 # dt•v5.8
 #. no print stock in the pack at all -- the list below reads "(none)"
 #: ../src/iop/spektrafilm.c:4414
-#, fuzzy
 msgid "print paper. \"auto\" follows the film stock's own target print."
 msgstr ""
-"papel de impresión. «auto» sigue el objetivo de impresión de la película en "
-"cuestión."
+"Papel de positivado. «automático» sigue el positivado objetivo de la propia "
+"emulsión."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4520
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "development time, in minutes. snaps to the nearest time %s is\n"
 "characterized at: %s min. 0 uses the stock's own default (%.3g min)."
 msgstr ""
-"tiempo de desarrollo, en minutos. se ajusta al tiempo más cercano %s\n"
-"es caracterizado: %s min. 0 utiliza el valor predeterminado de la película "
-"(%.3g min)."
+"Tiempo de revelado en minutos. Se ajusta automáticamente al tiempo más "
+"cercano con\n"
+"el que %s está caracterizada: %s min. 0 usa el valor predeterminado de la "
+"propia emulsión (%.3g min)."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4528
-#, fuzzy
 msgid ""
 "development time. this stock is characterized at a single\n"
 "development, so there is nothing to choose."
 msgstr ""
-"tiempo de desarrollo. esta película se caracteriza con un solo\n"
-"desarrollo, por lo que no hay nada que elegir."
+"Tiempo de revelado. Esta emulsión está caracterizada con un único revelado,\n"
+"por lo que no hay nada que elegir."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4903
-#, fuzzy
 msgid "the data pack this edit was developed with is not installed"
-msgstr ""
-"el paquete de datos con el que se desarrolló esta edición no está instalado"
+msgstr "El paquete de datos con el que se reveló esta edición no está instalado"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4904
-#, fuzzy
 msgid "no data pack installed -- the module's controls appear once one is"
 msgstr ""
-"no hay paquete de datos instalado — los controles del módulo aparecerán una "
-"vez que se instale uno"
+"No hay ningún paquete de datos instalado. Los controles del módulo aparecerán "
+"una vez que se instale uno."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4917 ../src/iop/spektrafilm.c:4981
@@ -34281,16 +34238,14 @@ msgstr "descargar paquete de datos"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4919
-#, fuzzy
 msgid "fetch the matching spectral data pack over the network"
 msgstr ""
-"obtener el paquete de datos espectrales correspondiente a través de la red"
+"Obtener el paquete de datos espectrales correspondiente a través de la red"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4959
-#, fuzzy
 msgid "the data repository could not be reached"
-msgstr "no se pudo acceder a la base de datos de datos"
+msgstr "No se pudo acceder al repositorio de datos"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4976
@@ -34322,15 +34277,13 @@ msgstr "paquete de datos instalado"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:4996
-#, fuzzy
 msgid "the installed data packs are up to date"
-msgstr "los paquetes de datos instalados están actualizados"
+msgstr "Los paquetes de datos instalados están actualizados"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5000 ../src/iop/spektrafilm.c:6490
-#, fuzzy
 msgid "check for data pack updates"
-msgstr "Buscar actualizaciones"
+msgstr "buscar actualizaciones"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5004
@@ -34582,14 +34535,12 @@ msgstr "pasos"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6323
-#, fuzzy
 msgid ""
 "push (positive) or pull (negative) processing: an exposure shift\n"
 "compensated in development, which raises or lowers contrast."
 msgstr ""
-"empujar (positivo) o arrastrar (negativo) el procesamiento: un desplazamiento "
-"de exposición\n"
-"compensado en el desarrollo, que aumenta o disminuye el contraste."
+"Revelado forzado (positivo) o subforzado (negativo): compensación para la\n"
+"exposición durante el revelado, que aumenta o reduce el contraste."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6326 ../src/iop/spektrafilm.c:6539
