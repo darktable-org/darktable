@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: darktable 3.9\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 22:45+0100\n"
-"PO-Revision-Date: 2026-12-14 17:46+0000\n"
-"Last-Translator: Anonymous <anonymous@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-16 08:44+0000\n"
+"Last-Translator: manu' <manu-p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/darktable/"
 "darktable-ui/fr/>\n"
 "Language: fr\n"
@@ -133,10 +133,8 @@ msgid "very fast GPU"
 msgstr "GPU très rapide"
 
 #: ../build/bin/conf_gen.h:732
-#, fuzzy
-#| msgid "CPU / memory"
 msgid "tuned GPU memory"
-msgstr "CPU / Mémoire"
+msgstr "mémoire GPU réglée"
 
 #: ../build/bin/conf_gen.h:733
 msgid ""
@@ -373,7 +371,7 @@ msgstr "8K"
 #: ../build/bin/conf_gen.h:5517 ../build/bin/preferences_gen.h:4399
 msgctxt "preferences"
 msgid "auto"
-msgstr "Automatique"
+msgstr "Auto"
 
 #: ../build/bin/conf_gen.h:2090
 msgctxt "preferences"
@@ -613,7 +611,7 @@ msgstr "windows_credentials"
 #: ../build/bin/conf_gen.h:4379
 msgctxt "preferences"
 msgid "vectorscope"
-msgstr "Vectorscope"
+msgstr "Vecteurscope"
 
 #: ../build/bin/conf_gen.h:4380
 msgctxt "preferences"
@@ -6982,7 +6980,7 @@ msgstr "Ratio automatique"
 #: ../build/lib/darktable/plugins/introspection_vignette.c:140
 #: ../build/lib/darktable/plugins/introspection_vignette.c:233
 msgid "width/height ratio"
-msgstr "Largeur/hauteur"
+msgstr "Rapport largeur/hauteur"
 
 #: ../build/lib/darktable/plugins/introspection_vignette.c:146
 #: ../build/lib/darktable/plugins/introspection_vignette.c:237
@@ -20668,7 +20666,7 @@ msgstr ""
 #: ../src/gui/preferences.c:1190
 msgctxt "preferences"
 msgid "import..."
-msgstr "Importer"
+msgstr "Importer..."
 
 #: ../src/gui/preferences.c:1195
 msgctxt "preferences"
@@ -25635,7 +25633,7 @@ msgstr "Ajuste l’aspect de l’image"
 
 #: ../src/iop/colisa.c:277
 msgid "color saturation adjustment"
-msgstr "Ajustement de la saturation"
+msgstr "Ajustement de la saturation de couleur"
 
 #: ../src/iop/colorbalance.c:146
 msgid "color balance"
@@ -26714,7 +26712,7 @@ msgstr ""
 
 #: ../src/iop/colorharmonizer.c:1643
 msgid "vectorscope two-way sync"
-msgstr "Synchronisation bidirectionnelle du vectorscope"
+msgstr "Synchronisation bidirectionnelle du vecteurscope"
 
 #: ../src/iop/colorharmonizer.c:1645
 msgid ""
@@ -28129,7 +28127,7 @@ msgstr ""
 #: ../src/libs/camera.c:671
 msgctxt "section"
 msgid "properties"
-msgstr "Paramètres"
+msgstr "Propriétés"
 
 #: ../src/iop/diffuse.c:1812
 msgid ""
@@ -30030,7 +30028,7 @@ msgstr ""
 
 #: ../src/iop/levels.c:649 ../src/iop/rgblevels.c:1071
 msgid "apply auto levels"
-msgstr "Niveaux automatiques"
+msgstr "Appliquer des niveaux automatiques"
 
 #: ../src/iop/levels.c:653 ../src/iop/rgblevels.c:1064
 msgid "pick black point from image"
@@ -31979,71 +31977,59 @@ msgstr "Mélange des réglages"
 
 #: ../src/iop/spektrafilm.c:509
 msgid "half-frame"
-msgstr ""
+msgstr "demi-cadre"
 
 #: ../src/iop/spektrafilm.c:509
 msgid "35mm"
-msgstr ""
+msgstr "35 mm"
 
 #: ../src/iop/spektrafilm.c:509
 msgid "6x6"
-msgstr ""
+msgstr "6x6"
 
 #: ../src/iop/spektrafilm.c:510
-#, fuzzy
-#| msgid "5x7"
 msgid "6x7"
-msgstr "5 x 7"
+msgstr "6x7"
 
 #: ../src/iop/spektrafilm.c:510
 msgid "6x9"
-msgstr ""
+msgstr "6x9"
 
 #: ../src/iop/spektrafilm.c:510
-#, fuzzy
-#| msgid "4x"
 msgid "4x5"
-msgstr "4x"
+msgstr "4x5"
 
 #: ../src/iop/spektrafilm.c:511
 msgid "8x10"
-msgstr ""
+msgstr "8x10"
 
 #: ../src/iop/spektrafilm.c:512
-#, fuzzy
-#| msgid "super"
 msgid "Super 8"
-msgstr "Super"
+msgstr "Super 8"
 
 #: ../src/iop/spektrafilm.c:512
 msgid "16mm"
-msgstr ""
+msgstr "16 mm"
 
 #: ../src/iop/spektrafilm.c:512
-#, fuzzy
-#| msgid "super"
 msgid "Super 16"
-msgstr "Super"
+msgstr "Super 16"
 
 #: ../src/iop/spektrafilm.c:513
-#, fuzzy
-#| msgid "super"
 msgid "Super 35"
-msgstr "Super"
+msgstr "Super 35"
 
 #: ../src/iop/spektrafilm.c:513
-#, fuzzy
-#| msgid "night vision"
 msgid "VistaVision"
-msgstr "Vision de nuit"
+msgstr "VistaVision"
 
 #: ../src/iop/spektrafilm.c:514
 msgid "65mm 5-perf"
-msgstr ""
+msgstr "65 mm 5-perfo"
 
 #: ../src/iop/spektrafilm.c:514
 msgid "IMAX 15-perf"
-msgstr ""
+msgstr "IMAX 15-perfo"
 
 #: ../src/iop/spektrafilm.c:553
 msgctxt "section"
@@ -34170,7 +34156,7 @@ msgstr "Nom"
 
 #: ../src/libs/camera.c:689
 msgid "property"
-msgstr "Paramètres"
+msgstr "Propriété"
 
 #: ../src/libs/camera.c:700
 msgid "add user property"
@@ -34592,7 +34578,7 @@ msgstr "Ajouter un échantillon"
 
 #: ../src/libs/colorpicker.c:818
 msgid "display samples on image/vectorscope"
-msgstr "Afficher sur l’image/vectorscope"
+msgstr "Afficher sur l’image/vecteurscope"
 
 #: ../src/libs/colorpicker.c:819
 msgid "display samples"
@@ -37954,7 +37940,7 @@ msgstr "Unité de mesure"
 
 #: ../src/libs/print_settings.c:3169
 msgid "image width/height"
-msgstr "Largeur/hauteur"
+msgstr "Largeur/hauteur d'image"
 
 #: ../src/libs/print_settings.c:3174
 msgid " x "
@@ -38161,7 +38147,7 @@ msgstr "Séparé"
 
 #: ../src/libs/scopes/vectorscope.c:135
 msgid "vectorscope"
-msgstr "Vectorscope"
+msgstr "Vecteurscope"
 
 #: ../src/libs/scopes/vectorscope.c:1017
 msgid "set view to AzBz"
@@ -38193,11 +38179,11 @@ msgstr "Alt+molette pour parcourir"
 
 #: ../src/libs/scopes/vectorscope.c:1405
 msgid "cycle vectorscope types"
-msgstr "Parcourir les modes du vectorscope"
+msgstr "Parcourir les modes du vecteurscope"
 
 #: ../src/libs/scopes/vectorscope.c:1412
 msgid "switch vectorscope scale"
-msgstr "Changer l’échelle du vectorscope"
+msgstr "Changer l’échelle du vecteurscope"
 
 #: ../src/libs/scopes/vectorscope.c:1431
 msgid "color harmonies"
