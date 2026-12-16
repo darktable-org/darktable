@@ -2224,10 +2224,18 @@ static void _diff_against_cpu(dt_dev_pixelpipe_t *pipe,
   float *cpudata = dt_alloc_align_float((size_t)ow * oh * cho);
   if(!cpudata) return;
 
-  // modules like exposure update pipe->dsc in process_cl() and again in
-  // process(), so the CPU code has to start from what the OpenCL code got
+  /** Processing the module again on CPU needs some extra care:
+      1.  Modules like exposure update pipe->dsc in process_cl() and again in
+          process(), so the CPU code has to start from what the OpenCL code got.
+      2.  The pipe devid should be set to CPU while processing that single module
+          for a correctly reported devid.
+  */
   pipe->dsc = *dsc_in;
+  const int old_devid = pipe->devid;
+  pipe->devid = DT_DEVICE_CPU;
   module->process(module, piece, clin, cpudata, roi_in, roi_out);
+  pipe->devid = old_devid;
+
   if(cst == IOP_CS_LAB)
   {
     for(size_t k = 0; k < (size_t)ow * oh * cho; k+=cho)
