@@ -80,7 +80,8 @@
 #define NMS_ITERATIONS 400                  // number of iterations for Nelder-Mead simplex
 #define NMS_CROP_EPSILON 100.0              // break criterion for Nelder-Mead simplex on crop fitting
 #define NMS_CROP_SCALE 0.5                  // scaling factor for Nelder-Mead simplex on crop fitting
-#define NMS_CROP_ITERATIONS 100             // number of iterations for Nelder-Mead simplex on crop fitting
+#define NMS_CROP_ITERATIONS 250             // full-resolution fits can take more than 200 iterations
+#define CROP_INSET 0.002f                   // inset of the crop outline, as a fraction of each image side
 #define NMS_ALPHA 1.0                       // reflection coefficient for Nelder-Mead simplex
 #define NMS_BETA 0.5                        // contraction coefficient for Nelder-Mead simplex
 #define NMS_GAMMA 2.0                       // expansion coefficient for Nelder-Mead simplex
@@ -265,8 +266,7 @@ typedef enum dt_iop_ashift_jobcode_t
   ASHIFT_JOBCODE_GET_STRUCTURE = 1,
   ASHIFT_JOBCODE_FIT = 2,
   ASHIFT_JOBCODE_GET_STRUCTURE_LINES = 3,
-  ASHIFT_JOBCODE_GET_STRUCTURE_QUAD = 4,
-  ASHIFT_JOBCODE_DO_CROP = 5
+  ASHIFT_JOBCODE_GET_STRUCTURE_QUAD = 4
 } dt_iop_ashift_jobcode_t;
 
 typedef struct dt_iop_ashift_params_t
@@ -402,6 +402,10 @@ typedef struct dt_iop_ashift_gui_data_t
   int buf_x_off;
   int buf_y_off;
   float buf_scale;
+  int input_width;
+  int input_height;
+  int crop_width;
+  int crop_height;
   dt_hash_t lines_hash;
   dt_hash_t grid_hash;
   dt_hash_t buf_hash;
@@ -412,6 +416,7 @@ typedef struct dt_iop_ashift_gui_data_t
   float crop_cy;
   dt_iop_ashift_jobcode_t jobcode;
   int jobparams;
+  gboolean crop_pending;
   gboolean adjust_crop;
   float cl;	// shadow copy of dt_iop_ashift_data_t.cl
   float cr;	// shadow copy of dt_iop_ashift_data_t.cr
@@ -773,10 +778,8 @@ static inline void _swap_shadow_crop_box(dt_iop_ashift_params_t *p,
 typedef struct dt_iop_ashift_bufgeom_t
 {
   gboolean valid;   // g->buf was allocated when the snapshot was taken
-  int width;
-  int height;
-  int x_off;
-  int y_off;
+  int input_width;
+  int input_height;
 } dt_iop_ashift_bufgeom_t;
 
 static dt_iop_ashift_bufgeom_t _get_buf_geometry(dt_iop_module_t *self)
@@ -786,13 +789,23 @@ static dt_iop_ashift_bufgeom_t _get_buf_geometry(dt_iop_module_t *self)
 
   dt_iop_gui_enter_critical_section(self);
   b.valid = g->buf != NULL;
-  b.width = g->buf_width;
-  b.height = g->buf_height;
-  b.x_off = g->buf_x_off;
-  b.y_off = g->buf_y_off;
+  b.input_width = g->input_width;
+  b.input_height = g->input_height;
   dt_iop_gui_leave_critical_section(self);
 
   return b;
+}
+
+static gboolean _get_crop_size(dt_iop_module_t *self, int *width, int *height)
+{
+  const dt_iop_ashift_gui_data_t *g = self->gui_data;
+
+  dt_iop_gui_enter_critical_section(self);
+  *width = g->crop_width;
+  *height = g->crop_height;
+  dt_iop_gui_leave_critical_section(self);
+
+  return *width > 0 && *height > 0;
 }
 
 // isflipped is published by the same two writers, and stays -1 until the
@@ -806,6 +819,21 @@ static int _get_isflipped(dt_iop_module_t *self)
   dt_iop_gui_leave_critical_section(self);
 
   return isflipped;
+}
+
+// the generic lens model replaces focal length, crop factor, lens dependence
+// and aspect adjust with fixed values. commit_params() and the GUI's line and
+// crop fits must map them the same way, or a fit works on a geometry that
+// process() does not render
+static void _get_lens_model_params(const dt_iop_ashift_params_t *p,
+                                   float *f_length_kb,
+                                   float *orthocorr,
+                                   float *aspect)
+{
+  const gboolean generic = p->mode == ASHIFT_MODE_GENERIC;
+  *f_length_kb = generic ? DEFAULT_F_LENGTH : p->f_length * p->crop_factor;
+  *orthocorr = generic ? 0.0f : p->orthocorr;
+  *aspect = generic ? 1.0f : p->aspect;
 }
 
 #define MAT3SWAP(a, b) { float (*tmp)[3] = (a); (a) = (b); (b) = tmp; }
@@ -1037,22 +1065,34 @@ static void _homography(float *homograph,
 #undef MAT3SWAP
 
 
+// values within this tolerance have no visible effect
+static const float _neutral_epsilon = 1.0e-4f;
+
+static inline gboolean _is_neutral_transform(const float rotation,
+                                             const float lensshift_v,
+                                             const float lensshift_h,
+                                             const float shear,
+                                             const float aspect)
+{
+  const float eps = _neutral_epsilon;
+  return feqf(rotation, 0.0f, eps)
+         && feqf(lensshift_v, 0.0f, eps)
+         && feqf(lensshift_h, 0.0f, eps)
+         && feqf(shear, 0.0f, eps)
+         && feqf(aspect, 1.0f, eps);
+}
+
 // check if module parameters are set to all neutral values in which case the module's
 // output is identical to its input
 static inline gboolean _isneutral(const dt_iop_ashift_data_t *data)
 {
-  // values lower than this have no visible effect
-  const float eps = 1.0e-4f;
-
-  return(feqf(data->rotation, 0.0f, eps) &&
-         feqf(data->lensshift_v, 0.0f, eps) &&
-         feqf(data->lensshift_h, 0.0f, eps) &&
-         feqf(data->shear, 0, eps) &&
-         feqf(data->aspect, 1.0f, eps) &&
-         feqf(data->cl, 0.0f, eps) &&
-         feqf(data->cr, 1.0f, eps) &&
-         feqf(data->ct, 0.0f, eps) &&
-         feqf(data->cb, 1.0f, eps));
+  const float eps = _neutral_epsilon;
+  return _is_neutral_transform(data->rotation, data->lensshift_v, data->lensshift_h,
+                               data->shear, data->aspect)
+         && feqf(data->cl, 0.0f, eps)
+         && feqf(data->cr, 1.0f, eps)
+         && feqf(data->ct, 0.0f, eps)
+         && feqf(data->cb, 1.0f, eps);
 }
 
 
@@ -1203,6 +1243,16 @@ void modify_roi_out(dt_iop_module_t *self,
 {
   const dt_iop_ashift_data_t *data = piece->data;
   *roi_out = *roi_in;
+
+  // the dimensions pass runs even if processing reuses cached pixels
+  dt_iop_ashift_gui_data_t *g = self->gui_data;
+  if(g && self->dev->gui_attached && dt_pipe_is_full(piece->pipe))
+  {
+    dt_iop_gui_enter_critical_section(self);
+    g->crop_width = piece->buf_in.width;
+    g->crop_height = piece->buf_in.height;
+    dt_iop_gui_leave_critical_section(self);
+  }
 
   // nothing more to be done if parameters are set to neutral values
   if(_isneutral(data)) return;
@@ -2328,11 +2378,7 @@ static dt_iop_ashift_nmsresult_t nmsfit(dt_iop_module_t *self,
   fit.lines_count = g->lines_count;
   fit.width = g->lines_in_width;
   fit.height = g->lines_in_height;
-  fit.f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-  fit.orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  fit.aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  _get_lens_model_params(p, &fit.f_length_kb, &fit.orthocorr, &fit.aspect);
   fit.rotation = p->rotation;
   fit.lensshift_v = p->lensshift_v;
   fit.lensshift_h = p->lensshift_h;
@@ -2537,11 +2583,7 @@ static void model_probe(dt_iop_module_t *self,
   fit.lines_count = g->lines_count;
   fit.width = g->lines_in_width;
   fit.height = g->lines_in_height;
-  fit.f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-  fit.orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  fit.aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  _get_lens_model_params(p, &fit.f_length_kb, &fit.orthocorr, &fit.aspect);
   fit.rotation = p->rotation;
   fit.lensshift_v = p->lensshift_v;
   fit.lensshift_h = p->lensshift_h;
@@ -2595,6 +2637,18 @@ static void model_probe(dt_iop_module_t *self,
 }
 #endif
 
+// map a crop center, given as 0..1 of the inset rectangle, to input coordinates
+static inline void _crop_center_to_input(const float x,
+                                         const float y,
+                                         const float width,
+                                         const float height,
+                                         float center[3])
+{
+  center[0] = (CROP_INSET + x * (1.0f - 2.0f * CROP_INSET)) * (width - 1.0f);
+  center[1] = (CROP_INSET + y * (1.0f - 2.0f * CROP_INSET)) * (height - 1.0f);
+  center[2] = 1.0f;
+}
+
 // function to keep crop fitting parameters within constraints
 static void crop_constraint(double *params, const int pcount)
 {
@@ -2625,8 +2679,9 @@ static double crop_fitness(double *params, void *data)
   const float y = dt_isnan(cropfit->y) ? params[1] : cropfit->y;
   const float alpha = dt_isnan(cropfit->alpha) ? params[2] : cropfit->alpha;
 
-  // the center of the rectangle in input image coordinates
-  const float DT_ALIGNED_PIXEL Pc[3] = { x * wd, y * ht, 1.0f };
+  // map 0.5 to the center of the quad defined by the corner pixel centers
+  float DT_ALIGNED_PIXEL Pc[3];
+  _crop_center_to_input(x, y, wd, ht, Pc);
 
   // convert to the output image coordinates and normalize
   float DT_ALIGNED_PIXEL P[3];
@@ -2693,6 +2748,68 @@ static double crop_fitness(double *params, void *data)
   return -A;
 }
 
+static void _get_crop_geometry(const dt_iop_ashift_params_t *p,
+                               const int width,
+                               const int height,
+                               float *homograph,
+                               float edges[4][3],
+                               float *output_width,
+                               float *output_height)
+{
+  float f_length_kb, orthocorr, aspect;
+  _get_lens_model_params(p, &f_length_kb, &orthocorr, &aspect);
+  _homography(homograph, p->rotation, p->lensshift_v, p->lensshift_h, p->shear,
+              f_length_kb, orthocorr, aspect, width, height, ASHIFT_HOMOGRAPH_FORWARD);
+
+  // use corner pixel centers to match the origin in _homography() and the
+  // output box in modify_roi_out(). under strong perspective correction,
+  // projecting the outer pixel edges can put the crop outside the image
+  const float right = (float)width - 1.0f;
+  const float bottom = (float)height - 1.0f;
+  const float input[4][3] = { { 0.0f,  0.0f,   1.0f },
+                              { 0.0f,  bottom, 1.0f },
+                              { right, bottom, 1.0f },
+                              { right, 0.0f,   1.0f } };
+  float vertices[4][3];
+  float xmin = FLT_MAX, ymin = FLT_MAX, xmax = FLT_MIN, ymax = FLT_MIN;
+  for(int n = 0; n < 4; n++)
+  {
+    float *vertex = vertices[n];
+    mat3mulv(vertex, homograph, input[n]);
+    vertex[0] /= vertex[2];
+    vertex[1] /= vertex[2];
+    vertex[2] = 1.0f;
+    xmin = MIN(xmin, vertex[0]);
+    xmax = MAX(xmax, vertex[0]);
+    ymin = MIN(ymin, vertex[1]);
+    ymax = MAX(ymax, vertex[1]);
+  }
+  // the same "+ 1" as modify_roi_out(): the box spans whole pixels
+  *output_width = xmax - xmin + 1.0f;
+  *output_height = ymax - ymin + 1.0f;
+
+  // fit a slightly smaller outline, as the pipes do not sample exactly this
+  // one: modify_roi_in() clamps a downscaled input to whole pixels, process()
+  // offsets the crop by the rounded output size, and the preview pipe builds
+  // the homography at its own size
+  const float il = CROP_INSET * right, ir = right - il;
+  const float it = CROP_INSET * bottom, ib = bottom - it;
+  const float inset[4][3] = { { il, it, 1.0f },
+                              { il, ib, 1.0f },
+                              { ir, ib, 1.0f },
+                              { ir, it, 1.0f } };
+  for(int n = 0; n < 4; n++)
+  {
+    float *vertex = vertices[n];
+    mat3mulv(vertex, homograph, inset[n]);
+    vertex[0] /= vertex[2];
+    vertex[1] /= vertex[2];
+    vertex[2] = 1.0f;
+  }
+  for(int n = 0; n < 4; n++)
+    vec3prodn(edges[n], vertices[n], vertices[(n + 1) % 4]);
+}
+
 // strategy: for a given center of the crop area and a specific aspect
 // angle we calculate the largest crop area that still lies within the
 // output image; now we allow a Nelder-Mead simplex to search for the
@@ -2703,13 +2820,10 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
 {
   dt_iop_ashift_gui_data_t *g = self->gui_data;
 
-  const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-
-  // if sizes are not ready (module disabled), just ignore this
-  if(b.width == 0 || b.height == 0) return;
-
   // skip if fitting is still running
   if(g->fitting) return;
+
+  g->crop_pending = FALSE;
 
   // reset fit margins if auto-cropping is off
   if(p->cropmode == ASHIFT_CROP_OFF)
@@ -2719,64 +2833,36 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     return;
   }
 
+  float f_length_kb, orthocorr, aspect;
+  _get_lens_model_params(p, &f_length_kb, &orthocorr, &aspect);
+  // fitting the pixel-center outline would shrink the full frame and prevent a plain copy
+  if(_is_neutral_transform(p->rotation, p->lensshift_v, p->lensshift_h, p->shear, aspect))
+  {
+    _clear_shadow_crop_box(g);
+    _commit_crop_box(p, g);
+    return;
+  }
+
+  dt_iop_ashift_cropfit_params_t DT_ALIGNED_ARRAY cropfit;
+  // the pixel-center output box depends on the input size, so use the
+  // full-resolution dimensions that the saved margins will be applied to
+  if(!_get_crop_size(self, &cropfit.width, &cropfit.height))
+  {
+    g->crop_pending = TRUE;
+    return;
+  }
+
   g->fitting = 1;
 
   double params[3];
   int pcount;
 
-  // get parameters for the homograph
-  const float f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-
-  const float orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  const float aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
-  const float rotation = p->rotation;
-  const float lensshift_v = p->lensshift_v;
-  const float lensshift_h = p->lensshift_h;
-  const float shear = p->shear;
-
-  // prepare structure of constant parameters
-  dt_iop_ashift_cropfit_params_t DT_ALIGNED_ARRAY cropfit;
-  cropfit.width = b.width;
-  cropfit.height = b.height;
-  _homography((float *)cropfit.homograph, rotation, lensshift_v, lensshift_h,
-              shear, f_length_kb,
-              orthocorr, aspect, cropfit.width, cropfit.height, ASHIFT_HOMOGRAPH_FORWARD);
+  float owd, oht;
+  _get_crop_geometry(p, cropfit.width, cropfit.height, (float *)cropfit.homograph,
+                     cropfit.edges, &owd, &oht);
 
   const float wd = cropfit.width;
   const float ht = cropfit.height;
-
-  // the four vertices of the image in input image coordinates
-  const float Vc[4][3] = { { 0.0f, 0.0f, 1.0f },
-                           { 0.0f,   ht, 1.0f },
-                           {   wd,   ht, 1.0f },
-                           {   wd, 0.0f, 1.0f } };
-
-  // convert the vertices to output image coordinates
-  float V[4][3];
-  for(int n = 0; n < 4; n++)
-    mat3mulv(V[n], (float *)cropfit.homograph, Vc[n]);
-
-  // get width and height of output image for later use
-  float xmin = FLT_MAX, ymin = FLT_MAX, xmax = FLT_MIN, ymax = FLT_MIN;
-  for(int n = 0; n < 4; n++)
-  {
-    // normalize V
-    V[n][0] /= V[n][2];
-    V[n][1] /= V[n][2];
-    V[n][2] = 1.0f;
-    xmin = MIN(xmin, V[n][0]);
-    xmax = MAX(xmax, V[n][0]);
-    ymin = MIN(ymin, V[n][1]);
-    ymax = MAX(ymax, V[n][1]);
-  }
-  const float owd = xmax - xmin;
-  const float oht = ymax - ymin;
-
-  // calculate the lines defining the four edges of the image area: E = V[n] x V[n+1]
-  for(int n = 0; n < 4; n++)
-    vec3prodn(cropfit.edges[n], V[n], V[(n + 1) % 4]);
 
   // initial fit parameters: crop area is centered and aspect angle is
   // that of the original image number of parameters: fit only crop
@@ -2802,12 +2888,35 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
     pcount = 2;
   }
 
-  // start the simplex fit
-  const int iter = simplex(crop_fitness, params, pcount,
-                           NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
-                           crop_constraint, (void*)&cropfit);
-  // in case the fit did not converge -> failed
-  if(iter >= NMS_CROP_ITERATIONS) goto failed;
+  // without lens shift the outline is centrally symmetric, so a centered
+  // crop attains the largest area for the fixed aspect ratio
+  const gboolean centered = p->cropmode == ASHIFT_CROP_ASPECT
+                            && p->lensshift_v == 0.0f && p->lensshift_h == 0.0f;
+  int iter = centered ? 0 : simplex(crop_fitness, params, pcount,
+                                    NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
+                                    crop_constraint, (void*)&cropfit);
+
+  // the area has local maxima in the aspect angle, and a fit started from
+  // the image's own angle often stops at a much smaller crop. a second fit
+  // started from a square crop finds the larger one in most of those cases,
+  // so keep the larger of the converged results
+  if(p->cropmode == ASHIFT_CROP_LARGEST)
+  {
+    double params2[3] = { 0.5, 0.5, M_PI_4 };
+    const int iter2 = simplex(crop_fitness, params2, pcount,
+                              NMS_CROP_EPSILON, NMS_CROP_SCALE, NMS_CROP_ITERATIONS,
+                              crop_constraint, (void*)&cropfit);
+    if(iter2 <= NMS_CROP_ITERATIONS
+       && (iter > NMS_CROP_ITERATIONS
+           || crop_fitness(params2, (void*)&cropfit) < crop_fitness(params, (void*)&cropfit)))
+    {
+      memcpy(params, params2, sizeof(params));
+      iter = iter2;
+    }
+  }
+
+  // simplex() returns NMS_CROP_ITERATIONS + 1 if the fit did not converge
+  if(iter > NMS_CROP_ITERATIONS) goto failed;
 
   // the fit did converge -> get clipping margins out of params:
   cropfit.x = dt_isnan(cropfit.x) ? params[0] : cropfit.x;
@@ -2826,7 +2935,8 @@ static void do_crop(dt_iop_module_t *self, dt_iop_ashift_params_t *p)
   const float d = sqrtf(A / (2.0f * sinf(2.0f * cropfit.alpha)));
 
   // the rectangle's center in input image (homogeneous) coordinates
-  const float Pc[3] = { cropfit.x * wd, cropfit.y * ht, 1.0f };
+  float Pc[3];
+  _crop_center_to_input(cropfit.x, cropfit.y, wd, ht, Pc);
 
   // convert rectangle center to output image coordinates and normalize
   float DT_ALIGNED_PIXEL P[3];
@@ -2876,58 +2986,15 @@ static void crop_adjust(dt_iop_module_t *self,
   // skip if fitting is still running
   if(g->fitting) return;
 
-  // get parameters for the homograph
-  const float f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-
-  const float orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  const float aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
-  const float rotation = p->rotation;
-  const float lensshift_v = p->lensshift_v;
-  const float lensshift_h = p->lensshift_h;
-  const float shear = p->shear;
-  const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-  const float wd = b.width;
-  const float ht = b.height;
+  int wd, ht;
+  if(!_get_crop_size(self, &wd, &ht)) return;
 
   const float alpha = atan2f(ht, wd);
 
   float DT_ALIGNED_ARRAY homograph[3][3];
-  _homography((float *)homograph, rotation, lensshift_v, lensshift_h, shear, f_length_kb,
-              orthocorr, aspect, wd, ht, ASHIFT_HOMOGRAPH_FORWARD);
-
-  // the four vertices of the image in input image coordinates
-  const float Vc[4][3] = { { 0.0f, 0.0f, 1.0f },
-                           { 0.0f,   ht, 1.0f },
-                           {   wd,   ht, 1.0f },
-                           {   wd, 0.0f, 1.0f } };
-
-  // convert the vertices to output image coordinates
-  float V[4][3];
-  for(int n = 0; n < 4; n++)
-    mat3mulv(V[n], (float *)homograph, Vc[n]);
-
-  // get width and height of output image
-  float xmin = FLT_MAX, ymin = FLT_MAX, xmax = FLT_MIN, ymax = FLT_MIN;
-  for(int n = 0; n < 4; n++)
-  {
-    // normalize V
-    V[n][0] /= V[n][2];
-    V[n][1] /= V[n][2];
-    V[n][2] = 1.0f;
-    xmin = MIN(xmin, V[n][0]);
-    xmax = MAX(xmax, V[n][0]);
-    ymin = MIN(ymin, V[n][1]);
-    ymax = MAX(ymax, V[n][1]);
-  }
-  const float owd = xmax - xmin;
-  const float oht = ymax - ymin;
-
-  // calculate the lines defining the four edges of the image area: E = V[n] x V[n+1]
   float E[4][3];
-  for(int n = 0; n < 4; n++)
-    vec3prodn(E[n], V[n], V[(n + 1) % 4]);
+  float owd, oht;
+  _get_crop_geometry(p, wd, ht, (float *)homograph, E, &owd, &oht);
 
   // the center of the rectangle in output image coordinates
   const float DT_ALIGNED_PIXEL P[3] = { newx * owd, newy * oht, 1.0f };
@@ -3540,6 +3607,8 @@ void process(dt_iop_module_t *self,
       g->buf_x_off = roi_in->x;
       g->buf_y_off = roi_in->y;
       g->buf_scale = roi_in->scale;
+      g->input_width = piece->buf_in.width;
+      g->input_height = piece->buf_in.height;
       g->buf_hash = hash;
     }
 
@@ -3653,6 +3722,8 @@ int process_cl(dt_iop_module_t *self,
       g->buf_x_off = roi_in->x;
       g->buf_y_off = roi_in->y;
       g->buf_scale = roi_in->scale;
+      g->input_width = piece->buf_in.width;
+      g->input_height = piece->buf_in.height;
       g->buf_hash = hash;
     }
     dt_iop_gui_leave_critical_section(self);
@@ -4127,7 +4198,7 @@ void gui_post_expose(dt_iop_module_t *self,
   const double lwidth = (dimmed ? 0.5 : 1.0) / zoom_scale;
   const double fillc = dimmed ? 0.9 : 0.2;
 
-  // we draw the cropping area; we need x_off/y_off/width/height which is only available
+  // we draw the cropping area; we need the input size which is only available
   // after g->buf has been processed. take the lock only once the cheap tests
   // say the outline will actually be drawn
   dt_iop_ashift_bufgeom_t b = { .valid = FALSE };
@@ -4136,18 +4207,15 @@ void gui_post_expose(dt_iop_module_t *self,
 
   if(b.valid)
   {
-    // roi data of the preview pipe input buffer
+    // the overlay follows the preview transform, whose input dimensions
+    // can differ from the ones used to fit the saved margins
+    const float iwd = b.input_width;
+    const float iht = b.input_height;
 
-    const float iwd = b.width;
-    const float iht = b.height;
-    const float ixo = b.x_off;
-    const float iyo = b.y_off;
-
-    // the four corners of the input buffer of this module
-    const float V[4][2] = { { ixo,        iyo       },
-                      { ixo,        iyo + iht },
-                      { ixo + iwd,  iyo + iht },
-                      { ixo + iwd,  iyo       } };
+    const float V[4][2] = { { 0.0f,       0.0f       },
+                      { 0.0f,       iht - 1.0f },
+                      { iwd - 1.0f, iht - 1.0f },
+                      { iwd - 1.0f, 0.0f       } };
 
     // convert coordinates of corners to coordinates of this module's output
     if(!call_distort_transform(self->dev, self->dev->preview_pipe, self, (float *)V, 4))
@@ -4162,8 +4230,8 @@ void gui_post_expose(dt_iop_module_t *self,
       ymin = MIN(ymin, V[n][1]);
       ymax = MAX(ymax, V[n][1]);
     }
-    const float owd = xmax - xmin;
-    const float oht = ymax - ymin;
+    const float owd = xmax - xmin + 1.0f;
+    const float oht = ymax - ymin + 1.0f;
 
     // the four clipping corners
     const float C[4][2] = { { xmin + g->cl * owd, ymin + g->ct * oht },
@@ -5285,17 +5353,23 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
   model_probe(self, p, g->lastfit);
 #endif
 
-  if(w != g->cropmode) dt_dev_invalidate_all(self->dev);
-  const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-  if(b.height > 0 && b.width > 0)
+  // the full pipe skips this module while disabled, so the saved dimensions
+  // can predate changes to upstream geometry
+  if(!self->enabled)
   {
-    do_crop(self, p);
-    _commit_crop_box(p, g);
+    dt_iop_gui_enter_critical_section(self);
+    g->crop_width = 0;
+    g->crop_height = 0;
+    dt_iop_gui_leave_critical_section(self);
   }
-  else
-  {
-    g->jobcode = ASHIFT_JOBCODE_DO_CROP;
-  }
+
+  // the focused module shows its input uncropped, so a crop mode change
+  // only moves the overlay. enabling the module needs a pipe run to show it
+  // and to give a pending fit the full pipe's dimensions, and
+  // dt_dev_add_history_item_target() does not invalidate for the focused module
+  if(w != g->cropmode || !self->enabled) dt_dev_invalidate_all(self->dev);
+  do_crop(self, p);
+  if(!g->crop_pending) _commit_crop_box(p, g);
 
   if(w == g->mode)
   {
@@ -5549,6 +5623,26 @@ static void _event_structure_auto_clicked(GtkGestureSingle *gesture,
   }
 }
 
+static void _event_fit_pending_crop(gpointer instance, dt_iop_module_t *self)
+{
+  DT_GUARD_GUI_UPDATE();
+  dt_iop_ashift_gui_data_t *g = self->gui_data;
+  if(!g->crop_pending) return;
+  if(!self->enabled)
+  {
+    g->crop_pending = FALSE;
+    return;
+  }
+
+  dt_iop_ashift_params_t *p = self->params;
+  do_crop(self, p);
+  if(g->crop_pending) return;
+
+  _commit_crop_box(p, g);
+  dt_dev_add_history_item(self->dev, self, TRUE);
+  dt_dev_invalidate_all(self->dev);
+}
+
 // routine that is called after preview image has been processed. we
 // use it to perform structure collection or fitting in case those
 // have been triggered while the module had not yet been enabled
@@ -5568,27 +5662,6 @@ static void _event_process_after_preview_callback(gpointer instance, dt_iop_modu
 
   switch(jobcode)
   {
-    case ASHIFT_JOBCODE_DO_CROP:
-    {
-      // the signal can come from a preview run that started before the
-      // module was enabled and so never filled g->buf; do_crop() would
-      // return without cropping, so keep the request for the next run
-      const dt_iop_ashift_bufgeom_t b = _get_buf_geometry(self);
-      if(b.width == 0 || b.height == 0)
-      {
-        g->jobcode = ASHIFT_JOBCODE_DO_CROP;
-        break;
-      }
-      do_crop(self, p);
-      _commit_crop_box(p, g);
-      // save all that
-      _swap_shadow_crop_box(p, g); // temporarily update real crop box
-      dt_dev_add_history_item(darktable.develop, self, TRUE);
-      _swap_shadow_crop_box(p, g);
-      dt_dev_invalidate_all(darktable.develop);
-      break;
-    }
-
     case ASHIFT_JOBCODE_GET_STRUCTURE_QUAD:
       _do_get_structure_quad(self);
       break;
@@ -5626,12 +5699,7 @@ void commit_params(dt_iop_module_t *self,
   d->lensshift_v = p->lensshift_v;
   d->lensshift_h = p->lensshift_h;
   d->shear = p->shear;
-  d->f_length_kb = (p->mode == ASHIFT_MODE_GENERIC)
-    ? DEFAULT_F_LENGTH
-    : p->f_length * p->crop_factor;
-
-  d->orthocorr = (p->mode == ASHIFT_MODE_GENERIC) ? 0.0f : p->orthocorr;
-  d->aspect = (p->mode == ASHIFT_MODE_GENERIC) ? 1.0f : p->aspect;
+  _get_lens_model_params(p, &d->f_length_kb, &d->orthocorr, &d->aspect);
 
   if(dt_iop_has_focus(self)
      || dt_isnan(p->cl)
@@ -5674,6 +5742,15 @@ void gui_update(dt_iop_module_t *self)
 {
   dt_iop_ashift_gui_data_t *g = self->gui_data;
   const dt_iop_ashift_params_t *p = self->params;
+
+  // history, presets and reset replace the parameters that requested a
+  // pending fit; the synch after loading the image only shows them. that
+  // synch runs once the full pipe has finished loading (expose() in
+  // darkroom.c), while gui_synch is set for the whole load
+  if(!self->dev->gui_synch
+     || self->dev->full.pipe->loading
+     || self->dev->history_updating)
+    g->crop_pending = FALSE;
 
   gtk_widget_set_visible(g->specifics, p->mode == ASHIFT_MODE_SPECIFIC);
 
@@ -5745,12 +5822,17 @@ void reload_defaults(dt_iop_module_t *self)
     g->buf_x_off = 0;
     g->buf_y_off = 0;
     g->buf_scale = 1.0f;
+    g->input_width = 0;
+    g->input_height = 0;
+    g->crop_width = 0;
+    g->crop_height = 0;
     g->buf_hash = DT_INVALID_HASH;
     g->isflipped = -1;
     g->lastfit = ASHIFT_FIT_NONE;
     dt_iop_gui_leave_critical_section(self);
 
     g->fitting = 0;
+    g->crop_pending = FALSE;
     free(g->lines);
     g->lines = NULL;
     g->lines_count =0;
@@ -5967,6 +6049,10 @@ void gui_init(dt_iop_module_t *self)
   g->buf_x_off = 0;
   g->buf_y_off = 0;
   g->buf_scale = 1.0f;
+  g->input_width = 0;
+  g->input_height = 0;
+  g->crop_width = 0;
+  g->crop_height = 0;
   g->buf_hash = DT_INVALID_HASH;
   g->isflipped = -1;
   g->lastfit = ASHIFT_FIT_NONE;
@@ -6183,6 +6269,7 @@ void gui_init(dt_iop_module_t *self)
 
   /* add signal handler for preview pipe finish to redraw the overlay */
   DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_PREVIEW_PIPE_FINISHED, _event_process_after_preview_callback);
+  DT_CONTROL_SIGNAL_HANDLE(DT_SIGNAL_DEVELOP_UI_PIPE_FINISHED, _event_fit_pending_crop);
 
   darktable.develop->proxy.rotate = self;
 }
