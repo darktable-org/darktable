@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: darktable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 22:00-0300\n"
-"PO-Revision-Date: 2026-12-15 15:50-0300\n"
+"PO-Revision-Date: 2026-12-16 18:30-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@gmail.com>\n"
 "Language-Team: Portuguese <darktable-dev@lists.darktable.org>\n"
 "Language: pt_BR\n"
@@ -1919,6 +1919,9 @@ msgid ""
 "of one extra decode pass over the frames.\n"
 "requires auto-align and an OpenCV build."
 msgstr ""
+"antes de mesclar, examinar cada bracket e alinhar ao mais rico em detalhes ao invés do primeiro quadro.\n"
+"melhora o alinhamenot quando a primeira exposição é um template pobre, com o custo de um passo extra de decodificação pelos quadros.\n"
+"requer auto-alinhamento e OpenCV."
 
 #: ../build/bin/preferences_gen.h:3772
 msgid "alignment detail (proxy scale)"
@@ -1938,6 +1941,9 @@ msgid ""
 "low-contrast scenes) but cost roughly (scale / 0.5)^2 more time and memory.\n"
 "0.5 restores the legacy speed."
 msgstr ""
+"fração da resolução completa do sensor na qual a detecção de características e alinhamento foram computadas.\n"
+"valores mais altos encontram mais características, e mais distintivas (melhor em cenas repetitivas ou de baixo contraste) mas custam aproximadamente (escala / 0.5)^2 mais tempo e memória.\n"
+"0.5 restaura a velocidade original."
 
 #: ../build/bin/preferences_gen.h:3800
 msgid "shadow lift for feature detection (gamma)"
@@ -1974,7 +1980,7 @@ msgstr ""
 
 #: ../build/bin/preferences_gen.h:3856
 msgid "feature budget per frame (keypoints)"
-msgstr ""
+msgstr "orçamento de funcionalidades por quadro (pontos-chave)"
 
 #: ../build/bin/preferences_gen.h:3875
 msgid ""
@@ -1983,6 +1989,8 @@ msgid ""
 "balancing both frames to a common budget keeps a feature-dense frame from "
 "flooding the matcher with ambiguous candidates."
 msgstr ""
+"número máximo de pontos-chave SIFT mantidos por quadro depois do balanceamento espacial, depois de casar.\n"
+"balancear os dois quadros com um orçamento comum evita que um quadro denso em características sobrecarregue o matcher com candidatos ambíguos."
 
 #: ../build/bin/preferences_gen.h:3888
 msgid "save alignment debug images"
@@ -1997,6 +2005,8 @@ msgid ""
 "system temp directory (or the folder named by the DT_HDR_DEBUG_IMAGE_DIR "
 "environment variable). for diagnosing alignment problems; off by default."
 msgstr ""
+"escrever disgnóstico de imagens por-quadro quando mesclar: a entrada de detecção de características, os pontos-chave detectados e todas as características casadas (verde = inlier, vermelho = outlier).\n"
+"salvos como Netpbm (.pgm/.ppm) em uma pasta darktable_hdr_align_debug na pasta temporária do sistema (ou na pasta determinada pela variável de ambiente DT_HDR_DEBUG_IMAGE_DIR). para diagnisticar problemas de alinhamento. desligado por padrão."
 
 #: ../build/bin/preferences_gen.h:3906
 msgid "CPU / memory"
@@ -2699,6 +2709,8 @@ msgid ""
 "management of the system. where the system converts the colors of all "
 "applications itself, as macOS does, the colors are then converted twice"
 msgstr ""
+"o caminho absouto para um perfil ICC. o darktable usa esse perfil como o perfil de monitor para as duas janelas, ao invés do perfil do sistema. se este campo estiver em branco, ou o arquivo não for um perfil RGB legível, o darktable usa o perfil do sistema.\n"
+"esta configuração não tem efeito em uma janela que o darktable entrega para o gerenciador de cores do sistema. onde o sistema converte as cores de todas as aplicações ele mesmo, como o macOS, as cores são convertidas duas vezes."
 
 #: ../build/bin/preferences_gen.h:4939
 msgid "order or exclude MIDI devices"
@@ -11055,7 +11067,7 @@ msgstr "como se comporta o painel de máscara de mesclagem"
 
 #: ../src/develop/blend_gui.c:3022
 msgid "show preset help notes (beginners)"
-msgstr "mostrar notas de predefinições (iniciantes)"
+msgstr "mostrar notas de ajuda para predefinições (iniciantes)"
 
 #: ../src/develop/blend_gui.c:3023
 msgid ""
@@ -11739,6 +11751,8 @@ msgid ""
 "this channel's range still covers its whole span, so it does\n"
 "not restrict the mask yet: narrow the range to have an effect"
 msgstr ""
+"a faixa deste canal ainda cobre tudo, então ele não restringe\n"
+"a máscara ainda: estreite a faixa para conseguir algum efeito"
 
 #: ../src/develop/blend_gui.c:7830
 msgid ""
@@ -12184,7 +12198,7 @@ msgstr "pressão"
 #: ../src/develop/blend_gui.c:13903
 #, c-format
 msgid "focus %s and show its mask panel"
-msgstr ""
+msgstr "focar %s e mostrar seu painel de máscaras"
 
 #: ../src/develop/blend_gui.c:13971
 msgid "circles"
@@ -12251,6 +12265,8 @@ msgid ""
 "show the output slider\n"
 "the input slider is always shown"
 msgstr ""
+"mostrar o deslizador de saída\n"
+"o deslizador de entrada sempre é mostrado"
 
 #: ../src/develop/blend_gui.c:14495
 msgid ""
@@ -12437,6 +12453,8 @@ msgid ""
 "the whole mask: every member is inside it\n"
 "click to select it: the refinements then act on the whole mask"
 msgstr ""
+"a máscara inteira: todos os membros dentro dela\n"
+"clique para selecionar: os refinamentos então agem na máscara toda"
 
 #: ../src/develop/blend_gui.c:16923
 #, c-format
@@ -12555,7 +12573,7 @@ msgstr "reinicializar a máscara?"
 msgid ""
 "this removes every member from this module's mask, starting over from the "
 "default group layout. continue?"
-msgstr ""
+msgstr "remove todos os membros da máscara do módulo, começando de novo do layout default do grupo. continuar?"
 
 #: ../src/develop/blend_gui.c:18555
 msgid "wrap in group"
@@ -12566,6 +12584,8 @@ msgid ""
 "put the selection in a new group of the chosen operator,\n"
 "where it is, to combine it with what you add to that group"
 msgstr ""
+"colocar a seleção em um novo grupo do operador escolhido,\n"
+"onde está, para combiná-lo com  oque você adicionar no grupo"
 
 #: ../src/develop/blend_gui.c:18559
 msgid "compose"
@@ -12578,6 +12598,10 @@ msgid ""
 "else: it goes into a new group of the chosen operator, with an\n"
 "empty group on top to draw into"
 msgstr ""
+"usar a seleção como bloco para construir uma máscara maior, por\n"
+"exemplo para subtrair dela ou para fazer interseção com alguma\n"
+"outra coisa: irá para um novo grupo do operador escolhido, com\n"
+"um grupo vazio no top para inserir."
 
 #: ../src/develop/blend_gui.c:18564
 msgid "compose in a new group of"
@@ -12592,6 +12616,8 @@ msgid ""
 "remove the groups inside this one that change nothing;\n"
 "groups with a name of their own are kept"
 msgstr ""
+"remover os grupos dentro deste que não mudam nada;\n"
+"grupos com um nome próprio são mantidos"
 
 #: ../src/develop/blend_gui.c:18569
 msgid "only a group can be simplified"
@@ -12611,6 +12637,8 @@ msgid ""
 "restructure the selection: wrap it in a new group, compose it\n"
 "into a larger mask or, for a group, simplify it"
 msgstr ""
+"reestruturar a seleção: envelopar em um novo grupo, compondo\n"
+"em uma máscara maior ou, para um grupo, simplificando-o"
 
 #: ../src/develop/blend_gui.c:18721
 msgid "nothing to restructure: this group cannot be restructured"
@@ -12625,12 +12653,16 @@ msgid ""
 "reset the mask: remove every member,\n"
 "starting over from the default group layout"
 msgstr ""
+"resetar a máscara: remove cada membro,\n"
+"começando novamente do layout default do grupo"
 
 #: ../src/develop/blend_gui.c:18726
 msgid ""
 "delete this group and every member in it\n"
 "shift+click: empty it, keeping the group with its settings and name"
 msgstr ""
+"remover este grupo e todos os seus membros\n"
+"shift+clique: esvaziar, mantendo o grupo com suas configurações e nome"
 
 #: ../src/develop/blend_gui.c:18730
 msgid ""
@@ -12648,16 +12680,16 @@ msgstr "remover este elemento da máscara"
 msgid ""
 "group layout presets: apply one within this group, replacing what it holds "
 "or added to it, or save the mask's layout as one"
-msgstr ""
+msgstr "pré-definições de disposição de grupo: aplicar uma dentro do grupo, substituindo o que ele tem ou o que foi adicionado a ele, ou gravar o layout da máscara como uma"
 
 #: ../src/develop/blend_gui.c:18750
 msgid "group layout presets do not apply to a raster mask"
-msgstr ""
+msgstr "pré-definições de disposição de grupo não se aplicam a máscaras de pixels"
 
 #: ../src/develop/blend_gui.c:18751
 msgid ""
 "group layout presets apply within a group: select one, or the whole mask"
-msgstr ""
+msgstr "pré-definições de disposição de grupo se aplicam dentro de um grupo: selecione um, ou toda a máscara"
 
 #: ../src/develop/blend_gui.c:18824
 #, c-format
@@ -12768,6 +12800,10 @@ msgid ""
 "group, are shown and editable on canvas; the other members still\n"
 "contribute to the mask"
 msgstr ""
+"edição solo da seleção\n"
+"quando habilitado, somente a forma ou as formas do grupo\n"
+"selecionado são mostradas e editáveis na tela; os outros membros\n"
+"ainda contribuem para a máscara"
 
 #: ../src/develop/blend_gui.c:19087
 msgid "edit on canvas"
@@ -12893,6 +12929,10 @@ msgid ""
 "only the center view is affected, not exports, and the mask\n"
 "switches back on when you leave the module"
 msgstr ""
+"desligar temporariamente a máscara, para comparar\n"
+"o módulo quando aplicado em tudo, na opacidade da mesclagem.\n"
+"somente a visão central é afetada, não as exportações, e a máscara\n"
+"muda novamente quando você sai do módulo"
 
 #: ../src/develop/blend_gui.c:19905
 msgid "lock mask"
@@ -13034,6 +13074,8 @@ msgid ""
 "refines the selected member, or the whole mask if nothing is selected\n"
 "click to expand or collapse"
 msgstr ""
+"refina o membro selecionado, ou a máscara inteira se nada estiver selecionado\n"
+"clique para expandir ou colapsar"
 
 #: ../src/develop/blend_gui.c:20088
 msgid "toggle refinements section"
@@ -13048,6 +13090,8 @@ msgid ""
 "disable the refinement of this target, keeping its settings\n"
 "click again to enable it"
 msgstr ""
+"desabilitar os refinamentos deste alvo, mantendo suas configurações\n"
+"clique novamente para habilitar"
 
 #: ../src/develop/blend_gui.c:20135
 msgid "click to show or hide the mask panel"
@@ -13064,6 +13108,8 @@ msgid ""
 "being drawn\n"
 "click to expand or collapse"
 msgstr ""
+"os controles do membro selecionado, ou os controles de criação de formas sendo desenhadas\n"
+"clique para expandir ou colapsar"
 
 #: ../src/develop/blend_gui.c:20221
 msgid "toggle controls section"
@@ -13084,6 +13130,10 @@ msgid ""
 "\"show preset help notes (beginners)\"\n"
 "click to expand or collapse"
 msgstr ""
+"como usar o grupo selecionadoo, da pré-definição da disposição do grupo do qual fo ifeita\n"
+"as notas de ajuda podem ser desabilitadas no painel de opções de máscaras, com\n"
+"\"mostrar notas de ajuda para pré-definições (iniciantes)\"\n"
+"clique para expandir ou colapsar"
 
 #: ../src/develop/blend_gui.c:20258
 msgid "toggle help section"
@@ -13101,6 +13151,9 @@ msgid ""
 "mask. click one of them to go to its mask panel\n"
 "click here to expand or collapse"
 msgstr ""
+"os módulos mais abaixo na fila que usam a máscara deste módulo como\n"
+"máscara de pixels. clique em um deles para ir ao seu painel de máscaras\n"
+"clique aqui para expandir ou colapsar"
 
 #: ../src/develop/blend_gui.c:20328
 msgid "toggle mask consumers section"
@@ -13539,12 +13592,12 @@ msgstr "rotação: %3.f°"
 #: ../src/develop/masks/ellipse.c:875
 #, c-format
 msgid "fade-out border: proportional, %3.2f%% of the radius"
-msgstr ""
+msgstr "borda de desvanecimento: lagura proporcional, %3.2f%% do raio"
 
 #: ../src/develop/masks/ellipse.c:878
 #, c-format
 msgid "fade-out border: fixed width, %3.2f%% of the image"
-msgstr ""
+msgstr "borda de desvanecimento: largura fixa, %3.2f%% da imagem"
 
 #: ../src/develop/masks/ellipse.c:2004
 msgid "[ELLIPSE] change size"
@@ -13680,7 +13733,7 @@ msgstr "cópia de `%s`"
 #: ../src/develop/masks/masks.c:2494
 #, c-format
 msgid "Image ID=%d has insane circle mask: radius=%.3f border=%.3f"
-msgstr ""
+msgstr "Imagem ID=%d tem máscara de círculo inválida: raio=%.3f borda=%.3f"
 
 #: ../src/develop/masks/masks.c:2511
 #, c-format
@@ -32044,7 +32097,7 @@ msgstr ""
 
 #: ../src/iop/spektrafilm.c:6633
 msgid "radius of the print diffusion halo. the amount of light is unchanged."
-msgstr ""
+msgstr "raio do halo de difusão de impressão. a quantidade de luz não muda."
 
 #: ../src/iop/spektrafilm.c:6638
 msgid ""
@@ -32232,28 +32285,33 @@ msgstr "nitidez"
 
 #: ../src/iop/spektrafilm.c:6822
 msgid "scanner lens softness, in pixels (0 = off)"
-msgstr ""
+msgstr "suavidade na lente do scanner, em pixels (0 = desligado)"
 
 #: ../src/iop/spektrafilm.c:6826
 msgid "scanner sharpening radius, in pixels"
-msgstr ""
+msgstr "raio de nitidez no scanner, em pixels"
 
 #: ../src/iop/spektrafilm.c:6830
 msgid ""
 "scanner sharpening strength (0 = off). 0.7 is what a scan of the\n"
 "film normally gets; leave at 0 if you prefer to sharpen downstream."
 msgstr ""
+"força de melhoria de nitidez no scanner (0 = desligado). 0.7 é o que um\n"
+"scan do filme normalmente obtém; deixe em 0 se preferir mudar a nitidez\n"
+"mais adiante."
 
 #: ../src/iop/spektrafilm.c:6835
 msgctxt "section"
 msgid "glare"
-msgstr ""
+msgstr "reflexo"
 
 #: ../src/iop/spektrafilm.c:6840
 msgid ""
 "viewing glare: light reflected off the print surface, in percent.\n"
 "lifts the deepest blacks. not applied without a print stage."
 msgstr ""
+"reflexo ao visualizar: luz refletida na superfície de impressão, em porcentagem.\n"
+"eleva os pretos mais profundos. não aplicado sem um estágio de impressão."
 
 #: ../src/iop/spektrafilm.c:6843
 msgctxt "section"
