@@ -4598,8 +4598,7 @@ cl_int dt_opencl_local_buffer_opt(const int devid,
   size_t maxsizes[3] = { 0 };     // the maximum dimensions for a work group
   size_t workgroupsize = 0;       // the maximum number of items in a work group
   unsigned long localmemsize = 0; // the maximum amount of local memory we can use
-  size_t kernelworkgroupsize = 0; // the maximum amount of items in
-                                  // work group for this kernel
+  size_t kernelworkgroupsize = 0; // the maximum amount of items in workgroup for this kernel
 
   int *blocksizex = &factors->sizex;
   int *blocksizey = &factors->sizey;
@@ -4636,11 +4635,13 @@ cl_int dt_opencl_local_buffer_opt(const int devid,
   else
   {
     dt_print(DT_DEBUG_OPENCL,
-             "[dt_opencl_local_buffer_opt] can not identify"
-             " resource limits for device %d", devid);
+             "[dt_opencl_local_buffer_opt] can not identify resources for device %d", devid);
     return CL_INVALID_WORK_GROUP_SIZE;
   }
 
+  dt_print(DT_DEBUG_OPENCL | DT_DEBUG_VERBOSE,
+          "[dt_opencl_local_buffer_opt] for kernel '%s' on '%s': %dx%d",
+          cl->name_saved[kernel], cl->dev[devid].fullname, *blocksizex, *blocksizey);
   return CL_SUCCESS;
 }
 
