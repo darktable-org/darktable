@@ -1400,6 +1400,8 @@ changes (where available).
 
 - various script_manager code cleanups
 
+- AutoGrouper now groups properly when RAW+JPEG groups are included.
+
 ### New Scripts
 
 - contrib/immich - adds export target to upload images to an 
@@ -1433,6 +1435,12 @@ changes (where available).
 
 - contrib/rename_images now adds the original file's filetype if one isn't
   specified in the variable substitution
+
+- toggle_group_view now expands a collapsted group when toggled to display only
+  that group
+
+- Copyright and license information were updated so that all scripts now reflect
+  the proper author and license
 
 ## Notes
 
