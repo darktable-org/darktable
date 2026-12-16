@@ -3060,6 +3060,7 @@ static void _add_masks_panel_options_box(GtkWidget *box, dt_iop_module_t *module
 
   _MASKS_OPT_CHECK(
     sticky, _("remember last shape's opacity"),
+    /* xgettext:no-c-format */ 
     _("when enabled (default), a new shape starts at the opacity\n"
       "last used by any shape, so adjusting opacity once carries\n"
       "over to every shape you add afterwards.\n"
@@ -3693,7 +3694,8 @@ const dt_iop_gui_blendif_channel_t *dt_develop_blendif_channels_for_csp(const in
 }
 
 const char *slider_tooltip[] =
-  { N_("adjustment based on input image received by this module:\n"
+  { /* xgettext:no-c-format */ 
+	N_("adjustment based on input image received by this module:\n"
        "- upper markers: full opacity (100% mask)\n"
        "- lower markers: zero opacity (0% mask)\n"
        "- between upper/lower markers: opacity transition\n\n"
@@ -3701,6 +3703,7 @@ const char *slider_tooltip[] =
        "right-click marker for precise numeric entry\n"
        "double-click to reset\n"
        "press 'm' to toggle mask view"),
+    /* xgettext:no-c-format */ 
     N_("adjustment based on unblended output of this module:\n"
        "- upper markers: full opacity (100% mask)\n"
        "- lower markers: zero opacity (0% mask)\n"
