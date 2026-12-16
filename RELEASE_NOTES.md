@@ -29,7 +29,7 @@ $ sha256sum darktable-5.8.0-woa64.exe
   darktable-5.8.0-woa64.exe
 ```
 
-When updating from the stable 5.4 series, please bear in mind that your edits will be preserved during this process, but the new library and configuration will no longer be usable with 5.4.
+When updating from the stable 5.6 series or earlier, please bear in mind that your edits will be preserved during this process, but the new library and configuration will no longer be usable with your previous version.
 
 You are strongly advised to take a backup first.
 
@@ -356,29 +356,62 @@ changes (where available).
 - Separated the demosaicer's crop-and-scale step into a new hidden
   module to improve cache efficiency and UI responsiveness.
 
-- Add an OpenCL code path to tone equalizer which gives around 6-20x
-  faster processing times in comparison to CPU code path, depending on
-  CPU & GPU.
+- Much more image processing now happens on the GPU when OpenCL is
+  enabled, and a variety of optimizations have been implemented in
+  existing OpenCL code paths:
 
-- Highlight reconstruction's inpaint opposed method now runs on OpenCL
-  for linear raws, such as sRAW and linear DNG files.
+   - Multiple modules have been given an OpenCL code path, avoiding
+     moving the image back to the CPU in the middle of an otherwise
+     GPU pipeline: chromatic aberrations RGB, enlarge canvas, hot
+     pixels, grain, raw chromatic aberrations, surface blur, tone
+     equalizer, rotate pixels (straightens the sensor layout of
+     Fujifilm SuperCCD raws), and scale pixels (sets the pixel aspect
+     ratio for non-square-pixel sensors and anamorphic desqueeze).
 
-- Enlarge canvas now runs on OpenCL, so it no longer moves the image
-  back to the CPU in the middle of an otherwise GPU pipeline.
+   - The raw denoise module can now run on the OpenCL device for Bayer
+     sensors.
 
-- Chromatic aberrations RGB now runs on OpenCL.
+   - Highlight reconstruction's inpaint opposed method now runs on
+     OpenCL for linear raws, such as sRAW and linear DNG files.
 
-- Grain now runs on OpenCL.
+   - Lens correction with Lensfun is faster on the OpenCL path:
+     Lensfun is now asked for its corrections on a coarse grid instead
+     of for every pixel, so the CPU no longer computes and uploads
+     hundreds of megabytes on each run. The correction is also more
+     precise on x86, where it could be up to 0.3 px off, or 0.6 px
+     when distorting.
 
-- Surface blur now runs on OpenCL. It was by far the slowest module
-  left on the CPU in an OpenCL pipeline, and moved the image back to
-  the CPU for it.
+   - The retouch module's heal tool now runs its solver on the OpenCL
+     device instead of copying the image back to the CPU for each
+     healed shape.
 
-- Rotate pixels, which straightens the sensor layout of Fujifilm
-  SuperCCD raws, now runs on OpenCL.
+   - Module color pickers now compute their statistics on the OpenCL
+     device instead of copying the picked area back to the CPU.
 
-- Scale pixels, which sets the pixel aspect ratio for non-square-pixel
-  sensors and anamorphic desqueeze, now runs on OpenCL.
+   - Modules showing a histogram of their input (levels, rgb levels,
+     rgb curve, tone curve and color zones) now count it on the OpenCL
+     device instead of copying the image back to the CPU.
+
+   - Haze removal no longer copies the whole image back from the
+     OpenCL device to estimate the ambient light.
+
+   - The dither module's random mode can now run on the OpenCL device.
+
+   - The AMaZE demosaicer, plain and dual, and LMMSE demosaicer can
+     now run on the OpenCL device instead of sending the image back to
+     the CPU for the demosaic.
+
+   - Copying images to the OpenCL device is up to four times faster on
+     NVIDIA and macOS drivers, which speeds up every step where the
+     pipeline moves the image from the CPU to the GPU.
+
+   - Softproofing, gamut check and LUT-based ICC profiles in input and
+     output color profile can now run on the OpenCL device, LUT
+     profiles through a 3D LUT sampled from LittleCMS, instead of
+     sending the image back to the CPU. Some soft proofs and gamut
+     checks, such as a proof to a CMYK profile, still run on the CPU,
+     and the "always use LittleCMS 2" export preference still applies
+     the exact transform on the CPU.
 
 - Hovering over and dragging nodes of long drawn brush strokes and
   paths is much faster, as the mask overlay is no longer redrawn on
@@ -389,11 +422,6 @@ changes (where available).
   combines a full-size buffer just to copy in its first shape, and
   folds each shape only over the part of the image it covers.
 
-- Lens correction with Lensfun is faster on the OpenCL path: Lensfun
-  is now asked for its corrections on a coarse grid instead of for
-  every pixel, so the CPU no longer computes and uploads hundreds of
-  megabytes on each run. The correction is also more precise on x86,
-  where it could be up to 0.3 px off, or 0.6 px when distorting.
 
 ## Documentation updates
 
@@ -405,19 +433,6 @@ changes (where available).
 
 ## Other Changes
 
-- The raw denoise module can now run on the OpenCL device for Bayer
-  sensors.
-
-- The retouch module's heal tool now runs its solver on the OpenCL
-  device instead of copying the image back to the CPU for each
-  healed shape.
-
-- The hot pixels module can now run on the OpenCL device, so a raw
-  no longer goes back to the CPU and up again around it.
-
-- Module color pickers now compute their statistics on the OpenCL
-  device instead of copying the picked area back to the CPU.
-
 - darktable-cli uses less memory when exporting many images: it no
   longer keeps the decoded raw of every exported image in memory
   until its cache is full.
@@ -425,37 +440,6 @@ changes (where available).
 - darktable keeps fewer decoded raws in memory: the full-size image
   cache now holds one image per worker thread plus one, instead of
   twice the number of worker threads.
-
-- Modules showing a histogram of their input (levels, rgb levels, rgb
-  curve, tone curve and color zones) now count it on the OpenCL device
-  instead of copying the image back to the CPU.
-
-- The raw chromatic aberrations module can now run on the OpenCL
-  device.
-
-- Haze removal no longer copies the whole image back from the OpenCL
-  device to estimate the ambient light.
-
-- The dither module's random mode can now run on the OpenCL device.
-
-- The AMaZE demosaicer, plain and dual, can now run on the OpenCL
-  device instead of sending the image back to the CPU for the
-  demosaic.
-
-- Copying images to the OpenCL device is up to four times faster on
-  NVIDIA and macOS drivers, which speeds up every step where the
-  pipeline moves the image from the CPU to the GPU.
-
-- Softproofing, gamut check and LUT-based ICC profiles in input and
-  output color profile can now run on the OpenCL device, LUT profiles
-  through a 3D LUT sampled from LittleCMS, instead of sending the image
-  back to the CPU. Some soft proofs and gamut checks, such as a proof
-  to a CMYK profile, still run on the CPU, and the "always use
-  LittleCMS 2" export preference still applies the exact transform on
-  the CPU.
-
-- The LMMSE demosaicer can now run on the OpenCL device instead of
-  sending the image back to the CPU for the demosaic.
 
 - On systems with several OpenCL devices, a discrete GPU is now used
   by default ahead of an integrated one. On an Intel Mac with a Radeon
