@@ -207,6 +207,16 @@ void dt_printing_setup_page(dt_images_box *imgs,
   }
 }
 
+int dt_printing_default_resolution(const dt_printer_info_t *printer)
+{
+  int res = printer->hw_dpi > 0 ? printer->hw_dpi : 300;
+  // halving keeps an integer fraction of the raster resolution, as print
+  // driver rasterizers may scale images up by replicating pixels
+  while(res > 360)
+    res /= 2;
+  return res;
+}
+
 static void _align_pos(const dt_image_pos *ref,
                        const dt_alignment_t alignment,
                        const int32_t width,

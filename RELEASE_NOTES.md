@@ -597,6 +597,11 @@ changes (where available).
 - Printer (paper) profiled print jobs will remain 16 bit through
   the full print pipeline.
 
+- CUPS print jobs can now send more than 360 ppi of detail to a
+  printer driver. A new "resolution" setting in print settings chooses
+  the resolution per printer, offering resolutions up to the maximum
+  resolution usable by the driver.
+
 - When installing development versions of darktable (snapshots, self
   compiled etc.) the Windows installer now allows to setup a custom
   configuration-directory and custom shortcut-name, useful for

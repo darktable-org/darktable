@@ -29,6 +29,7 @@
 #include "common/image_cache.h"
 #include "common/mipmap_cache.h"
 #include "common/pdf.h"
+#include "common/printing.h"
 #include "control/jobs/control_jobs.h"
 #include "cups_print.h"
 
@@ -74,10 +75,22 @@ void dt_init_print_info(dt_print_info_t *pinfo)
   pinfo->num_printers = 0;
 }
 
+static int _parse_resolution(const char *str, const char *format)
+{
+  // a single value ("300dpi") leaves y at G_MAXINT
+  int x = 0, y = G_MAXINT;
+  sscanf(str, format, &x, &y);
+  // of two axes take the smaller: TurboPrint or Gutenprint may bump
+  // one ("721x720dpi"), a quality setting may have finer detail on
+  // one (e.g. "1440x720dpi") but we export square pixels
+  return (x > 0 && y > 0) ? MIN(x, y) : 0;
+}
+
 void dt_get_printer_info(const char *printer_name,
                          dt_printer_info_t *pinfo)
 {
   pinfo->is_standard_media_type = TRUE;
+  pinfo->hw_dpi = 0;
   cups_dest_t *dests;
   const int num_dests = cupsGetDests(&dests);
   cups_dest_t *dest = cupsGetDest(printer_name, NULL, num_dests, dests);
@@ -126,24 +139,44 @@ void dt_get_printer_info(const char *printer_name,
         pinfo->hw_margin_top    = dt_pdf_point_to_mm (pinfo->hw_margin_top);
       }
 
-      // default resolution
+      // raster resolution
 
-      attr = ppdFindAttr(ppd, "DefaultResolution", NULL);
-
-      if(attr)
+      // scan in order cupsRasterInterpretPPD() runs sections to set
+      // up raster for gstoraster, last HWResolution takes precedence
+      const ppd_section_t sections[] = { PPD_ORDER_DOCUMENT, PPD_ORDER_ANY,
+                                         PPD_ORDER_PROLOG, PPD_ORDER_PAGE };
+      for(size_t k = 0; k < G_N_ELEMENTS(sections); k++)
       {
-        char *x = strstr(attr->value, "x");
-
-        if(x)
-          sscanf (x+1, "%ddpi", &pinfo->resolution);
-        else
-          sscanf (attr->value, "%ddpi", &pinfo->resolution);
+        char *code = ppdEmitString(ppd, sections[k], 0.0);
+        for(const char *p = code; p && (p = strstr(p, "HWResolution")); p++)
+        {
+          const int dpi =
+            _parse_resolution(p + strlen("HWResolution"), " [%d%d");
+          if(dpi)
+            pinfo->hw_dpi = dpi;
+        }
+        free(code);
       }
-      else
-        pinfo->resolution = 300;
 
-      while(pinfo->resolution>360)
-        pinfo->resolution /= 2.0;
+      if(!pinfo->hw_dpi)
+      {
+        // TurboPrint uses the Resolution option
+        const ppd_choice_t *choice = ppdFindMarkedChoice(ppd, "Resolution");
+        if(choice)
+          pinfo->hw_dpi = _parse_resolution(choice->choice, "%dx%ddpi");
+      }
+
+      if(!pinfo->hw_dpi)
+      {
+        // DefaultResolution is a last resort, as Gutenprint sets it
+        // low on purpose (see write_ppd() in src/cups/genppd.c)
+        attr = ppdFindAttr(ppd, "DefaultResolution", NULL);
+        if(attr)
+          pinfo->hw_dpi = _parse_resolution(attr->value, "%dx%ddpi");
+      }
+
+      // default until print settings applies a stored choice
+      pinfo->resolution = dt_printing_default_resolution(pinfo);
 
       ppdClose(ppd);
       g_unlink(PPDFile);

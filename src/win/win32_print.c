@@ -341,9 +341,9 @@ gboolean dt_win_sync_cached_dm_to_pinfo(dt_win32_print_ctx_t *ctx)
   if(wprinter)
   {
     //resolution
-    pinfo->printer.resolution = dt_win_resolve_dpi_from_dm(dm, wprinter); // assume square pixels
-    int dpiX = pinfo->printer.resolution;
-    int dpiY = pinfo->printer.resolution;
+    pinfo->printer.hw_dpi = dt_win_resolve_dpi_from_dm(dm, wprinter);
+    pinfo->printer.resolution = dt_printing_default_resolution(&pinfo->printer);
+    const int dpi = pinfo->printer.hw_dpi;
     
     HDC hdc = CreateDCW(L"WINSPOOL", wprinter, NULL, dm);
     if(hdc)
@@ -356,10 +356,10 @@ gboolean dt_win_sync_cached_dm_to_pinfo(dt_win32_print_ctx_t *ctx)
       int horzRes= GetDeviceCaps(hdc, HORZRES);
       int vertRes= GetDeviceCaps(hdc, VERTRES);
 
-      pinfo->printer.hw_margin_left   = 25.4 * offX / dpiX;
-      pinfo->printer.hw_margin_top    = 25.4 * offY / dpiY;
-      pinfo->printer.hw_margin_right  = 25.4 * (physW - (offX + horzRes)) / dpiX;
-      pinfo->printer.hw_margin_bottom = 25.4 * (physH - (offY + vertRes)) / dpiY;
+      pinfo->printer.hw_margin_left   = 25.4 * offX / dpi;
+      pinfo->printer.hw_margin_top    = 25.4 * offY / dpi;
+      pinfo->printer.hw_margin_right  = 25.4 * (physW - (offX + horzRes)) / dpi;
+      pinfo->printer.hw_margin_bottom = 25.4 * (physH - (offY + vertRes)) / dpi;
 
       DeleteDC(hdc);
     }
@@ -403,6 +403,7 @@ void dt_get_printer_info(const char *printer_name_utf8, dt_printer_info_t *pinfo
   g_strlcpy(pinfo->name, saved_name, MAX_NAME);
 
   pinfo->is_turboprint = FALSE; // TurboPrint is CUPS-only
+  pinfo->hw_dpi = 0;
   pinfo->resolution = 300;
   pinfo->hw_margin_left = pinfo->hw_margin_right =
   pinfo->hw_margin_top  = pinfo->hw_margin_bottom = 0.0;
@@ -427,7 +428,11 @@ void dt_get_printer_info(const char *printer_name_utf8, dt_printer_info_t *pinfo
       if(pi2w && GetPrinterW(hPrinter, 2, (LPBYTE)pi2w, needed, &returned))
       {
         dmW = (DEVMODEW *)pi2w->pDevMode;
-        if(dmW) pinfo->resolution = dt_win_resolve_dpi_from_dm(dmW, wprinter);
+        if(dmW)
+        {
+          pinfo->hw_dpi = dt_win_resolve_dpi_from_dm(dmW, wprinter);
+          pinfo->resolution = dt_printing_default_resolution(pinfo);
+        }
       }
     }
 
@@ -982,9 +987,9 @@ GList *dt_get_quality_list(const char *printer_name_utf8)
   }
   else
   {
-    // Fallback: just wrap the effective resolution from dt_get_printer_info
+    // Fallback: just wrap the raster resolution from dt_get_printer_info
     dt_win_quality_t *q = g_malloc(sizeof(*q));
-    q->xdpi = q->ydpi = info.resolution;
+    q->xdpi = q->ydpi = info.hw_dpi > 0 ? info.hw_dpi : info.resolution;
     list = g_list_append(list, q);
   }
 
