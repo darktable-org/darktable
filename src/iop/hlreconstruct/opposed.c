@@ -461,7 +461,9 @@ static float *_process_opposed(dt_iop_module_t *self,
 }
 
 #ifdef HAVE_OPENCL
-// work groups for highlights_chroma_sums(_linear), each holding two float4 per item
+// work groups for highlights_chroma_sums(_linear), each holding two float4 per item.
+// at most 8x8, so a float sum in local memory never covers more than 32 values of
+// one channel; the host adds the many more group sums in double
 static cl_int _chroma_sums_layout_cl(const int devid,
                                      const int kernel,
                                      const int width,
@@ -472,7 +474,7 @@ static cl_int _chroma_sums_layout_cl(const int devid,
   dt_opencl_local_buffer_t locopt
     = (dt_opencl_local_buffer_t){ .xoffset = 0, .xfactor = 1, .yoffset = 0, .yfactor = 1,
                                   .cellsize = 8 * sizeof(float), .overhead = 0,
-                                  .sizex = 1 << 4, .sizey = 1 << 4 };
+                                  .sizex = 1 << 3, .sizey = 1 << 3 };
   const cl_int err = dt_opencl_local_buffer_opt(devid, kernel, &locopt);
   if(err != CL_SUCCESS) return err;
 
