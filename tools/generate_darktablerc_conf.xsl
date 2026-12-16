@@ -232,6 +232,9 @@ void dt_confgen_init()
 <xsl:template match="enum" mode="value">
   <xsl:for-each select="option">
     <xsl:if test="number(.) != .">
+      <xsl:if test="contains(., '%')">
+        <xsl:text>     /* xgettext:no-c-format */&#xA;</xsl:text>
+      </xsl:if>
       <xsl:text>     WRAP_TRANSLATION(C_("preferences", "</xsl:text>
       <xsl:value-of select="." />
       <xsl:text>"))&#xA;</xsl:text>
