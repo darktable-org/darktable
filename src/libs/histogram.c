@@ -953,6 +953,14 @@ void gui_init(dt_lib_module_t *self)
     (eventbox_motion_controller, GTK_PHASE_BUBBLE);
 
   gtk_widget_show_all(self->widget);
+
+  // the overlay button boxes are shown/hidden by the eventbox
+  // enter/leave callbacks together with the per-mode option buttons,
+  // so keep gtk_widget_show_all() on an ancestor (e.g. the main window
+  // at startup, or the view switch) from revealing them
+  gtk_widget_set_no_show_all(s->button_box_left, TRUE);
+  gtk_widget_set_no_show_all(s->button_box_right, TRUE);
+  gtk_widget_set_no_show_all(s->outer_box_split, TRUE);
 }
 
 void gui_cleanup(dt_lib_module_t *self)
