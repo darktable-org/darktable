@@ -339,6 +339,10 @@ changes (where available).
   number of collected images: with a 100,000-image collection it took
   about 15 minutes to draw, now a few seconds.
 
+- Show the edited low-resolution preview in darkroom while the detailed
+  image is still processing, reducing the wait when opening images with
+  expensive processing modules enabled.
+
 - Replaced quadratic XMP history writes with a linear algorithm.
 
 - Don't invalidate the pixelpipe cache on every commit
