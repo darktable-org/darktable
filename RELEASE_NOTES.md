@@ -423,6 +423,17 @@ changes (where available).
   folds each shape only over the part of the image it covers.
 
 
+- Switching images in the darkroom is much more responsive while heavy
+  edits are still rendering: in-flight pipeline runs for the previous
+  image are aborted instead of running to completion, rapid stepping
+  coalesces into a single load, and waiting for the pipeline no longer
+  busy-spins the UI thread.
+
+- Denoise (profiled) and astrophoto denoise (non-local means) now abort
+  early when a darkroom edit, zoom, or image switch invalidates the
+  running pipeline, rather than finishing all patches or wavelet scales
+  before restarting.
+
 ## Documentation updates
 
 - The stable documentation for 5.8 can be found [here](https://docs.darktable.org/usermanual/5.8/en/)
