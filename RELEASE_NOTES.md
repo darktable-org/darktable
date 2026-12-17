@@ -141,13 +141,13 @@ changes (where available).
 - The pixelpipe processing got a load of improvements under the hood:
   For a better darkroom user responsiveness, a running pipe can be
   safely interrupted and will restart from cached data, this includes
-  new caches for raster and details masks.
-  As many modules got OpenCL implementations and we have improved OpenCL
-  tiling, the pixelpipe performance has been improved.
-  The internal color math and many module algorithms - both for OpenCL
-  and CPU - have been under review and got significant improvements
-  leading to far less differences between OpenCL and CPU processing
-  and generally to more precise results.
+  new caches for raster and details masks.  As many modules got OpenCL
+  implementations and we have improved OpenCL tiling, the pixelpipe
+  performance has been improved.  The internal color math and many
+  module algorithms - both for OpenCL and CPU - have been under review
+  and got significant improvements leading to far less differences
+  between OpenCL and CPU processing and generally to more precise
+  results.
 
 ## UI/UX Improvements
 
@@ -331,9 +331,9 @@ changes (where available).
 
 ## Performance Improvements
 
-- New edits convert the input color profile directly to the working RGB
-  profile, avoiding an unnecessary round trip through Lab. Existing edits
-  keep their previous color processing.
+- New edits convert the input color profile directly to the working
+  RGB profile, avoiding an unnecessary round trip through
+  Lab. Existing edits keep their previous color processing.
 
 - The lighttable timeline no longer slows down quadratically with the
   number of collected images: with a 100,000-image collection it took
@@ -341,8 +341,8 @@ changes (where available).
 
 - Replaced quadratic XMP history writes with a linear algorithm.
 
-- Don't invalidate the pixelpipe cache on every commit
-  when a raster mask is used.
+- Don't invalidate the pixelpipe cache on every commit when a raster
+  mask is used.
 
 - Don't calculate unused raster masks while exporting.
 
@@ -434,8 +434,8 @@ changes (where available).
 ## Other Changes
 
 - darktable-cli uses less memory when exporting many images: it no
-  longer keeps the decoded raw of every exported image in memory
-  until its cache is full.
+  longer keeps the decoded raw of every exported image in memory until
+  its cache is full.
 
 - darktable keeps fewer decoded raws in memory: the full-size image
   cache now holds one image per worker thread plus one, instead of
@@ -443,24 +443,25 @@ changes (where available).
 
 - On systems with several OpenCL devices, a discrete GPU is now used
   by default ahead of an integrated one. On an Intel Mac with a Radeon
-  Pro 5500M an export used to run on the integrated GPU at about 2.5 s;
-  it now runs on the Radeon at about 0.4 s.
+  Pro 5500M an export used to run on the integrated GPU at about 2.5
+  s; it now runs on the Radeon at about 0.4 s.
 
 - PoCL has its own entry in the OpenCL platform preferences and is the
   only platform still allowed to run OpenCL on the CPU. Other CPU
   OpenCL devices, like the one macOS provides, are no longer used:
   macOS' one produced wrong exports.
 
-- AgX and sigmoid now adapt to HDR output, so one edit exports to
-  SDR, HLG and PQ alike. HLG output peaks at 1000 nits, and PQ output
-  at the new "PQ peak" setting of the export module, 1000 nits by
+- AgX and sigmoid now adapt to HDR output, so one edit exports to SDR,
+  HLG and PQ alike. HLG output peaks at 1000 nits, and PQ output at
+  the new "PQ peak" setting of the export module, 1000 nits by
   default, which export presets store and darktable-cli sets with
-  `--pq-peak`. With AgX, shadows and midtones keep their SDR brightness
-  and highlights extend to the peak, following Blender's AgX HDR, with
-  a new "HDR purity" slider for the highlights' saturation. Sigmoid
-  scales its target white to the peak, up to 1600% (3248 nits). SDR
-  output is unchanged. Existing edits render as before, and a "follow
-  output peak" toggle in each module opts them in.
+  `--pq-peak`. With AgX, shadows and midtones keep their SDR
+  brightness and highlights extend to the peak, following Blender's
+  AgX HDR, with a new "HDR purity" slider for the highlights'
+  saturation. Sigmoid scales its target white to the peak, up to 1600%
+  (3248 nits). SDR output is unchanged. Existing edits render as
+  before, and a "follow output peak" toggle in each module opts them
+  in.
 
 - PNG exports using a PQ output color profile now include content
   light level metadata (MaxCLL and MaxFALL) for HDR tone mapping.
@@ -483,9 +484,9 @@ changes (where available).
   content light level metadata (MaxCLL and MaxFALL) when built with
   libavif 1.0.0 or newer.
 
-- JPEG XL exports using a PQ output color profile now record the image's
-  measured peak luminance, so viewers no longer tone map them as if they
-  reached 10000 nits.
+- JPEG XL exports using a PQ output color profile now record the
+  image's measured peak luminance, so viewers no longer tone map them
+  as if they reached 10000 nits.
 
 - The external raster masks module imports its mask into the image's
   `.dtdata` sidecar instead of referencing a file in a root folder.
@@ -557,8 +558,8 @@ changes (where available).
   wide gamut and HDR display described above.
 
 - A new "convert to the display profile in darktable" preference is a
-  workaround for compositor or driver bugs. With it, darktable does not
-  give its images to the color management of the system.
+  workaround for compositor or driver bugs. With it, darktable does
+  not give its images to the color management of the system.
 
 - The histogram profile no longer offers the system display profile.
   Previous selections of that profile now use sRGB.
@@ -571,8 +572,8 @@ changes (where available).
   the soft proof intent.
 
 - The highlights module will be disabled automatically when a raw
-  image with a clean history is opended in darkroom the first time
-  and the opposed algorithm did not find clipped photosites.
+  image with a clean history is opended in darkroom the first time and
+  the opposed algorithm did not find clipped photosites.
 
 - Panasonic RW2 files now offer embedded lens distortion correction,
   covering built-in and Lumix-branded lenses that Lensfun has no
@@ -597,15 +598,16 @@ changes (where available).
     cldevice_v7_XXXX=events:on asyncmode:off device:on unifraction: 0.250
       For events, asyncmode and device it can be on/off.
       (enable a disabled device (marked as device:off) by editing to device:on)
-      The unifraction is a float and can be chosen by the user in the 0.02-0.5 range
+      The unifraction is a float and can be chosen by the user in
+      the 0.02-0.5 range
     cldevice_v7_XXXX_id0=headroom: 600
       You can modify the headroom if "tunehead" is available
     cldevice_v7_XXXX_nocl=
       List of modules that will not process it's OpenCL code.
   OpenCL fast/default kernels are cached at different locations.
 
-- The OpenCL code base has been tuned for precision at many places leading to
-  smaller differences between CPU and GPU processing.
+- The OpenCL code base has been tuned for precision at many places
+  leading to smaller differences between CPU and GPU processing.
 
 - The aspect ratio chosen on the camera is now applied as a crop when
   the raw was left uncropped, so a frame shot at 1:1 or 16:9 opens
@@ -629,12 +631,12 @@ changes (where available).
   empty unless the file name is already taken, so burst shots named by
   capture time no longer clash.
 
-- Added `--print-paths` and `--print-paths-as-flags` to darktable
-  and darktable-cli. These print the resolved configdir, cachedir,
-  tmpdir, datadir, moduledir, localedir and library paths for the
-  current install (honoring path overrides), then exit. The
-  `-as-flags` form emits a single line of `--flag value` pairs
-  ready to splice into another invocation.
+- Added `--print-paths` and `--print-paths-as-flags` to darktable and
+  darktable-cli. These print the resolved configdir, cachedir, tmpdir,
+  datadir, moduledir, localedir and library paths for the current
+  install (honoring path overrides), then exit. The `-as-flags` form
+  emits a single line of `--flag value` pairs ready to splice into
+  another invocation.
 
 - Lightroom import now applies a crop with the crop module, and its
   straightening angle with the rotate and perspective module, instead
@@ -669,14 +671,14 @@ changes (where available).
 
 - Raw files that RawSpeed can't decode are now loaded with LibRaw if
   LibRaw supports their compression mode: Fujifilm lossy compressed
-  RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon High
-  efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9 and Z f and Sony
-  ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs RawSpeed can't
-  decode are loaded with LibRaw as well, e.g. lossless JPEG with
-  unsupported predictors or uncompressed files with inconsistent strip
-  sizes as written by some DJI drones. This includes CinemaDNG lossless
-  (Blackmagic, DJI) and lossy (Blackmagic) files. All other files are
-  still loaded with RawSpeed.
+  RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon
+  High efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9 and Z f and
+  Sony ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs
+  RawSpeed can't decode are loaded with LibRaw as well, e.g. lossless
+  JPEG with unsupported predictors or uncompressed files with
+  inconsistent strip sizes as written by some DJI drones. This
+  includes CinemaDNG lossless (Blackmagic, DJI) and lossy (Blackmagic)
+  files. All other files are still loaded with RawSpeed.
 
 - The LibRaw loader now supports X-Trans sensors. Previously, RAFs
   routed to LibRaw via the libraw_extensions setting came out red.
@@ -728,26 +730,27 @@ changes (where available).
   opened: going back in the history showed masks from before the step
   that added them.
 
-- Fixed darktable hanging on exit, with its window already gone, after a
-  raw file failed to load during the session. The lock taken while
-  reading the file was not released when the read failed, so every later
-  raw open waited for it forever.
+- Fixed darktable hanging on exit, with its window already gone, after
+  a raw file failed to load during the session. The lock taken while
+  reading the file was not released when the read failed, so every
+  later raw open waited for it forever.
 
 - Fixed AgX rendering everything above the pivot black when pivot
   target output was 100% and shoulder power was 7 or more.
 
 - Fixed shift-click on the selected entry of the history stack, which
-  did nothing instead of revealing that module in the right-hand panel.
+  did nothing instead of revealing that module in the right-hand
+  panel.
 
-- Fixed overly dark PQ and HLG image imports and overly bright exports,
-  including HDR PNG and JPEG XL profile detection.
+- Fixed overly dark PQ and HLG image imports and overly bright
+  exports, including HDR PNG and JPEG XL profile detection.
 
 - Fixed a possible crash when opening an image in the darkroom after
   leaving it, caused by white balance data still pointing at the
   previous image's modules.
 
-- Fixed the feather of paths created by vectorizing a raster mask or an
-  AI object, which could not be changed from the mask manager.
+- Fixed the feather of paths created by vectorizing a raster mask or
+  an AI object, which could not be changed from the mask manager.
 
 - Fixed a dark fringe along the right and bottom edges of images
   pixelated by the censorize module, whose last column and row were
@@ -757,14 +760,15 @@ changes (where available).
   without it: the OpenCL grid only counted one pixel of each run of
   neighbors, and zooming in past 100% changed its spatial extent.
 
-- Fixed ignoring the subsampling parameter set by scripts or in presets
-  when exporting to HEIF.
+- Fixed ignoring the subsampling parameter set by scripts or in
+  presets when exporting to HEIF.
 
-- Fixed HEIF export compilation with libheif versions older than 1.15.0,
-  and with versions older than 1.16.0 when libsharpyuv is available.
+- Fixed HEIF export compilation with libheif versions older than
+  1.15.0, and with versions older than 1.16.0 when libsharpyuv is
+  available.
 
-- Do not convert the pipe input in place for blending, which may result
-  in a corrputed buffer.
+- Do not convert the pipe input in place for blending, which may
+  result in a corrputed buffer.
 
 - Fixed an OpenCL bug causing Lab colorspace overlays showing as solid
   colors.
@@ -780,17 +784,17 @@ changes (where available).
   histogram of the previously viewed image after switching images in the
   darkroom.
 
-- Color harmonizer no longer tears hue gradients apart where they cross
-  the boundary between two harmony nodes. Colors there now blend smoothly
-  between the two pulls, and CPU and OpenCL processing agree on them.
-  Edits made with earlier versions change slightly near these
-  boundaries.
+- Color harmonizer no longer tears hue gradients apart where they
+  cross the boundary between two harmony nodes. Colors there now blend
+  smoothly between the two pulls, and CPU and OpenCL processing agree
+  on them.  Edits made with earlier versions change slightly near
+  these boundaries.
 
-- Color harmonizer no longer pushes saturated colors out of the working
-  gamut. Dark, saturated colors moved to a new hue could turn into
-  isolated bright specks, which CPU and OpenCL processing also rendered
-  differently. Edits made with earlier versions lose a little saturation
-  where colors were pushed past the gamut boundary.
+- Color harmonizer no longer pushes saturated colors out of the
+  working gamut. Dark, saturated colors moved to a new hue could turn
+  into isolated bright specks, which CPU and OpenCL processing also
+  rendered differently. Edits made with earlier versions lose a little
+  saturation where colors were pushed past the gamut boundary.
 
 - Entering the darkroom no longer expands one instance of a module
   while a different instance of it holds the focus. The instance that
@@ -918,8 +922,8 @@ changes (where available).
   sRGB.
 
 - Fixed stale colors in the duplicate preview, slideshow and pinned
-  second-window image after a display-profile change. Snapshots and the
-  duplicate preview also follow changes to softproof settings.
+  second-window image after a display-profile change. Snapshots and
+  the duplicate preview also follow changes to softproof settings.
 
 - Soft proof now uses the proof profile's HDR headroom and clips
   colors and highlights as an integer export, such as JPEG or 16-bit
@@ -943,9 +947,10 @@ changes (where available).
 
 - Fixed camera mutex locks before the mutexes are initialized.
 
-- Fixed tether mode leaving its event and live-view threads running after
-  leaving the view or tearing down a camera, and used full gphoto teardown
-  when a mounted camera disappeared so the device is released cleanly.
+- Fixed tether mode leaving its event and live-view threads running
+  after leaving the view or tearing down a camera, and used full
+  gphoto teardown when a mounted camera disappeared so the device is
+  released cleanly.
 
 - Fixed tether mode treating transient PTP Device Busy errors as a lost
   camera connection (common when enabling live view), and stopped
@@ -971,8 +976,8 @@ changes (where available).
 - Fixed the color calibration module swapping the white and middle
   gray reference patches on the Datacolor SpyderCheckr Photo.
 
-- Fixed the color calibration module not using the gray patch closest to
-  middle gray on the Datacolor SpyderCheckr 48 and Photo.
+- Fixed the color calibration module not using the gray patch closest
+  to middle gray on the Datacolor SpyderCheckr 48 and Photo.
 
 - Fixed a thin line of pixels along the outer edge of a gradient mask
   that the module's effect was applied to in reverse, most visible on
@@ -1040,21 +1045,22 @@ changes (where available).
   different image. Removing an image that had snapshots from the
   library, then taking a new snapshot, could cause the mix-up.
 
-- Fixed small memory leaks in the lighttable that grew with each rating,
-  color label, tag or duplicate applied, and each time the thumbnails or
-  the range filters were refreshed.
+- Fixed small memory leaks in the lighttable that grew with each
+  rating, color label, tag or duplicate applied, and each time the
+  thumbnails or the range filters were refreshed.
 
 - Fixed edits made just before quitting darktable, such as a rating,
   being missing from the image's XMP sidecar while the library kept
   them.
 
-- Fixed tethered additional properties: user-added entries can be removed
-  or replaced (same label), the O property picker works more than once,
-  and unloadable saved properties show as deletable unavailable stubs.
+- Fixed tethered additional properties: user-added entries can be
+  removed or replaced (same label), the O property picker works more
+  than once, and unloadable saved properties show as deletable
+  unavailable stubs.
 
-- Fixed an unexpected image change in AgX when disabling 'keep the pivot
-  on the diagonal' after using 'read exposure from metadata and exposure
-  module'.
+- Fixed an unexpected image change in AgX when disabling 'keep the
+  pivot on the diagonal' after using 'read exposure from metadata and
+  exposure module'.
 
 - Fixed the filmstrip cursor triangle ignoring CSS. Its color again
   follows `#thumb-cursor`; the default is unchanged (`@bg_color`).
@@ -1091,22 +1097,24 @@ changes (where available).
 
 - Fixed month collection filter layout issues.
 
-- Fixed capture time based collection filters using the whole time range
-  of the library, instead of the range of the current active collection.
+- Fixed capture time based collection filters using the whole time
+  range of the library, instead of the range of the current active
+  collection.
 
 - Fixed GPU memory leaks while displaying the highlight reconstruction
   mask of filmic rgb, and possible crashes in basic adjustments, rgb
   levels and base curve when OpenCL memory allocation fails.
 
 - Fixed small memory leaks that grew while a camera was connected, and
-  when filtering collections by inverse values (such as exposure time),
-  using the date range popup, importing localized shortcuts, or
+  when filtering collections by inverse values (such as exposure
+  time), using the date range popup, importing localized shortcuts, or
   creating and editing styles.
 
 - Fixed a possible crash while checking database snapshots for removal
   when the folder of the data database could not be determined.
 
-- Fixed a GPU memory leak in the OpenCL path of the clipping indicator.
+- Fixed a GPU memory leak in the OpenCL path of the clipping
+  indicator.
 
 - Fixed an issue where the Windows installer wouldn't run without user
   input when requested.
@@ -1124,9 +1132,9 @@ changes (where available).
   gaussian and poissonian noise, on macOS OpenCL: the kernels read
   vector lanes they had not set.
 
-- Fixed the vignetting module using a linear falloff instead of
-  its smooth one on the CPU when dithering is off, so that CPU and
-  OpenCL now give the same result.
+- Fixed the vignetting module using a linear falloff instead of its
+  smooth one on the CPU when dithering is off, so that CPU and OpenCL
+  now give the same result.
 
 - Fixed Lightroom imports of parametric tone curves, which washed out
   the highlights, of split toning, which used the wrong hues and toned
@@ -1144,9 +1152,9 @@ changes (where available).
   saturation algorithm is selected.
 
 - Fixed the macOS app loading GTK input method modules, and with them
-  a second copy of GTK, from Homebrew when Homebrew's GTK is installed,
-  instead of the copies bundled in the app. Without Homebrew, the
-  modules were not found at all.
+  a second copy of GTK, from Homebrew when Homebrew's GTK is
+  installed, instead of the copies bundled in the app. Without
+  Homebrew, the modules were not found at all.
 
 - Fixed the wrong raster mask being applied when three or more external
   raster masks were used in one edit.
@@ -1155,14 +1163,14 @@ changes (where available).
   strdup'd filenames during tether polling and download.
 
 - Fixed tether mode treating non-fatal PTP errors as a lost camera
-  connection; only clear I/O / claim / missing-device failures now force
-  remount and leave tethering.
+  connection; only clear I/O / claim / missing-device failures now
+  force remount and leave tethering.
 
 - Fixed diffuse or sharpen giving a different result on the CPU than
-  with OpenCL whenever an anisotropy was set: the CPU path computed the
-  diffusion weights with a coarse approximation of the exponential.
-  Edits using anisotropy may now look slightly different when exported
-  without OpenCL.
+  with OpenCL whenever an anisotropy was set: the CPU path computed
+  the diffusion weights with a coarse approximation of the
+  exponential.  Edits using anisotropy may now look slightly different
+  when exported without OpenCL.
 
 - Fixed tether live view reallocating preview every frame and
   refreshing the histogram and full camera config on every update.
@@ -1170,7 +1178,8 @@ changes (where available).
 - Fixed workspace discovery truncating names at the first '.' in the
   database filename (for example library-client.v2.db was shown as
   "client"), which could open or delete the wrong database. Workspace
-  names that contain path-unsafe characters are now rejected on create.
+  names that contain path-unsafe characters are now rejected on
+  create.
 
 - Fixed the non-local means modes of denoise (profiled) and astrophoto
   denoise giving a different result with OpenCL than on the CPU: the
@@ -1191,22 +1200,22 @@ changes (where available).
   along the image edges with OpenCL than on the CPU.
 
 - Fixed the RGB curve and tone curve modules giving brighter or darker
-  tones with OpenCL than on the CPU above a curve's last node, when that
-  node is left of the right edge.
+  tones with OpenCL than on the CPU above a curve's last node, when
+  that node is left of the right edge.
 
 - Fixed occasional magenta pixels on the CPU in red areas blended with
-  the chromaticity, hue, color or HSV blend modes in display RGB, where
-  OpenCL gave the right color.
+  the chromaticity, hue, color or HSV blend modes in display RGB,
+  where OpenCL gave the right color.
 
 - Fixed inpaint opposed highlight reconstruction on linear raws, such
   as sRAW and linear DNG, taking the clipped areas of every channel
   from the red channel alone.
 
-- Fixed collections operator filters (e.g. rating `>=1`) being rewritten
-  to the single visible value when pressing Enter.
+- Fixed collections operator filters (e.g. rating `>=1`) being
+  rewritten to the single visible value when pressing Enter.
 
-- Fixed floating-point raw files with embedded DNG gain maps coming out
-  wrong with OpenCL. The gain maps of other raw files are now also
+- Fixed floating-point raw files with embedded DNG gain maps coming
+  out wrong with OpenCL. The gain maps of other raw files are now also
   applied the same way with OpenCL as on the CPU.
 
 - Fixed the contrast equalizer with an edge sharpness set, and the
@@ -1220,15 +1229,16 @@ changes (where available).
   interpolator set in the preferences, as the other rotating and
   distorting modules do.
 
-- Fixed workspace deletion ignoring filesystem errors, which could hide
-  an entry that still existed on disk.
+- Fixed workspace deletion ignoring filesystem errors, which could
+  hide an entry that still existed on disk.
 
 - Fixed random dither giving a slightly different noise pattern
   depending on the number of CPU threads. Its noise pattern changed,
   so exports using it differ in the noise but not in its strength.
 
-- Fixed stale color temperature and illuminant color in color calibration
-  after white balance changes when using "as shot in camera".
+- Fixed stale color temperature and illuminant color in color
+  calibration after white balance changes when using "as shot in
+  camera".
 
 - Fixed input color profile and highlight reconstruction (opposed and
   segmentation modes) still applying part of the white balance
@@ -1238,8 +1248,8 @@ changes (where available).
 
 - Fixed a color cast when white balance in "as shot to reference" mode
   was pasted from another image, or applied through a style or preset:
-  white balance applied the pasted multipliers, but input color profile
-  completed the correction with the target image's own as-shot
+  white balance applied the pasted multipliers, but input color
+  profile completed the correction with the target image's own as-shot
   multipliers.
 
 - Fixed scale pixels output shifted by a fraction of a pixel in each
@@ -1248,11 +1258,11 @@ changes (where available).
 - Fixed a crash when double-clicking while adding gradient masks
   continuously (ctrl+click on the gradient shape button).
 
-- Fixed defining a key + right-click shortcut in shortcut mapping mode.
-  The mouse button release was taken as mapping mode's own right-click
-  instead of completing the shortcut, so the shortcut was only assigned
-  when the key was let go, as a long key press if the key had been held
-  longer than a double-click.
+- Fixed defining a key + right-click shortcut in shortcut mapping
+  mode.  The mouse button release was taken as mapping mode's own
+  right-click instead of completing the shortcut, so the shortcut was
+  only assigned when the key was let go, as a long key press if the
+  key had been held longer than a double-click.
 
 - Fixed a crash when defining a key + mouse click shortcut in the
   shortcuts dialog and letting go of the key quickly after the click.
@@ -1263,19 +1273,21 @@ changes (where available).
 
 - Fixed Quick Access panel entries being duplicated each time the
   module layout manager was reopened, for layouts with no module
-  groups other than the Quick Access panel. Entries already
-  duplicated by this bug are merged when the layout is loaded.
+  groups other than the Quick Access panel. Entries already duplicated
+  by this bug are merged when the layout is loaded.
 
-- Fixed the local copy indicator, and other thumbnail overlay icons, being
-  misplaced after switching away from the "overlays block on mouse hover"
-  mode, and the local copy indicator showing in "no overlays" mode.
+- Fixed the local copy indicator, and other thumbnail overlay icons,
+  being misplaced after switching away from the "overlays block on
+  mouse hover" mode, and the local copy indicator showing in "no
+  overlays" mode.
 
 - Fixed white balance on edits made with darktable 4.7 or older whose
   multipliers match one of the camera's presets: "settings" was empty
   and the finetune slider had no effect.
 
-- Fixed a crash when opening an image from a Canon PowerShot A630 in the
-  darkroom, if its white balance was the camera's "daylight" preset.
+- Fixed a crash when opening an image from a Canon PowerShot A630 in
+  the darkroom, if its white balance was the camera's "daylight"
+  preset.
 
 - Fixed the finetune slider of a white balance camera preset showing the
   tuning of another preset with the same multipliers, for example
@@ -1283,8 +1295,8 @@ changes (where available).
   jumped to the other preset's settings.
 
 - Fixed images from 4-color sensors (CYGM, RGBE) rendering as a flat
-  colored field when an edit made with darktable 4.7 or older had white
-  balance at the camera's as-shot or reference multipliers.
+  colored field when an edit made with darktable 4.7 or older had
+  white balance at the camera's as-shot or reference multipliers.
 
 - Fixed the history tooltip of a lighttable thumbnail growing taller
   than the screen and flickering for images with a long history. It
@@ -1305,9 +1317,9 @@ changes (where available).
   after a large feather was given to a sharp corner where the path
   turns inward, such as the middle nodes of a sunglasses-shaped path.
 
-- Fixed an issue where darktable internal tags removed from the metadata
-  editor (Xmp.darktable.version_name, Xmp.xmpMM.PreservedFileName) could
-  not be restored.
+- Fixed an issue where darktable internal tags removed from the
+  metadata editor (Xmp.darktable.version_name,
+  Xmp.xmpMM.PreservedFileName) could not be restored.
 
 - Fixed white balance's "user modified" setting showing the minimum
   temperature and tint when chosen before any white balance edit. The
@@ -1322,9 +1334,9 @@ changes (where available).
   instead of "&" for presets with an ampersand in their name, such as
   "B&W".
 
-- Fixed a bug in the collections module where the entered search string
-  to narrow down the collection was not handled correctly when returning
-  from darkroom.
+- Fixed a bug in the collections module where the entered search
+  string to narrow down the collection was not handled correctly when
+  returning from darkroom.
 
 - Fixed a crash in liquify when starting a new point, line or curve
   once the module instance already held its maximum of 100 nodes.
@@ -1335,13 +1347,13 @@ changes (where available).
 
 - Fixed drawn masks on rotated images sitting about a pixel off the
   image when the darkroom is zoomed out without high quality
-  processing, and in downscaled exports. Sharp mask edges showed a thin
-  outline there.
+  processing, and in downscaled exports. Sharp mask edges showed a
+  thin outline there.
 
-- Fixed attaching or detaching tags not updating the collections module
-  and other modules after "go to tag collection" in the tagging module.
-  The tag collection now shows the change right away, as it does when
-  chosen from the collections module.
+- Fixed attaching or detaching tags not updating the collections
+  module and other modules after "go to tag collection" in the tagging
+  module.  The tag collection now shows the change right away, as it
+  does when chosen from the collections module.
 
 - Fixed retouch's wavelet scales and residual being far too blurry on
   the CPU when the darkroom is zoomed out without high quality
@@ -1364,8 +1376,8 @@ changes (where available).
   saved by an affected version need red, green and blue set back to 1
   in their own output channels.
 
-- Fixed the export module's preset label disappearing after starting an
-  export.
+- Fixed the export module's preset label disappearing after starting
+  an export.
 
 ## Lua
 
@@ -1375,16 +1387,18 @@ changes (where available).
 
 ### New Features
 
-- Extended dt_lua_snapshot_t and added a function to remove the snapshot.
+- Extended dt_lua_snapshot_t and added a function to remove the
+  snapshot.
 
-- Extended Lua entry widgets with case-insensitive substring completion
-  and callbacks for text changes and activation.
+- Extended Lua entry widgets with case-insensitive substring
+  completion and callbacks for text changes and activation.
 
-- Added per-image storage for Lua scripts. `darktable.metadata.register(script, key)`
-  defines a metadata field named after the script, and `image:get_metadata(script, key)`
-  and `image:set_metadata(script, key, value)` read and write it. Values are kept in the
-  library database, removed together with the image, and left out of exported files
-  unless the script asks otherwise.
+- Added per-image storage for Lua scripts.
+  `darktable.metadata.register(script, key)` defines a metadata field
+  named after the script, and `image:get_metadata(script, key)` and
+  `image:set_metadata(script, key, value)` read and write it. Values
+  are kept in the library database, removed together with the image,
+  and left out of exported files unless the script asks otherwise.
 
 - SVG images are now supported for buttons
 
@@ -1414,15 +1428,15 @@ changes (where available).
 - contrib/immich - adds export target to upload images to an
   immich server
 
-- official/share_raw_xmp - create a zip file containing the selected RAW
-  and it's accompanying XMP file and place it in the downloads folder so that
-  it may be attached to an issue.
+- official/share_raw_xmp - create a zip file containing the selected
+  RAW and it's accompanying XMP file and place it in the downloads
+  folder so that it may be attached to an issue.
 
-- examples/entry_widget_completion_example - demonstrates usage of the new
-  completion feature of the entry widget
+- examples/entry_widget_completion_example - demonstrates usage of the
+  new completion feature of the entry widget
 
-- examples/script_metadata_example - demonstrates usage of the new per script
-  metadata feature
+- examples/script_metadata_example - demonstrates usage of the new per
+  script metadata feature
 
 ### Removed Scripts
 
@@ -1437,17 +1451,17 @@ changes (where available).
 - zero padding has been added to the $(IMAGE.ID[n]) and $(IMAGE.ID.NEXT[n])
   variable substitution strings
 
-- The disable scripts option has been removed from the scripts module and
-  placed in preferences->Lua Options
+- The disable scripts option has been removed from the scripts module
+  and placed in preferences->Lua Options
 
 - contrib/rename_images now adds the original file's filetype if one isn't
   specified in the variable substitution
 
-- toggle_group_view now expands a collapsted group when toggled to display only
-  that group
+- toggle_group_view now expands a collapsted group when toggled to
+  display only that group
 
-- Copyright and license information were updated so that all scripts now reflect
-  the proper author and license
+- Copyright and license information were updated so that all scripts
+  now reflect the proper author and license
 
 ## Notes
 
@@ -1457,19 +1471,20 @@ changes (where available).
   darktable with their masks intact. Take a backup before opening
   edits you may still want to use with an older version.
 
-- When exporting to AVIF, EXR, HEIF, JPEG XL, or XCF, selecting specific
-  metadata (e.g. geo-tag or creator) is not currently possible. For
-  AVIF, EXR, HEIF, JPEG XL, and XCF formats, darktable will not include
-  any metadata fields unless the user selects all of the checkboxes in
-  the export module's preference options.
+- When exporting to AVIF, EXR, HEIF, JPEG XL, or XCF, selecting
+  specific metadata (e.g. geo-tag or creator) is not currently
+  possible. For AVIF, EXR, HEIF, JPEG XL, and XCF formats, darktable
+  will not include any metadata fields unless the user selects all of
+  the checkboxes in the export module's preference options.
 
 - Starting with release 5.6, macOS versions older than 15.0 are no
-  longer supported on Apple Silicon Macs. Intel Macs are no longer supported.
+  longer supported on Apple Silicon Macs. Intel Macs are no longer
+  supported.
 
-- AI object masks and the new masks panel raise the mask format version
-  to 7. An image whose masks this release has written is not readable by
-  darktable 5.6 or earlier: it reports a mask version mismatch and drops
-  every mask on that image.
+- AI object masks and the new masks panel raise the mask format
+  version to 7. An image whose masks this release has written is not
+  readable by darktable 5.6 or earlier: it reports a mask version
+  mismatch and drops every mask on that image.
 
 ## Changed Dependencies
 
