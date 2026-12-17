@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 00:44-0600\n"
-"PO-Revision-Date: 2026-12-16 00:58-0600\n"
+"POT-Creation-Date: 2026-12-16 12:19-0600\n"
+"PO-Revision-Date: 2026-12-17 02:22-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -430,7 +430,6 @@ msgstr "Suavizado de pinceladas"
 
 # dt•v5.8
 #: ../build/bin/conf_gen.h:2110
-#, fuzzy
 msgid ""
 "sets level for smoothing of brush strokes.\n"
 "stronger smoothing leads to less nodes and easier editing but with lower "
@@ -906,43 +905,38 @@ msgstr "Adaptado"
 # dt•v5.8
 #. Not to be compiled, generated for translation only
 #: ../build/bin/masks_group_presets_strings.h:3
-#, fuzzy
 msgid ""
 "<b>maximum (union)</b> keeps the stronger shape, as a classic drawn mask did"
 msgstr ""
-"<b>máximo (unión)</b> mantiene la forma más fuerte, como una máscara "
-"clásicamente dibujada"
+"<b>Máxima (unión)</b> Mantiene la figura más marcada, como el trazo de "
+"máscara clásico"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:4
-#, fuzzy
 msgid ""
 "<b>product (smooth intersection)</b> lets their soft edges fade together; "
 "<b>minimum (intersection)</b> keeps the weaker of the two"
 msgstr ""
-"<b>producto (intersección suave)</b> permite que sus bordes suaves "
-"desaparezcan juntos; <b>mínimo (intersección)</b> mantiene la más débil de "
-"las dos"
+"<b>Producto (intersección suave)</b> Permite que sus bordes suaves se fundan "
+"entre sí; <b>Mínimo (intersección)</b> Deja la más difuminada de las dos"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:5
-#, fuzzy
 msgid ""
 "<b>screen (smooth union)</b>, used here, lets the feathered edges of "
 "overlapping shapes blend smoothly"
 msgstr ""
-"<b>screen (unión suave)</b>, utilizado aquí, permite que los bordes suaves de "
+"<b>Trama (unión suave)</b>, usada aquí, permite que los bordes difuminados de "
 "las formas superpuestas se mezclen suavemente"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:6
-#, fuzzy
 msgid ""
 "<b>screen</b> and <b>product</b>, the smooth variants, make smoother "
 "transitions between feathered areas"
 msgstr ""
-"<b>screen</b> y <b>product</b>, las variantes suaves, hacen transiciones más "
-"suaves entre las áreas suaves"
+"<b>Trama</b> y <b>Producto</b>, las variantes suaves, crean transiciones más "
+"fluidas entre las áreas difuminadas"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:7
@@ -2507,13 +2501,13 @@ msgstr "base de datos"
 # dt•v5.4
 #: ../build/bin/preferences_gen.h:4465
 msgid "allow for multiple workspaces"
-msgstr "Múltiples espacios de trabajo "
+msgstr "Múltiples entornos de trabajo "
 
 # dt•v5.4
 #: ../build/bin/preferences_gen.h:4473
 msgid "allow multiple workspaces which can be selected at startup"
 msgstr ""
-"Permite crear y elegir diferentes espacios de trabajo al iniciar darktable"
+"Permite crear y elegir diferentes entornos de trabajo al iniciar darktable"
 
 #: ../build/bin/preferences_gen.h:4482
 msgid "create database snapshot"
@@ -4160,7 +4154,7 @@ msgstr "criterio"
 #: ../src/iop/basicadj.c:653 ../src/iop/flip.c:521 ../src/iop/levels.c:648
 #: ../src/iop/rgblevels.c:1068 ../src/iop/spektrafilm.c:4398
 msgid "auto"
-msgstr "auto"
+msgstr "automático"
 
 #: ../build/lib/darktable/plugins/introspection_borders.c:350
 #: ../src/imageio/format/pdf.c:621 ../src/libs/filtering.c:326
@@ -4985,7 +4979,7 @@ msgstr "fuerza"
 #: ../build/lib/darktable/plugins/introspection_contrastntexture.c:75
 #: ../build/lib/darktable/plugins/introspection_contrastntexture.c:160
 msgid "coarse details"
-msgstr "detalles gruesos"
+msgstr "detalles amplios"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_contrastntexture.c:81
@@ -11164,7 +11158,7 @@ msgstr "oscurecer"
 #: ../src/develop/blend_gui.c:73 ../src/libs/live_view.c:402
 msgctxt "blendmode"
 msgid "screen"
-msgstr "pantalla"
+msgstr "trama"
 
 #: ../src/develop/blend_gui.c:76 ../src/libs/live_view.c:401
 msgctxt "blendmode"
@@ -11535,9 +11529,8 @@ msgstr "comprimir historial y limpiar formas no utilizadas"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1826 ../src/develop/blend_gui.c:2251
 #: ../src/develop/blend_gui.c:2587 ../src/develop/blend_gui.c:18713
-#, fuzzy
 msgid "the mask is locked"
-msgstr "la máscara está bloqueada"
+msgstr "La máscara está bloqueada"
 
 #: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14491
 #: ../src/develop/imageop.c:3610
@@ -11589,15 +11582,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2359
-#, fuzzy
 msgid "the module is switched off"
-msgstr "el módulo está desactivado"
+msgstr "El módulo está desactivado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2361
-#, fuzzy
 msgid "the mask is switched off"
-msgstr "la máscara está desactivada"
+msgstr "La máscara está desactivada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2397
@@ -11625,15 +11616,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2419
-#, fuzzy
 msgid "mask locked: click to unlock"
-msgstr "máscara bloqueada: haz clic para desbloquear"
+msgstr "Máscara bloqueada: pulsa para desbloquear"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2419
-#, fuzzy
 msgid "mask unlocked: click to lock"
-msgstr "máscara desbloqueada: haz clic para bloquear"
+msgstr "Máscara desbloqueada: pulsa para bloquear"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2420
@@ -11655,11 +11644,10 @@ msgstr "El modelo de IA no está disponible. Verifique en Preferencias → IA"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2830
-#, fuzzy
 msgid "remove parametric element?"
 msgid_plural "remove parametric elements?"
-msgstr[0] "quitar elemento paramétrico?"
-msgstr[1] "quitar elementos paramétricos?"
+msgstr[0] "¿Quitar elemento paramétrico?"
+msgstr[1] "¿Quitar elementos paramétricos?"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2832
@@ -12353,7 +12341,7 @@ msgstr "pixeles"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6122
-#, fuzzy, no-c-format
+#, no-c-format
 msgid "% of path size"
 msgstr "% del tamaño de la ruta"
 
@@ -12498,15 +12486,14 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7654
-#, fuzzy
 msgid "opacity 0%: this module has no effect on the image"
-msgstr "opacidad 0%: este módulo no tiene efecto en la imagen"
+msgstr "Opacidad 0%: este módulo no tiene efecto en la imagen"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7655
-#, fuzzy, c-format
+#, c-format
 msgid "opacity %.0f%%: this module has very little effect on the image"
-msgstr "opacidad %.0f%%: este módulo tiene muy poca influencia en la imagen"
+msgstr "Opacidad %.0f%%: este módulo tiene efecto leve en la imagen"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7786
@@ -12583,7 +12570,6 @@ msgstr "Opacidad %.0f%%: este elemento tiene muy poca influencia en la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8508
-#, fuzzy
 msgid "maximum (union)"
 msgstr "Máximo (unión)"
 
@@ -12594,38 +12580,33 @@ msgstr "Máximo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8509
-#, fuzzy
 msgid ""
 "everything any member covers: where members overlap, the stronger one wins"
 msgstr ""
-"Todo lo que cubre cualquier miembro: donde los miembros se superponen, el más "
-"fuerte gana"
+"Todo lo que cubre cualquier miembro: donde los miembros se superponen, "
+"prevalece el más intenso"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8512
-#, fuzzy
 msgid "screen (smooth union)"
-msgstr "Superposición (unión suave)"
+msgstr "Trama (unión suave)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8512
-#, fuzzy
 msgid "screen"
-msgstr "Superposición"
+msgstr "Trama"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8513
-#, fuzzy
 msgid ""
 "like maximum (union), but overlapping feathered edges merge smoothly, without "
 "a seam"
 msgstr ""
-"Como máximo (unión), pero los bordes suaves que se superponen se fusionan "
-"suavemente, sin una juntura"
+"Tal como Máximo (unión), pero los bordes suaves que se superponen se fusionan "
+"gradualmente, sin una juntura"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8517
-#, fuzzy
 msgid "sum (additive union)"
 msgstr "Suma (unión aditiva)"
 
@@ -12636,19 +12617,17 @@ msgstr "Suma"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8518
-#, fuzzy
 msgid ""
 "like maximum (union), but opacities add up where members overlap, clipped at "
 "full opacity"
 msgstr ""
-"como el máximo (unión), pero las opacidades se suman donde los miembros se "
-"superponen, recortadas en la opacidad completa"
+"Tal como máximo (unión), pero las opacidades se suman donde los miembros se "
+"superponen, recortadas a opacidad completa"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8522
-#, fuzzy
 msgid "minimum (intersection)"
-msgstr "mínimo (intersección)"
+msgstr "Mínimo (intersección)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8522
@@ -12657,15 +12636,13 @@ msgstr "Mínimo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8523
-#, fuzzy
 msgid "only the area every member covers: the weaker one wins"
-msgstr "solo la área cubierta por cada miembro: el más débil gana"
+msgstr "Solo el área que cubren todos los miembros: prevalece el menos intenso"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8526
-#, fuzzy
 msgid "product (smooth intersection)"
-msgstr "producto (intersección suave)"
+msgstr "Producto (intersección suave)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8526
@@ -12674,13 +12651,12 @@ msgstr "Producto"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8527
-#, fuzzy
 msgid ""
 "like minimum (intersection), but feathered edges fade together smoothly: "
 "strong only where every member is"
 msgstr ""
-"como el mínimo (intersección), pero los bordes suaves se desvanecen juntos "
-"suavemente: fuerte solo donde todos los miembros lo son"
+"Tal como el Mínimo (intersección), pero los bordes suaves se desvanecen "
+"juntos gradualmente: es intenso solo donde está presente cada miembro"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8531
@@ -12689,9 +12665,9 @@ msgstr "Diferencia"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8532
-#, fuzzy
 msgid "the bottom member, minus every member above it"
-msgstr "el miembro inferior, menos cada miembro por encima de él"
+msgstr ""
+"El miembro inferior, menos todos los miembros que están por encima de él"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8535
@@ -12784,13 +12760,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:9643
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "%s\n"
 "click to go to it in %s"
 msgstr ""
 "%s\n"
-"Ctrl+Clic para %s"
+"Pulsa para abrirlo en %s"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10029
@@ -12846,7 +12822,6 @@ msgstr "la selección no puede ir a otro lugar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10521
-#, fuzzy
 msgid "move into"
 msgstr "mover a"
 
@@ -13191,19 +13166,16 @@ msgstr "elipse"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13976
-#, fuzzy
 msgid "paths"
 msgstr "rutas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13977
-#, fuzzy
 msgid "gradients"
 msgstr "gradientes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13977
-#, fuzzy
 msgid "gradient"
 msgstr "gradiente"
 
@@ -13219,15 +13191,13 @@ msgstr "pincel"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13979
-#, fuzzy
 msgid "parametric masks"
 msgstr "máscaras paramétricas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13980
-#, fuzzy
 msgid "raster masks"
-msgstr "máscara de imagen matricial"
+msgstr "máscaras de imagen matricial"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13981
@@ -14254,16 +14224,14 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20138
-#, fuzzy
 msgid "click to show or hide the mask panel"
-msgstr "Pulse para mostrar canal rojo"
+msgstr "Pulse para mostrar/ocultar panel de máscara"
 
 # dt•v5.8
 #. over the header's own "click to show or hide": the row names the module
 #: ../src/develop/blend_gui.c:20161
-#, fuzzy
 msgid "focused module"
-msgstr "Ningún módulo en foco"
+msgstr "Módulo en foco"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20206
@@ -14307,9 +14275,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20261
-#, fuzzy
 msgid "toggle help section"
-msgstr "alternar la sección de ayuda"
+msgstr "Alternar la sección de ayuda"
 
 # dt•v5.8
 #. "mask consumers": the modules reading this one's raster mask, shown only
@@ -15777,11 +15744,11 @@ msgstr ""
 "Realice un reporte en GitHub."
 
 # dt•v5.0
-#: ../src/develop/pixelpipe_hb.c:2555
+#: ../src/develop/pixelpipe_hb.c:2563
 msgid "fatal input misalignment, please report on GitHub\n"
 msgstr "Desalineación de entrada grave. Realice un reporte en GitHub\n"
 
-#: ../src/develop/pixelpipe_hb.c:3959
+#: ../src/develop/pixelpipe_hb.c:3967
 msgid ""
 "OpenCL errors encountered; disabling OpenCL for this session! some possible "
 "causes:\n"
@@ -15802,7 +15769,7 @@ msgstr ""
 "  • Muy poco margen de espacio libre debido a la opción elegida «Utilizar "
 "toda la memoria del dispositivo»."
 
-#: ../src/develop/pixelpipe_hb.c:4318
+#: ../src/develop/pixelpipe_hb.c:4326
 #, c-format
 msgid ""
 "module '%s' can't get raster mask from module\n"
@@ -21113,9 +21080,8 @@ msgstr "alternativa para moverse"
 
 # dt•v5.8
 #: ../src/gui/accelerators.c:4187
-#, fuzzy
 msgid "no module is focused"
-msgstr "no se ha enfocado ningún módulo"
+msgstr "Ningún módulo en foco"
 
 # dt•v5.2
 #: ../src/gui/accelerators.c:4267
@@ -21589,7 +21555,7 @@ msgstr "$(DARKTABLE.NAME) → mencionar a darktable"
 # dt•v5.4
 #: ../src/gui/gtkentry.c:126
 msgid "$(WORKSPACE.LABEL) - label of the current workspace"
-msgstr "$(WORKSPACE.LABEL) : Etiqueta del espacio de trabajo actual"
+msgstr "$(WORKSPACE.LABEL) : Etiqueta del entorno de trabajo actual"
 
 # dt•v5.0*dt•v5.2
 #: ../src/gui/gtkentry.c:295
@@ -22166,13 +22132,11 @@ msgstr "no descargado"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:255
-#, fuzzy
 msgid "imported from file"
 msgstr "importado desde archivo"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:257
-#, fuzzy
 msgid "local"
 msgstr "local"
 
@@ -22248,9 +22212,8 @@ msgstr[1] ""
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:784
-#, fuzzy
 msgid "_later"
-msgstr "Después"
+msgstr "_Después"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:785
@@ -22286,7 +22249,6 @@ msgstr "Nada que instalar desde aquí"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1365
-#, fuzzy
 msgid "download size"
 msgstr "tamaño de descarga"
 
@@ -22297,7 +22259,6 @@ msgstr "Licencia"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1437
-#, fuzzy
 msgid "the official repository"
 msgstr "el repositorio oficial"
 
@@ -22388,7 +22349,6 @@ msgstr "formato de repositorio no válido"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1735
-#, fuzzy
 msgid "install models from repository"
 msgstr "instalar modelos desde repositorio"
 
@@ -22418,7 +22378,6 @@ msgstr "estado"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1828
-#, fuzzy
 msgid "manage repositories…"
 msgstr "Gestionar repositorios"
 
@@ -22680,9 +22639,8 @@ msgstr "Instalar un modelo a partir de un archivo local .dtmodel"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:2857
-#, fuzzy
 msgid "install from repository…"
-msgstr "instalar desde el repositorio…"
+msgstr "instalar desde el repositorio"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:2859
@@ -23208,7 +23166,7 @@ msgstr "memoria"
 # dt•v5.4
 #: ../src/gui/workspace.c:430 ../src/gui/workspace.c:450
 msgid "delete workspace"
-msgstr "eliminar espacio de trabajo"
+msgstr "eliminar entorno de trabajo"
 
 # dt•v5.4
 #: ../src/gui/workspace.c:431
@@ -23222,7 +23180,7 @@ msgid ""
 msgstr ""
 "ADVERTENCIA\n"
 "\n"
-"¿Realmente desea eliminar el espacio de trabajo «%s»?\n"
+"¿Realmente desea eliminar el entorno de trabajo «%s»?\n"
 "\n"
 "Si no está activada la opción de crear archivos XMP, se perderá el trabajo de "
 "edición."
@@ -23244,7 +23202,7 @@ msgstr ""
 #: ../src/gui/workspace.c:523 ../src/gui/workspace.c:534
 #: ../src/gui/workspace.c:548
 msgid "create workspace"
-msgstr "crear espacio de trabajo"
+msgstr "crear entorno de trabajo"
 
 # dt•v5.6
 #: ../src/gui/workspace.c:524
@@ -23291,20 +23249,20 @@ msgid ""
 msgstr ""
 "ADVERTENCIA:\n"
 "\n"
-"Ya existe un espacio de trabajo llamado «%s».\n"
+"Ya existe un entorno de trabajo llamado «%s».\n"
 "\n"
 "Elija otro nombre."
 
 # dt•v5.4
 #: ../src/gui/workspace.c:675
 msgid "darktable - select a workspace"
-msgstr "darktable: selección de espacio de trabajo"
+msgstr "darktable: selección de entorno de trabajo"
 
 # dt•v5.0
 # v5.4
 #: ../src/gui/workspace.c:686
 msgid "select an existing workspace"
-msgstr "Elija un espacio de trabajo existente"
+msgstr "Elija un entorno de trabajo existente"
 
 # dt•v5.6
 #: ../src/gui/workspace.c:759
@@ -23324,7 +23282,7 @@ msgstr "crear"
 # v5.4
 #: ../src/gui/workspace.c:788 ../src/libs/tools/global_toolbox.c:436
 msgid "copy settings from existing workspace"
-msgstr "Copiar la configuración de un espacio de trabajo existente"
+msgstr "Copiar la configuración de un entorno de trabajo existente"
 
 #: ../src/imageio/format/avif.c:95 ../src/imageio/format/heif.c:786
 #: ../src/imageio/format/jxl.c:600 ../src/imageio/format/pdf.c:80
@@ -23962,9 +23920,8 @@ msgstr[1] "%d imágenes copiadas al portapapeles"
 
 # dt•v5.8
 #: ../src/imageio/storage/clipboard.c:410
-#, fuzzy
 msgid "could not copy to clipboard"
-msgstr "no se pudo copiar al portapapeles"
+msgstr "No se pudo copiar al portapapeles"
 
 #: ../src/imageio/storage/disk.c:79 ../src/libs/export.c:1354
 msgid "file on disk"
@@ -24088,9 +24045,9 @@ msgstr "Introduzca el título del libro"
 
 # dt•v5.8
 #: ../src/imageio/storage/latex.c:382
-#, fuzzy, c-format
+#, c-format
 msgid "could not export to latex book '%s'!"
-msgstr "no se puede exportar el archivo %s"
+msgstr "No se pudo exportar al archivo de libro LaTeX %s"
 
 #: ../src/imageio/storage/piwigo.c:608
 msgid "authenticated"
@@ -25402,7 +25359,7 @@ msgstr ""
 #: ../src/iop/basecurve.c:372 ../src/iop/cacorrect.c:90
 #: ../src/iop/cacorrectrgb.c:179 ../src/iop/colorreconstruction.c:115
 #: ../src/iop/defringe.c:80 ../src/iop/denoiseprofile.c:825 ../src/iop/flip.c:93
-#: ../src/iop/hazeremoval.c:114 ../src/iop/highlights.c:176
+#: ../src/iop/hazeremoval.c:114 ../src/iop/highlights.c:178
 #: ../src/iop/hotpixels.c:79 ../src/iop/invert.c:131 ../src/iop/lens.cc:300
 #: ../src/iop/nlmeans.c:88 ../src/iop/profile_gamma.c:99
 #: ../src/iop/rawdenoise.c:147 ../src/iop/retouch.c:208
@@ -26034,7 +25991,7 @@ msgid "correct chromatic aberrations for Bayer sensors"
 msgstr "Corrección de aberración cromática para sensores Bayer"
 
 #: ../src/iop/cacorrect.c:91 ../src/iop/cacorrect.c:93 ../src/iop/demosaic.c:357
-#: ../src/iop/highlights.c:177 ../src/iop/highlights.c:179
+#: ../src/iop/highlights.c:179 ../src/iop/highlights.c:181
 #: ../src/iop/hotpixels.c:80 ../src/iop/hotpixels.c:82
 #: ../src/iop/rasterfile.c:113 ../src/iop/rasterfile.c:115
 #: ../src/iop/rawdenoise.c:148 ../src/iop/rawdenoise.c:150
@@ -26957,13 +26914,11 @@ msgstr "Xrite/Calibrite ColorChecker 24 posterior a 2014"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:5099
-#, fuzzy
 msgid "Datacolor SpyderCheckr 24"
 msgstr "Datacolor SpyderCheckr 24"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:5100
-#, fuzzy
 msgid "Datacolor SpyderCheckr 48"
 msgstr "Datacolor SpyderCheckr 48"
 
@@ -28185,9 +28140,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/colorequal.c:3839
-#, fuzzy
 msgid "control sliders"
-msgstr "controles deslizantes de color"
+msgstr "controles deslizantes"
 
 #: ../src/iop/colorequal.c:3854
 msgid "change hue hue-wise"
@@ -28939,7 +28893,7 @@ msgid "the hue tone which should be given precedence over other hue tones"
 msgstr "Elegir el tono que debería tener mayor prioridad sobre los demás"
 
 #: ../src/iop/colorreconstruction.c:1241 ../src/iop/demosaic.c:2215
-#: ../src/iop/highlights.c:1435
+#: ../src/iop/highlights.c:1441
 msgid "not applicable"
 msgstr "no es aplicable"
 
@@ -29068,9 +29022,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:174
-#, fuzzy
 msgid "contrast & texture"
-msgstr "contraste / textura"
+msgstr "textura y contraste"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:179
@@ -29095,25 +29048,22 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1144
-#, fuzzy
 msgid "show gain graph"
-msgstr "mostrar gráfico de ganancia"
+msgstr "gráfico de ganancia"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1147
-#, fuzzy
 msgid ""
 "total gain applied per detail size.\n"
 "solid vertical line: base detail level\n"
 "dashed vertical lines: filter instances (pyramid levels) in use"
 msgstr ""
-"ganancia total aplicada por nivel de detalle.\n"
-"línea vertical sólida: nivel base de detalle\n"
-"delineaciones verticales: instancias del filtro (niveles piramidales) en uso"
+"Ganancia total aplicada por tamaño de detalle.\n"
+"Línea vertical continua: nivel de detalle base\n"
+"Líneas verticales discontinuas: pasadas de filtro (niveles de pirámide) en uso"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1155
-#, fuzzy
 msgid ""
 "adjust the detail level used for highlights, shadows, and coarse details.\n"
 "higher = more contrast boost in finer details\n"
@@ -29121,21 +29071,20 @@ msgid ""
 "press the mask button to preview the low pass filter result used for shadows/"
 "highlights."
 msgstr ""
-"ajustar el nivel de detalle utilizado para los destellos, las sombras y los "
-"detalles gruesos.\n"
-"mayor = mayor incremento de contraste en los detalles finos\n"
-"menor = mayor incremento de contraste en los detalles gruesos\n"
-"pulse el botón de máscara para previsualizar el resultado del filtro de paso "
-"bajo utilizado para sombras/destellos."
+"Ajusta el nivel de detalle usado para las luces, las sombras y los detalles "
+"amplios.\n"
+"Más alto = mayor aumento de contraste en los detalles más finos\n"
+"Más bajo = mayor aumento de contraste en los detalles más amplios\n"
+"Pulse el botón de máscara para previsualizar el resultado del filtro de paso "
+"bajo usado para sombras y luces."
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1160
-#, fuzzy
 msgid ""
 "preview the low pass filter result used for shadows(blue)/highlights(yellow)."
 msgstr ""
-"previsualizar el resultado del filtro de paso bajo utilizado para sombras "
-"(azul)/destellos (amarillo)."
+"Previsualiza el resultado del filtro paso bajo usado para las sombras (azul) "
+"y las luces (amarillo)."
 
 # dt•v5.8
 #. Details boost sliders
@@ -29145,63 +29094,55 @@ msgstr "textura"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1174
-#, fuzzy
 msgid ""
 "adjust coarse, low frequency content.\n"
 "press the mask button to preview the effect."
 msgstr ""
-"ajustar contenido grueso, de baja frecuencia.\n"
-"pulse el botón de máscara para previsualizar el efecto."
+"Ajusta el contenido amplio de baja frecuencia.\n"
+"Pulse el botón de máscara para previsualizar el efecto."
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1177
-#, fuzzy
 msgid "preview the size of the coarse details to adjust."
-msgstr "previsualizar el tamaño de los detalles gruesos para ajustar."
+msgstr "Previsualizar el tamaño de los detalles amplios"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1180
-#, fuzzy
 msgid ""
 "adjust medium, frequency content between coarse and fine.\n"
 "press the mask button to preview the effect."
 msgstr ""
-"ajustar contenido de frecuencia media entre los detalles gruesos y finos.\n"
-"pulse el botón de máscara para previsualizar el efecto."
+"Ajusta el contenido de frecuencia media, entre amplio y fino.\n"
+"Pulse el botón de máscara para previsualizar el efecto."
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1183
-#, fuzzy
 msgid "preview the size of the medium details to adjust."
-msgstr "previsualizar el tamaño de los detalles medios para ajustar."
+msgstr "Previsualizar el tamaño de los detalles medios"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1186
-#, fuzzy
 msgid ""
 "adjust fine, high frequency content.\n"
 "press the mask button to preview the effect."
 msgstr ""
-"ajustar contenido fino, de alta frecuencia.\n"
-"pulse el botón de máscara para previsualizar el efecto."
+"Ajusta el contenido fino, de alta frecuencia.\n"
+"Pulse el botón de máscara para previsualizar el efecto."
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1189
-#, fuzzy
 msgid "preview the size of the fine details to adjust."
-msgstr "previsualizar el tamaño de los detalles finos para ajustar."
+msgstr "Previsualizar el tamaño de los detalles finos"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1196
-#, fuzzy
 msgid "adjust highlights at the base detail level size."
-msgstr "ajustar los detalles de luz en el tamaño del nivel de detalle base."
+msgstr "Ajusta las luces en el tamaño de nivel de detalle base"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1200
-#, fuzzy
 msgid "adjust shadows at the base detail level size."
-msgstr "ajustar las sombras en el tamaño del nivel de detalle base."
+msgstr "Ajusta las sombras en el tamaño de nivel de detalle base"
 
 # dt•v5.8
 #. Filter settings section
@@ -29212,15 +29153,16 @@ msgstr "configuración del filtro"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1210
-#, fuzzy
 msgid ""
 "adjust the halo control of the filter.\n"
 "higher = suppress halos at the expense of details around edges.\n"
 "lower = allow more halos to get more local contrast and details."
 msgstr ""
-"ajustar el control del halo del filtro.\n"
-"mayor = suprimir halos a expensas de los detalles alrededor de los bordes.\n"
-"menor = permitir más halos para obtener más contraste local y detalles."
+"Ajusta el control de halos del filtro.\n"
+"Valores altos = reduce los halos sacrificando detalles cercanos a los "
+"bordes.\n"
+"Valores bajos = permite más halos y se obtiene mayor contraste local y "
+"detalles."
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1218
@@ -29461,7 +29403,6 @@ msgstr "incrementar fuerza del efecto por iteraciones"
 
 # dt•v5.8
 #: ../src/iop/demosaic.c:2185
-#, fuzzy
 msgid ""
 "capture sharpen radius should reflect the overall gaussian type blur\n"
 "of the camera sensor, possibly the anti-aliasing filter and the lens.\n"
@@ -29474,25 +29415,20 @@ msgstr ""
 "del sensor de la cámara, posiblemente el filtro de suavizado de bordes y el "
 "objetivo.\n"
 "Aumentarlo demasiado provocará rápidamente anomalías como halos y\n"
-"ruido, especialmente cuando se utiliza con un ajuste elevado de "
+"anelado, especialmente cuando se utiliza con un ajuste elevado de "
 "«iteraciones».\n"
-"\n"
-"Nota: Al establecer el radio en cero, se recalculará automáticamente para la "
-"siguiente ejecución. Emplearlo para "
+"Al emplearlo para preajustes, establece el radio en cero para forzar el "
+"cálculo automático."
 
 # dt•v5.8
 #: ../src/iop/demosaic.c:2191
-#, fuzzy
 msgid "calculate the capture sharpen radius from raw sensor data"
 msgstr ""
 "Calcula el radio de nitidez de captura a partir de los datos brutos "
-"disponibles del sensor.\n"
-"Para obtener los mejores resultados, evite recortar o ampliar la imagen en el "
-"cuarto oscuro."
+"disponibles del sensor."
 
 # dt•v5.8
 #: ../src/iop/demosaic.c:2194
-#, fuzzy
 msgid ""
 "restrict capture sharpening to areas with high local contrast,\n"
 "increase to exclude flat areas in very dark or noisy images,\n"
@@ -29500,10 +29436,7 @@ msgid ""
 msgstr ""
 "Restringe el enfoque de captura a áreas con alto contraste local.\n"
 "Incremente para excluir áreas planas en imágenes muy oscuras o con ruido.\n"
-"Disminuya para imágenes bien expuestas y con poco ruido.\n"
-"\n"
-"Nota: un umbral establecido en cero se restablecerá en la siguiente ejecución "
-"a los valores predeterminados. Emplearlo para preajustes."
+"Disminuya para imágenes bien expuestas y con poco ruido."
 
 # dt•v5.4
 #: ../src/iop/demosaic.c:2197
@@ -29537,23 +29470,20 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/demosaicing/capture.c:485
-#, fuzzy
 msgid "can't allocate buffer to calculate capture radius so use the default"
 msgstr ""
-"no se puede asignar búfer para calcular el radio de captura, así que use el "
-"predeterminado"
+"No se puede asignar búfer para calcular el radio de captura. Emplee el "
+"predeterminado."
 
 # dt•v5.8
 #: ../src/iop/demosaicing/capture.c:951
-#, fuzzy
 msgid "capture sharpen failed: can't allocate buffer"
-msgstr "la afinación de captura falló: no se puede asignar búfer"
+msgstr "Error en nitidez de captura: no fue posible asignar búfer"
 
 # dt•v5.8
 #: ../src/iop/demosaicing/capture.c:1177
-#, fuzzy
 msgid "OpenCL capture sharpen failed"
-msgstr "nitidez de captura"
+msgstr "Error en nitidez de captura mediante OpenCL"
 
 # dt•v5.8
 #: ../src/iop/demosaicscale.c:38
@@ -29601,7 +29531,6 @@ msgstr "ISO %d interpolado"
 
 # dt•v5.8
 #: ../src/iop/denoiseprofile.c:2928
-#, fuzzy
 msgid "DNG noise profile"
 msgstr "Perfil de ruido DNG"
 
@@ -30194,7 +30123,6 @@ msgstr "extensión espacial"
 
 # dt•v5.8
 #: ../src/iop/diffuse.c:1950
-#, fuzzy
 msgid ""
 "luminance threshold for the mask.\n"
 "0 disables the luminance masking and applies the module on the whole image.\n"
@@ -30356,13 +30284,12 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/exposure.c:1251
-#, fuzzy
 msgid ""
 "remove the camera's hidden exposure bias in\n"
 "HDR / highlight preservation / dynamic range / HLG tone mode.\n"
 msgstr ""
-"elimina el sesgo oculto de exposición de la cámara en\n"
-"HDR / preservación de destellos / rango dinámico / modo de tono HLG."
+"Elimina la compensación de exposición oculta de la cámara en\n"
+"HDR / conservación de luces / rango dinámico / modo de tono HLG.\n"
 
 # dt•v5.0
 #: ../src/iop/exposure.c:1260
@@ -31162,7 +31089,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/globaltonemap.c:304 ../src/iop/monochrome.c:231
-#, fuzzy
 msgid "error: bilateral filter failed to allocate memory, check your RAM usage!"
 msgstr ""
 "El filtro guiado rápido no pudo reservar memoria. Verifique la configuración "
@@ -31366,19 +31292,19 @@ msgstr ""
 "No es posible calcular la luz ambiente para la eliminación de neblina debido "
 "al contenido de la imagen"
 
-#: ../src/iop/highlights.c:170
+#: ../src/iop/highlights.c:172
 msgid "highlight reconstruction"
 msgstr "reconstrucción de luces"
 
-#: ../src/iop/highlights.c:175
+#: ../src/iop/highlights.c:177
 msgid "avoid magenta highlights and try to recover highlights colors"
 msgstr "Intenta recuperar el color y evitar los tonos magentas en las luces"
 
-#: ../src/iop/highlights.c:178 ../src/iop/hotpixels.c:81
+#: ../src/iop/highlights.c:180 ../src/iop/hotpixels.c:81
 msgid "reconstruction, raw"
 msgstr "Reconstrucción, negativo digital"
 
-#: ../src/iop/highlights.c:1236
+#: ../src/iop/highlights.c:1242
 msgid ""
 "highlights: mode not available for this type of image. falling back to "
 "inpaint opposed."
@@ -31386,11 +31312,11 @@ msgstr ""
 "Luces: modo no disponible para este tipo de imagen. Volviendo a restauración "
 "contrapuesta."
 
-#: ../src/iop/highlights.c:1378
+#: ../src/iop/highlights.c:1384
 msgid "highlight reconstruction method"
 msgstr "Método de reconstrucción de luces"
 
-#: ../src/iop/highlights.c:1383
+#: ../src/iop/highlights.c:1389
 msgid ""
 "manually adjust the clipping threshold mostly used against magenta "
 "highlights.\n"
@@ -31404,7 +31330,7 @@ msgstr ""
 "especialmente si el punto blanco de la cámara es incorrecto.\n"
 "El ícono de la máscara muestra el área recortada."
 
-#: ../src/iop/highlights.c:1387
+#: ../src/iop/highlights.c:1393
 msgid ""
 "visualize clipped highlights in a false color representation.\n"
 "the effective clipping level also depends on the reconstruction method."
@@ -31412,7 +31338,7 @@ msgstr ""
 "Visualizar las luces recortadas representados con falso color.\n"
 "El nivel de recorte efectivo también depende del método de reconstrucción."
 
-#: ../src/iop/highlights.c:1392
+#: ../src/iop/highlights.c:1398
 msgid ""
 "combine closely related clipped segments by morphological operations.\n"
 "this often leads to improved color reconstruction for tiny segments before "
@@ -31423,11 +31349,11 @@ msgstr ""
 "lo que suele conducir a una mejor reconstrucción de color en segmentos "
 "pequeños ante un fondo oscuro."
 
-#: ../src/iop/highlights.c:1395
+#: ../src/iop/highlights.c:1401
 msgid "visualize the combined segments in a false color representation."
 msgstr "Visualizar los segmentos combinados representados con falso color."
 
-#: ../src/iop/highlights.c:1398
+#: ../src/iop/highlights.c:1404
 msgid ""
 "select inpainting after segmentation analysis.\n"
 "increase to favor candidates found in segmentation analysis, decrease for "
@@ -31439,7 +31365,7 @@ msgstr ""
 "segmentación. Disminuya para priorizar los valores medios análogos de "
 "restauración."
 
-#: ../src/iop/highlights.c:1403
+#: ../src/iop/highlights.c:1409
 msgid ""
 "visualize segments that are considered to have a good candidate in a false "
 "color representation."
@@ -31447,7 +31373,7 @@ msgstr ""
 "Visualizar segmentos que se considera que tienen un buen candidato "
 "representados con falso color."
 
-#: ../src/iop/highlights.c:1406
+#: ../src/iop/highlights.c:1412
 msgid ""
 "approximate lost data in regions with all photosites clipped, the effect "
 "depends on segment size and border gradients.\n"
@@ -31468,17 +31394,17 @@ msgstr ""
 "Los modos planos ignoran las estructuras estrechas no recortadas (como las "
 "líneas eléctricas) para que al reconstruir las luces se eviten los degradados."
 
-#: ../src/iop/highlights.c:1412
+#: ../src/iop/highlights.c:1418
 msgid "set strength of rebuilding in regions with all photosites clipped."
 msgstr ""
 "Ajusta la intensidad de la reconstrucción en regiones con todos las fotositos "
 "recortados."
 
-#: ../src/iop/highlights.c:1416
+#: ../src/iop/highlights.c:1422
 msgid "show the effect that is added to already reconstructed data."
 msgstr "Presenta el efecto de reconstrucción que se añade a los datos."
 
-#: ../src/iop/highlights.c:1419
+#: ../src/iop/highlights.c:1425
 msgid ""
 "add noise to visually blend the reconstructed areas\n"
 "into the rest of the noisy image. useful at high ISO."
@@ -31486,7 +31412,7 @@ msgstr ""
 "Añadir ruido para mezclar virtualmente las áreas reconstruidas\n"
 "en el resto de la imagen ruidosa, lo que resulta muy útil cuando hay ISO alto."
 
-#: ../src/iop/highlights.c:1423
+#: ../src/iop/highlights.c:1429
 msgid ""
 "increase if magenta highlights don't get fully corrected\n"
 "each new iteration brings a performance penalty."
@@ -31494,7 +31420,7 @@ msgstr ""
 "Incremente el valor si las luces magenta no se han corregido totalmente.\n"
 "Tenga en cuenta que con cada nueva iteración, el rendimiento se verá afectado."
 
-#: ../src/iop/highlights.c:1428
+#: ../src/iop/highlights.c:1434
 msgid ""
 "increase if magenta highlights don't get fully corrected.\n"
 "this may produce non-smooth boundaries between valid and clipped regions."
@@ -31503,7 +31429,7 @@ msgstr ""
 "teniendo en cuenta de que se puede provocar que las delimitaciones sean "
 "abruptas entre las regiones válidas y las recortadas."
 
-#: ../src/iop/highlights.c:1432
+#: ../src/iop/highlights.c:1438
 msgid ""
 "increase to correct larger clipped areas.\n"
 "large values bring huge performance penalties"
@@ -31512,7 +31438,7 @@ msgstr ""
 "Entre más altos sean los valores, mayor será la penalización en el "
 "rendimiento."
 
-#: ../src/iop/highlights.c:1436
+#: ../src/iop/highlights.c:1442
 msgid "this module does not work with monochrome RAW files"
 msgstr "Este módulo no funciona con formatos RAW monocromáticos"
 
@@ -31639,23 +31565,21 @@ msgstr "Geométrico y reconstrucción, RGB"
 
 # dt•v5.8
 #: ../src/iop/lens.cc:4122
-#, fuzzy
 msgid ""
 "this camera is not in the Lensfun database\n"
 "click to pick one manually"
 msgstr ""
-"esta cámara no está en la base de datos de Lensfun\n"
-"clic para seleccionar una manualmente"
+"Esta cámara no se encuentra en la base de datos de Lensfun.\n"
+"Pulse para elegir una manualmente."
 
 # dt•v5.8
 #: ../src/iop/lens.cc:4124
-#, fuzzy
 msgid ""
 "no camera information found\n"
 "click to pick one manually"
 msgstr ""
-"no se encontró información de la cámara\n"
-"clic para seleccionar una manualmente"
+"La información sobre la cámara no fue encontrada.\n"
+"Pulse para elegir una manualmente."
 
 #: ../src/iop/lens.cc:4154
 #, c-format
@@ -31672,13 +31596,12 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/lens.cc:4392
-#, fuzzy
 msgid ""
 "no matching lens in the Lensfun database\n"
 "click to pick one from the full list"
 msgstr ""
-"no se encontró lente en la base de datos de Lensfun\n"
-"clic para seleccionar una de la lista completa"
+"No hay coincidencia de este objetivo en la base de datos de Lensfun.\n"
+"Pulse para elegir uno manualmente."
 
 #: ../src/iop/lens.cc:4449
 #, c-format
@@ -31709,9 +31632,8 @@ msgstr "d"
 
 # dt•v5.8
 #: ../src/iop/lens.cc:4715
-#, fuzzy
 msgid "vignetting may be overcorrected"
-msgstr "el desvío angular puede estar sobre-corregido"
+msgstr "Es posible que el viñeteo esté sobrecorregido"
 
 # dt•v5.8
 #: ../src/iop/lens.cc:4716
@@ -33574,21 +33496,18 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:1472
-#, fuzzy
 msgid "gentle saturation"
-msgstr "saturación suave"
+msgstr "saturación sutil"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:1479
-#, fuzzy
 msgid "protect saturated colors"
 msgstr "proteger colores saturados"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:1485
-#, fuzzy
 msgid "gentle brilliance"
-msgstr "brillantez general"
+msgstr "brillantez sutil"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:1492
@@ -33605,13 +33524,11 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2158
-#, fuzzy
 msgid "pick saturation from image"
 msgstr "seleccionar saturación desde la imagen"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2162
-#, fuzzy
 msgid "display saturation mask"
 msgstr "mostrar máscara de saturación"
 
@@ -33627,9 +33544,8 @@ msgstr "Espacio de Color Unificado darktable"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2176
-#, fuzzy
 msgid "choose the perceptual saturation definition used by both curves"
-msgstr "elige la definición de saturación perceptual utilizada por ambas curvas"
+msgstr "Elija la definición de saturación perceptiva usada por ambas curvas"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2197
@@ -33664,9 +33580,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2213
-#, fuzzy
 msgid "protect near-neutrals"
-msgstr "proteger neutralidades cercanas"
+msgstr "proteger tonos casi neutros"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2218
@@ -34298,17 +34213,15 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5006
-#, fuzzy
 msgid "ask the data repository whether a newer pack is published"
 msgstr ""
-"preguntar a la base de datos de datos si se ha publicado un paquete de datos "
-"más reciente"
+"Consulta el repositorio de datos para comprobar si hay un paquete más "
+"reciente publicado"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5110
-#, fuzzy
 msgid "cannot render"
-msgstr "no se puede renderizar"
+msgstr "No se puede generar"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5112
@@ -35097,15 +35010,15 @@ msgstr "halo"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6754
-#, fuzzy
 msgid "halation strength. 1.0 is film-accurate."
-msgstr "fuerza de halación. 1.0 es film-preciso."
+msgstr "Intensidad del efecto halo. 1.0 es fiel a la película."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6758
-#, fuzzy
 msgid "halation size: scales the glow radius (1.0 = film-accurate)"
-msgstr "tamaño de halación: escala del radio de resplandor (1.0 = film-preciso)"
+msgstr ""
+"Tamaño del efecto halo: dimensiona el radio de la aureola (1.0 = fiel a la "
+"película)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6761
@@ -35568,10 +35481,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/temperature.c:2298
-#, fuzzy
 msgid "the white balance is controlled in the color calibration module"
-msgstr ""
-"el equilibrio de blancos se controla en el módulo de calibración de color"
+msgstr "El balance de blancos se controla desde el módulo calibración de color"
 
 # dt•v5.8
 #: ../src/iop/temperature.c:2304
@@ -36268,7 +36179,6 @@ msgstr "Se perdió la conexión con la cámara, saliendo del modo de captura"
 
 # dt•v5.8
 #: ../src/libs/camera.c:408
-#, fuzzy
 msgid "remove this property"
 msgstr "eliminar esta propiedad"
 
@@ -36962,15 +36872,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/libs/duplicate.c:329
-#, fuzzy
 msgid "create a duplicate of this image with same history stack"
 msgstr "Crear un duplicado de la imagen con el mismo historial"
 
 # dt•v5.8
 #: ../src/libs/duplicate.c:339
-#, fuzzy
 msgid "create a 'virgin' duplicate, discarding the source history stack"
-msgstr "Crear un duplicado de la imagen con el mismo historial"
+msgstr "Crear un duplicado virgen de la imagen (sin ningún revelado)"
 
 # dt•v5.4
 #: ../src/libs/duplicate.c:348
@@ -37825,9 +37733,8 @@ msgstr "Modo de medición sin definir"
 
 # dt•v5.8
 #: ../src/libs/filters/misc.c:121
-#, fuzzy
 msgid "no image dimensions defined"
-msgstr "no se definen dimensiones de imagen"
+msgstr "Dimensiones de imagen sin definir"
 
 # dt•v5.6
 #: ../src/libs/filters/misc.c:355
@@ -38331,9 +38238,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/libs/history.c:191
-#, fuzzy
 msgid "commit to history"
-msgstr "confirmar en el historial"
+msgstr "confirmar cambios en el historial"
 
 # dt•v5.8
 #: ../src/libs/history.c:198
@@ -38367,9 +38273,8 @@ msgstr "Módulo sin soporte"
 
 # dt•v5.8
 #: ../src/libs/history.c:405
-#, fuzzy
 msgid "module turned off"
-msgstr "módulo apagado"
+msgstr "módulo desactivado"
 
 #: ../src/libs/history.c:1053
 msgid "default enabled module"
@@ -38436,9 +38341,8 @@ msgstr "máscara paramétrica de entrada:"
 
 # dt•v5.8
 #: ../src/libs/history.c:1636
-#, fuzzy
 msgid "the next change starts a new history item"
-msgstr "el próximo cambio comenzará un nuevo elemento de historial"
+msgstr "El próximo cambio comenzará un nuevo ítem del historial"
 
 #: ../src/libs/history.c:1646
 msgid "delete image's history?"
@@ -39572,13 +39476,11 @@ msgstr "Mostrar todos los módulos"
 
 # dt•v5.8
 #: ../src/libs/modulegroups.c:3063
-#, fuzzy
 msgid "show active and history modules"
-msgstr "mostrar todos los módulos del historial"
+msgstr "mostrar los módulos activos y del historial"
 
 # dt•v5.8
 #: ../src/libs/modulegroups.c:3070
-#, fuzzy
 msgid "show active modules only"
 msgstr "Mostrar únicamente los módulos activos"
 
@@ -39920,12 +39822,11 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/libs/neural_restore.c:1542 ../src/libs/neural_restore.c:2920
-#, fuzzy
 msgid ""
 "raw denoise: this image is already demosaiced (sRaw / computational raw); "
 "results may be limited"
 msgstr ""
-"Reducción de ruido para formato en bruto: esta imagen pasó por un proceso de "
+"Reducción de ruido para imagen en bruto: esta imagen pasó por un proceso de "
 "interpolado (sRAW / RAW computacional); los resultados pueden ser limitados"
 
 # dt•v5.6
@@ -40143,7 +40044,6 @@ msgstr "profundidad de bits del archivo TIFF de salida"
 
 # dt•v5.8
 #: ../src/libs/neural_restore.c:4644
-#, fuzzy
 msgid "output TIFF compression"
 msgstr "compresión TIFF de salida"
 
@@ -40181,15 +40081,14 @@ msgstr "Importar automáticamente la imagen resultante a la colección actual"
 
 # dt•v5.8
 #: ../src/libs/neural_restore.c:4736
-#, fuzzy
 msgid ""
 "where this task writes, without the extension. whatever follows the source "
 "name is the suffix\n"
 "$(FILE_FOLDER) = source image folder\n"
 "$(FILE.NAME) = source name without extension"
 msgstr ""
-"donde esta tarea escribe, sin la extensión. lo que sigue al nombre de la "
-"fuente es el sufijo\n"
+"Lugar en el que la operación escribe sin la extensión. Lo siguiente al nombre "
+"de la fuente es el sufijo.\n"
 "$(FILE_FOLDER) = carpeta de la imagen fuente\n"
 "$(FILE.NAME) = nombre de la fuente sin extensión"
 
@@ -40220,9 +40119,8 @@ msgstr "No se puede establecer el perfil de la impresora «%s»"
 
 # dt•v5.8
 #: ../src/libs/print_settings.c:665
-#, fuzzy
 msgid "Windows printing failed"
-msgstr "imprimir en Windows falló"
+msgstr "Error al imprimir en Windows"
 
 #: ../src/libs/print_settings.c:679
 msgid "failed to create temporary PDF for printing"
@@ -40239,16 +40137,14 @@ msgstr "No hay contexto de configuración"
 
 # dt•v5.8
 #: ../src/libs/print_settings.c:897
-#, fuzzy
 msgid "could not open print ticket provider"
-msgstr "No se puede abrir el perfil de la impresora «%s»"
+msgstr "No se puede abrir el gestor de configuración de la impresora"
 
 # dt•v5.8
 #: ../src/libs/print_settings.c:946
-#, fuzzy
 msgid "could not convert printer settings to print ticket"
 msgstr ""
-"no se pudo convertir la configuración de impresora a boleto de impresión"
+"No se pudieron convertir los ajustes de la impresora a parámetros de impresión"
 
 #: ../src/libs/print_settings.c:975
 msgid "cannot print until a picture is selected"
@@ -40266,9 +40162,8 @@ msgstr "No se puede imprimir hasta que un papel sea seleccionado"
 #. not fatal — dt_win_print_file can fall back to driver
 #. defaults if print_ticket_data is NULL
 #: ../src/libs/print_settings.c:1032
-#, fuzzy
 msgid "printing with default printer settings"
-msgstr "Imprimir con la configuración actual"
+msgstr "Imprimir con la configuración predeterminada"
 
 #. in this case no need to release from cache what we couldn't get
 #: ../src/libs/print_settings.c:1052
@@ -40279,9 +40174,9 @@ msgstr "No se puede obtener la imagen %d para imprimirla"
 # dt•v5.8
 #. gtk_widget_set_sensitive(ps->papers, FALSE);
 #: ../src/libs/print_settings.c:1221
-#, fuzzy, c-format
+#, c-format
 msgid "loading printer details for %s…"
-msgstr "cargando detalles de la impresora para %s…"
+msgstr "Cargando detalles de la impresora para %s…"
 
 #: ../src/libs/print_settings.c:1347
 #, c-format
@@ -40487,7 +40382,6 @@ msgstr "Estilo para ser aplicado solo al imprimir"
 
 # dt•v5.8
 #: ../src/libs/print_settings.c:3510
-#, fuzzy
 msgid "open printer settings"
 msgstr "abrir configuración de impresora"
 
@@ -40741,9 +40635,9 @@ msgstr "cambiar la última instantánea"
 
 # dt•v5.8
 #: ../src/libs/snapshots.c:1204 ../src/libs/snapshots.c:1319
-#, fuzzy, c-format
+#, c-format
 msgid "all %d snapshot slots are in use"
-msgstr "todos los %d slots de instantáneas están en uso"
+msgstr "Las %d ranuras de instantáneas están en uso"
 
 # dt•v5.0
 #: ../src/libs/styles.c:60
@@ -41483,9 +41377,8 @@ msgstr "La información sobrepuesta no está disponible aquí..."
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:419 ../src/libs/tools/global_toolbox.c:582
-#, fuzzy
 msgid "create new workspace"
-msgstr "crear nuevo espacio de trabajo"
+msgstr "crear nuevo entorno de trabajo"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3868
@@ -41494,43 +41387,34 @@ msgstr "_crear"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:433
-#, fuzzy
 msgid "workspace name"
-msgstr "nombre del espacio de trabajo"
+msgstr "nombre del entorno de trabajo"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:464
-#, fuzzy
 msgid "name:"
 msgstr "nombre:"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:484
-#, fuzzy
 msgid "enter a workspace name"
-msgstr "ingrese un nombre de espacio de trabajo"
+msgstr "Ingrese un nombre para el entorno de trabajo"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:489
-#, fuzzy
 msgid "the names \"default\" and \"memory\" are reserved"
-msgstr ""
-"ADVERTENCIA:\n"
-"\n"
-"Los nombres «predefinido» y «memoria» están reservados.\n"
-"\n"
-"Elija otro nombre."
+msgstr "Los nombres «predefinido» y «memoria» están reservados."
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:497
-#, fuzzy, c-format
+#, c-format
 msgid "could not create workspace \"%s\""
-msgstr "no se pudo crear el espacio de trabajo «%s»"
+msgstr "No se pudo crear el entorno de trabajo «%s»"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:545
 msgid "workspaces"
-msgstr "espacios de trabajo"
+msgstr "entornos de trabajo"
 
 #: ../src/libs/tools/global_toolbox.c:621
 msgid "grouping"
@@ -41641,15 +41525,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:758
-#, fuzzy
 msgid "select a workspace"
-msgstr "seleccione un espacio de trabajo"
+msgstr "elegir un entorno de trabajo"
 
 # dt•v5.8
 #: ../src/libs/tools/global_toolbox.c:760
-#, fuzzy
 msgid "workspace"
-msgstr "espacio de trabajo"
+msgstr "entorno de trabajo"
 
 #: ../src/libs/tools/global_toolbox.c:770
 msgid "show global preferences"
@@ -41853,15 +41735,14 @@ msgstr "opciones de configuración por guion"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:744
-#, fuzzy
 msgid "drop image files here to add them to the collection"
-msgstr "arrastra los archivos de imagen aquí para añadirlos a la colección"
+msgstr "Suelte aquí los archivos de imagen para añadirlos a la colección"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:771
-#, fuzzy, c-format
+#, c-format
 msgid "the mask is empty - blend mode %s - blend opacity %.0f%%"
-msgstr "la máscara está vacía - modo mezcla %s - opacidad de mezcla %.0f%%"
+msgstr "La máscara está vacía. • modo de fusión %s • opacidad de fusión %.0f%%"
 
 # dt•v5.0
 #: ../src/views/darkroom.c:944
@@ -41977,10 +41858,9 @@ msgstr "prueba de impresión"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:1288
-#, fuzzy
 msgid "drop XMP sidecar files here to apply edits"
 msgstr ""
-"Abrir un archivo XMP\n"
+"Soltar aquí los archivos XMP\n"
 "y aplicarlo a las imágenes seleccionadas"
 
 #. fail :(
@@ -42423,15 +42303,13 @@ msgstr "perfiles"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3522
-#, fuzzy
 msgid "softproof intent"
-msgstr "perfil (impresión)"
+msgstr "propósito de prueba en pantalla"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3523
-#, fuzzy
 msgid "rendering intent from the image to the softproof profile"
-msgstr "intención de representación de la imagen al perfil de prueba suave"
+msgstr "Propósito de conversión de la imagen al perfil de prueba en pantalla"
 
 #: ../src/views/darkroom.c:3539
 msgid "histogram profile"
@@ -42465,9 +42343,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3639
-#, fuzzy
 msgid "show/hide the blend mask panel of the focused module"
-msgstr "mostrar/ocultar el panel de máscara de mezcla del módulo enfocado"
+msgstr "mostrar/ocultar panel de máscara de fusión del módulo en uso"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3641
@@ -42569,25 +42446,23 @@ msgstr "Sincronizar selección"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3824
-#, fuzzy, c-format
+#, c-format
 msgid "apply the dropped sidecar '%s'?"
-msgstr "¿Aplicar el ladocar '%s'?"
+msgstr "¿Desea aplicar el archivo asociado soltado «%s»?"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3825
-#, fuzzy
 msgid "apply sidecar"
-msgstr "establecer %s"
+msgstr "establecer el archivo asociado"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3829
-#, fuzzy
 msgid ""
 "replace the history of the current image, or create a duplicate and apply the "
 "history to it?"
 msgstr ""
-"reemplazar la historia de la imagen actual, o crear una _duplicada y aplicar "
-"la historia a ella?"
+"¿Reemplazar el historial de la imagen actual o crear un duplicado y asignarle "
+"el historial?"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3832
@@ -42607,21 +42482,23 @@ msgstr "Error al cargar el archivo asociado «%s»"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3845
-#, fuzzy, c-format
+#, c-format
 msgid "applied '%s' to the current image"
-msgstr "se aplicó '%s' a la imagen actual"
+msgstr "Se aplicó «%s» a la imagen actual"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3859
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "%d duplicate of the current image will be created, one per dropped sidecar."
 msgid_plural ""
 "%d duplicates of the current image will be created, one per dropped sidecar."
 msgstr[0] ""
-"%d duplicado de la imagen actual se creará, uno por cada sidecar soltado."
+"Se creará %d duplicado de la imagen actual, uno por cada archivo asociado "
+"soltado."
 msgstr[1] ""
-"%d duplicados de la imagen actual se crearán, uno por cada sidecar soltado."
+"Se crearán %d duplicados de la imagen actual, uno por cada archivo asociado "
+"soltado."
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3865
@@ -42630,17 +42507,16 @@ msgstr "crear duplicados"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3883
-#, fuzzy, c-format
+#, c-format
 msgid "created %u duplicate from dropped sidecars"
 msgid_plural "created %u duplicates from dropped sidecars"
-msgstr[0] "se creó %u duplicado a partir de los sidecars soltados"
-msgstr[1] "se crearon %u duplicados a partir de los sidecars soltados"
+msgstr[0] "Ee creó %u duplicado a partir de los archivos asociados soltados"
+msgstr[1] "Se crearon %u duplicados a partir de los archivos asociados soltados"
 
 # dt•v5.8
 #: ../src/views/darkroom.c:3888
-#, fuzzy
 msgid "error loading the dropped sidecars"
-msgstr "error cargando los sidecars soltados"
+msgstr "Error al cargar los archivos asociados soltados"
 
 #: ../src/views/darkroom.c:4993
 msgid "keyboard shortcut slider precision: fine"
@@ -42921,13 +42797,12 @@ msgstr "Nueva sesión iniciada «%s»"
 # dt•v5.8
 #. returned value treated as error flag, FALSE = no error
 #: ../src/views/tethering.c:485
-#, fuzzy
 msgid ""
 "camera with tethering support is not connected or not mounted in the import "
 "module"
 msgstr ""
-"la cámara con soporte para tethering no está conectada o no está montada en "
-"el módulo de importación"
+"Ninguna cámara montada o compatible con captura conectada en el módulo de "
+"importación."
 
 # dt•v5.0
 #: ../src/views/view.c:1571
