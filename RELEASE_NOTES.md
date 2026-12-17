@@ -715,6 +715,10 @@ changes (where available).
   calibration optimization in color calibration's color checker tool,
   most noticeably on blue, purple, cyan, and magenta patches.
 
+- Fixed the fill color in the retouch module: the color button now
+  shows the color picked from the image, and a color chosen in the
+  button is no longer tinted when filling, most visibly on raw files.
+
 - Fixed specks of saturated color in deep shadows with color mapping,
   where pixels mapped to black kept their color.
 
