@@ -67,10 +67,9 @@ Requirements
 
 *32-bit platforms are not officially supported - they might or might not work.*
 
-*Both darktable and the libraries it uses are developed on the Linux platform.
-Therefore, other platforms MAY have additional bugs that are not present in the Linux version.
-In addition, for example, on the Windows platform, printing support is not currently implemented.
-So we recommend, if you have a choice of platform, to use darktable on Linux.*
+*Both darktable and the libraries it uses are developed on Linux; therefore,
+the code on this platform is the most comprehensively tested by developers.
+So, if you have the option to choose a platform, we recommend darktable on Linux.*
 
 ### Hardware
 
