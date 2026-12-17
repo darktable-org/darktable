@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-16 12:19-0600\n"
-"PO-Revision-Date: 2026-12-17 01:46-0600\n"
+"PO-Revision-Date: 2026-12-17 02:22-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -430,7 +430,6 @@ msgstr "Suavizado de pinceladas"
 
 # dt•v5.8
 #: ../build/bin/conf_gen.h:2110
-#, fuzzy
 msgid ""
 "sets level for smoothing of brush strokes.\n"
 "stronger smoothing leads to less nodes and easier editing but with lower "
@@ -906,43 +905,38 @@ msgstr "Adaptado"
 # dt•v5.8
 #. Not to be compiled, generated for translation only
 #: ../build/bin/masks_group_presets_strings.h:3
-#, fuzzy
 msgid ""
 "<b>maximum (union)</b> keeps the stronger shape, as a classic drawn mask did"
 msgstr ""
-"<b>máximo (unión)</b> mantiene la forma más fuerte, como una máscara "
-"clásicamente dibujada"
+"<b>Máxima (unión)</b> Mantiene la figura más marcada, como el trazo de "
+"máscara clásico"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:4
-#, fuzzy
 msgid ""
 "<b>product (smooth intersection)</b> lets their soft edges fade together; "
 "<b>minimum (intersection)</b> keeps the weaker of the two"
 msgstr ""
-"<b>producto (intersección suave)</b> permite que sus bordes suaves "
-"desaparezcan juntos; <b>mínimo (intersección)</b> mantiene la más débil de "
-"las dos"
+"<b>Producto (intersección suave)</b> Permite que sus bordes suaves se fundan "
+"entre sí; <b>Mínimo (intersección)</b> Deja la más difuminada de las dos"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:5
-#, fuzzy
 msgid ""
 "<b>screen (smooth union)</b>, used here, lets the feathered edges of "
 "overlapping shapes blend smoothly"
 msgstr ""
-"<b>screen (unión suave)</b>, utilizado aquí, permite que los bordes suaves de "
+"<b>Trama (unión suave)</b>, usada aquí, permite que los bordes difuminados de "
 "las formas superpuestas se mezclen suavemente"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:6
-#, fuzzy
 msgid ""
 "<b>screen</b> and <b>product</b>, the smooth variants, make smoother "
 "transitions between feathered areas"
 msgstr ""
-"<b>screen</b> y <b>product</b>, las variantes suaves, hacen transiciones más "
-"suaves entre las áreas suaves"
+"<b>Trama</b> y <b>Producto</b>, las variantes suaves, crean transiciones más "
+"fluidas entre las áreas difuminadas"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:7
@@ -11164,7 +11158,7 @@ msgstr "oscurecer"
 #: ../src/develop/blend_gui.c:73 ../src/libs/live_view.c:402
 msgctxt "blendmode"
 msgid "screen"
-msgstr "pantalla"
+msgstr "trama"
 
 #: ../src/develop/blend_gui.c:76 ../src/libs/live_view.c:401
 msgctxt "blendmode"
@@ -11622,15 +11616,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2419
-#, fuzzy
 msgid "mask locked: click to unlock"
-msgstr "máscara bloqueada: haz clic para desbloquear"
+msgstr "Máscara bloqueada: pulsa para desbloquear"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2419
-#, fuzzy
 msgid "mask unlocked: click to lock"
-msgstr "máscara desbloqueada: haz clic para bloquear"
+msgstr "Máscara desbloqueada: pulsa para bloquear"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2420
@@ -11652,11 +11644,10 @@ msgstr "El modelo de IA no está disponible. Verifique en Preferencias → IA"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2830
-#, fuzzy
 msgid "remove parametric element?"
 msgid_plural "remove parametric elements?"
-msgstr[0] "quitar elemento paramétrico?"
-msgstr[1] "quitar elementos paramétricos?"
+msgstr[0] "¿Quitar elemento paramétrico?"
+msgstr[1] "¿Quitar elementos paramétricos?"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2832
@@ -12350,7 +12341,7 @@ msgstr "pixeles"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6122
-#, fuzzy, no-c-format
+#, no-c-format
 msgid "% of path size"
 msgstr "% del tamaño de la ruta"
 
@@ -12495,15 +12486,14 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7654
-#, fuzzy
 msgid "opacity 0%: this module has no effect on the image"
-msgstr "opacidad 0%: este módulo no tiene efecto en la imagen"
+msgstr "Opacidad 0%: este módulo no tiene efecto en la imagen"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7655
-#, fuzzy, c-format
+#, c-format
 msgid "opacity %.0f%%: this module has very little effect on the image"
-msgstr "opacidad %.0f%%: este módulo tiene muy poca influencia en la imagen"
+msgstr "Opacidad %.0f%%: este módulo tiene efecto leve en la imagen"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7786
@@ -12580,7 +12570,6 @@ msgstr "Opacidad %.0f%%: este elemento tiene muy poca influencia en la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8508
-#, fuzzy
 msgid "maximum (union)"
 msgstr "Máximo (unión)"
 
@@ -12591,38 +12580,33 @@ msgstr "Máximo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8509
-#, fuzzy
 msgid ""
 "everything any member covers: where members overlap, the stronger one wins"
 msgstr ""
-"Todo lo que cubre cualquier miembro: donde los miembros se superponen, el más "
-"fuerte gana"
+"Todo lo que cubre cualquier miembro: donde los miembros se superponen, "
+"prevalece el más intenso"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8512
-#, fuzzy
 msgid "screen (smooth union)"
-msgstr "Superposición (unión suave)"
+msgstr "Trama (unión suave)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8512
-#, fuzzy
 msgid "screen"
-msgstr "Superposición"
+msgstr "Trama"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8513
-#, fuzzy
 msgid ""
 "like maximum (union), but overlapping feathered edges merge smoothly, without "
 "a seam"
 msgstr ""
-"Como máximo (unión), pero los bordes suaves que se superponen se fusionan "
-"suavemente, sin una juntura"
+"Tal como Máximo (unión), pero los bordes suaves que se superponen se fusionan "
+"gradualmente, sin una juntura"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8517
-#, fuzzy
 msgid "sum (additive union)"
 msgstr "Suma (unión aditiva)"
 
@@ -12633,19 +12617,17 @@ msgstr "Suma"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8518
-#, fuzzy
 msgid ""
 "like maximum (union), but opacities add up where members overlap, clipped at "
 "full opacity"
 msgstr ""
-"como el máximo (unión), pero las opacidades se suman donde los miembros se "
-"superponen, recortadas en la opacidad completa"
+"Tal como máximo (unión), pero las opacidades se suman donde los miembros se "
+"superponen, recortadas a opacidad completa"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8522
-#, fuzzy
 msgid "minimum (intersection)"
-msgstr "mínimo (intersección)"
+msgstr "Mínimo (intersección)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8522
@@ -12654,15 +12636,13 @@ msgstr "Mínimo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8523
-#, fuzzy
 msgid "only the area every member covers: the weaker one wins"
-msgstr "solo la área cubierta por cada miembro: el más débil gana"
+msgstr "Solo el área que cubren todos los miembros: prevalece el menos intenso"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8526
-#, fuzzy
 msgid "product (smooth intersection)"
-msgstr "producto (intersección suave)"
+msgstr "Producto (intersección suave)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8526
@@ -12671,13 +12651,12 @@ msgstr "Producto"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8527
-#, fuzzy
 msgid ""
 "like minimum (intersection), but feathered edges fade together smoothly: "
 "strong only where every member is"
 msgstr ""
-"como el mínimo (intersección), pero los bordes suaves se desvanecen juntos "
-"suavemente: fuerte solo donde todos los miembros lo son"
+"Tal como el Mínimo (intersección), pero los bordes suaves se desvanecen "
+"juntos gradualmente: es intenso solo donde está presente cada miembro"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8531
@@ -12686,9 +12665,9 @@ msgstr "Diferencia"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8532
-#, fuzzy
 msgid "the bottom member, minus every member above it"
-msgstr "el miembro inferior, menos cada miembro por encima de él"
+msgstr ""
+"El miembro inferior, menos todos los miembros que están por encima de él"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8535
@@ -12781,13 +12760,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:9643
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "%s\n"
 "click to go to it in %s"
 msgstr ""
 "%s\n"
-"Ctrl+Clic para %s"
+"Pulsa para abrirlo en %s"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10029
@@ -12843,7 +12822,6 @@ msgstr "la selección no puede ir a otro lugar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10521
-#, fuzzy
 msgid "move into"
 msgstr "mover a"
 
