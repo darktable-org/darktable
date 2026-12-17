@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-16 12:19-0600\n"
-"PO-Revision-Date: 2026-12-17 02:22-0600\n"
+"PO-Revision-Date: 2026-12-17 15:36-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -4386,9 +4386,8 @@ msgstr "según la toma original"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_channelmixerrgb.c:556
-#, fuzzy
 msgid "from the white balance module"
-msgstr "balance de blancos a medida"
+msgstr "Desde el módulo de balance de blancos"
 
 #: ../build/lib/darktable/plugins/introspection_channelmixerrgb.c:563
 msgid "F1 (Daylight 6430 K) – medium CRI"
@@ -7112,9 +7111,8 @@ msgstr "CineBloom"
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_temperature.c:87
 #: ../build/lib/darktable/plugins/introspection_temperature.c:150
-#, fuzzy
 msgid "prepare data for color calibration"
-msgstr "preparar los datos para la calibración de color"
+msgstr "Preparar los datos para la calibración de color"
 
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:135
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:232
@@ -7540,11 +7538,10 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/cli/main.c:402
-#, fuzzy, c-format
+#, c-format
 msgid "empty in-memory library is useless for darktable cli export\n"
 msgstr ""
-"una biblioteca en memoria vacía es inútil para la exportación de la línea de "
-"comandos de darktable\n"
+"Una biblioteca vacía en memoria es inútil para exportar con darktable-cli\n"
 
 #: ../src/cli/main.c:415
 #, c-format
@@ -7563,9 +7560,9 @@ msgstr "Objetivo de ICC incorrecto para --icc-intent: «%s»\n"
 
 # dt•v5.8
 #: ../src/cli/main.c:452
-#, fuzzy, c-format
+#, c-format
 msgid "incorrect PQ peak for --pq-peak: '%s'\n"
-msgstr "Tipo de ICC incorrecto para --icc-type: «%s»\n"
+msgstr "Valor máximo (pico) de PQ incorrecto para --pq-peak: «%s»\n"
 
 #: ../src/cli/main.c:479
 #, c-format
@@ -7874,9 +7871,9 @@ msgstr "Descarga cancelada"
 
 # dt•v5.8
 #: ../src/common/ai_models.c:2148
-#, fuzzy, c-format
+#, c-format
 msgid "download failed after %d attempts: %s"
-msgstr "descarga fallida después de %d intentos: %s"
+msgstr "Descarga fallida después de %d intentos: %s"
 
 # dt•v5.6
 #: ../src/common/ai_models.c:2151
@@ -7916,9 +7913,10 @@ msgstr "El subsistema de inteligencia artificial no está disponible"
 
 # dt•v5.8
 #: ../src/common/ai_models.c:2484
-#, fuzzy, c-format
+#, c-format
 msgid "could not read the model list published by %s (release %s)"
-msgstr "no se pudo leer la lista de modelos publicada por %s (release %s)"
+msgstr ""
+"No se fue posible leer la lista de modelos publicada por %s (lanzamiento %s)"
 
 # dt•v5.8
 #: ../src/common/camera_control.c:245
@@ -9528,11 +9526,10 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/common/image.c:3408
-#, fuzzy
 msgid "cannot remove local copy: its raster masks could not be merged back"
 msgstr ""
-"no se puede eliminar la copia local: sus máscaras de píxeles no pudieron ser "
-"fusionadas nuevamente"
+"No se puede eliminar la copia local: sus máscaras de imagen matricial no "
+"pudieron ser fusionadas nuevamente"
 
 #: ../src/common/image.c:3577
 #, c-format
@@ -9783,23 +9780,21 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/common/opencl.c:1368
-#, fuzzy
 msgid ""
 "couldn't get platform ID.\n"
 "check your OpenCL ICD loader (ocl-icd)"
 msgstr ""
-"no se pudo obtener el ID de la plataforma.\n"
-"verifique su cargador de ICD de OpenCL (ocl-icd)"
+"No se pudo obtener el ID de la plataforma.\n"
+"Compruebe el cargador de ICD de OpenCL (ocl-icd)."
 
 # dt•v5.8
 #: ../src/common/opencl.c:1376
-#, fuzzy
 msgid ""
 "no valid OpenCL platform found.\n"
 "check your OpenCL ICD loader (ocl-icd)"
 msgstr ""
-"no se encontró una plataforma de OpenCL válida.\n"
-"verifique su cargador de ICD de OpenCL (ocl-icd)"
+"no se encontró ninguna plataforma de OpenCL válida.\n"
+"Compruebe el cargador de ICD de OpenCL (ocl-icd)."
 
 #: ../src/common/opencl.c:1470
 msgid "no devices found for unknown platform"
@@ -9884,11 +9879,11 @@ msgstr ""
 # dt•v5.8
 #. all were rejected → un-reject
 #: ../src/common/ratings.c:150
-#, fuzzy, c-format
+#, c-format
 msgid "unrejecting %d image"
 msgid_plural "unrejecting %d images"
-msgstr[0] "Rechazando %d imagen"
-msgstr[1] "Rechazando %d imágenes"
+msgstr[0] "Volver a aceptar %d imagen"
+msgstr[1] "Volver a aceptar %d imágenes"
 
 #: ../src/common/ratings.c:153
 #, c-format
@@ -9899,11 +9894,11 @@ msgstr[1] "Rechazando %d imágenes"
 
 # dt•v5.8
 #: ../src/common/ratings.c:158
-#, fuzzy, c-format
+#, c-format
 msgid "applying ratings to %d image"
 msgid_plural "applying ratings to %d images"
-msgstr[0] "Estableciendo la puntuación de %d en %d imagen"
-msgstr[1] "Estableciendo la puntuación de %d en %d imágenes"
+msgstr[0] "Estableciendo la puntuación a %d imagen"
+msgstr[1] "Estableciendo la puntuación a %d imágenes"
 
 #: ../src/common/ratings.c:168
 #, c-format
@@ -10182,11 +10177,10 @@ msgstr "balance de blancos automático"
 
 # dt•v5.8
 #: ../src/common/wb_presets.c:305
-#, fuzzy
 msgid "error in WB presets file, continuing without presets"
 msgstr ""
-"error en el archivo de preajustes de equilibrio de blancos, continuando sin "
-"preajustes"
+"Error en el archivo de preajustes de balance de blancos, continuando sin "
+"ajustes preestablecidos"
 
 #: ../src/control/control.c:67 ../src/gui/accelerators.c:164
 #: ../src/views/darkroom.c:2770
@@ -10276,17 +10270,16 @@ msgstr "Comprobación de archivos asociados actualizados (%d%%)"
 
 # dt•v5.8
 #: ../src/control/crawler.c:739 ../src/control/crawler.c:962
-#, fuzzy, c-format
+#, c-format
 msgid "%u updated XMP sidecar file found"
 msgid_plural "%u updated XMP sidecar files found"
-msgstr[0] "%u archivo de lado XMP actualizado encontrado"
-msgstr[1] "%u archivos de lado XMP actualizados encontrados"
+msgstr[0] "Se encontró %u archivo asociado XMP actualizado"
+msgstr[1] "Se encontró %u archivos asociados XMP actualizados"
 
 # dt•v5.8
 #: ../src/control/crawler.c:781
-#, fuzzy
 msgid "checking for updated sidecar files"
-msgstr "buscando archivos de lado actualizados"
+msgstr "Buscando archivos asociados actualizados"
 
 #: ../src/control/crawler.c:1195
 #, c-format
@@ -10544,15 +10537,14 @@ msgstr[1] "Fusionando %d imágenes"
 
 # dt•v5.8
 #: ../src/control/jobs/control_jobs.c:771
-#, fuzzy
 msgid "merging HDR: auto-aligning exposure brackets"
-msgstr "fusionando HDR: alineando automáticamente exposiciones"
+msgstr ""
+"Fusión HDR: alineando automáticamente las tomas de horquillado de exposición"
 
 # dt•v5.8
 #: ../src/control/jobs/control_jobs.c:793
-#, fuzzy
 msgid "examining frames for HDR auto-reference"
-msgstr "examinando cuadros para referencia HDR automática"
+msgstr "Examinando fotogramas para la referencia automática de HDR"
 
 #: ../src/control/jobs/control_jobs.c:896
 #, c-format
@@ -11445,15 +11437,13 @@ msgstr "Procesar imágenes seleccionadas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1315
-#, fuzzy
 msgid "unused shapes removed"
-msgstr "formas no utilizadas eliminadas"
+msgstr "Se eliminaron las figuras no utilizadas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1330
-#, fuzzy
 msgid "compress history and clean up unused shapes?"
-msgstr "comprimir historial y limpiar formas no utilizadas?"
+msgstr "¿Desea comprimir el historial y eliminar las figuras no utilizadas?"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1331
@@ -11478,9 +11468,8 @@ msgstr "historial comprimido y formas no utilizadas eliminadas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1534
-#, fuzzy
 msgid "link shapes"
-msgstr "enlazar formas"
+msgstr "vincular figuras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1535
@@ -11495,13 +11484,11 @@ msgstr "copiar figuras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1545
-#, fuzzy
 msgid "copy parametric channel"
 msgstr "copiar canal paramétrico"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1546
-#, fuzzy
 msgid "independent copies"
 msgstr "copias independientes"
 
@@ -11522,9 +11509,8 @@ msgstr "eliminar figuras no usadas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1563
-#, fuzzy
 msgid "compress history and clean up unused shapes"
-msgstr "comprimir historial y limpiar formas no utilizadas"
+msgstr "Comprimir el historial y eliminar las figuras no utilizadas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1826 ../src/develop/blend_gui.c:2251
@@ -11769,9 +11755,8 @@ msgstr "cómo comienzan las nuevas formas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3062
-#, fuzzy
 msgid "remember last shape's opacity"
-msgstr "recordar la opacidad de la última forma"
+msgstr "recordar la opacidad de la última figura"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3064
@@ -12195,19 +12180,17 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5641
-#, fuzzy
 msgid "fade-out border"
 msgstr "borde de desvanecimiento"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5642
-#, fuzzy
 msgid ""
 "width of the soft edge around the shape, over which\n"
 "it fades from full opacity to none"
 msgstr ""
-"ancho del borde suave alrededor de la forma, sobre el cual\n"
-"desvanece desde la opacidad máxima hasta ninguna"
+"Área atenuada del borde alrededor de la figura, sobre la cual\n"
+"la opacidad máxima cambia gradualmente hasta llegar a ninguna."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5645
@@ -12284,9 +12267,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5662
-#, fuzzy
 msgid "apply as paths"
-msgstr "establecer metadatos"
+msgstr "establecer como rutas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5663
@@ -14694,13 +14676,13 @@ msgstr "pincel #%d"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3372
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>size</b>: scroll, <b>hardness</b>: shift+scroll\n"
 "<b>opacity</b>: ctrl+scroll (%d%%), <b>rotate</b>: ctrl+drag"
 msgstr ""
 "<b>Tamaño</b>: Rueda del Ratón, <b>Dureza</b>: Mayús+Rueda del Ratón\n"
-"<b>Opacidad</b>: Ctrl+Rueda del Ratón (%d%%)"
+"<b>Opacidad</b>: Ctrl+Rueda del Ratón (%d%%), <b>Rotar</b>: Ctrl+Arrastre"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3378 ../src/develop/masks/brush.c:3393
@@ -14711,23 +14693,21 @@ msgstr ", <b>Rotar ambos</b>: Ctrl+Mayús+Arrastre"
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3383 ../src/develop/masks/ellipse.c:2076
 #: ../src/develop/masks/path.c:5908
-#, fuzzy
 msgid ""
 "<b>move</b>: drag, <b>rotate source</b>: ctrl+drag, <b>rotate both</b>: "
 "shift+ctrl+drag"
 msgstr ""
-"<b>Mover</b>: Arrastre, <b>Mover verticalmente</b>: Mayús+Arrastre, <b>Mover "
-"horizontalmente</b>: Ctrl+Arrastre"
+"<b>Mover</b>: Arrastre, <b>Rotar fuente</b>: Ctrl+Arrastre, <b>Rotar ambos</"
+"b>: Mayús+Ctrl+Arrastre"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3389
-#, fuzzy
 msgid ""
 "<b>move segment</b>: drag, <b>add node</b>: shift+click\n"
 "<b>rotate</b>: ctrl+drag"
 msgstr ""
 "<b>Mover segmento</b>: Arrastrar, <b>Añadir nodo</b>: Ctrl+Clic\n"
-"<b>Eliminar ruta</b>: Clic secundario"
+"<b>Rotar</b>: Ctrl+Arrastre"
 
 #: ../src/develop/masks/brush.c:3396
 msgid "<b>size</b>: scroll"
@@ -14762,12 +14742,13 @@ msgstr "círculo #%d"
 
 # dt•v5.8
 #: ../src/develop/masks/circle.c:1407
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>size</b>: scroll, <b>fade-out border</b>: shift+scroll\n"
 "<b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
-"<b>Tamaño</b>: Rueda del Ratón, <b>Dureza</b>: Mayús+Rueda del Ratón\n"
+"<b>Tamaño</b>: Rueda del Ratón, <b>Atenuación del borde</b>: Mayús+Rueda del "
+"Ratón\n"
 "<b>Opacidad</b>: Ctrl+Rueda del Ratón (%d%%)"
 
 #: ../src/develop/masks/ellipse.c:454 ../src/develop/masks/ellipse.c:512
@@ -14828,12 +14809,13 @@ msgstr "elipse #%d"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:2067
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>size</b>: scroll, <b>fade-out border</b>: shift+scroll\n"
 "<b>rotation</b>: ctrl+shift+scroll, <b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
-"<b>Tamaño</b>: Rueda del Ratón, <b>Difuminado</b>: Mayús+Rueda del Ratón\n"
+"<b>Tamaño</b>: Rueda del Ratón, <b>Atenuación del borde</b>: Mayús+Rueda del "
+"Ratón\n"
 "<b>Rotación</b>: Ctrl+Mayús+Rueda del Ratón, <b>Opacidad</b>: Ctrl+Rueda del "
 "Ratón (%d%%)"
 
@@ -14843,20 +14825,20 @@ msgstr "<b>Rotar</b>: Ctrl+Arrastre"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:2082
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>feather mode</b>: alt+click, <b>rotate</b>: ctrl+drag,<b>size</b>: scroll\n"
 "<b>fade-out border</b>: shift+scroll <b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
-"<b>Modo de difuminado</b>: Alt+Clic, <b>Rotación</b>: Ctrl+Arrastre\n"
-"<b>Tamaño</b>: Desplazamiento, <b>Tamaño de difuminado</b>: "
-"Mayús+Desplazamiento, <b>Opacidad</b>: Ctrl+Desplazamiento (%d%%)"
+"<b>Modo de difuminado</b>: Alt+Clic, <b>Rotación</b>: Ctrl+Arrastre,"
+"<b>Tamaño</b>: Desplazamiento\n"
+"<b>Atenuación del borde</b>: Mayús+Desplazamiento, <b>Opacidad</b>: "
+"Ctrl+Desplazamiento (%d%%)"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:2089
-#, fuzzy
 msgid "<b>rotate both</b>: shift+ctrl+drag"
-msgstr "<b>Rotar</b>: Ctrl+Arrastre"
+msgstr "<b>Rotar ambos</b>: Mayús+Ctrl+Arrastre"
 
 #: ../src/develop/masks/gradient.c:131 ../src/develop/masks/gradient.c:174
 #, c-format
@@ -14874,9 +14856,8 @@ msgstr "[GRADIENTE en el pivote] rotar figura"
 
 # dt•v5.8
 #: ../src/develop/masks/gradient.c:1393
-#, fuzzy
 msgid "[GRADIENT] rotate shape"
-msgstr "[GRADIENTE en el pivote] rotar figura"
+msgstr "[GRADIENTE] rotar figura"
 
 #: ../src/develop/masks/gradient.c:1395
 msgid "[GRADIENT creation] set rotation"
@@ -14910,13 +14891,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks/gradient.c:1430
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>curvature</b>: scroll, <b>compression</b>: shift+scroll\n"
 "<b>rotate</b>: ctrl+drag, <b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
 "<b>Curvatura</b>: Rueda del Ratón, <b>Compresión</b>: Mayús+Rueda del Ratón\n"
-"<b>Rotación</b>: Clic+Arrastre, <b>Opacidad</b>: Ctrl+Rueda del Ratón (%d%%)"
+"<b>Rotación</b>: Ctrl+Arrastre, <b>Opacidad</b>: Ctrl+Rueda del Ratón (%d%%)"
 
 #: ../src/develop/masks/gradient.c:1433
 msgid "<b>rotate</b>: drag"
@@ -15257,38 +15238,37 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5902
-#, fuzzy
 msgid ""
 "<b>move segment</b>: drag, <b>add node</b>: shift+click\n"
 "<b>remove path</b>: right-click"
 msgstr ""
-"<b>Mover segmento</b>: Arrastrar, <b>Añadir nodo</b>: Ctrl+Clic\n"
+"<b>Mover segmento</b>: Arrastrar, <b>Añadir nodo</b>: Mayús+Clic\n"
 "<b>Eliminar ruta</b>: Clic secundario"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5915
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>grow/shrink</b>: scroll, <b>resize</b>: ctrl+shift+scroll\n"
 "<b>fade-out border</b>: shift+scroll, <b>opacity</b>: ctrl+scroll (%d%%), "
 "<b>rotate</b>: ctrl+drag"
 msgstr ""
 "<b>Tamaño</b>: Rueda del Ratón, <b>Difuminado</b>: Mayús+Rueda del Ratón\n"
-"<b>Rotación</b>: Ctrl+Mayús+Rueda del Ratón, <b>Opacidad</b>: Ctrl+Rueda del "
-"Ratón (%d%%)"
+"<b>Atenuación del borde</b>: Mayús+Rueda del Ratón, <b>Opacidad</b>: "
+"Ctrl+Rueda del Ratón (%d%%), <b>Rotación</b>: Ctrl+Arrastre"
 
 # dt•v5.8
 #. worded for any export pipe: neural restore uses them too
 #: ../src/develop/masks/pixel_mask.c:462
-#, fuzzy, c-format
+#, c-format
 msgid "%s: the mask of '%s' is missing and was left out"
-msgstr "%s: la máscara de '%s' está ausente y fue omitida"
+msgstr "%s: la máscara de «%s» no se encuentra y fue omitida"
 
 # dt•v5.8
 #: ../src/develop/masks/pixel_mask.c:467
-#, fuzzy, c-format
+#, c-format
 msgid "the mask of '%s' is missing, click its icon to regenerate it"
-msgstr "la máscara de '%s' está ausente, haga clic en su ícono para regenerarla"
+msgstr "La máscara de «%s» está faltante, pulse en su ícono para regenerarla"
 
 # dt•v5.8
 #: ../src/develop/masks/pixel_mask.c:1116
@@ -15311,15 +15291,14 @@ msgstr "sin máscara"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:236
-#, fuzzy
 msgid ""
 "unavailable: the blend mask panel shows the mask of the focused module, and "
 "no module is focused.\n"
 "click a module's header to focus it"
 msgstr ""
-"no disponible: el panel de máscara de mezcla muestra la máscara del módulo "
-"enfocado, y no hay módulo enfocado.\n"
-"haga clic en el encabezado de un módulo para enfocarlo"
+"No disponible: el panel de máscara de fusión muestra la máscara del módulo en "
+"edición y no se está configurando ningúno.\n"
+"Pulse en el encabezado de algún módulo para hacerlo disponible."
 
 # dt•v5.8
 #. the panel always belongs to one module, so with no module focused there is
@@ -15330,26 +15309,24 @@ msgstr ""
 #. branches below say so, or the blending options stay undiscoverable exactly
 #. when the button looks least worth clicking
 #: ../src/develop/masks_gui_panel_host.c:313
-#, fuzzy
 msgid "right-click for the blending options"
-msgstr "Haga doble pulsación para salir del modo de asignación"
+msgstr "Haga doble pulsación para elegir los modos de fusión"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:319
 #: ../src/develop/masks_gui_panel_host.c:980
-#, fuzzy
 msgid "unavailable: the focused module does not support masks"
-msgstr "no disponible: el módulo enfocado no soporta máscaras"
+msgstr "No disponible: el módulo actual no admite máscaras"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:328
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "%s the blend mask panel of the focused module\n"
 "mask: %s\n"
 "%s"
 msgstr ""
-"%s el panel de máscara de mezcla del módulo enfocado\n"
+"%s el panel de máscara de fusión del módulo en configuración\n"
 "máscara: %s\n"
 "%s"
 
@@ -15383,19 +15360,17 @@ msgstr "Este módulo no admite máscaras"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1410
-#, fuzzy
 msgid ""
 "no module is focused:\n"
 "click a module's header to focus it"
 msgstr ""
-"ningún módulo está enfocado:\n"
-"haz clic en el encabezado de un módulo para enfocarlo"
+"Ningún módulo se está configurando:\n"
+"Pulse en el encabezado de algún módulo para continuar"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1580
-#, fuzzy
 msgid "embedded within each module"
-msgstr "incrustado en cada módulo"
+msgstr "Integrado dentro de cada módulo"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1581
@@ -15485,9 +15460,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:230
-#, fuzzy
 msgid "apply mask layout preset?"
-msgstr "aplicar preajuste de disposición de máscara?"
+msgstr "¿Desea aplicar el preajuste de diseño de máscara?"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:231
