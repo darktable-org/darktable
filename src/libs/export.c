@@ -46,7 +46,7 @@
 
 #include <glib.h>
 
-DT_MODULE(12)
+DT_MODULE(13)
 
 typedef enum dt_export_batch_cols_t
 {
@@ -477,20 +477,18 @@ static void _export_with_current_settings(dt_lib_module_t *self)
 
 static void _export_with_preset(const gchar *preset_name, dt_lib_module_t *self)
 {
-  dt_lib_export_t *d = self->data;
+  // different versions of a preset can coexist under the same name
+  dt_presets_params_t preset = { 0 };
+  if(!dt_presets_get_params("export", self->version(), preset_name, &preset)) return;
 
-  // get current settings from the GUI
+  dt_lib_export_t *d = self->data;
   int params_size;
-  void *params = get_params(self, &params_size);
-  // not in params when the current profile cannot be PQ
+  void *const params = get_params(self, &params_size);
+  // the current profile can hide the peak from the saved parameters
   const int pq_peak_nits = dt_conf_get_int(CONFIG_PREFIX "pq_peak_nits");
 
-  void *op_params = NULL;
-  int op_params_size = 0;
-  if(dt_presets_get_params_any_version("export", preset_name, &op_params, &op_params_size))
+  if(params && preset.op_params && !set_params(self, preset.op_params, preset.op_params_size))
   {
-    set_params(self, op_params, op_params_size);
-
     gboolean login = TRUE;
     if(d->storage_module->storage_login)
       login = d->storage_module->storage_login(d->storage_module);
@@ -500,11 +498,14 @@ static void _export_with_preset(const gchar *preset_name, dt_lib_module_t *self)
     else
       dt_control_log(_("could not login to storage `%s'!"), d->storage_module->name(d->storage_module));
   }
-  g_free(op_params);
+  dt_presets_params_clear(&preset);
 
-  // restore previous settings
-  set_params(self, params, params_size);
-  dt_bauhaus_slider_set(d->pq_peak, pq_peak_nits);
+  if(params)
+  {
+    set_params(self, params, params_size);
+    dt_bauhaus_slider_set(d->pq_peak, pq_peak_nits);
+    free(params);
+  }
 }
 
 static void _export_button_clicked(GtkWidget *widget, dt_lib_module_t *self)
@@ -2012,11 +2013,8 @@ static int32_t _read_int32(const char **buf)
 // src/imageio/storage/disk.c). get_params() never emits these, but stored
 // presets can carry them from the build or source that wrote them and then
 // never match again
-static void _scrub_padding_garbage(void *params)
+static void _scrub_padding_garbage(const char *scan)
 {
-  const char *scan = (const char *)params;
-  scan += 10 * sizeof(int32_t);
-  scan += strlen(scan) + 1; // scale
   scan += strlen(scan) + 1; // metadata_export
   scan += strlen(scan) + 1; // iccfilename
   scan += strlen(scan) + 1; // format name
@@ -2531,82 +2529,43 @@ void *legacy_params(dt_lib_module_t *self,
     *new_version = 9;
     return new_params;
   }
-  else if(old_version == 9)
+  else if(old_version >= 9 && old_version <= 12)
   {
-    // canonicalize the scale string, so that the preset identity no longer
-    // depends on how the value was spelled ("2.0" and "2" are the same
-    // scale). this runs on the version bump, so stored presets are updated
-
-    // format of v9:
-    //  - 10 x int32_t (max_width, max_height, upscale, high_quality,
-    //                  export_masks, iccintent, icctype, dimensions_type,
-    //                  print_dpi, pq_peak_nits)
-    //  - char* (scale)
-    //  - char* (metadata_export)
-    //  - char* (iccfilename)
-    //  - char* (format name)
-    //  - char* (storage name)
-    //  - old rest
-    const char *buf = (const char *)old_params;
-    buf += 10 * sizeof(int32_t);
-    const char *const scale = buf;
-    buf += strlen(scale) + 1;
-    const char *const tail = buf;
-    const size_t tail_size = old_params_size - (tail - (const char *)old_params);
-
-    gchar *const cscale = _scale_canonical(scale);
-    const size_t new_params_size =
-      10 * sizeof(int32_t) + strlen(cscale) + 1 + tail_size;
-    void *new_params = calloc(1, new_params_size);
-
-    char *dst = (char *)new_params;
-    memcpy(dst, old_params, 10 * sizeof(int32_t));
-
-    // pq_peak_nits == 0 is the "leave the PQ peak as it is" sentinel of the
-    // versions before this one and matches no machine whose effective peak
-    // is non-zero: resolve it here so the migrated preset matches this
-    // machine's module state
-    int32_t pq = 0;
-    int32_t icctype = 0;
-    memcpy(&pq, (const char *)old_params + 9 * sizeof(int32_t), sizeof(int32_t));
-    memcpy(&icctype, (const char *)old_params + 6 * sizeof(int32_t), sizeof(int32_t));
-    if(pq == 0 && _export_is_pq((dt_colorspaces_color_profile_type_t)icctype))
-    {
-      pq = _pq_peak_effective();
-      memcpy((uint8_t *)new_params + 9 * sizeof(int32_t), &pq, sizeof(int32_t));
-    }
-
-    dst += 10 * sizeof(int32_t);
-    memcpy(dst, cscale, strlen(cscale) + 1);
-    dst += strlen(cscale) + 1;
-    memcpy(dst, tail, tail_size);
-
-    _scrub_padding_garbage(new_params);
-
-    g_free(cscale);
-    *new_size = new_params_size;
-    *new_version = 10;
-    return new_params;
-  }
-  else if(old_version == 10 || old_version == 11)
-  {
-    // v10 predates black point compensation. Development builds added a
-    // gamut switch, a method and a profile name in v11
-    const size_t header = 11 * sizeof(int32_t);
-    const uint8_t *old = old_params;
-    size_t offset = (old_version == 10 ? 10 : 12) * sizeof(int32_t);
-    if(old_params_size < offset) return NULL;
+    // v9 and v10 ended at the PQ peak. v11 and v12 added black point
+    // compensation. Only v11 also stored a gamut mode and profile
+    int32_t header[11] = { 0 };
+    const size_t fields = old_version <= 10 ? 10 : old_version == 11 ? 12 : 11;
+    const size_t bytes = fields * sizeof(int32_t);
+    if(old_params_size <= bytes) return NULL;
+    memcpy(header, old_params, MIN(sizeof(header), bytes));
+    const char *const end = (const char *)old_params + old_params_size;
+    const char *scale = (const char *)old_params + bytes;
     if(old_version == 11)
     {
-      const uint8_t *end = memchr(old + offset, 0, old_params_size - offset);
-      if(!end) return NULL;
-      offset = end + 1 - old;
+      const char *const profile_end = memchr(scale, 0, end - scale);
+      if(!profile_end) return NULL;
+      scale = profile_end + 1;
     }
-    *new_size = header + (old_params_size - offset);
-    uint8_t *params = calloc(1, *new_size);
-    memcpy(params, old, MIN(header, offset));
-    memcpy(params + header, old + offset, old_params_size - offset);
-    *new_version = 12;
+
+    // preset identity uses the same scale and applicable peak as get_params()
+    if(!_export_is_pq(header[6]))
+      header[9] = 0;
+    else if(!header[9])
+      header[9] = _pq_peak_effective();
+
+    const char *const scale_end = memchr(scale, 0, end - scale);
+    if(!scale_end) return NULL;
+    const char *const tail = scale_end + 1;
+    g_autofree char *canonical = _scale_canonical(scale);
+    const size_t length = strlen(canonical) + 1;
+    *new_size = sizeof(header) + length + (end - tail);
+    char *const params = malloc(*new_size);
+    memcpy(params, header, sizeof(header));
+    memcpy(params + sizeof(header), canonical, length);
+    char *const rest = params + sizeof(header) + length;
+    memcpy(rest, tail, end - tail);
+    _scrub_padding_garbage(rest);
+    *new_version = 13;
     return params;
   }
 
