@@ -75,6 +75,7 @@ static int dt_imageio_load_module_format(dt_imageio_module_format_t *module, con
 #define INCLUDE_API_FROM_MODULE_LOAD "imageio_load_module_format"
 #include "imageio/format/imageio_format_api.h"
 
+  if(!module->write_image && !module->write_renditions) goto api_h_error;
   if(!module->dimension) module->dimension = _default_format_dimension;
   if(!module->flags) module->flags = _default_format_flags;
   if(!module->levels) module->levels = _default_format_levels;

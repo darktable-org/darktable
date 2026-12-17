@@ -20,6 +20,8 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/signal.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -296,7 +298,7 @@ int write_image(dt_imageio_module_data_t *data,
 
 
   // Determine the actual color profile used
-  const dt_colorspaces_color_profile_t *cp = dt_colorspaces_get_output_profile(imgid, icc_type, icc_filename);
+  const dt_colorspaces_color_profile_t *cp = pipe->delivery.profile;
   dt_print(DT_DEBUG_IMAGEIO,
            "[heif colorprofile profile: %s]",
            dt_colorspaces_get_name(cp->type, filename));
@@ -732,6 +734,7 @@ static void bit_depth_changed(GtkWidget *widget, gpointer user_data)
       break;
   }
   dt_conf_set_int("plugins/imageio/format/heif/bitdepth", bit_depth);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 static void quality_changed(GtkWidget *slider, gpointer user_data)
@@ -861,6 +864,11 @@ void gui_reset(dt_imageio_module_format_t *self)
   dt_bauhaus_combobox_set(gui->compression_type, compression_type);
   dt_bauhaus_combobox_set(gui->bit_depth, _bit_depth_to_pos(bit_depth));
   dt_bauhaus_combobox_set(gui->subsample, subsample);
+}
+
+int flags(dt_imageio_module_data_t *data)
+{
+  return FORMAT_FLAGS_HDR_SIGNAL;
 }
 
 // clang-format off

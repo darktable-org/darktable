@@ -91,9 +91,9 @@ gboolean dt_exif_get_dimensions(const char *path, int *width, int *height);
     returns TRUE in case of an error */
 gboolean dt_exif_read_from_blob(dt_image_t *img, uint8_t *blob, const int size);
 
-/** write exif to blob, return length in bytes. blob will be allocated by the function. sRGB should be true
- * if sRGB colorspace is used as output. */
-int dt_exif_read_blob(uint8_t **blob, const char *path, const dt_imgid_t imgid, const gboolean sRGB, const int out_width,
+/** allocate an EXIF blob for the rendered profile and dimensions and return its length */
+int dt_exif_read_blob(uint8_t **blob, const char *path, const dt_imgid_t imgid,
+                      const dt_colorspaces_color_profile_type_t profile, const int out_width,
                       const int out_height, const gboolean dng_mode);
 
 /** Reads exif tags that are not cached in the database */
@@ -116,7 +116,7 @@ gboolean dt_exif_xmp_write(const dt_imgid_t imgid, const char *filename, const g
 
 /** write xmp packet inside an image. */
 gboolean dt_exif_xmp_attach_export(const dt_imgid_t imgid, const char *filename, void *metadata,
-    dt_develop_t *dev, dt_dev_pixelpipe_t *pipe);
+    dt_develop_t *dev, dt_dev_pixelpipe_t *pipe, gboolean keep_format_xmp);
 
 /** get the xmp blob for imgid. */
 char *dt_exif_xmp_read_string(const dt_imgid_t imgid);

@@ -86,18 +86,18 @@ static int _setup(void **state)
     = f->placeholder;
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_DISPLAY, f->placeholder,
-                                                 "display", -1, -1, TRUE, -1, -1, FALSE));
+                                                 "display", -1, -1, TRUE, -1, FALSE));
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_DISPLAY2, f->placeholder,
-                                                 "display2", -1, -1, FALSE, -1, -1, TRUE));
+                                                 "display2", -1, -1, FALSE, -1, TRUE));
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_SRGB,
                                                  dt_colorspaces_create_srgb_profile(),
-                                                 "sRGB", -1, 0, TRUE, 2, 0, TRUE));
+                                                 "sRGB", -1, 0, TRUE, 0, TRUE));
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_ADOBERGB,
                                                  dt_colorspaces_create_adobergb_profile(),
-                                                 "Adobe RGB", 0, 1, TRUE, 3, 1, TRUE));
+                                                 "Adobe RGB", 0, 1, TRUE, 1, TRUE));
   // every window has an output from the start, as dt_colorspaces_init()
   // gives it
   for(int w = 0; w < 2; w++)
@@ -109,7 +109,7 @@ static int _setup(void **state)
   memset(_raised, 0, sizeof(_raised));
 
   // two system profiles a screen may report
-  cmsHPROFILE p3 = _colorspaces_create_display_p3_rgb_profile();
+  cmsHPROFILE p3 = _create_srgb_trc_profile("Display P3 RGB", &P3_Primaries);
   cmsHPROFILE adobe = dt_colorspaces_create_adobergb_profile();
   f->a = _bytes(p3, &f->a_size);
   f->b = _bytes(adobe, &f->b_size);
@@ -410,27 +410,123 @@ static void test_owner_is_no_output(void **state)
   _assert_raised(1, 1);
 }
 
-static void test_display_is_no_histogram_choice(void **state)
+static void test_display_is_no_softproof_choice(void **state)
 {
   dt_colorspaces_t *self = darktable.color_profiles;
 
   // stored by a version that listed the system display profiles
-  self->histogram_type = DT_COLORSPACE_DISPLAY;
-  self->softproof_type = DT_COLORSPACE_DISPLAY2;
+  self->softproof.type = DT_COLORSPACE_DISPLAY;
   _drop_unoffered_choices(self);
-  assert_int_equal(self->histogram_type, DT_COLORSPACE_SRGB);
-  assert_int_equal(self->softproof_type, DT_COLORSPACE_SRGB);
+  assert_int_equal(self->softproof.type, DT_COLORSPACE_SRGB);
 
-  self->histogram_type = DT_COLORSPACE_DISPLAY2;
+  self->softproof.type = DT_COLORSPACE_DISPLAY2;
   _drop_unoffered_choices(self);
-  assert_int_equal(self->histogram_type, DT_COLORSPACE_SRGB);
+  assert_int_equal(self->softproof.type, DT_COLORSPACE_SRGB);
 
-  // what the menus offer stays
-  self->histogram_type = DT_COLORSPACE_ADOBERGB;
-  self->softproof_type = DT_COLORSPACE_ADOBERGB;
+  // what the menu offers stays
+  self->softproof.type = DT_COLORSPACE_ADOBERGB;
   _drop_unoffered_choices(self);
-  assert_int_equal(self->histogram_type, DT_COLORSPACE_ADOBERGB);
-  assert_int_equal(self->softproof_type, DT_COLORSPACE_ADOBERGB);
+  assert_int_equal(self->softproof.type, DT_COLORSPACE_ADOBERGB);
+}
+
+static void test_proof_stages(void **state)
+{
+  dt_colorspaces_t *cp = darktable.color_profiles;
+  cp->mode = DT_PROFILE_SOFTPROOF;
+  cp->softproof_source = DT_PROOF_SOURCE_CUSTOM;
+  cp->softproof = (dt_color_target_t){ .type = DT_COLORSPACE_ADOBERGB, .intent = DT_INTENT_PERCEPTUAL };
+  cp->simulation = (dt_color_target_t){ .type = DT_COLORSPACE_FILE, .filename = "paper.icc",
+                                    .intent = DT_INTENT_RELATIVE_COLORIMETRIC, .bpc = TRUE };
+  cp->preview_sdr_base = TRUE;
+  dt_colorspaces_publish_proof(cp);
+  const dt_proof_settings_t custom = dt_colorspaces_proof_snapshot(cp);
+  assert_int_equal(custom.output.type, DT_COLORSPACE_ADOBERGB);
+  assert_int_equal(custom.output.intent, DT_INTENT_PERCEPTUAL);
+  assert_false(custom.output.bpc);
+  assert_false(custom.sdr_base);
+  assert_string_equal(custom.simulation.filename, "paper.icc");
+  assert_int_equal(custom.simulation.intent, DT_INTENT_RELATIVE_COLORIMETRIC);
+  assert_true(custom.simulation.bpc);
+
+  cp->softproof_source = DT_PROOF_SOURCE_IMAGE;
+  dt_colorspaces_publish_proof(cp);
+  const dt_proof_settings_t image = dt_colorspaces_proof_snapshot(cp);
+  assert_int_equal(image.output.type, DT_COLORSPACE_NONE);
+  assert_int_equal(image.output.intent, DT_INTENT_LAST);
+  assert_string_equal(image.simulation.filename, "paper.icc");
+
+  cp->simulation.type = DT_COLORSPACE_NONE;
+  cp->softproof_source = DT_PROOF_SOURCE_CUSTOM;
+  dt_colorspaces_publish_proof(cp);
+  const dt_proof_settings_t file = dt_colorspaces_proof_snapshot(cp);
+  assert_int_equal(file.output.type, DT_COLORSPACE_ADOBERGB);
+  assert_int_equal(file.simulation.type, DT_COLORSPACE_NONE);
+  assert_string_equal(custom.simulation.filename, "paper.icc");
+}
+
+static void test_print_proof(void **state)
+{
+  dt_colorspaces_t *cp = darktable.color_profiles;
+  cp->softproof_source = DT_PROOF_SOURCE_PRINT;
+  cp->use_print_profile = TRUE;
+  darktable.conf->x_confgen = g_hash_table_new(g_str_hash, g_str_equal);
+  dt_conf_set_string("plugins/print/print/iccprofile", "");
+  dt_conf_set_string("plugins/print/printer/iccprofile", "");
+  const dt_proof_settings_t driver = dt_colorspaces_proof_settings(cp);
+  assert_true(driver.driver_managed);
+  assert_true(driver.follow_format);
+  assert_int_equal(driver.levels, IMAGEIO_RGB | IMAGEIO_INT8);
+
+  dt_conf_set_string("plugins/print/printer/iccprofile", "paper.icc");
+  dt_conf_set_int("plugins/print/printer/iccintent", DT_INTENT_RELATIVE_COLORIMETRIC);
+  dt_conf_set_bool("plugins/print/print/black_point_compensation", TRUE);
+  const dt_proof_settings_t managed = dt_colorspaces_proof_settings(cp);
+  assert_false(managed.driver_managed);
+  assert_true(managed.follow_format);
+  assert_int_equal(managed.levels, IMAGEIO_RGB | IMAGEIO_INT16);
+  assert_string_equal(managed.simulation.filename, "paper.icc");
+  assert_int_equal(managed.simulation.intent, DT_INTENT_RELATIVE_COLORIMETRIC);
+  assert_true(managed.simulation.bpc);
+
+  dt_colorspaces_color_profile_t *paper = _create_profile(DT_COLORSPACE_FILE,
+    dt_colorspaces_create_adobergb_profile(), "paper", -1, 2, FALSE, -1, FALSE);
+  cmsSetDeviceClass(paper->profile, cmsSigOutputClass);
+  g_strlcpy(paper->filename, "/out/paper.icc", sizeof(paper->filename));
+  cp->profiles = g_list_append(cp->profiles, paper);
+  const dt_color_target_t image = { .type = DT_COLORSPACE_SRGB };
+  dt_color_delivery_t delivery;
+  dt_color_delivery_resolve(&delivery, &image, &managed.output);
+  const dt_color_proof_t proof = dt_color_proof_resolve(&delivery, &managed, DT_PROFILE_SOFTPROOF);
+  assert_ptr_equal(proof.simulation, paper);
+  assert_int_equal(proof.rgb_bits, 16);
+  assert_int_equal(proof.device.bits, 16);
+
+  // compare the proof with viewing the native samples sent to the printer
+  const dt_color_encoding_t input = { .type = image.type, .profile = delivery.profile->profile };
+  const uint16_t rgb[3] = { 32768, 16384, 8192 };
+  dt_aligned_pixel_t pixel = { .5f, .25f, .125f, 1.f };
+  uint16_t codes[3];
+  dt_aligned_pixel_t expected;
+  cmsHTRANSFORM print = dt_color_device_transform(input.profile, TYPE_RGB_16, &proof.device);
+  cmsHTRANSFORM view = cmsCreateTransform(paper->profile, TYPE_RGB_16, input.profile, TYPE_RGBA_FLT,
+    INTENT_RELATIVE_COLORIMETRIC, cmsFLAGS_NOCACHE | cmsFLAGS_BLACKPOINTCOMPENSATION);
+  assert_non_null(print);
+  assert_non_null(view);
+  cmsDoTransform(print, rgb, codes, 1);
+  cmsDoTransform(view, codes, expected, 1);
+  cmsDeleteTransform(print);
+  cmsDeleteTransform(view);
+  darktable.num_openmp_threads = 1;
+  assert_true(dt_color_proof_apply(&proof, &input, input.profile, pixel, NULL, 1));
+  for(int c = 0; c < 3; c++) assert_float_equal(pixel[c], expected[c], 1e-6f);
+
+  dt_color_delivery_resolve(&delivery, &image, &managed.simulation);
+  const dt_color_proof_t direct = dt_color_proof_resolve(&delivery, &managed, DT_PROFILE_SOFTPROOF);
+  assert_true(direct.direct_rgb);
+  assert_null(direct.simulation);
+  assert_int_equal(direct.rgb_bits, 16);
+  g_hash_table_destroy(darktable.conf->x_confgen);
+  darktable.conf->x_confgen = NULL;
 }
 
 // each system display entry is found by its own window's lookups only
@@ -454,7 +550,9 @@ int main(int argc, char *argv[])
                                     _teardown),
     cmocka_unit_test_setup_teardown(test_platform_owned_entry_is_device, _setup, _teardown),
     cmocka_unit_test_setup_teardown(test_owner_is_no_output, _setup, _teardown),
-    cmocka_unit_test_setup_teardown(test_display_is_no_histogram_choice, _setup, _teardown),
+    cmocka_unit_test_setup_teardown(test_display_is_no_softproof_choice, _setup, _teardown),
+    cmocka_unit_test_setup_teardown(test_proof_stages, _setup, _teardown),
+    cmocka_unit_test_setup_teardown(test_print_proof, _setup, _teardown),
     cmocka_unit_test_setup_teardown(test_display_lookup_eligibility, _setup, _teardown),
   };
   return cmocka_run_group_tests(tests, NULL, NULL);

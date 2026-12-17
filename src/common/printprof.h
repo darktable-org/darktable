@@ -18,15 +18,32 @@
 
 #pragma once
 
+#include "common/colorspaces.h"
+
 #include <glib.h>
 #include <inttypes.h>
 #include <lcms2.h>
 #include <stddef.h>
 
+static inline int dt_print_buffer_bits(const char *printer_profile)
+{
+  return *printer_profile ? 16 : 8;
+}
+
+// a second pass through the same ICC's input and output tables can
+// change the device codes. Both profiles come from the session registry
+static inline dt_color_device_t dt_print_profile_conversion(cmsHPROFILE source,
+                                                            cmsHPROFILE destination,
+                                                            const dt_iop_color_intent_t intent,
+                                                            const gboolean bpc,
+                                                            const int bits)
+{
+  if(source == destination) return (dt_color_device_t){ 0 };
+  return (dt_color_device_t){ .profile = destination, .intent = intent, .bpc = bpc, .bits = bits };
+}
+
 int dt_apply_printer_profile(void **in, uint32_t width, uint32_t height, int bpp, cmsHPROFILE hInProfile,
                              cmsHPROFILE hOutProfile, int intent, gboolean black_point_compensation);
-// this routines takes as input an image of 8 or 16 bpp but always return a 8 bpp result. It is indeed better to
-// apply the profile to a 16bit input but we do not need this for printing.
 
 // clang-format off
 // modelines: These editor modelines have been set for all relevant files by tools/update_modelines.py

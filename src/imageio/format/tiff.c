@@ -22,6 +22,7 @@
 #include "common/exif.h"
 #include "common/math.h"
 #include "control/conf.h"
+#include "control/signal.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -85,17 +86,13 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
 #endif
   int rc = 1; // default to error
 
-  cmsHPROFILE out_profile = dt_colorspaces_get_output_profile(imgid, over_type, over_filename)->profile;
-  cmsSaveProfileToMem(out_profile, NULL, &profile_len);
-  if(profile_len > 0)
+  cmsHPROFILE out_profile = pipe->delivery.profile->profile;
+  const gboolean cmyk = cmsGetColorSpace(out_profile) == cmsSigCmykData;
+  if(!cmyk)
   {
+    if(!cmsSaveProfileToMem(out_profile, NULL, &profile_len)) goto exit;
     profile = malloc(profile_len);
-    if(!profile)
-    {
-      rc = 1;
-      goto exit;
-    }
-    cmsSaveProfileToMem(out_profile, profile, &profile_len);
+    if(!profile || !cmsSaveProfileToMem(out_profile, profile, &profile_len)) goto exit;
   }
 
   uint16_t n_pages = 1;
@@ -153,10 +150,14 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
     TIFFSetField(tif, TIFFTAG_ZIPQUALITY, (uint16_t)d->compresslevel);
   }
 
-  if(profile != NULL)
+  if(cmyk)
   {
-    TIFFSetField(tif, TIFFTAG_ICCPROFILE, (uint32_t)profile_len, profile);
+    gsize length;
+    const void *bytes = g_bytes_get_data(pipe->delivery.profile->separation_profile, &length);
+    if(!TIFFSetField(tif, TIFFTAG_ICCPROFILE, (uint32_t)length, bytes)) goto exit;
   }
+  else
+    TIFFSetField(tif, TIFFTAG_ICCPROFILE, profile_len, profile);
 
 /* Howto check for a grayscale image?
    We test every pixel for differences between the rgb channels using specific thresholds
@@ -165,9 +166,9 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
    As there might be pipeline errors at the border we leave them alone.
    After these checks layers can be used later on.
 */
-  volatile uint16_t layers = 3;  // default are rgb images
+  volatile uint16_t layers = cmyk ? 4 : 3;
 
-  if(d->shortfile && (d->global.height > 4) && (d->global.width > 4))
+  if(!cmyk && d->shortfile && (d->global.height > 4) && (d->global.width > 4))
   {
     layers = 1;    // let's now assume a grayscale
     if(d->bpp == 32 || (d->bpp == 16 && d->pixelformat))
@@ -231,7 +232,13 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
                d->bpp == 32 || (d->bpp == 16 && d->pixelformat) ? SAMPLEFORMAT_IEEEFP : SAMPLEFORMAT_UINT);
   TIFFSetField(tif, TIFFTAG_IMAGEWIDTH, (uint32_t)d->global.width);
   TIFFSetField(tif, TIFFTAG_IMAGELENGTH, (uint32_t)d->global.height);
-  if(layers == 3)
+  if(cmyk)
+  {
+    TIFFSetField(tif, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_SEPARATED);
+    TIFFSetField(tif, TIFFTAG_INKSET, INKSET_CMYK);
+    TIFFSetField(tif, TIFFTAG_NUMBEROFINKS, 4);
+  }
+  else if(layers == 3)
     TIFFSetField(tif, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_RGB);
   else
     TIFFSetField(tif, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_MINISBLACK);
@@ -350,6 +357,8 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
 
   if(rc == 0 && n_pages > 1)
   {
+    // raster masks are scalar coverage, never four ink separations
+    if(cmyk) layers = 1;
 #ifdef _WIN32
     tif = TIFFOpenW(wfilename, "al");
 #else
@@ -819,12 +828,14 @@ static void bpp_combobox_changed(GtkWidget *widget, dt_imageio_tiff_gui_t *gui)
 #ifdef HAVE_IMATH
   gtk_widget_set_visible(gui->pixelformat, bpp_enum == 1);
 #endif
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 static void pixelformat_combobox_changed(GtkWidget *widget, gpointer user_data)
 {
   const int pixelformat = dt_bauhaus_combobox_get(widget);
   dt_conf_set_bool("plugins/imageio/format/tiff/pixelformat", pixelformat);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 static void shortfile_combobox_changed(GtkWidget *widget, gpointer user_data)
@@ -914,7 +925,7 @@ void gui_init(dt_imageio_module_format_t *self)
   gtk_widget_set_no_show_all(gui->compresslevel, TRUE);
 
   // shortfile option combo box
-  DT_BAUHAUS_COMBOBOX_NEW_FULL(gui->shortfiles, self, NULL, N_("B&W as grayscale"),
+  DT_BAUHAUS_COMBOBOX_NEW_FULL(gui->shortfiles, self, NULL, N_("B&W as grayscale (RGB only)"),
                                _("saving as grayscale will reduce the size for black & white images"), shortmode,
                                shortfile_combobox_changed, self, N_("no"), N_("yes"));
   dt_bauhaus_combobox_set_default(gui->shortfiles,
@@ -948,7 +959,7 @@ void gui_reset(dt_imageio_module_format_t *self)
 
 int flags(dt_imageio_module_data_t *data)
 {
-  return FORMAT_FLAGS_SUPPORT_XMP | FORMAT_FLAGS_SUPPORT_LAYERS;
+  return FORMAT_FLAGS_SUPPORT_XMP | FORMAT_FLAGS_SUPPORT_LAYERS | FORMAT_FLAGS_CMYK;
 }
 
 // clang-format off

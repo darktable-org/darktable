@@ -42,7 +42,11 @@ typedef enum dt_imageio_format_flags_t
 {
   FORMAT_FLAGS_SUPPORT_XMP = 1,
   FORMAT_FLAGS_NO_TMPFILE = 2,
-  FORMAT_FLAGS_SUPPORT_LAYERS = 4
+  FORMAT_FLAGS_SUPPORT_LAYERS = 4,
+  FORMAT_FLAGS_CMYK = 8,
+  FORMAT_FLAGS_GAIN_MAP = 16,
+  FORMAT_FLAGS_HDR_SIGNAL = 32,
+  FORMAT_FLAGS_LINEAR = 64
 } dt_imageio_format_flags_t;
 
 /**
@@ -68,6 +72,7 @@ typedef struct dt_imageio_module_data_t
 
 struct dt_imageio_module_format_t;
 struct dt_dev_pixelpipe_t;
+struct dt_imageio_rendition_context_t;
 /* responsible for image encoding, such as jpg,png,etc */
 typedef struct dt_imageio_module_format_t
 {

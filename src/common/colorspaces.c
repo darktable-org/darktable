@@ -27,10 +27,12 @@
 #include "common/file_location.h"
 #include "common/math.h"
 #include "common/matrices.h"
+#include "common/printprof.h"
 #include "common/utility.h"
 #include "control/conf.h"
 #include "control/control.h"
 #include "develop/imageop.h"
+#include "imageio/imageio_common.h"
 
 #include <lcms2.h>
 #include <strings.h>
@@ -736,14 +738,13 @@ static cmsHPROFILE _colorspaces_create_hlg_p3_rgb_profile(void)
   return profile;
 }
 
-static cmsHPROFILE _colorspaces_create_display_p3_rgb_profile(void)
+static cmsHPROFILE _create_srgb_trc_profile(const char *name, const cmsCIExyYTRIPLE *primaries)
 {
   cmsFloat64Number srgb_parameters[5] =
     { 2.4, 1.0 / 1.055,  0.055 / 1.055, 1.0 / 12.92, 0.04045 };
   cmsToneCurve *transferFunction = cmsBuildParametricToneCurve(NULL, 4, srgb_parameters);
 
-  cmsHPROFILE profile = _create_lcms_profile("Display P3 RGB", "Display P3 RGB",
-                                             &D65xyY, &P3_Primaries,
+  cmsHPROFILE profile = _create_lcms_profile(name, name, &D65xyY, primaries,
                                              transferFunction, NULL, TRUE);
 
   cmsFreeToneCurve(transferFunction);
@@ -1159,7 +1160,6 @@ static dt_colorspaces_color_profile_t *_create_profile
    const int in_pos,
    const int out_pos,
    const gboolean display,
-   const int category_pos,
    const int work_pos,
    const gboolean display2)
 {
@@ -1172,7 +1172,6 @@ static dt_colorspaces_color_profile_t *_create_profile
     prof->in_pos = in_pos;
     prof->out_pos = out_pos;
     prof->display = display;
-    prof->category_pos = category_pos;
     prof->work_pos = work_pos;
     prof->display2 = display2;
   }
@@ -1530,17 +1529,15 @@ static gboolean _system_display_set(dt_colorspaces_t *self,
   return TRUE;
 }
 
-// whether the histogram menu (category_pos) or the soft proof menu
-// (out_pos) offers this profile
+// whether the soft proof menu offers this profile
 static gboolean _offered(const dt_colorspaces_t *self,
                          const dt_colorspaces_color_profile_type_t type,
-                         const char *filename,
-                         const gboolean histogram)
+                         const char *filename)
 {
   for(const GList *iter = self->profiles; iter; iter = g_list_next(iter))
   {
     const dt_colorspaces_color_profile_t *p = iter->data;
-    if((histogram ? p->category_pos : p->out_pos) > -1
+    if(p->out_pos > -1
        && p->type == type
        && (type != DT_COLORSPACE_FILE || dt_colorspaces_is_profile_equal(p->filename, filename)))
       return TRUE;
@@ -1548,27 +1545,18 @@ static gboolean _offered(const dt_colorspaces_t *self,
   return FALSE;
 }
 
-// a stored histogram or soft proof profile its menu does not offer, such
-// as the system display profile an earlier version listed for the
-// histogram, becomes sRGB, the default, so that the menu and what is used
-// agree
+// a stored soft proof profile its menu does not offer, such as a system
+// display profile, becomes sRGB, the default, so that the menu and what is
+// used agree
 static void _drop_unoffered_choices(dt_colorspaces_t *self)
 {
-  if(!_offered(self, self->histogram_type, self->histogram_filename, TRUE))
-  {
-    dt_print(DT_DEBUG_ALWAYS, "[colorspaces] histogram profile `%s' is no histogram choice,"
-             " using sRGB", dt_colorspaces_get_name(self->histogram_type,
-                                                    self->histogram_filename));
-    self->histogram_type = DT_COLORSPACE_SRGB;
-    self->histogram_filename[0] = '\0';
-  }
-  if(!_offered(self, self->softproof_type, self->softproof_filename, FALSE))
+  if(!_offered(self, self->softproof.type, self->softproof.filename))
   {
     dt_print(DT_DEBUG_ALWAYS, "[colorspaces] soft proof profile `%s' is no soft proof"
-             " choice, using sRGB", dt_colorspaces_get_name(self->softproof_type,
-                                                            self->softproof_filename));
-    self->softproof_type = DT_COLORSPACE_SRGB;
-    self->softproof_filename[0] = '\0';
+             " choice, using sRGB", dt_colorspaces_get_name(self->softproof.type,
+                                                            self->softproof.filename));
+    self->softproof.type = DT_COLORSPACE_SRGB;
+    self->softproof.filename[0] = '\0';
   }
 }
 
@@ -1642,10 +1630,16 @@ static GList *load_profile_from_dir(const char *subdir)
             g_strlcpy(prof->filename, filename, sizeof(prof->filename));
             prof->type = DT_COLORSPACE_FILE;
             prof->profile = tmpprof;
+            // LittleCMS reserializes parsed separation LUTs at a different
+            // precision. Embed the original bytes, even if the file changes
+            if(cmsGetColorSpace(tmpprof) == cmsSigCmykData)
+            {
+              prof->separation_profile = g_bytes_new_with_free_func(icc_content, end, free, icc_content);
+              icc_content = NULL;
+            }
             // these will be set after sorting!
             prof->in_pos = -1;
             prof->out_pos = -1;
-            prof->category_pos = -1;
             prof->work_pos = -1;
             temp_profiles = g_list_prepend(temp_profiles, prof);
           }
@@ -1752,25 +1746,7 @@ dt_colorspaces_t *dt_colorspaces_init()
 
   int in_pos = -1,
       out_pos = -1,
-      category_pos = -1,
       work_pos = -1;
-
-  // init the category profile with NULL profile, the actual profile
-  // must be retrieved dynamically by the caller
-  res->profiles = g_list_append
-    (res->profiles,
-     _create_profile(DT_COLORSPACE_WORK, NULL, _("work profile"), -1, -1,
-                     FALSE, ++category_pos, -1, FALSE));
-
-  res->profiles = g_list_append
-    (res->profiles, _create_profile(DT_COLORSPACE_EXPORT, NULL,
-                                    _("export profile"), -1,
-                                    -1, FALSE, ++category_pos, -1, FALSE));
-
-  res->profiles = g_list_append
-    (res->profiles, _create_profile(DT_COLORSPACE_SOFTPROOF, NULL,
-                                    _("softproof profile"), -1, -1,
-                                    FALSE, ++category_pos, -1, FALSE));
 
   // init the display profile with srgb so some stupid code that runs
   // before the real profile could be fetched has something to work
@@ -1778,52 +1754,47 @@ dt_colorspaces_t *dt_colorspaces_init()
   cmsHPROFILE display = dt_colorspaces_create_srgb_profile();
   _system_profile_add(res, NULL, 0, display);
   res->system_display[0] = res->system_display[1] = res->system_display_srgb = display;
-  // no histogram choice: darktable cannot say what reaches the screen
-  // where the platform converts, so a histogram cannot claim to be the
-  // display's. Krita names no monitor profile where the OS manages color
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_DISPLAY,
                      display,
                      _("system display profile"), -1, -1,
-                     TRUE, -1, -1, FALSE));
+                     TRUE, -1, FALSE));
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_DISPLAY2, display,
                      _("system display profile (second window)"), -1, -1, FALSE,
-                     -1, -1, TRUE));
+                     -1, TRUE));
   // we want a v4 with parametric curve for input and a v2 with point trc for output
   // see http://ninedegreesbelow.com/photography/lcms-make-icc-profiles.html#profile-variants-and-versions
   // TODO: what about display?
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_SRGB, dt_colorspaces_create_srgb_profile_v4(),
-                     _("sRGB"), ++in_pos, -1, FALSE, -1, -1, FALSE));
+                     _("sRGB"), ++in_pos, -1, FALSE, -1, FALSE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_SRGB, dt_colorspaces_create_srgb_profile(),
-                     _("sRGB (web-safe)"), -1, ++out_pos, TRUE,
-                     ++category_pos, ++work_pos, TRUE));
+                     _("sRGB (web-safe)"), -1, ++out_pos, TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_ADOBERGB, dt_colorspaces_create_adobergb_profile(),
                      _("Adobe RGB (compatible)"), ++in_pos, ++out_pos, TRUE,
-                     ++category_pos, ++work_pos, TRUE));
+                     ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_LIN_REC709,
                      dt_colorspaces_create_linear_rec709_rgb_profile(),
                      _("linear Rec709 RGB"), ++in_pos, ++out_pos,
-                     TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_REC709, _colorspaces_create_gamma_rec709_rgb_profile(),
-                     _("Rec709 RGB"), ++in_pos, ++out_pos, FALSE, -1,
+                     _("Rec709 RGB"), ++in_pos, ++out_pos, FALSE,
                      ++work_pos, FALSE));
 
   res->profiles = g_list_append
@@ -1831,108 +1802,110 @@ dt_colorspaces_t *dt_colorspaces_init()
      _create_profile(DT_COLORSPACE_LIN_REC2020,
                      _colorspaces_create_linear_rec2020_rgb_profile(),
                      _("linear Rec2020 RGB"), ++in_pos, ++out_pos,
-                     TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_PQ_REC2020,
                      _colorspaces_create_pq_rec2020_rgb_profile(),
                      _("PQ Rec2020 RGB"), ++in_pos, ++out_pos,
-                     TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_HLG_REC2020,
                      _colorspaces_create_hlg_rec2020_rgb_profile(),
                      _("HLG Rec2020 RGB"), ++in_pos, ++out_pos,
-                     TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_PQ_P3, _colorspaces_create_pq_p3_rgb_profile(),
-                     _("PQ P3 RGB"), ++in_pos, ++out_pos, TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     _("PQ P3 RGB"), ++in_pos, ++out_pos, TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_HLG_P3, _colorspaces_create_hlg_p3_rgb_profile(),
-                     _("HLG P3 RGB"), ++in_pos, ++out_pos, TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     _("HLG P3 RGB"), ++in_pos, ++out_pos, TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_DISPLAY_P3,
-                     _colorspaces_create_display_p3_rgb_profile(),
+                     _create_srgb_trc_profile("Display P3 RGB", &P3_Primaries),
                      _("Display P3 RGB"), ++in_pos, ++out_pos,
-                     TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     TRUE, ++work_pos, TRUE));
+
+  res->profiles = g_list_append
+    (res->profiles,
+     _create_profile(DT_COLORSPACE_SRGB_TRC_REC2020,
+                     _create_srgb_trc_profile("Rec2020 RGB (sRGB transfer)", &Rec2020_Primaries),
+                     _("Rec2020 RGB (sRGB transfer)"), ++in_pos, ++out_pos, FALSE, -1, FALSE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_PROPHOTO_RGB,
                      _colorspaces_create_linear_prophoto_rgb_profile(),
                      _("linear ProPhoto RGB"), ++in_pos, ++out_pos,
-                     TRUE, ++category_pos,
-                     ++work_pos, TRUE));
+                     TRUE, ++work_pos, TRUE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_XYZ,
                      _colorspaces_create_xyz_profile(), _("linear XYZ"), ++in_pos,
                      dt_conf_get_bool("allow_lab_output") ? ++out_pos : -1,
-                     FALSE, -1, -1, FALSE));
+                     FALSE, -1, FALSE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_LAB,
                      _colorspaces_create_lab_profile(), _("Lab"), ++in_pos,
                      dt_conf_get_bool("allow_lab_output") ? ++out_pos : -1,
-                     FALSE, -1, -1, FALSE));
+                     FALSE, -1, FALSE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_INFRARED,
                      _colorspaces_create_linear_infrared_profile(),
-                     _("linear infrared BGR"), ++in_pos, -1, FALSE, -1, -1, FALSE));
+                     _("linear infrared BGR"), ++in_pos, -1, FALSE, -1, FALSE));
 
   res->profiles = g_list_append
     (res->profiles,
      _create_profile(DT_COLORSPACE_BRG, _colorspaces_create_brg_profile(),
-                     _("BRG (for testing)"), ++in_pos, ++out_pos, TRUE,
-                     -1, -1, TRUE));
+                     _("BRG (for testing)"), ++in_pos, ++out_pos, TRUE, -1, TRUE));
 
   _migrate_display_selection(res);
 
   // init softproof/gama checking from conf
-  res->softproof_type = dt_conf_get_int("ui_last/color/softproof_type");
-  res->histogram_type = dt_conf_get_int("ui_last/color/histogram_type");
+  const int source = dt_conf_get_int("ui_last/color/softproof_source");
+  res->softproof.type = dt_conf_get_int("ui_last/color/softproof_type");
   const char *tmp = dt_conf_get_string_const("ui_last/color/softproof_filename");
-  g_strlcpy(res->softproof_filename, tmp, sizeof(res->softproof_filename));
-  tmp = dt_conf_get_string_const("ui_last/color/histogram_filename");
-  g_strlcpy(res->histogram_filename, tmp, sizeof(res->histogram_filename));
-  res->softproof_intent = dt_conf_get_int("ui_last/color/softproof_intent");
-  res->softproof_bpc = dt_conf_get_bool("ui_last/color/softproof_bpc");
+  g_strlcpy(res->softproof.filename, tmp, sizeof(res->softproof.filename));
+  res->softproof.intent = dt_conf_get_int("ui_last/color/softproof_intent");
+  res->softproof.bpc = dt_conf_get_bool("ui_last/color/softproof_bpc");
+  // the setting is in nits, as its slider shows it
+  res->softproof.headroom =
+    dt_conf_get_int("ui_last/color/softproof_pq_peak_nits") / DT_HDR_REFERENCE_WHITE_NITS;
   res->mode = dt_conf_get_int("ui_last/color/mode");
+  res->simulate_paper = dt_conf_get_bool("ui_last/color/proof_simulate_paper");
+  res->simulation.headroom =
+    dt_conf_get_int("ui_last/color/proof_device_peak_nits") / DT_HDR_REFERENCE_WHITE_NITS;
+  res->preview_sdr_base = dt_conf_get_bool("ui_last/color/proof_sdr_base");
+  res->use_print_profile = dt_conf_get_bool("ui_last/color/proof_use_print_profile");
+  res->simulation.intent = dt_conf_get_int("ui_last/color/proof_printer_intent");
+  res->simulation.bpc = dt_conf_get_bool("ui_last/color/proof_printer_bpc");
+  g_strlcpy(res->simulation.filename, dt_conf_get_string_const("ui_last/color/proof_printer_filename"),
+            sizeof(res->simulation.filename));
 
   // sanity checks to ensure the profile filenames are present
 
-  if((unsigned int)res->softproof_intent >= DT_INTENT_LAST)
-    res->softproof_intent = DT_INTENT_PERCEPTUAL;
+  if((unsigned int)res->softproof.intent >= DT_INTENT_LAST)
+    res->softproof.intent = DT_INTENT_PERCEPTUAL;
 
-  if((unsigned int)res->softproof_type >= DT_COLORSPACE_LAST
-     || (res->softproof_type == DT_COLORSPACE_FILE
-         && (!res->softproof_filename[0]
-             || !g_file_test(res->softproof_filename, G_FILE_TEST_IS_REGULAR))))
-    res->softproof_type = DT_COLORSPACE_SRGB;
-
-  if((unsigned int)res->histogram_type >= DT_COLORSPACE_LAST
-     || (res->histogram_type == DT_COLORSPACE_FILE
-         && (!res->histogram_filename[0]
-             || !g_file_test(res->histogram_filename, G_FILE_TEST_IS_REGULAR))))
-    res->histogram_type = DT_COLORSPACE_SRGB;
+  if((unsigned int)res->softproof.type >= DT_COLORSPACE_LAST
+     || (res->softproof.type == DT_COLORSPACE_FILE
+         && (!res->softproof.filename[0]
+             || !g_file_test(res->softproof.filename, G_FILE_TEST_IS_REGULAR))))
+    res->softproof.type = DT_COLORSPACE_SRGB;
 
   // temporary list of profiles to be added, we keep this separate to
   // be able to sort it before adding
@@ -1952,32 +1925,17 @@ dt_colorspaces_t *dt_colorspaces_init()
   for(GList *iter = temp_profiles; iter; iter = g_list_next(iter))
   {
     dt_colorspaces_color_profile_t *prof = iter->data;
-    // FIXME: do want to filter out non-RGB profiles for cases besides
-    // histogram profile? colorin is OK with RGB or XYZ, print is OK
-    // with anything which LCMS likes, otherwise things are more
-    // choosey
     const cmsColorSpaceSignature color_space = cmsGetColorSpace(prof->profile);
-    // The histogram profile is used for histogram, clipping
-    // indicators and the global color picker.  Some of these also
-    // assume a matrix profile. LUT profiles don't make much sense in
-    // these applications so filter out any profile that doesn't
-    // implement the relative colorimetric intent as a matrix (+ TRC).
-    // For discussion, see e.g.
-    // https://github.com/darktable-org/darktable/issues/7660#issuecomment-760143437
-    // For the working profile we also require a matrix profile.
+    // the working profile requires a matrix profile
     const gboolean is_valid_matrix_profile = dt_colorspaces_get_matrix_from_output_profile
       (prof->profile, NULL, NULL, NULL, NULL, 0) == 0
       && dt_colorspaces_get_matrix_from_input_profile
            (prof->profile, NULL, NULL, NULL, NULL, 0) == 0;
     prof->out_pos = ++out_pos;
-    prof->display = prof->display2 = TRUE;
+    prof->display = prof->display2 = color_space == cmsSigRgbData;
     if(is_valid_matrix_profile)
-    {
-      prof->category_pos = ++category_pos;
       prof->work_pos = ++work_pos;
-    }
     else
-    {
       dt_print(DT_DEBUG_DEV,
                "output profile `%s' color space `%c%c%c%c'"
                " not supported for work profile",
@@ -1985,27 +1943,19 @@ dt_colorspaces_t *dt_colorspaces_init()
                (char)(color_space >> 16),
                (char)(color_space >> 8),
                (char)(color_space));
-
-      if(res->histogram_type == prof->type
-         && (prof->type != DT_COLORSPACE_FILE
-             || dt_colorspaces_is_profile_equal(prof->filename, res->histogram_filename)))
-      {
-        // bad histogram profile selected, we must reset it to sRGB
-        const char *name = dt_colorspaces_get_name(prof->type, prof->filename);
-        dt_control_log(_("profile `%s' not usable as histogram profile."
-                         " it has been replaced by sRGB!"), name);
-        dt_print(DT_DEBUG_ALWAYS,
-                "[colorspaces] profile `%s' not usable as histogram profile."
-                 " it has been replaced by sRGB!",
-                name);
-        res->histogram_type = DT_COLORSPACE_SRGB;
-        res->histogram_filename[0] = '\0';
-      }
-    }
   }
   res->profiles = g_list_concat(res->profiles, temp_profiles);
 
   _drop_unoffered_choices(res);
+  res->simulation.type = res->simulation.filename[0] ? DT_COLORSPACE_FILE
+    : dt_conf_get_int("ui_last/color/proof_device_type");
+  if(!dt_color_device_available(_get_profile(res, res->simulation.type,
+                                              res->simulation.filename, DT_PROFILE_DIRECTION_OUT)))
+    res->simulation.type = DT_COLORSPACE_NONE;
+  // older configs with a paper profile should keep proofing against it
+  res->softproof_source = source < 0
+    ? (res->softproof.type == DT_COLORSPACE_FILE ? DT_PROOF_SOURCE_CUSTOM : DT_PROOF_SOURCE_EXPORT)
+    : (dt_colorspaces_proof_source_t)source;
 
   if((unsigned int)res->mode > DT_PROFILE_GAMUTCHECK) res->mode = DT_PROFILE_NORMAL;
 
@@ -2018,19 +1968,427 @@ dt_colorspaces_t *dt_colorspaces_init()
   }
 
   _update_display_transforms(res);
+  g_mutex_init(&res->proof_mutex);
+  dt_colorspaces_publish_proof(res);
 
   return res;
 }
 
+float dt_colorspaces_target_headroom(const dt_colorspaces_color_profile_type_t type,
+                                     const float headroom)
+{
+  switch(dt_colorspaces_hdr_transfer(type))
+  {
+    case DT_HDR_PQ:
+      return headroom > 0.0f
+        ? CLAMPS(headroom, 1.0f, DT_HDR_PQ_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS)
+        : DT_HDR_PQ_DEFAULT_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS;
+    case DT_HDR_HLG_REC2020:
+    case DT_HDR_HLG_P3:
+      // colorout's OOTF clips HLG at the nominal 1000 nit display
+      return DT_HDR_HLG_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS;
+    default:
+      return 1.0f;
+  }
+}
+
+void dt_color_target_override(dt_color_target_t *t, const dt_color_target_t *override)
+{
+  // a profile override replaces the mastering target. PQ decoding itself is absolute
+  if(override->type != DT_COLORSPACE_NONE)
+  {
+    t->type = override->type;
+    g_strlcpy(t->filename, override->filename, sizeof(t->filename));
+    t->headroom = override->headroom;
+  }
+  if((unsigned int)override->intent < DT_INTENT_LAST)
+    t->intent = override->intent;
+  t->bpc |= override->bpc;
+  t->headroom = dt_colorspaces_target_headroom(t->type, t->headroom);
+}
+
+void dt_colorspaces_get_export_override(dt_color_target_t *override)
+{
+  memset(override, 0, sizeof(*override));
+  override->type = dt_conf_get_int("plugins/lighttable/export/icctype");
+  gchar *filename = dt_conf_get_string("plugins/lighttable/export/iccprofile");
+  g_strlcpy(override->filename, filename, sizeof(override->filename));
+  g_free(filename);
+  override->intent = dt_conf_get_int("plugins/lighttable/export/iccintent");
+  override->bpc = dt_conf_get_bool("plugins/lighttable/export/black_point_compensation");
+  // in nits, as the export module shows it
+  override->headroom =
+    dt_conf_get_int("plugins/lighttable/export/pq_peak_nits") / DT_HDR_REFERENCE_WHITE_NITS;
+}
+
+dt_color_target_t dt_color_sdr_base(const dt_color_target_t *hdr)
+{
+  const gboolean p3 = hdr->type == DT_COLORSPACE_PQ_P3 || hdr->type == DT_COLORSPACE_HLG_P3;
+  return (dt_color_target_t){
+    .type = p3 ? DT_COLORSPACE_DISPLAY_P3 : DT_COLORSPACE_SRGB_TRC_REC2020,
+    .intent = hdr->intent,
+    .bpc = hdr->bpc,
+    .headroom = 1.f
+  };
+}
+
+dt_proof_settings_t dt_colorspaces_proof_settings(const dt_colorspaces_t *cp)
+{
+  dt_proof_settings_t settings = { .mode = cp->mode, .paper = cp->simulate_paper,
+                                   .output = DT_COLOR_TARGET_KEEP, .simulation = DT_COLOR_TARGET_KEEP };
+  gchar *printer = cp->use_print_profile || cp->softproof_source == DT_PROOF_SOURCE_PRINT
+    ? dt_conf_get_string("plugins/print/printer/iccprofile") : NULL;
+  switch(cp->softproof_source)
+  {
+    case DT_PROOF_SOURCE_IMAGE:
+      break;
+    case DT_PROOF_SOURCE_CUSTOM:
+      settings.output = cp->softproof;
+      break;
+    case DT_PROOF_SOURCE_PRINT:
+      settings.follow_format = TRUE;
+      settings.levels = IMAGEIO_RGB | (dt_print_buffer_bits(printer) == 16 ? IMAGEIO_INT16 : IMAGEIO_INT8);
+      if(dt_conf_key_exists("plugins/print/print/icctype"))
+        settings.output.type = dt_conf_get_int("plugins/print/print/icctype");
+      if(dt_conf_key_exists("plugins/print/print/iccintent"))
+        settings.output.intent = dt_conf_get_int("plugins/print/print/iccintent");
+      g_strlcpy(settings.output.filename, dt_conf_get_string_const("plugins/print/print/iccprofile"),
+                sizeof(settings.output.filename));
+      break;
+    case DT_PROOF_SOURCE_EXPORT:
+      dt_colorspaces_get_export_override(&settings.output);
+      // the registry starts before the format modules. Entering darkroom
+      // publishes another snapshot with the selected format
+      if(darktable.imageio && darktable.imageio->plugins_format)
+      {
+        dt_imageio_module_format_t *format = dt_imageio_get_format();
+        dt_imageio_module_data_t *params = dt_imageio_format_renders(format) ? format->get_params(format) : NULL;
+        if(params)
+        {
+          settings.follow_format = TRUE;
+          settings.format_flags = format->flags(params);
+          settings.levels = format->levels(params);
+          settings.sdr_base = cp->preview_sdr_base && (settings.format_flags & FORMAT_FLAGS_GAIN_MAP);
+          format->free_params(format, params);
+        }
+      }
+      break;
+  }
+
+  if(cp->use_print_profile)
+  {
+    settings.driver_managed = !*printer;
+    if(*printer)
+    {
+      settings.simulation.type = DT_COLORSPACE_FILE;
+      g_strlcpy(settings.simulation.filename, printer, sizeof(settings.simulation.filename));
+      settings.simulation.intent = dt_conf_get_int("plugins/print/printer/iccintent");
+      settings.simulation.bpc = dt_conf_get_bool("plugins/print/print/black_point_compensation");
+    }
+  }
+  else
+    settings.simulation = cp->simulation;
+  g_free(printer);
+  return settings;
+}
+
+void dt_colorspaces_publish_proof(dt_colorspaces_t *cp)
+{
+  const dt_proof_settings_t settings = cp->mode == DT_PROFILE_NORMAL
+    ? (dt_proof_settings_t){ .output = DT_COLOR_TARGET_KEEP, .simulation = DT_COLOR_TARGET_KEEP }
+    : dt_colorspaces_proof_settings(cp);
+  g_mutex_lock(&cp->proof_mutex);
+  cp->proof = settings;
+  g_mutex_unlock(&cp->proof_mutex);
+}
+
+dt_proof_settings_t dt_colorspaces_proof_snapshot(dt_colorspaces_t *cp)
+{
+  g_mutex_lock(&cp->proof_mutex);
+  const dt_proof_settings_t settings = cp->proof;
+  g_mutex_unlock(&cp->proof_mutex);
+  return settings;
+}
+
+void dt_color_delivery_resolve(dt_color_delivery_t *delivery,
+                               const dt_color_target_t *image,
+                               const dt_color_target_t *override)
+{
+  *delivery = (dt_color_delivery_t){ .target = *image };
+  dt_color_target_override(&delivery->target, override);
+  const dt_color_target_t *t = &delivery->target;
+  delivery->profile = dt_colorspaces_get_profile(t->type, t->filename,
+    DT_PROFILE_DIRECTION_OUT | DT_PROFILE_DIRECTION_DISPLAY | DT_PROFILE_DIRECTION_DISPLAY2);
+  if(delivery->profile && cmsGetColorSpace(delivery->profile->profile) == cmsSigCmykData)
+    delivery->separation = (dt_color_device_t){ .profile = delivery->profile->profile,
+                                                .intent = t->intent, .bpc = t->bpc, .bits = 16 };
+}
+
+gboolean dt_color_device_available(const dt_colorspaces_color_profile_t *profile)
+{
+  if(!profile || profile->out_pos < 0) return FALSE;
+  if(profile->type == DT_COLORSPACE_FILE)
+  {
+    const cmsColorSpaceSignature space = cmsGetColorSpace(profile->profile);
+    return space == cmsSigRgbData || space == cmsSigCmykData;
+  }
+  // PQ and HLG share the same two sets of primaries. Offer each HDR
+  // display once, with a peak independent of the incoming signal
+  if(dt_colorspaces_hdr_transfer(profile->type))
+    return dt_colorspaces_hdr_transfer(profile->type) == DT_HDR_PQ;
+  return profile->type != DT_COLORSPACE_BRG && cmsIsMatrixShaper(profile->profile)
+         && !cmsIsToneCurveLinear(cmsReadTag(profile->profile, cmsSigRedTRCTag));
+}
+
+gboolean dt_color_proof_has_paper(const dt_color_proof_t *proof)
+{
+  const cmsHPROFILE profile = proof->device.profile;
+  return profile && cmsGetDeviceClass(profile) == cmsSigOutputClass
+         && cmsIsIntentSupported(profile, INTENT_ABSOLUTE_COLORIMETRIC, LCMS_USED_AS_INPUT);
+}
+
+dt_color_proof_t dt_color_proof_resolve(dt_color_delivery_t *delivery,
+                                        const dt_proof_settings_t *settings,
+                                        const dt_colorspaces_color_mode_t mode)
+{
+  dt_color_proof_t proof = { .device = delivery->separation, .headroom = 1.f };
+  if(mode == DT_PROFILE_NORMAL) return proof;
+
+  dt_imageio_export_plan_t plan;
+  if(settings->follow_format)
+    proof.problem = dt_imageio_plan_export(&plan, delivery, settings->format_flags, settings->levels);
+  if(settings->follow_format && !proof.problem)
+  {
+    proof.sdr_base = settings->sdr_base && plan.base.target.type != DT_COLORSPACE_NONE;
+    if(proof.sdr_base)
+      dt_color_delivery_resolve(delivery, &plan.base.target, &DT_COLOR_TARGET_KEEP);
+    proof.device = plan.separation;
+    if(!proof.device.profile)
+    {
+      proof.gain_map = !proof.sdr_base && plan.base.target.type != DT_COLORSPACE_NONE;
+      proof.rgb_bits = dt_imageio_rendition_bits(proof.sdr_base ? &plan.base : &plan.primary);
+      proof.unbounded = !proof.rgb_bits;
+    }
+  }
+
+  const dt_color_target_t *sim = &settings->simulation;
+  const cmsHPROFILE output = delivery->profile ? delivery->profile->profile : NULL;
+  if(!proof.problem && sim->type != DT_COLORSPACE_NONE && !proof.device.profile)
+  {
+    const dt_colorspaces_color_profile_t *profile =
+      dt_colorspaces_get_profile(sim->type, sim->filename, DT_PROFILE_DIRECTION_OUT);
+    if(!dt_color_device_available(profile) || !output || cmsGetColorSpace(output) != cmsSigRgbData)
+      proof.problem = _("cannot simulate the selected device");
+    else if(dt_colorspaces_hdr_transfer(delivery->target.type)
+            && cmsGetDeviceClass(profile->profile) == cmsSigOutputClass)
+      proof.problem = _("select an SDR output or the SDR base for print simulation");
+    else
+    {
+      proof.device = profile->type == DT_COLORSPACE_FILE
+        ? dt_print_profile_conversion(output, profile->profile, sim->intent, sim->bpc, 16)
+        : (dt_color_device_t){ .profile = profile->profile, .intent = DT_INTENT_RELATIVE_COLORIMETRIC };
+      if(proof.device.profile)
+      {
+        proof.simulation = profile;
+        proof.headroom = dt_colorspaces_target_headroom(sim->type, sim->headroom);
+      }
+    }
+  }
+
+  // an RGB printer profile can describe the delivered samples directly
+  if(!proof.device.profile && output && cmsGetDeviceClass(output) == cmsSigOutputClass
+     && cmsGetColorSpace(output) == cmsSigRgbData)
+  {
+    proof.direct_rgb = TRUE;
+    proof.device.profile = output;
+  }
+  proof.paper = settings->paper && dt_color_proof_has_paper(&proof);
+  proof.alarm = mode == DT_PROFILE_GAMUTCHECK && proof.device.profile && !proof.direct_rgb;
+  return proof;
+}
+
+// preserve native integer codes for ICC devices. Reference displays use
+// linear float RGB so their peak can exceed reference white
+static cmsUInt32Number _device_format(const dt_color_device_t *device)
+{
+  return device->bits ? cmsFormatterForColorspaceOfProfile(device->profile, device->bits / 8, FALSE)
+                      : TYPE_RGBA_FLT;
+}
+
+cmsHTRANSFORM dt_color_device_transform(cmsHPROFILE source, cmsUInt32Number input_format,
+                                        const dt_color_device_t *device)
+{
+  return cmsCreateTransform(source, input_format, device->profile, _device_format(device), device->intent,
+                            cmsFLAGS_NOCACHE | (device->bpc ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0));
+}
+
+// Ultra HDR packs its primary as PQ even when colorout renders HLG
+static void _proof_storage(const dt_color_proof_t *proof, const int transfer,
+                           float *rgba, const size_t count)
+{
+  const int bits = proof->rgb_bits;
+  if(!bits || bits > 16) return;
+  const float maximum = (1u << bits) - 1;
+  const gboolean pq = proof->gain_map && transfer != DT_HDR_PQ;
+  DT_OMP_FOR()
+  for(size_t i = 0; i < count; i++)
+  {
+    float *pixel = rgba + 4*i;
+    if(pq) dt_imageio_gain_map_primary(pixel, transfer);
+    for_three_channels(c)
+      pixel[c] = bits == 8 ? dt_display_to_8bit(pixel[c]) / 255.f
+                           : dt_imageio_rgb_code(pixel[c], maximum) / maximum;
+    if(pq)
+    {
+      dt_hdr_decode(pixel, DT_HDR_PQ);
+      dt_hdr_encode(pixel, transfer);
+    }
+  }
+}
+
+// display clipping is in linear light. Leave room for the s15Fixed16
+// rounding of the ICC colorants when checking shared primaries
+static void _limit_display(float *samples, const size_t count, const float peak,
+                           const gboolean alarm, uint16_t *gamut)
+{
+  for(size_t i = 0; i < count; i++)
+  {
+    float *rgb = samples + 4*i;
+    if(alarm)
+    {
+      const float hi = fmaxf(rgb[0], fmaxf(rgb[1], rgb[2]));
+      const float lo = fminf(rgb[0], fminf(rgb[1], rgb[2]));
+      const float tolerance = 4.f / 65536.f;
+      gamut[3*i] = lo >= -tolerance * hi && hi <= peak * (1.f + tolerance);
+      gamut[3*i+1] = gamut[3*i+2] = 0;
+    }
+    for_three_channels(c) rgb[c] = CLAMP(rgb[c], 0.f, peak);
+  }
+}
+
+static gboolean _proof_device(const dt_color_proof_t *proof, cmsHPROFILE source,
+                              const cmsUInt32Number input_format, cmsHPROFILE view,
+                              float *rgba, float *inks, const size_t count)
+{
+  dt_color_device_t device = proof->device;
+  const gboolean display = !device.bits && !proof->direct_rgb;
+  if(display)
+  {
+    device.profile = dt_colorspaces_linearize_profile(device.profile);
+    if(!device.profile) return FALSE;
+  }
+  cmsHTRANSFORM to_device = proof->direct_rgb ? NULL
+    : dt_color_device_transform(source, input_format, &device);
+  // black point compensation on the return leg adapts the medium's black
+  // to the viewing space. Paper simulation preserves both media endpoints
+  const gboolean adapt = !proof->paper && cmsGetDeviceClass(device.profile) == cmsSigOutputClass;
+  cmsHTRANSFORM to_view = cmsCreateTransform(device.profile, _device_format(&device), view, TYPE_RGBA_FLT,
+    proof->paper ? INTENT_ABSOLUTE_COLORIMETRIC : INTENT_RELATIVE_COLORIMETRIC,
+    cmsFLAGS_NOCACHE | (adapt ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0));
+  cmsHTRANSFORM alarm = NULL;
+  cmsContext context = NULL;
+  if(proof->alarm && !display)
+  {
+    context = cmsCreateContext(NULL, NULL);
+    if(context)
+    {
+      static const cmsUInt16Number codes[cmsMAXCHANNELS] = { 0 };
+      cmsSetAlarmCodesTHR(context, codes);
+      cmsHPROFILE lab = cmsCreateLab4Profile(NULL);
+      alarm = cmsCreateProofingTransformTHR(context, source, input_format, lab, TYPE_Lab_16,
+                                           device.profile, device.intent, INTENT_RELATIVE_COLORIMETRIC,
+                                           cmsFLAGS_NOCACHE | cmsFLAGS_GAMUTCHECK);
+      cmsCloseProfile(lab);
+    }
+  }
+  if(display) cmsCloseProfile(device.profile);
+  const gboolean ok = (proof->direct_rgb || to_device) && to_view && (!proof->alarm || display || alarm);
+  if(ok)
+  {
+    DT_OMP_FOR()
+    for(size_t start = 0; start < count; start += 256)
+    {
+      const size_t n = MIN(count - start, 256);
+      union { float rgb[256 * 4]; uint16_t words[256 * 4]; uint8_t bytes[256 * 4]; } samples;
+      uint16_t gamut[256 * 3];
+      float *const pixels = rgba + 4 * start;
+      uint16_t rgb[256 * 3];
+      const void *input = pixels;
+      if(input_format == TYPE_RGB_16)
+      {
+        for(size_t k = 0; k < n; k++)
+          for_three_channels(c) rgb[3*k+c] = dt_imageio_rgb_code(pixels[4*k+c], 65535.f);
+        input = rgb;
+      }
+      if(to_device) cmsDoTransform(to_device, input, &samples, n);
+      if(display) _limit_display(samples.rgb, n, proof->headroom, proof->alarm, gamut);
+      if(inks)
+        for(size_t k = 0; k < 4 * n; k++)
+          inks[4 * start + k] = device.bits == 16 ? samples.words[k] / 65535.f : samples.bytes[k] / 255.f;
+      if(alarm) cmsDoTransform(alarm, input, gamut, n);
+      cmsDoTransform(to_view, to_device ? &samples : input, pixels, n);
+      for(size_t k = 0; k < n; k++)
+      {
+        pixels[4*k+3] = 1.f;
+        if(proof->alarm && !(gamut[3*k] | gamut[3*k+1] | gamut[3*k+2]))
+        {
+          pixels[4*k] = 0.f;
+          pixels[4*k+1] = pixels[4*k+2] = 1.f;
+        }
+      }
+    }
+  }
+  if(alarm) cmsDeleteTransform(alarm);
+  if(context) cmsDeleteContext(context);
+  if(to_device) cmsDeleteTransform(to_device);
+  if(to_view) cmsDeleteTransform(to_view);
+  return ok;
+}
+
+gboolean dt_color_proof_apply(const dt_color_proof_t *proof, const dt_color_encoding_t *source,
+                              cmsHPROFILE view, float *rgba, float *inks, const size_t count)
+{
+  const int transfer = dt_colorspaces_hdr_transfer(source->type);
+  // LittleCMS can optimize a 16-bit RGB transform differently from a
+  // float transform even when both receive the same quantized colors
+  const gboolean rgb16 = !transfer && proof->rgb_bits == 16 && proof->device.bits == 16;
+  if(!rgb16) _proof_storage(proof, transfer, rgba, count);
+  if(!proof->device.profile) return TRUE;
+
+  cmsHPROFILE linear = NULL;
+  if(transfer)
+  {
+    linear = dt_colorspaces_linearize_profile(source->profile);
+    if(!linear) return FALSE;
+    DT_OMP_FOR()
+    for(size_t i = 0; i < count; i++) dt_hdr_decode(rgba + 4*i, transfer);
+  }
+  cmsHPROFILE input = transfer ? linear : source->profile;
+  const gboolean ok = _proof_device(proof, input, rgb16 ? TYPE_RGB_16 : TYPE_RGBA_FLT,
+                                    view, rgba, inks, count);
+  dt_colorspaces_cleanup_profile(linear);
+  return ok;
+}
+
 void dt_colorspaces_cleanup(dt_colorspaces_t *self)
 {
-  // remember softproof/gama checking from conf
-  dt_conf_set_int("ui_last/color/softproof_type", self->softproof_type);
-  dt_conf_set_int("ui_last/color/histogram_type", self->histogram_type);
-  dt_conf_set_string("ui_last/color/softproof_filename", self->softproof_filename);
-  dt_conf_set_string("ui_last/color/histogram_filename", self->histogram_filename);
-  dt_conf_set_int("ui_last/color/softproof_intent", self->softproof_intent);
-  dt_conf_set_bool("ui_last/color/softproof_bpc", self->softproof_bpc);
+  g_mutex_clear(&self->proof_mutex);
+  dt_conf_set_bool("ui_last/color/proof_simulate_paper", self->simulate_paper);
+  dt_conf_set_int("ui_last/color/proof_device_type", self->simulation.type);
+  dt_conf_set_int("ui_last/color/proof_device_peak_nits",
+                  (int)roundf(self->simulation.headroom * DT_HDR_REFERENCE_WHITE_NITS));
+  dt_conf_set_bool("ui_last/color/proof_sdr_base", self->preview_sdr_base);
+  dt_conf_set_bool("ui_last/color/proof_use_print_profile", self->use_print_profile);
+  dt_conf_set_string("ui_last/color/proof_printer_filename", self->simulation.filename);
+  dt_conf_set_int("ui_last/color/proof_printer_intent", self->simulation.intent);
+  dt_conf_set_bool("ui_last/color/proof_printer_bpc", self->simulation.bpc);
+  dt_conf_set_int("ui_last/color/softproof_source", self->softproof_source);
+  dt_conf_set_int("ui_last/color/softproof_type", self->softproof.type);
+  dt_conf_set_string("ui_last/color/softproof_filename", self->softproof.filename);
+  dt_conf_set_int("ui_last/color/softproof_intent", self->softproof.intent);
+  dt_conf_set_bool("ui_last/color/softproof_bpc", self->softproof.bpc);
+  dt_conf_set_int("ui_last/color/softproof_pq_peak_nits",
+                  (int)roundf(self->softproof.headroom * DT_HDR_REFERENCE_WHITE_NITS));
   dt_conf_set_int("ui_last/color/mode", self->mode);
 
   if(self->transform_srgb_to_display)
@@ -2046,6 +2404,7 @@ void dt_colorspaces_cleanup(dt_colorspaces_t *self)
     dt_colorspaces_color_profile_t *p = iter->data;
     if(p->type != DT_COLORSPACE_DISPLAY && p->type != DT_COLORSPACE_DISPLAY2)
       dt_colorspaces_cleanup_profile(p->profile);
+    if(p->separation_profile) g_bytes_unref(p->separation_profile);
   }
   g_list_free_full(self->profiles, free);
   g_list_free_full(self->system_display_profiles, _system_profile_free);
@@ -2096,12 +2455,6 @@ const char *dt_colorspaces_get_name(dt_colorspaces_color_profile_type_t type,
        return _("alternate color matrix");
      case DT_COLORSPACE_BRG:
        return _("BRG (experimental)");
-     case DT_COLORSPACE_EXPORT:
-       return _("export profile");
-     case DT_COLORSPACE_SOFTPROOF:
-       return _("softproof profile");
-     case DT_COLORSPACE_WORK:
-       return _("work profile");
      case DT_COLORSPACE_DISPLAY2:
        return _("system display profile (second window)");
      case DT_COLORSPACE_REC709:
@@ -2116,6 +2469,8 @@ const char *dt_colorspaces_get_name(dt_colorspaces_color_profile_type_t type,
        return _("PQ P3");
      case DT_COLORSPACE_HLG_P3:
        return _("HLG P3");
+     case DT_COLORSPACE_SRGB_TRC_REC2020:
+       return _("Rec2020 RGB (sRGB transfer)");
      case DT_COLORSPACE_DISPLAY_P3:
        return _("Display P3");
      case DT_COLORSPACE_FORWARD_MATRIX:
@@ -2530,6 +2885,9 @@ dt_colorspaces_color_profile_type_t dt_colorspaces_cicp_to_type
 
       switch(cicp->transfer_characteristics)
       {
+        case DT_CICP_TRANSFER_CHARACTERISTICS_SRGB:
+          return DT_COLORSPACE_SRGB_TRC_REC2020;
+
         /* LINEAR REC2020 */
         case DT_CICP_TRANSFER_CHARACTERISTICS_LINEAR:
           return DT_COLORSPACE_LIN_REC2020;
@@ -2932,6 +3290,7 @@ gboolean dt_colorspaces_profile_is_wide_gamut(const dt_colorspaces_color_profile
     // wider than sRGB
     case DT_COLORSPACE_ADOBERGB:
     case DT_COLORSPACE_PROPHOTO_RGB:
+    case DT_COLORSPACE_SRGB_TRC_REC2020:
     case DT_COLORSPACE_LIN_REC2020:
     case DT_COLORSPACE_PQ_REC2020:
     case DT_COLORSPACE_HLG_REC2020:
@@ -2963,9 +3322,6 @@ gboolean dt_colorspaces_profile_is_wide_gamut(const dt_colorspaces_color_profile
     case DT_COLORSPACE_VENDOR_MATRIX:
     case DT_COLORSPACE_ALTERNATE_MATRIX:
     case DT_COLORSPACE_BRG:
-    case DT_COLORSPACE_EXPORT:
-    case DT_COLORSPACE_SOFTPROOF:
-    case DT_COLORSPACE_WORK:
     case DT_COLORSPACE_LAST:
       return FALSE;
   }

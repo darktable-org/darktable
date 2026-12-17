@@ -1121,9 +1121,8 @@ static int _load_image_from_imgid(lua_State *L)
                                NULL,   // filter
                                FALSE,  // copy_metadata
                                FALSE,  // export_masks
-                               dst_type,
-                               NULL,
-                               DT_INTENT_PERCEPTUAL,
+                               &(dt_color_target_t){ .type = dst_type,
+                                                     .intent = DT_INTENT_PERCEPTUAL },
                                NULL, NULL, 1, 1, NULL, -1);
 
   if(!cap.pixels)
@@ -1377,7 +1376,7 @@ static int _read_exif_for_imgid(dt_imgid_t imgid,
   dt_image_full_path(imgid, srcpath, sizeof(srcpath), NULL);
   if(!srcpath[0]) return 0;
 
-  return dt_exif_read_blob(out_blob, srcpath, imgid, FALSE,
+  return dt_exif_read_blob(out_blob, srcpath, imgid, DT_COLORSPACE_NONE,
                            width, height, TRUE);
 }
 

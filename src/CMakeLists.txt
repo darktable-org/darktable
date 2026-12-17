@@ -481,6 +481,10 @@ if(USE_OPENEXR)
   endif(OpenEXR_FOUND)
 endif(USE_OPENEXR)
 
+if(USE_ULTRAHDR)
+  pkg_check_modules(ULTRAHDR IMPORTED_TARGET libuhdr>=1.4.0)
+endif()
+
 if(USE_JXL)
   find_package(JXL 0.7.0)
   if(JXL_FOUND)

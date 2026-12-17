@@ -298,6 +298,7 @@ typedef struct dt_print_format_t
   dt_imageio_module_data_t head;
   int bpp;
   dt_lib_print_job_t *params;
+  cmsHPROFILE profile;
 } dt_print_format_t;
 
 static int bpp(dt_imageio_module_data_t *data)
@@ -331,6 +332,14 @@ static int write_image(dt_imageio_module_data_t *data,
 {
   dt_print_format_t *d = (dt_print_format_t *)data;
 
+  if(pipe->delivery.separation.profile || !pipe->output_encoding.profile
+     || cmsGetColorSpace(pipe->output_encoding.profile) != cmsSigRgbData
+     || dt_colorspaces_hdr_transfer(pipe->output_encoding.type))
+  {
+    dt_control_log(_("select an SDR RGB image profile for printing"));
+    return 1;
+  }
+  d->profile = pipe->output_encoding.profile;
   d->params->buf =
     (uint16_t *)g_try_malloc((size_t)3 * (d->bpp == 8?1:2) * d->head.width * d->head.height);
   if(!d->params->buf)
@@ -368,18 +377,18 @@ static int _export_image(dt_job_t *job, dt_image_box *img)
 {
   dt_lib_print_job_t *params = dt_control_job_get_params(job);
 
-  dt_imageio_module_format_t buf;
+  dt_imageio_module_format_t buf = { 0 };
   buf.mime = mime;
   buf.levels = levels;
   buf.bpp = bpp;
   buf.write_image = write_image;
 
-  dt_print_format_t dat;
+  dt_print_format_t dat = { 0 };
   dat.head.max_width = img->max_width;
   dat.head.max_height = img->max_height;
   dat.head.style[0] = '\0';
   dat.head.style_append = params->style_append;
-  dat.bpp = *params->p_icc_profile ? 16 : 8; // set to 16bit when a profile is to be applied
+  dat.bpp = dt_print_buffer_bits(params->p_icc_profile);
   dat.params = params;
 
   if(params->style) g_strlcpy(dat.head.style, params->style, sizeof(dat.head.style));
@@ -394,22 +403,19 @@ static int _export_image(dt_job_t *job, dt_image_box *img)
   const gboolean export_masks = FALSE;
   const gboolean is_scaling = FALSE;
   const double scale_factor = 1.0;
+  dt_color_target_t icc = { .type = params->buf_icc_type, .intent = params->buf_icc_intent };
+  g_strlcpy(icc.filename, params->buf_icc_profile, sizeof(icc.filename));
 
-  dt_imageio_export_with_flags
+  if(dt_imageio_export_with_flags
     (img->imgid, "unused", &buf, (dt_imageio_module_data_t *)&dat, TRUE, FALSE,
      high_quality, upscale, is_scaling, scale_factor, FALSE, NULL,
-     FALSE, export_masks, params->buf_icc_type,
-     params->buf_icc_profile, params->buf_icc_intent,  NULL, NULL, 1, 1, NULL, -1);
+     FALSE, export_masks, &icc, NULL, NULL, 1, 1, NULL, -1)) return 1;
 
   img->exp_width = dat.head.width;
   img->exp_height = dat.head.height;
 
   // we have the exported buffer, let's apply the printer profile
 
-  const dt_colorspaces_color_profile_t *buf_profile =
-    dt_colorspaces_get_output_profile(img->imgid,
-                                      params->buf_icc_type,
-                                      params->buf_icc_profile);
   if(*params->p_icc_profile)
   {
     const dt_colorspaces_color_profile_t *pprof =
@@ -426,18 +432,9 @@ static int _export_image(dt_job_t *job, dt_image_box *img)
     }
     else
     {
-      if(!buf_profile || !buf_profile->profile)
-      {
-        dt_control_log(_("error getting output profile for image %d"), img->imgid);
-        dt_print(DT_DEBUG_ALWAYS,
-                 "error getting output profile for image %d",
-                 img->imgid);
-        dt_control_queue_redraw();
-        return 1;
-      }
       if(dt_apply_printer_profile
          ((void **)&(params->buf), dat.head.width, dat.head.height,
-          dat.bpp, buf_profile->profile,
+          dat.bpp, dat.profile,
           pprof->profile, params->p_icc_intent, params->black_point_compensation))
       {
         dt_control_log(_("cannot apply printer profile `%s'"),
@@ -1965,7 +1962,7 @@ static GList* _get_profiles()
   for(GList *iter = darktable.color_profiles->profiles; iter; iter = g_list_next(iter))
   {
     dt_colorspaces_color_profile_t *p = iter->data;
-    if(p->type == DT_COLORSPACE_FILE)
+    if(p->type == DT_COLORSPACE_FILE && p->out_pos >= 0 && cmsGetColorSpace(p->profile) == cmsSigRgbData)
     {
       prof = g_malloc0(sizeof(dt_lib_export_profile_t));
       g_strlcpy(prof->name, p->name, sizeof(prof->name));

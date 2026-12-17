@@ -963,10 +963,13 @@
     <type>
       <enum>
 	<option>RGB</option>
+	<option>RGB%</option>
 	<option>Lab</option>
 	<option>LCh</option>
 	<option>HSL</option>
+	<option>HSV</option>
 	<option>Hex</option>
+	<option>CMYK</option>
 	<option>none</option>
       </enum>
     </type>
@@ -1012,6 +1015,76 @@
     <name>ui_last/color/softproof_bpc</name>
     <type>bool</type>
     <default>true</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/softproof_source</name>
+    <type min="-1" max="3">int</type>
+    <default>-1</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_simulate_paper</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_device_type</name>
+    <type>int</type>
+    <default>-1</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_device_peak_nits</name>
+    <type min="203" max="10000">int</type>
+    <default>1000</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_sdr_base</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_use_print_profile</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_printer_filename</name>
+    <type>string</type>
+    <default></default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_printer_intent</name>
+    <type min="0" max="3">int</type>
+    <default>0</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_printer_bpc</name>
+    <type>bool</type>
+    <default>true</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/softproof_pq_peak_nits</name>
+    <type min="203" max="10000">int</type>
+    <default>1000</default>
     <shortdescription/>
     <longdescription/>
   </dtconfig>
@@ -2704,11 +2777,18 @@
     <longdescription>this is slower than the default.</longdescription>
   </dtconfig>
   <dtconfig>
+    <name>plugins/lighttable/export/black_point_compensation</name>
+    <type>bool</type>
+    <default>true</default>
+    <shortdescription>black point compensation on export</shortdescription>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
     <name>plugins/lighttable/export/pq_peak_nits</name>
     <type min="203" max="10000">int</type>
     <default>1000</default>
     <shortdescription>PQ peak luminance</shortdescription>
-    <longdescription>the brightest highlight a PQ (HDR) output should reach, in nits. tone mappers that follow the output map their white to this peak. HLG output always peaks at 1000 nits and SDR output at the 203 nit reference white.</longdescription>
+    <longdescription>the brightest highlight of a PQ (HDR) export that overrides the image's profile, in nits. tone mappers that follow the output map their white to this peak. HLG output always peaks at 1000 nits and SDR output at the 203 nit reference white.</longdescription>
   </dtconfig>
   <dtconfig>
     <name>plugins/lighttable/export/high_quality_processing</name>
@@ -3041,6 +3121,13 @@
   </dtconfig>
   <dtconfig>
     <name>plugins/imageio/format/jpeg/quality</name>
+    <type min="5" max="100">int</type>
+    <default>95</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>plugins/imageio/format/ultrahdr/quality</name>
     <type min="5" max="100">int</type>
     <default>95</default>
     <shortdescription/>

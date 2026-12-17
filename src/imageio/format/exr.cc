@@ -186,7 +186,7 @@ int write_image(dt_imageio_module_data_t *tmp,
   Imf::Chromaticities chromaticities; // initialized w/ Rec709 primaries and D65 white
 
   // determine the actual (export vs colorout) color profile used
-  const dt_colorspaces_color_profile_t *cp = dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+  const dt_colorspaces_color_profile_t *cp = pipe->delivery.profile;
 
   if(!cmsIsMatrixShaper(cp->profile))
     goto icc_error;
@@ -578,7 +578,7 @@ int levels(dt_imageio_module_data_t *p)
 
 int flags(dt_imageio_module_data_t *data)
 {
-  return FORMAT_FLAGS_SUPPORT_LAYERS;
+  return FORMAT_FLAGS_SUPPORT_LAYERS | FORMAT_FLAGS_LINEAR;
 }
 
 const char *mime(dt_imageio_module_data_t *data)

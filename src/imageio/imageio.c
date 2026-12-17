@@ -1019,27 +1019,24 @@ gboolean dt_imageio_export(const dt_imgid_t imgid,
                            const double scale_factor,
                            const gboolean copy_metadata,
                            const gboolean export_masks,
-                           const dt_colorspaces_color_profile_type_t icc_type,
-                           const gchar *icc_filename,
-                           const dt_iop_color_intent_t icc_intent,
+                           const dt_color_target_t *icc,
                            dt_imageio_module_storage_t *storage,
                            dt_imageio_module_data_t *storage_params,
                            const int num,
                            const int total,
                            dt_export_metadata_t *metadata)
 {
-  if(strcmp(format->mime(format_params), "x-copy") == 0)
+  if(!dt_imageio_format_renders(format))
     /* This is a just a copy, skip process and just export */
-    return (format->write_image(format_params, filename, NULL, icc_type,
-                               icc_filename, NULL, 0, imgid, num, total, NULL,
+    return (format->write_image(format_params, filename, NULL, icc->type,
+                               icc->filename, NULL, 0, imgid, num, total, NULL,
                                export_masks)) != 0;
   else
   {
     return dt_imageio_export_with_flags(imgid, filename, format, format_params,
                                         FALSE, FALSE, high_quality, upscale,
                                         is_scaling, scale_factor, FALSE, NULL, copy_metadata,
-                                        export_masks, icc_type, icc_filename,
-                                        icc_intent, storage, storage_params,
+                                        export_masks, icc, storage, storage_params,
                                         num, total, metadata, -1);
   }
 }
@@ -1061,6 +1058,138 @@ static double _get_pipescale(dt_dev_pixelpipe_t *pipe,
   return fmin(scalex, scaley);
 }
 
+int dt_imageio_rendition_bits(const dt_imageio_rendition_t *rendition)
+{
+  switch(rendition->levels & IMAGEIO_PREC_MASK)
+  {
+    case IMAGEIO_INT8: return 8;
+    case IMAGEIO_INT10: return 10;
+    case IMAGEIO_INT12: return 12;
+    case IMAGEIO_INT16: return 16;
+    case IMAGEIO_INT32: return 32;
+    case IMAGEIO_BW: return 1;
+    default: return 0;
+  }
+}
+
+const char *dt_imageio_plan_export(dt_imageio_export_plan_t *plan,
+                                   const dt_color_delivery_t *delivery,
+                                   const int flags, const dt_imageio_levels_t levels)
+{
+  *plan = (dt_imageio_export_plan_t){
+    .primary = { .target = delivery->target, .levels = levels },
+    .base = { .target = DT_COLOR_TARGET_KEEP }
+  };
+  const int hdr = dt_colorspaces_hdr_transfer(plan->primary.target.type);
+  if(!delivery->profile) return _("the selected output profile is unavailable");
+  const cmsColorSpaceSignature space = cmsGetColorSpace(delivery->profile->profile);
+  if(space == cmsSigCmykData)
+  {
+    if(!(flags & FORMAT_FLAGS_CMYK)) return _("CMYK output requires a compatible format such as TIFF");
+    plan->separation = delivery->separation;
+    plan->separation.bits = dt_imageio_rendition_bits(&plan->primary);
+    if(plan->separation.bits != 8 && plan->separation.bits != 16)
+      return _("CMYK TIFF requires 8-bit or 16-bit integer samples");
+    // the export panel may still inherit the intent from each image
+    if((unsigned)delivery->target.intent < DT_INTENT_LAST
+       && !cmsIsIntentSupported(delivery->profile->profile, delivery->target.intent, LCMS_USED_AS_OUTPUT))
+      return _("the selected CMYK profile does not support this output intent");
+  }
+  else if(space != cmsSigRgbData && space != cmsSigLabData && space != cmsSigXYZData)
+    return _("unsupported output color space");
+
+  if(flags & FORMAT_FLAGS_GAIN_MAP)
+  {
+    if(!hdr) return _("select a PQ or HLG output profile for Ultra HDR JPEG");
+    plan->base.target = dt_color_sdr_base(&plan->primary.target);
+    plan->base.levels = IMAGEIO_RGB | IMAGEIO_INT8;
+  }
+  else if(flags & FORMAT_FLAGS_LINEAR)
+  {
+    if(hdr || space != cmsSigRgbData || !cmsIsMatrixShaper(delivery->profile->profile)
+       || !cmsIsToneCurveLinear(cmsReadTag(delivery->profile->profile, cmsSigRedTRCTag))
+       || !cmsIsToneCurveLinear(cmsReadTag(delivery->profile->profile, cmsSigGreenTRCTag))
+       || !cmsIsToneCurveLinear(cmsReadTag(delivery->profile->profile, cmsSigBlueTRCTag)))
+      return _("select a linear matrix RGB profile for this format");
+  }
+  else if(hdr && !(flags & FORMAT_FLAGS_HDR_SIGNAL))
+    plan->warning = _("limited HDR compatibility with this format");
+  return NULL;
+}
+
+struct dt_imageio_rendition_context_t
+{
+  dt_imageio_export_plan_t plan;
+  dt_dev_pixelpipe_t *pipe;
+  dt_develop_t *dev;
+  int width, height;
+  double scale;
+  gboolean hq, ignore_exif, copy_metadata;
+  const char *filter;
+  dt_export_metadata_t *metadata;
+};
+
+static void _filter_export(dt_dev_pixelpipe_t *pipe, const char *filter)
+{
+  if(!filter) return;
+  if(g_str_has_prefix(filter, "pre:")) dt_dev_pixelpipe_disable_after(pipe, filter + 4);
+  if(g_str_has_prefix(filter, "post:")) dt_dev_pixelpipe_disable_before(pipe, filter + 5);
+}
+
+static gboolean _render_rendition(dt_imageio_rendition_context_t *r)
+{
+  dt_dev_pixelpipe_iop_t *finalscale = NULL;
+  if(!r->hq)
+  {
+    // low-quality downsampling happens after demosaic
+    for(GList *n = g_list_last(r->pipe->nodes); n; n = n->prev)
+    {
+      dt_dev_pixelpipe_iop_t *piece = n->data;
+      if(piece->enabled && dt_iop_module_is_finalscale(piece->module))
+      {
+        finalscale = piece;
+        piece->enabled = FALSE;
+        break;
+      }
+    }
+  }
+  const gboolean failed = dt_dev_pixelpipe_process_no_gamma(r->pipe, r->dev, 0, 0,
+                                                           r->width, r->height, r->scale);
+  if(finalscale) finalscale->enabled = TRUE;
+  return failed || !r->pipe->backbuf;
+}
+
+const float *dt_imageio_render_next(dt_imageio_rendition_context_t *r)
+{
+  const dt_imageio_rendition_t *base = &r->plan.base;
+  dt_dev_pixelpipe_set_icc(r->pipe, &base->target);
+  r->pipe->levels = base->levels;
+  dt_dev_pixelpipe_synch_all(r->pipe, r->dev);
+  _filter_export(r->pipe, r->filter);
+  if(_render_rendition(r) || r->pipe->output_encoding.type != base->target.type) return NULL;
+  return (const float *)r->pipe->backbuf;
+}
+
+static int _read_export_exif(dt_imageio_rendition_context_t *r, uint8_t **exif)
+{
+  const dt_imgid_t id = r->dev->image_storage.id;
+  char pathname[PATH_MAX] = { 0 };
+  gboolean from_cache = TRUE;
+  dt_image_full_path(id, pathname, sizeof(pathname), &from_cache);
+  return dt_exif_read_blob(exif, pathname, id, r->pipe->delivery.target.type, r->width, r->height, FALSE);
+}
+
+gboolean dt_imageio_rendition_metadata(dt_imageio_rendition_context_t *r, const char *filename)
+{
+  if(r->ignore_exif) return FALSE;
+  uint8_t *exif = NULL;
+  const int length = _read_export_exif(r, &exif);
+  const gboolean failed = length && !dt_exif_write_blob(exif, length, filename, 1);
+  free(exif);
+  return failed || (r->copy_metadata
+                    && dt_exif_xmp_attach_export(r->dev->image_storage.id, filename, r->metadata, r->dev, r->pipe, TRUE));
+}
+
 gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                                       const char *filename,
                                       dt_imageio_module_format_t *format,
@@ -1075,9 +1204,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                                       const char *filter,
                                       const gboolean copy_metadata,
                                       const gboolean export_masks,
-                                      const dt_colorspaces_color_profile_type_t icc_type,
-                                      const gchar *icc_filename,
-                                      const dt_iop_color_intent_t icc_intent,
+                                      const dt_color_target_t *icc,
                                       dt_imageio_module_storage_t *storage,
                                       dt_imageio_module_data_t *storage_params,
                                       int num,
@@ -1126,6 +1253,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
 
   dt_times_t start;
   dt_get_perf_times(&start);
+  dt_imageio_rendition_context_t render = { 0 };
   dt_dev_pixelpipe_t pipe;
   gboolean res = thumbnail_export
     ? dt_dev_pixelpipe_init_thumbnail(&pipe, wd, ht)
@@ -1232,7 +1360,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
 
   dt_ioppr_resync_modules_order(&dev);
 
-  dt_dev_pixelpipe_set_icc(&pipe, icc_type, icc_filename, icc_intent);
+  dt_dev_pixelpipe_set_icc(&pipe, icc);
   dt_dev_pixelpipe_set_input(&pipe, &dev, (float *)buf.buf,
                              buf.width, buf.height, buf.iscale);
   dt_dev_pixelpipe_create_nodes(&pipe, &dev);
@@ -1262,40 +1390,13 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
              mbuf);
   }
 
-  if(filter)
-  {
-    if(!strncmp(filter, "pre:", 4))
-      dt_dev_pixelpipe_disable_after(&pipe, filter + 4);
-    if(!strncmp(filter, "post:", 5))
-      dt_dev_pixelpipe_disable_before(&pipe, filter + 5);
-  }
+  _filter_export(&pipe, filter);
 
   dt_dev_pixelpipe_get_dimensions(&pipe, &dev, pipe.iwidth, pipe.iheight,
                                   &pipe.processed_width,
                                   &pipe.processed_height);
 
   dt_show_times(&start, "[export] creating pixelpipe");
-
-  // find output color profile for this image:
-  gboolean sRGB = TRUE;
-  if(icc_type == DT_COLORSPACE_SRGB) { }
-  else if(icc_type == DT_COLORSPACE_NONE)
-  {
-    dt_iop_module_t *colorout = NULL;
-    for(GList *modules = dev.iop; modules; modules = g_list_next(modules))
-    {
-      colorout = (dt_iop_module_t *)modules->data;
-      if(colorout->get_p && dt_iop_module_is(colorout, "colorout"))
-      {
-        const dt_colorspaces_color_profile_type_t *type =
-          colorout->get_p(colorout->params, "type");
-        sRGB = (!type || *type == DT_COLORSPACE_SRGB);
-        break; // colorout can't have > 1 instance
-      }
-    }
-  }
-  else
-    sRGB = FALSE;
 
   // get only once at the beginning, in case the user changes it on the way:
   const gboolean high_quality_processing = high_quality;
@@ -1355,67 +1456,85 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
            dt_check_gimpmode("file") ? " GIMP" : "");
 
   const int bpp = format->bpp(format_params);
+  render = (dt_imageio_rendition_context_t){
+    .pipe = &pipe, .dev = &dev, .width = processed_width, .height = processed_height,
+    .scale = scale, .hq = high_quality_processing || scale > 1.0f, .filter = filter,
+    .ignore_exif = ignore_exif, .copy_metadata = copy_metadata, .metadata = metadata
+  };
+
+  const gboolean file_export = !thumbnail_export && strcmp(format->mime(format_params), "memory") != 0;
+  if(file_export)
+  {
+    const char *problem = dt_imageio_plan_export(&render.plan, &pipe.delivery,
+                                                 format->flags(format_params), pipe.levels);
+    if(!problem && (pipe.delivery.separation.profile
+                    ? pipe.colorout_encoding.type != DT_COLORSPACE_LIN_REC2020
+                    : pipe.colorout_encoding.profile != pipe.delivery.profile->profile))
+      problem = _("cannot render the requested output profile");
+    if(problem)
+    {
+      dt_print(DT_DEBUG_ALWAYS, "[export] %s", problem);
+      dt_control_log("%s", problem);
+      goto error;
+    }
+    if(render.plan.warning)
+      dt_print(DT_DEBUG_ALWAYS, "[export] %s", render.plan.warning);
+  }
 
   dt_get_perf_times(&start);
-  const gboolean hq_process = high_quality_processing || scale > 1.0f;
-  if(hq_process)
-  {
-    /*
-     * if high quality processing was requested, downsampling will be done
-     * at the very end of the pipe (just before border and watermark)
-     */
-    dt_dev_pixelpipe_process_no_gamma(&pipe, &dev, 0, 0,
-                                      processed_width, processed_height, scale);
-  }
-  else
-  {
-    // else, downsampling will be right after demosaic
-
-    // so we need to turn temporarily disable in-pipe late downsampling iop.
-
-    // find the finalscale module
-    dt_dev_pixelpipe_iop_t *finalscale = NULL;
-    {
-      for(const GList *nodes = g_list_last(pipe.nodes);
-          nodes;
-          nodes = g_list_previous(nodes))
-      {
-        dt_dev_pixelpipe_iop_t *node = nodes->data;
-        if(dt_iop_module_is_finalscale(node->module))
-        {
-          finalscale = node;
-          break;
-        }
-      }
-    }
-
-    if(finalscale) finalscale->enabled = FALSE;
-
-    dt_dev_pixelpipe_process_no_gamma(&pipe, &dev, 0, 0,
-                                      processed_width, processed_height, scale);
-
-    if(finalscale) finalscale->enabled = TRUE;
-  }
+  if(_render_rendition(&render)) goto error;
   dt_show_times(&start,
                 thumbnail_export
                   ? "[dev_process_thumbnail] pixel pipeline processing"
                   : "[dev_process_export] pixel pipeline processing");
 
   uint8_t *outbuf = pipe.backbuf;
-  if(outbuf == NULL)
+
+  format_params->width = processed_width;
+  format_params->height = processed_height;
+  if(!format->write_image)
   {
-    dt_print(DT_DEBUG_IMAGEIO,
-             "[dt_imageio_export_with_flags] no valid output buffer");
-    goto error;
+    const dt_color_encoding_t encoding = pipe.output_encoding;
+    if(format->write_renditions(format_params, filename, (const float *)outbuf, &encoding, &render))
+      goto error;
+    goto written;
   }
 
   // downconversion to low-precision formats:
-  uint8_t *buf8 = NULL;
-  if(bpp == 8)
+  void *packed = NULL;
+  const gboolean separate = render.plan.separation.profile != NULL;
+  const dt_colorspaces_color_profile_type_t output_type =
+    separate ? pipe.delivery.target.type : pipe.output_encoding.type;
+  const char *output_filename = separate ? pipe.delivery.target.filename : pipe.output_encoding.filename;
+  if(separate)
+  {
+    assert(render.plan.separation.bits == bpp);
+    cmsHTRANSFORM transform = dt_color_device_transform(pipe.output_encoding.profile, TYPE_RGBA_FLT,
+                                                       &render.plan.separation);
+    if(!transform)
+    {
+      dt_control_log(_("could not build CMYK separation"));
+      goto error;
+    }
+    const size_t stride = (size_t)processed_width * 4;
+    packed = dt_alloc_aligned(stride * processed_height * (bpp / 8));
+    if(!packed)
+    {
+      cmsDeleteTransform(transform);
+      goto error;
+    }
+    DT_OMP_FOR()
+    for(int y = 0; y < processed_height; y++)
+      cmsDoTransform(transform, (const float *)outbuf + y * stride,
+                     (uint8_t *)packed + y * stride * (bpp / 8), processed_width);
+    cmsDeleteTransform(transform);
+    outbuf = packed;
+  }
+  else if(bpp == 8)
   {
     // into a buffer of its own: in place, a pixel's bytes land on the floats
     // of an earlier pixel, which another thread may not have read yet
-    buf8 = dt_alloc_align_uint8((size_t)4 * processed_width * processed_height);
+    uint8_t *buf8 = packed = dt_alloc_align_uint8((size_t)4 * processed_width * processed_height);
     if(!buf8)
     {
       dt_print(DT_DEBUG_ALWAYS,
@@ -1443,13 +1562,10 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
         // convert in place
         const size_t k = (size_t)processed_width * y + x;
         for(int i = 0; i < 3; i++)
-          buf16[4 * k + i] = roundf(CLAMP(buff[4 * k + i] * 0xffff, 0, 0xffff));
+          buf16[4 * k + i] = dt_imageio_rgb_code(buff[4 * k + i], 65535.f);
       }
   }
   // else output float, no further harm done to the pixels :)
-
-  format_params->width = processed_width;
-  format_params->height = processed_height;
 
   // Check if all the metadata export flags are set for AVIF/EXR/HEIF/JPEG XL/XCF (opt-in)
   //
@@ -1482,27 +1598,21 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                                   // could make it go over that... so
                                   // let it be and see what happens
                                   // when we write the image
-    char pathname[PATH_MAX] = { 0 };
-    gboolean from_cache = TRUE;
-    dt_image_full_path(imgid, pathname, sizeof(pathname), &from_cache);
+    const int length = _read_export_exif(&render, &exif_profile);
 
-    // last param is dng mode, it's false here
-    const int length = dt_exif_read_blob(&exif_profile, pathname, imgid, sRGB,
-                                         processed_width, processed_height, FALSE);
-
-    res = (format->write_image(format_params, filename, outbuf, icc_type,
-                              icc_filename, exif_profile, length, imgid,
+    res = (format->write_image(format_params, filename, outbuf, output_type,
+                              output_filename, exif_profile, length, imgid,
                               num, total, &pipe, export_masks)) != 0;
 
     free(exif_profile);
   }
   else
   {
-    res = (format->write_image(format_params, filename, outbuf, icc_type,
-                              icc_filename, NULL, 0, imgid, num, total,
+    res = (format->write_image(format_params, filename, outbuf, output_type,
+                              output_filename, NULL, 0, imgid, num, total,
                               &pipe, export_masks)) != 0;
   }
-  dt_free_align(buf8);
+  dt_free_align(packed);
 
   if(res)
     goto error;
@@ -1511,15 +1621,16 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
   if(copy_metadata
      && (format->flags(format_params) & FORMAT_FLAGS_SUPPORT_XMP))
   {
-    dt_exif_xmp_attach_export(imgid, filename, metadata, &dev, &pipe);
+    dt_exif_xmp_attach_export(imgid, filename, metadata, &dev, &pipe, FALSE);
     // no need to cancel the export if this fail
   }
 
+written:
   dt_dev_pixelpipe_cleanup(&pipe);
   dt_dev_cleanup(&dev);
   dt_mipmap_cache_release(&buf);
 
-  if(!thumbnail_export && strcmp(format->mime(format_params), "memory")
+  if(file_export
     && !(format->flags(format_params) & FORMAT_FLAGS_NO_TMPFILE))
   {
 #ifdef USE_LUA
@@ -1748,7 +1859,7 @@ cairo_surface_t *dt_imageio_preview(const dt_imgid_t imgid,
                                     const int history_end,
                                     const char *style_name)
 {
-  dt_imageio_module_format_t buf;
+  dt_imageio_module_format_t buf = { 0 };
   buf.mime = _preview_mime;
   buf.levels = _preview_levels;
   buf.bpp = _preview_bpp;
@@ -1776,7 +1887,9 @@ cairo_surface_t *dt_imageio_preview(const dt_imgid_t imgid,
   dt_imageio_export_with_flags
     (imgid, "preview", &buf, (dt_imageio_module_data_t *)&dat, TRUE, TRUE,
      high_quality, upscale, is_scaling, scale_factor, FALSE, NULL, FALSE,
-     export_masks, DT_COLORSPACE_DISPLAY, NULL, DT_INTENT_LAST, NULL, NULL,
+     export_masks,
+     &(dt_color_target_t){ .type = DT_COLORSPACE_DISPLAY, .intent = DT_INTENT_LAST },
+     NULL, NULL,
      1, 1, NULL, history_end);
 
   const int32_t stride =

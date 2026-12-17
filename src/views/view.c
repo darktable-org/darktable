@@ -2188,9 +2188,10 @@ dt_view_context_t dt_view_get_context_hash(void)
   // calculate a hash on view parameters. Use flt_prec here to avoid different hashes
   // for irrelevant variations for the zooms.
   const float flt_prec = 1.e6;
-  const dt_colorspaces_t *const cp = darktable.color_profiles;
-  // the proof's settings matter only while it is shown
-  const gboolean proof = cp->mode != DT_PROFILE_NORMAL;
+  // the proof's settings matter only while it is shown: its override of
+  // the image's target, which the image's history holds
+  const dt_proof_settings_t settings = dt_colorspaces_proof_snapshot(darktable.color_profiles);
+  const dt_color_target_t proof = settings.output;
   const uint32_t test[] = { (uint32_t)dev->full.color_assessment,
                             (uint32_t)darktable.gui->show_focus_peaking,
                             (uint32_t)closeup,
@@ -2198,18 +2199,24 @@ dt_view_context_t dt_view_get_context_hash(void)
                             (uint32_t)(zoom_x * flt_prec),
                             (uint32_t)(zoom_y * flt_prec),
                             (uint32_t)(dev->late_scaling.enabled),
-                            // the output snapshots and the duplicate preview render for
+                            // the window snapshots and the duplicate preview are shown in
                             dt_colorspaces_get_display_serial(DT_COLORSPACE_DISPLAY),
                             // and the soft proof they render with
-                            (uint32_t)cp->mode,
-                            proof ? (uint32_t)cp->softproof_type : 0,
-                            proof ? (uint32_t)cp->softproof_intent : 0,
-                            proof ? (uint32_t)cp->softproof_bpc : 0 };
+                            (uint32_t)settings.mode,
+                            (uint32_t)settings.sdr_base,
+                            (uint32_t)settings.driver_managed,
+                            (uint32_t)settings.paper,
+                            (uint32_t)settings.follow_format,
+                            (uint32_t)settings.format_flags,
+                            (uint32_t)settings.levels,
+                            (uint32_t)proof.type,
+                            (uint32_t)proof.intent,
+                            (uint32_t)proof.bpc };
 
-  const dt_hash_t hash = dt_hash(DT_INITHASH, &test, sizeof(test));
-  return proof && cp->softproof_type == DT_COLORSPACE_FILE
-    ? (dt_view_context_t)dt_hash(hash, cp->softproof_filename, strlen(cp->softproof_filename))
-    : (dt_view_context_t)hash;
+  dt_hash_t hash = dt_hash(DT_INITHASH, &test, sizeof(test));
+  hash = dt_hash(hash, &proof.headroom, sizeof(proof.headroom));
+  hash = dt_hash(hash, proof.filename, strlen(proof.filename));
+  return (dt_view_context_t)dt_hash(hash, &settings.simulation, sizeof(settings.simulation));
 }
 
 gboolean dt_view_check_context_hash(dt_view_context_t *ctx)

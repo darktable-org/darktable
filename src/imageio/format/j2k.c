@@ -54,6 +54,7 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -419,7 +420,7 @@ int write_image(dt_imageio_module_data_t *j2k_tmp, const char *filename, const v
   }
 
   /* Determine the actual (export vs colorout) color profile used */
-  const dt_colorspaces_color_profile_t *cp = dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+  const dt_colorspaces_color_profile_t *cp = pipe->delivery.profile;
   /* ICC writing doesn't work w/ OpenJPEG 2.5.3 and earlier (prefer runtime detection) */
   const char *opj_ver = opj_version();
   if(opj_ver[0] > '2' || (opj_ver[0] == '2' && (opj_ver[2] > '5' || (opj_ver[2] == '5' && opj_ver[4] > '3'))))

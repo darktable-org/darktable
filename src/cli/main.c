@@ -34,7 +34,6 @@
 #include "common/history.h"
 #include "common/image.h"
 #include "common/image_cache.h"
-#include "common/iop_profile.h"
 #include "common/mipmap_cache.h"
 #include "common/points.h"
 #include "control/conf.h"
@@ -93,6 +92,7 @@ fprintf(stderr, "darktable %s\n"
                 "   --style-overwrite\n"
                 "   --out-ext <extension>, default from output destination or '.jpg'\n"
                 "                          if specified, takes preference over output\n"
+                "                          use uhdr for Ultra HDR JPEG with a PQ or HLG profile\n"
                 "   --import <file or dir> specify input file or dir, can be used'\n"
                 "                          multiple times instead of input file\n"
                 "   --library <path> read the history stack from library database\n"
@@ -104,8 +104,8 @@ fprintf(stderr, "darktable %s\n"
                 "   --icc-file <file> specify icc filename, default to NONE\n"
                 "   --icc-intent <intent> specify icc intent, default to LAST\n"
                 "                     use --help icc-intent for list of supported intents\n"
-                "   --pq-peak <nits>  peak luminance of PQ output, 203 to 10000,\n"
-                "                     default from the export module's setting\n"
+                "   --pq-peak <nits>  peak luminance of a PQ --icc-type, 203 to 10000,\n"
+                "                     default 1000\n"
                 "   --print-paths     print the resolved configdir, cachedir, tmpdir,\n"
                 "                     datadir, moduledir, localedir and library paths\n"
                 "                     for this install, then exit\n"
@@ -130,6 +130,7 @@ static void icc_types()
   fprintf(stderr, " ADOBERGB\n");
   fprintf(stderr, " LIN_REC709\n");
   fprintf(stderr, " LIN_REC2020\n");
+  fprintf(stderr, " SRGB_TRC_REC2020\n");
   fprintf(stderr, " XYZ\n");
   fprintf(stderr, " LAB\n");
   fprintf(stderr, " INFRARED\n");
@@ -141,9 +142,6 @@ static void icc_types()
   fprintf(stderr, " VENDOR_MATRIX\n");
   fprintf(stderr, " ALTERNATE_MATRIX\n");
   fprintf(stderr, " BRG\n");
-  fprintf(stderr, " EXPORT\n"); // export and softproof are categories and will return NULL with dt_colorspaces_get_profile()
-  fprintf(stderr, " SOFTPROOF\n");
-  fprintf(stderr, " WORK\n");
   fprintf(stderr, " DISPLAY2\n");
   fprintf(stderr, " REC709\n");
   fprintf(stderr, " PROPHOTO_RGB\n");
@@ -163,6 +161,7 @@ static dt_colorspaces_color_profile_type_t get_icc_type(const char* option)
   ICC_FROM_STR(ADOBERGB);
   ICC_FROM_STR(LIN_REC709);
   ICC_FROM_STR(LIN_REC2020);
+  ICC_FROM_STR(SRGB_TRC_REC2020);
   ICC_FROM_STR(XYZ);
   ICC_FROM_STR(LAB);
   ICC_FROM_STR(INFRARED);
@@ -174,9 +173,6 @@ static dt_colorspaces_color_profile_type_t get_icc_type(const char* option)
   ICC_FROM_STR(VENDOR_MATRIX);
   ICC_FROM_STR(ALTERNATE_MATRIX);
   ICC_FROM_STR(BRG);
-  ICC_FROM_STR(EXPORT); // export and softproof are categories and will return NULL with dt_colorspaces_get_profile()
-  ICC_FROM_STR(SOFTPROOF);
-  ICC_FROM_STR(WORK);
   ICC_FROM_STR(DISPLAY2);
   ICC_FROM_STR(REC709);
   ICC_FROM_STR(PROPHOTO_RGB);
@@ -780,7 +776,9 @@ int main(int argc, char *arg[])
   } else {
     // check and remove redundant file ext
     char *ext = strrchr(output_filename, '.');
-    if(ext && !strcmp(output_ext, ext+1))
+    if(ext && (!strcmp(output_ext, ext+1)
+               || (!strcmp(output_ext, "uhdr")
+                   && (!g_ascii_strcasecmp(ext, ".jpg") || !g_ascii_strcasecmp(ext, ".jpeg")))))
     {
       *ext = '\0';
     }
@@ -790,6 +788,12 @@ int main(int argc, char *arg[])
   {
     g_free(output_ext);
     output_ext = g_strdup("jpeg");
+  }
+
+  if(!strcmp(output_ext, "uhdr"))
+  {
+    g_free(output_ext);
+    output_ext = g_strdup("ultrahdr");
   }
 
   if(!strcmp(output_ext, "tif"))
@@ -897,8 +901,16 @@ int main(int argc, char *arg[])
 
   // TODO: add a callback to set the bpp without going through the config
 
-  // the exports below run in this thread
-  dt_ioppr_set_thread_pq_peak_nits(pq_peak_nits);
+  // the peak belongs to a PQ profile, which the override must name
+  if(pq_peak_nits && dt_colorspaces_hdr_transfer(icc_type) != DT_HDR_PQ)
+    fprintf(stderr, _("notice: --pq-peak applies to a PQ --icc-type only, ignoring\n"));
+  dt_color_target_t icc = { .type = icc_type, .intent = icc_intent,
+                             .bpc = dt_conf_get_bool("plugins/lighttable/export/black_point_compensation") };
+  g_strlcpy(icc.filename, icc_filename ? icc_filename : "", sizeof(icc.filename));
+  icc.headroom = (pq_peak_nits
+                  ? pq_peak_nits
+                  : dt_confgen_get_int("plugins/lighttable/export/pq_peak_nits", DT_DEFAULT))
+                 / DT_HDR_REFERENCE_WHITE_NITS;
 
   int num = 1, res = 0;
   for(GList *iter = id_list; iter; iter = g_list_next(iter), num++)
@@ -920,7 +932,7 @@ int main(int argc, char *arg[])
     }
     if(storage->store(storage, sdata, id, format, fdata, num, total, high_quality,
                       upscale, FALSE, 1.0, export_masks,
-                      icc_type, icc_filename, icc_intent, &metadata) != 0)
+                      &icc, &metadata) != 0)
       res = 1;
 
     // a batch never comes back to an image, so its decoded raw would only

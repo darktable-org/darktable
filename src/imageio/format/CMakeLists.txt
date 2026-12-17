@@ -17,6 +17,12 @@ add_library(ppm MODULE "ppm.c")
 add_library(pfm MODULE "pfm.c")
 add_library(tiff MODULE "tiff.c")
 
+if(USE_ULTRAHDR AND ULTRAHDR_FOUND)
+  list(APPEND MODULES ultrahdr)
+  add_library(ultrahdr MODULE ultrahdr.c)
+  target_link_libraries(ultrahdr PRIVATE PkgConfig::ULTRAHDR)
+endif()
+
 if(JXL_FOUND)
   list(APPEND MODULES "jxl_format")
   add_library(jxl_format MODULE "jxl.c")

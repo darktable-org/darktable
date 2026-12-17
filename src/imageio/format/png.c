@@ -27,6 +27,8 @@
 #include "common/colorspaces.h"
 #include "common/darktable.h"
 #include "control/conf.h"
+#include "control/signal.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -241,7 +243,7 @@ int write_image(dt_imageio_module_data_t *p_tmp,
 
   // determine the actual (export vs colorout) color profile used
   const dt_colorspaces_color_profile_t *cp =
-    dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+    pipe->delivery.profile;
   cmsHPROFILE out_profile = cp->profile;
 
   /*
@@ -722,6 +724,7 @@ static void bit_depth_changed(GtkWidget *widget, gpointer user_data)
 {
   const int bpp = (dt_bauhaus_combobox_get(widget) == 0 ? 8 : 16);
   dt_conf_set_int("plugins/imageio/format/png/bpp", bpp);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
 }
 
 static void compression_level_changed(GtkWidget *slider, gpointer user_data)
@@ -791,7 +794,7 @@ void gui_reset(dt_imageio_module_format_t *self)
 
 int flags(dt_imageio_module_data_t *data)
 {
-  return FORMAT_FLAGS_SUPPORT_XMP;
+  return FORMAT_FLAGS_SUPPORT_XMP | FORMAT_FLAGS_HDR_SIGNAL;
 }
 
 // clang-format off
