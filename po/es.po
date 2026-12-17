@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-16 12:19-0600\n"
-"PO-Revision-Date: 2026-12-17 01:31-0600\n"
+"PO-Revision-Date: 2026-12-17 01:46-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -11535,9 +11535,8 @@ msgstr "comprimir historial y limpiar formas no utilizadas"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1826 ../src/develop/blend_gui.c:2251
 #: ../src/develop/blend_gui.c:2587 ../src/develop/blend_gui.c:18713
-#, fuzzy
 msgid "the mask is locked"
-msgstr "la máscara está bloqueada"
+msgstr "La máscara está bloqueada"
 
 #: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14491
 #: ../src/develop/imageop.c:3610
@@ -11589,15 +11588,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2359
-#, fuzzy
 msgid "the module is switched off"
-msgstr "el módulo está desactivado"
+msgstr "El módulo está desactivado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2361
-#, fuzzy
 msgid "the mask is switched off"
-msgstr "la máscara está desactivada"
+msgstr "La máscara está desactivada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2397
@@ -14249,16 +14246,14 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20138
-#, fuzzy
 msgid "click to show or hide the mask panel"
-msgstr "Pulse para mostrar canal rojo"
+msgstr "Pulse para mostrar/ocultar panel de máscara"
 
 # dt•v5.8
 #. over the header's own "click to show or hide": the row names the module
 #: ../src/develop/blend_gui.c:20161
-#, fuzzy
 msgid "focused module"
-msgstr "Ningún módulo en foco"
+msgstr "Módulo en foco"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20206
@@ -14302,9 +14297,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20261
-#, fuzzy
 msgid "toggle help section"
-msgstr "alternar la sección de ayuda"
+msgstr "Alternar la sección de ayuda"
 
 # dt•v5.8
 #. "mask consumers": the modules reading this one's raster mask, shown only
@@ -21108,9 +21102,8 @@ msgstr "alternativa para moverse"
 
 # dt•v5.8
 #: ../src/gui/accelerators.c:4187
-#, fuzzy
 msgid "no module is focused"
-msgstr "no se ha enfocado ningún módulo"
+msgstr "Ningún módulo en foco"
 
 # dt•v5.2
 #: ../src/gui/accelerators.c:4267
@@ -22161,13 +22154,11 @@ msgstr "no descargado"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:255
-#, fuzzy
 msgid "imported from file"
 msgstr "importado desde archivo"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:257
-#, fuzzy
 msgid "local"
 msgstr "local"
 
@@ -22243,9 +22234,8 @@ msgstr[1] ""
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:784
-#, fuzzy
 msgid "_later"
-msgstr "Después"
+msgstr "_Después"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:785
@@ -22281,7 +22271,6 @@ msgstr "Nada que instalar desde aquí"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1365
-#, fuzzy
 msgid "download size"
 msgstr "tamaño de descarga"
 
@@ -22292,7 +22281,6 @@ msgstr "Licencia"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1437
-#, fuzzy
 msgid "the official repository"
 msgstr "el repositorio oficial"
 
@@ -22383,7 +22371,6 @@ msgstr "formato de repositorio no válido"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1735
-#, fuzzy
 msgid "install models from repository"
 msgstr "instalar modelos desde repositorio"
 
@@ -22413,7 +22400,6 @@ msgstr "estado"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1828
-#, fuzzy
 msgid "manage repositories…"
 msgstr "Gestionar repositorios"
 
@@ -22675,9 +22661,8 @@ msgstr "Instalar un modelo a partir de un archivo local .dtmodel"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:2857
-#, fuzzy
 msgid "install from repository…"
-msgstr "instalar desde el repositorio…"
+msgstr "instalar desde el repositorio"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:2859
@@ -23957,9 +23942,8 @@ msgstr[1] "%d imágenes copiadas al portapapeles"
 
 # dt•v5.8
 #: ../src/imageio/storage/clipboard.c:410
-#, fuzzy
 msgid "could not copy to clipboard"
-msgstr "no se pudo copiar al portapapeles"
+msgstr "No se pudo copiar al portapapeles"
 
 #: ../src/imageio/storage/disk.c:79 ../src/libs/export.c:1354
 msgid "file on disk"
@@ -24083,9 +24067,9 @@ msgstr "Introduzca el título del libro"
 
 # dt•v5.8
 #: ../src/imageio/storage/latex.c:382
-#, fuzzy, c-format
+#, c-format
 msgid "could not export to latex book '%s'!"
-msgstr "no se puede exportar el archivo %s"
+msgstr "No se pudo exportar al archivo de libro LaTeX %s"
 
 #: ../src/imageio/storage/piwigo.c:608
 msgid "authenticated"
@@ -26952,13 +26936,11 @@ msgstr "Xrite/Calibrite ColorChecker 24 posterior a 2014"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:5099
-#, fuzzy
 msgid "Datacolor SpyderCheckr 24"
 msgstr "Datacolor SpyderCheckr 24"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:5100
-#, fuzzy
 msgid "Datacolor SpyderCheckr 48"
 msgstr "Datacolor SpyderCheckr 48"
 
@@ -28180,9 +28162,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/iop/colorequal.c:3839
-#, fuzzy
 msgid "control sliders"
-msgstr "controles deslizantes de color"
+msgstr "controles deslizantes"
 
 #: ../src/iop/colorequal.c:3854
 msgid "change hue hue-wise"
