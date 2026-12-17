@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:05+0100\n"
+"POT-Creation-Date: 2026-12-15 22:45+0100\n"
 "PO-Revision-Date: 2026-12-14 23:33-0500\n"
 "Last-Translator: Adrian S. W. Tam <adrian.sw.tam@gmail.com>\n"
 "Language-Team: \n"
@@ -129,6 +129,18 @@ msgstr "多張顯示卡"
 msgctxt "preferences"
 msgid "very fast GPU"
 msgstr "高階顯示卡"
+
+#: ../build/bin/conf_gen.h:732
+msgid "tuned GPU memory"
+msgstr "調整後的顯示卡記憶體"
+
+#: ../build/bin/conf_gen.h:733
+msgid ""
+"if enabled on a system with multiple OpenCL devices you may specify a safety "
+"margin per device (headroom, default is 600MB)"
+msgstr ""
+"電腦有多個 OpenCL 裝置時，啟用後可分別設定各裝置要額外預留的記憶體，"
+"預設為 600 MB"
 
 #: ../build/bin/conf_gen.h:1199 ../build/bin/preferences_gen.h:5270
 msgctxt "preferences"
@@ -1690,9 +1702,10 @@ msgstr "色彩查找表（LUT）根目錄"
 #: ../src/imageio/storage/disk.c:201 ../src/imageio/storage/disk.c:287
 #: ../src/imageio/storage/gallery.c:160 ../src/imageio/storage/gallery.c:219
 #: ../src/imageio/storage/latex.c:146 ../src/imageio/storage/latex.c:195
-#: ../src/libs/import.c:1833 ../src/libs/import.c:1944 ../src/libs/import.c:2002
-#: ../src/libs/neural_restore.c:4453 ../src/libs/neural_restore.c:4747
-#: ../src/libs/styles.c:458 ../src/lua/preferences.c:678
+#: ../src/libs/import.c:1833 ../src/libs/import.c:1944
+#: ../src/libs/import.c:2002 ../src/libs/neural_restore.c:4453
+#: ../src/libs/neural_restore.c:4747 ../src/libs/styles.c:458
+#: ../src/lua/preferences.c:678
 msgid "select directory"
 msgstr "選擇資料夾"
 
@@ -3073,8 +3086,9 @@ msgstr "斜率"
 #: ../build/lib/darktable/plugins/introspection_retouch.c:285
 #: ../build/lib/darktable/plugins/introspection_retouch.c:426
 #: ../src/iop/basicadj.c:643 ../src/iop/channelmixerrgb.c:5068
-#: ../src/iop/colisa.c:272 ../src/iop/colorequal.c:3890 ../src/iop/lowpass.c:575
-#: ../src/iop/soften.c:379 ../src/iop/vignette.c:1054 ../src/libs/history.c:1142
+#: ../src/iop/colisa.c:272 ../src/iop/colorequal.c:3890
+#: ../src/iop/lowpass.c:575 ../src/iop/soften.c:379 ../src/iop/vignette.c:1054
+#: ../src/libs/history.c:1142
 msgid "brightness"
 msgstr "亮度"
 
@@ -3152,7 +3166,8 @@ msgstr "轉折點輸出目標"
 #: ../src/gui/guides.c:865 ../src/iop/basicadj.c:630 ../src/iop/bilat.c:464
 #: ../src/iop/colisa.c:271 ../src/iop/colorbalance.c:1780
 #: ../src/iop/colorbalance.c:1786 ../src/iop/contrastntexture.c:1192
-#: ../src/iop/filmic.c:1526 ../src/iop/filmicrgb.c:4500 ../src/iop/lowpass.c:574
+#: ../src/iop/filmic.c:1526 ../src/iop/filmicrgb.c:4500
+#: ../src/iop/lowpass.c:574
 msgid "contrast"
 msgstr "對比"
 
@@ -3478,7 +3493,7 @@ msgstr "保留色彩"
 #: ../src/iop/clipping.c:1915 ../src/iop/clipping.c:2097
 #: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:500
 #: ../src/libs/collect.c:2398 ../src/libs/colorpicker.c:53
-#: ../src/libs/export.c:109 ../src/libs/export.c:1194
+#: ../src/libs/export.c:109 ../src/libs/export.c:1233
 #: ../src/libs/filters/module_order.c:164 ../src/libs/live_view.c:370
 #: ../src/libs/print_settings.c:1579 ../src/libs/print_settings.c:1597
 #: ../src/libs/scopes/vectorscope.c:62
@@ -3734,7 +3749,7 @@ msgid "landscape"
 msgstr "橫式"
 
 #: ../build/lib/darktable/plugins/introspection_borders.c:356
-#: ../src/iop/relight.c:263 ../src/libs/export.c:1541
+#: ../src/iop/relight.c:263 ../src/libs/export.c:1580
 #: ../src/libs/metadata_view.c:167 ../src/libs/print_settings.c:3172
 msgid "width"
 msgstr "寬度"
@@ -3742,7 +3757,7 @@ msgstr "寬度"
 #: ../build/lib/darktable/plugins/introspection_borders.c:357
 #: ../build/lib/darktable/plugins/introspection_overlay.c:309
 #: ../build/lib/darktable/plugins/introspection_watermark.c:326
-#: ../src/libs/export.c:1547 ../src/libs/metadata_view.c:168
+#: ../src/libs/export.c:1586 ../src/libs/metadata_view.c:168
 #: ../src/libs/print_settings.c:3176
 msgid "height"
 msgstr "高度"
@@ -4072,8 +4087,8 @@ msgstr "版本 3（2021 四月）"
 #: ../build/lib/darktable/plugins/introspection_clipping.c:142
 #: ../build/lib/darktable/plugins/introspection_clipping.c:303
 #: ../build/lib/darktable/plugins/introspection_crop.c:61
-#: ../build/lib/darktable/plugins/introspection_crop.c:134 ../src/gui/gtk.c:2260
-#: ../src/iop/atrous.c:1599
+#: ../build/lib/darktable/plugins/introspection_crop.c:134
+#: ../src/gui/gtk.c:2260 ../src/iop/atrous.c:1599
 msgid "left"
 msgstr "左"
 
@@ -4088,8 +4103,8 @@ msgstr "上"
 #: ../build/lib/darktable/plugins/introspection_clipping.c:154
 #: ../build/lib/darktable/plugins/introspection_clipping.c:311
 #: ../build/lib/darktable/plugins/introspection_crop.c:73
-#: ../build/lib/darktable/plugins/introspection_crop.c:142 ../src/gui/gtk.c:2265
-#: ../src/iop/atrous.c:1598
+#: ../build/lib/darktable/plugins/introspection_crop.c:142
+#: ../src/gui/gtk.c:2265 ../src/iop/atrous.c:1598
 msgid "right"
 msgstr "右"
 
@@ -5208,8 +5223,8 @@ msgstr "啟用亮部重建"
 #: ../src/develop/imageop_gui.c:171 ../src/gui/preferences_ai.c:282
 #: ../src/imageio/format/avif.c:992 ../src/imageio/format/pdf.c:653
 #: ../src/imageio/format/pdf.c:672 ../src/imageio/format/tiff.c:919
-#: ../src/libs/export.c:1603 ../src/libs/export.c:1611 ../src/libs/export.c:1619
-#: ../src/libs/metadata_view.c:726
+#: ../src/libs/export.c:1642 ../src/libs/export.c:1650
+#: ../src/libs/export.c:1658 ../src/libs/metadata_view.c:726
 msgid "no"
 msgstr "否"
 
@@ -5287,17 +5302,18 @@ msgstr "v3 (2021)"
 msgid "autodetect"
 msgstr "自動偵測"
 
-#: ../build/lib/darktable/plugins/introspection_flip.c:101 ../src/iop/flip.c:526
+#: ../build/lib/darktable/plugins/introspection_flip.c:101
+#: ../src/iop/flip.c:526
 msgid "no rotation"
 msgstr "不旋轉"
 
-#: ../build/lib/darktable/plugins/introspection_flip.c:102 ../src/iop/flip.c:534
-#: ../src/iop/flip.c:690
+#: ../build/lib/darktable/plugins/introspection_flip.c:102
+#: ../src/iop/flip.c:534 ../src/iop/flip.c:690
 msgid "flip vertically"
 msgstr "垂直翻轉"
 
-#: ../build/lib/darktable/plugins/introspection_flip.c:103 ../src/iop/flip.c:530
-#: ../src/iop/flip.c:686
+#: ../build/lib/darktable/plugins/introspection_flip.c:103
+#: ../src/iop/flip.c:530 ../src/iop/flip.c:686
 msgid "flip horizontally"
 msgstr "水平翻轉"
 
@@ -5364,7 +5380,7 @@ msgstr "中間調修正"
 
 #: ../build/lib/darktable/plugins/introspection_highlights.c:121
 #: ../build/lib/darktable/plugins/introspection_highlights.c:214
-#: ../src/views/darkroom.c:3374
+#: ../src/views/darkroom.c:3372
 msgid "clipping threshold"
 msgstr "過曝剪裁門檻"
 
@@ -5524,9 +5540,9 @@ msgstr "校正項目"
 #: ../src/develop/blend_gui.c:19929 ../src/iop/bilat.c:434
 #: ../src/iop/colorbalance.c:1744 ../src/iop/denoiseprofile.c:3743
 #: ../src/iop/exposure.c:1293 ../src/iop/levels.c:691
-#: ../src/iop/profile_gamma.c:649 ../src/libs/export.c:1684
+#: ../src/iop/profile_gamma.c:649 ../src/libs/export.c:1725
 #: ../src/libs/image.c:635 ../src/libs/print_settings.c:3496
-#: ../src/libs/styles.c:912 ../src/views/darkroom.c:3348
+#: ../src/libs/styles.c:912 ../src/views/darkroom.c:3346
 msgid "mode"
 msgstr "模式"
 
@@ -5678,8 +5694,8 @@ msgstr "清除"
 
 #. move left/right/up/down
 #: ../build/lib/darktable/plugins/introspection_liquify.c:429
-#: ../src/views/darkroom.c:2871 ../src/views/darkroom.c:3676
-#: ../src/views/darkroom.c:3680 ../src/views/lighttable.c:1034
+#: ../src/views/darkroom.c:2869 ../src/views/darkroom.c:3674
+#: ../src/views/darkroom.c:3678 ../src/views/lighttable.c:1034
 #: ../src/views/lighttable.c:1043 ../src/views/lighttable.c:1253
 #: ../src/views/lighttable.c:1264 ../src/views/lighttable.c:1275
 #: ../src/views/lighttable.c:1286 ../src/views/lighttable.c:1297
@@ -5736,7 +5752,7 @@ msgstr "內插"
 
 #: ../build/lib/darktable/plugins/introspection_liquify.c:486
 #: ../src/libs/geotagging.c:958 ../src/libs/tools/lighttable.c:446
-#: ../src/libs/tools/lighttable.c:533 ../src/views/darkroom.c:2840
+#: ../src/libs/tools/lighttable.c:533 ../src/views/darkroom.c:2838
 msgid "preview"
 msgstr "預覽"
 
@@ -6891,8 +6907,8 @@ msgstr "下拉選單"
 #: ../src/gui/accelerators.c:154 ../src/gui/accelerators.c:167
 #: ../src/gui/accelerators.c:436 ../src/gui/color_picker_proxy.c:416
 #: ../src/libs/filters/rating_range.c:259 ../src/libs/modulegroups.c:3241
-#: ../src/libs/tagging.c:3628 ../src/views/darkroom.c:3324
-#: ../src/views/darkroom.c:3392 ../src/views/darkroom.c:3615
+#: ../src/libs/tagging.c:3628 ../src/views/darkroom.c:3322
+#: ../src/views/darkroom.c:3390 ../src/views/darkroom.c:3613
 msgid "toggle"
 msgstr "切換"
 
@@ -6910,10 +6926,11 @@ msgstr "切換"
 #: ../src/gui/presets.c:510 ../src/gui/styles_dialog.c:589
 #: ../src/gui/welcome.c:170 ../src/imageio/storage/disk.c:202
 #: ../src/imageio/storage/gallery.c:161 ../src/imageio/storage/latex.c:147
-#: ../src/iop/lut3d.c:1672 ../src/iop/rasterfile.c:427 ../src/libs/collect.c:486
-#: ../src/libs/collect.c:4031 ../src/libs/copy_history.c:114
-#: ../src/libs/export_metadata.c:167 ../src/libs/geotagging.c:959
-#: ../src/libs/import.c:1834 ../src/libs/import.c:1945 ../src/libs/import.c:2039
+#: ../src/iop/lut3d.c:1672 ../src/iop/rasterfile.c:427
+#: ../src/libs/collect.c:486 ../src/libs/collect.c:4031
+#: ../src/libs/copy_history.c:114 ../src/libs/export_metadata.c:167
+#: ../src/libs/geotagging.c:959 ../src/libs/import.c:1834
+#: ../src/libs/import.c:1945 ../src/libs/import.c:2039
 #: ../src/libs/metadata.c:874 ../src/libs/metadata_view.c:1434
 #: ../src/libs/modulegroups.c:4008 ../src/libs/neural_restore.c:4456
 #: ../src/libs/recentcollect.c:247 ../src/libs/styles.c:459
@@ -6923,7 +6940,7 @@ msgstr "切換"
 #: ../src/libs/tagging.c:2052 ../src/libs/tagging.c:2363
 #: ../src/libs/tagging.c:2914 ../src/libs/tagging.c:2956
 #: ../src/libs/tagging.c:4068 ../src/libs/tools/global_toolbox.c:421
-#: ../src/views/darkroom.c:3833 ../src/views/darkroom.c:3869
+#: ../src/views/darkroom.c:3831 ../src/views/darkroom.c:3867
 msgid "_cancel"
 msgstr "取消（_C）"
 
@@ -6931,9 +6948,9 @@ msgstr "取消（_C）"
 #: ../src/gui/styles_dialog.c:590 ../src/libs/collect.c:4032
 #: ../src/libs/export_metadata.c:168 ../src/libs/metadata.c:875
 #: ../src/libs/metadata_view.c:1435 ../src/libs/recentcollect.c:248
-#: ../src/libs/styles.c:459 ../src/libs/styles.c:1025 ../src/libs/tagging.c:1922
-#: ../src/libs/tagging.c:2053 ../src/libs/tagging.c:2364
-#: ../src/libs/tagging.c:4069
+#: ../src/libs/styles.c:459 ../src/libs/styles.c:1025
+#: ../src/libs/tagging.c:1922 ../src/libs/tagging.c:2053
+#: ../src/libs/tagging.c:2364 ../src/libs/tagging.c:4069
 msgid "_save"
 msgstr "儲存（_S）"
 
@@ -7902,7 +7919,7 @@ msgid "work profile"
 msgstr "工作空間描述檔"
 
 #: ../src/common/colorspaces.c:1772 ../src/common/colorspaces.c:2102
-#: ../src/views/darkroom.c:3539
+#: ../src/views/darkroom.c:3537
 msgid "softproof profile"
 msgstr "軟打樣描述檔"
 
@@ -8659,12 +8676,12 @@ msgstr ""
 "⚠️ 錯誤 ⚠️\n"
 "「快速無關曝光的導引濾波器」（fast EIGF）無法分配記憶體，請檢查記憶體設定"
 
-#: ../src/common/exif.cc:6969
+#: ../src/common/exif.cc:6973
 #, c-format
 msgid "cannot read XMP file '%s': '%s'"
 msgstr "無法讀取 XMP 檔案「%s」：「%s」"
 
-#: ../src/common/exif.cc:7028 ../src/common/exif.cc:7041
+#: ../src/common/exif.cc:7032 ../src/common/exif.cc:7045
 #, c-format
 msgid "cannot write XMP file '%s': '%s'"
 msgstr "無法寫入 XMP 檔案「%s」：「%s」"
@@ -9082,12 +9099,12 @@ msgstr "設定已變更，OpenCL 設定已恢復預設值"
 msgid "building OpenCL program %s for %s"
 msgstr "為 %2$s 建立 OpenCL 程式 %1$s"
 
-#: ../src/common/pdf.h:89 ../src/iop/lens.cc:4500 ../src/libs/filters/focal.c:73
-#: ../src/libs/print_settings.c:96
+#: ../src/common/pdf.h:89 ../src/iop/lens.cc:4500
+#: ../src/libs/filters/focal.c:73 ../src/libs/print_settings.c:96
 msgid "mm"
 msgstr "公釐"
 
-#: ../src/common/pdf.h:90 ../src/libs/export.c:684 ../src/libs/export.c:1559
+#: ../src/common/pdf.h:90 ../src/libs/export.c:713 ../src/libs/export.c:1598
 #: ../src/libs/print_settings.c:96
 msgid "cm"
 msgstr "公分"
@@ -9286,8 +9303,8 @@ msgstr "沒有資訊"
 #: ../src/develop/imageop_gui.c:172 ../src/gui/preferences_ai.c:282
 #: ../src/imageio/format/avif.c:992 ../src/imageio/format/pdf.c:653
 #: ../src/imageio/format/pdf.c:672 ../src/imageio/format/tiff.c:919
-#: ../src/libs/export.c:1603 ../src/libs/export.c:1611 ../src/libs/export.c:1619
-#: ../src/libs/metadata_view.c:726
+#: ../src/libs/export.c:1642 ../src/libs/export.c:1650
+#: ../src/libs/export.c:1658 ../src/libs/metadata_view.c:726
 msgid "yes"
 msgstr "是"
 
@@ -9399,7 +9416,7 @@ msgstr "傍晚的陽光"
 msgid "underwater"
 msgstr "水下"
 
-#: ../src/common/wb_presets.c:88 ../src/views/darkroom.c:3433
+#: ../src/common/wb_presets.c:88 ../src/views/darkroom.c:3431
 msgid "black & white"
 msgstr "黑白"
 
@@ -9424,7 +9441,7 @@ msgid "error in WB presets file, continuing without presets"
 msgstr "白平衡預設集檔案發生錯誤，將繼續執行但不使用預設集"
 
 #: ../src/control/control.c:67 ../src/gui/accelerators.c:164
-#: ../src/views/darkroom.c:2772
+#: ../src/views/darkroom.c:2770
 msgid "hold"
 msgstr "保持按壓"
 
@@ -9770,7 +9787,8 @@ msgstr ""
 msgid "HDR merge aborted: `%s' has a different size or orientation"
 msgstr "HDR 合併已中止：「%s」的尺寸或方向不同"
 
-#: ../src/control/jobs/control_jobs.c:750 ../src/control/jobs/control_jobs.c:825
+#: ../src/control/jobs/control_jobs.c:750
+#: ../src/control/jobs/control_jobs.c:825
 #, c-format
 msgid "merging %d image"
 msgid_plural "merging %d images"
@@ -10025,7 +10043,7 @@ msgstr "沒有要匯出的影像"
 msgid "exporting %d / %d to %s"
 msgstr "匯出 %d 張（共 %d 張）影像到「%s」"
 
-#: ../src/control/jobs/control_jobs.c:2123 ../src/views/darkroom.c:1336
+#: ../src/control/jobs/control_jobs.c:2123 ../src/views/darkroom.c:1334
 #: ../src/views/print.c:331
 #, c-format
 msgid "image `%s' is currently unavailable"
@@ -10523,7 +10541,8 @@ msgstr "反轉"
 #: ../src/gui/preferences_ai.c:2788 ../src/gui/workspace.c:51
 #: ../src/gui/workspace.c:702 ../src/imageio/format/webp.c:442
 #: ../src/libs/styles.c:1034 ../src/libs/tools/global_toolbox.c:451
-#: ../src/libs/tools/global_toolbox.c:487 ../src/libs/tools/global_toolbox.c:554
+#: ../src/libs/tools/global_toolbox.c:487
+#: ../src/libs/tools/global_toolbox.c:554
 msgid "default"
 msgstr "預設"
 
@@ -11724,7 +11743,8 @@ msgstr "組成使用下列運算子的新群組"
 
 #. delete button label and tooltip will be updated based on trash pref
 #: ../src/develop/blend_gui.c:10657 ../src/develop/imageop.c:4834
-#: ../src/gui/accelerators.c:181 ../src/libs/image.c:294 ../src/libs/image.c:509
+#: ../src/gui/accelerators.c:181 ../src/libs/image.c:294
+#: ../src/libs/image.c:509
 msgid "delete"
 msgstr "刪除"
 
@@ -12004,9 +12024,10 @@ msgid "AI object"
 msgstr "AI 物件"
 
 #: ../src/develop/blend_gui.c:13979 ../src/iop/liquify.c:3691
-#: ../src/iop/liquify.c:3697 ../src/iop/liquify.c:3703 ../src/iop/retouch.c:2446
-#: ../src/iop/retouch.c:2452 ../src/iop/retouch.c:2457 ../src/iop/retouch.c:2462
-#: ../src/iop/spots.c:880 ../src/iop/spots.c:885 ../src/iop/spots.c:890
+#: ../src/iop/liquify.c:3697 ../src/iop/liquify.c:3703
+#: ../src/iop/retouch.c:2446 ../src/iop/retouch.c:2452
+#: ../src/iop/retouch.c:2457 ../src/iop/retouch.c:2462 ../src/iop/spots.c:880
+#: ../src/iop/spots.c:885 ../src/iop/spots.c:890
 msgid "shapes"
 msgstr "形狀"
 
@@ -12094,7 +12115,7 @@ msgstr ""
 #: ../src/iop/toneequal.c:3809 ../src/iop/toneequal.c:3812
 #: ../src/iop/toneequal.c:3815 ../src/iop/toneequal.c:3818
 #: ../src/iop/toneequal.c:3869 ../src/iop/toneequal.c:3879
-#: ../src/iop/toneequal.c:3939 ../src/views/darkroom.c:3442
+#: ../src/iop/toneequal.c:3939 ../src/views/darkroom.c:3440
 msgid " EV"
 msgstr " EV"
 
@@ -12930,7 +12951,7 @@ msgstr "置頂影像"
 msgid "failed to create pinned develop"
 msgstr "建立固定開發失敗"
 
-#: ../src/develop/develop.c:558 ../src/views/darkroom.c:5552
+#: ../src/develop/develop.c:558 ../src/views/darkroom.c:5550
 msgid "pin current image"
 msgstr "置頂目前影像"
 
@@ -12966,7 +12987,7 @@ msgstr "%s：模組「%s」版本不符：%d≠%d"
 msgid "duplicate module, can't move new instance after the base one\n"
 msgstr "無法將新的複製模組實例置於原始模組之後\n"
 
-#: ../src/develop/imageop.c:1158 ../src/views/darkroom.c:3239
+#: ../src/develop/imageop.c:1158 ../src/views/darkroom.c:3237
 msgid "new instance"
 msgstr "新的模組實例"
 
@@ -13139,7 +13160,7 @@ msgstr ""
 
 #: ../src/develop/imageop.c:4830 ../src/develop/imageop.c:4840
 #: ../src/develop/masks_gui_panel_host.c:329 ../src/gui/accelerators.c:177
-#: ../src/libs/lib.c:1519 ../src/views/darkroom.c:3237
+#: ../src/libs/lib.c:1519 ../src/views/darkroom.c:3235
 msgid "show"
 msgstr "顯示"
 
@@ -13164,7 +13185,7 @@ msgid "presets"
 msgstr "預設集"
 
 #. global <focused> shortcuts
-#: ../src/develop/imageop.c:4843 ../src/views/darkroom.c:3236
+#: ../src/develop/imageop.c:4843 ../src/views/darkroom.c:3234
 msgid "enable"
 msgstr "啟用"
 
@@ -14323,7 +14344,8 @@ msgstr "日："
 msgid "time"
 msgstr "時間"
 
-#: ../src/dtgtk/range.c:1053 ../src/dtgtk/range.c:1823 ../src/dtgtk/range.c:1874
+#: ../src/dtgtk/range.c:1053 ../src/dtgtk/range.c:1823
+#: ../src/dtgtk/range.c:1874
 msgid "now"
 msgstr "現在"
 
@@ -17984,8 +18006,8 @@ msgid "official"
 msgstr "正式"
 
 #: ../src/external/lua-scripts/tools/script_manager.lua:461
-#: ../src/iop/retouch.c:2470 ../src/iop/retouch.c:2475 ../src/iop/retouch.c:2480
-#: ../src/iop/retouch.c:2485
+#: ../src/iop/retouch.c:2470 ../src/iop/retouch.c:2475
+#: ../src/iop/retouch.c:2480 ../src/iop/retouch.c:2485
 msgid "tools"
 msgstr "工具"
 
@@ -18362,7 +18384,7 @@ msgstr "平移"
 #: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
 #: ../src/iop/ashift.c:6174 ../src/iop/clipping.c:1917
 #: ../src/iop/clipping.c:2098 ../src/iop/clipping.c:2114
-#: ../src/views/darkroom.c:3676 ../src/views/lighttable.c:1264
+#: ../src/views/darkroom.c:3674 ../src/views/lighttable.c:1264
 msgid "horizontal"
 msgstr "水平"
 
@@ -18370,7 +18392,7 @@ msgstr "水平"
 #: ../src/iop/ashift.c:5732 ../src/iop/ashift.c:5834 ../src/iop/ashift.c:5836
 #: ../src/iop/ashift.c:6172 ../src/iop/clipping.c:1916
 #: ../src/iop/clipping.c:2099 ../src/iop/clipping.c:2113
-#: ../src/views/darkroom.c:3680 ../src/views/lighttable.c:1275
+#: ../src/views/darkroom.c:3678 ../src/views/lighttable.c:1275
 msgid "vertical"
 msgstr "垂直"
 
@@ -18898,7 +18920,8 @@ msgstr ""
 "（不只是恢復已更改的快速鍵）"
 
 #: ../src/gui/accelerators.c:2880 ../src/gui/preferences.c:1231
-#: ../src/libs/tools/global_toolbox.c:745 ../src/libs/tools/global_toolbox.c:940
+#: ../src/libs/tools/global_toolbox.c:745
+#: ../src/libs/tools/global_toolbox.c:940
 msgid "shortcuts"
 msgstr "快速鍵"
 
@@ -19162,7 +19185,7 @@ msgstr "短按按鍵可重置卡住的按鍵"
 msgid "pick color from image"
 msgstr "選擇影像中的色彩"
 
-#: ../src/gui/gtk.c:305 ../src/views/darkroom.c:5749
+#: ../src/gui/gtk.c:305 ../src/views/darkroom.c:5747
 msgid "darktable - darkroom preview"
 msgstr "darktable - 暗房預覽"
 
@@ -19626,7 +19649,7 @@ msgid "global guide overlay settings"
 msgstr "全體參考線設定"
 
 #: ../src/gui/guides.c:834 ../src/gui/guides.c:843 ../src/gui/guides.c:850
-#: ../src/gui/guides.c:865 ../src/views/darkroom.c:3614
+#: ../src/gui/guides.c:865 ../src/views/darkroom.c:3612
 msgid "guide lines"
 msgstr "參考線"
 
@@ -20949,7 +20972,8 @@ msgid "Happy editing with darktable!"
 msgstr "使用 darktable 編輯愉快！"
 
 #: ../src/gui/workspace.c:57 ../src/gui/workspace.c:712
-#: ../src/libs/tools/global_toolbox.c:488 ../src/libs/tools/global_toolbox.c:555
+#: ../src/libs/tools/global_toolbox.c:488
+#: ../src/libs/tools/global_toolbox.c:555
 msgid "memory"
 msgstr "已儲存工作區"
 
@@ -21444,8 +21468,8 @@ msgstr ""
 "如：10 mm、0.5 cm、1 inch"
 
 #. dpi
-#: ../src/imageio/format/pdf.c:638 ../src/libs/export.c:1536
-#: ../src/libs/export.c:1564
+#: ../src/imageio/format/pdf.c:638 ../src/libs/export.c:1575
+#: ../src/libs/export.c:1603
 msgid "dpi"
 msgstr "DPI"
 
@@ -21663,7 +21687,7 @@ msgstr[1] "已複製 %d 張影像至剪貼簿"
 msgid "could not copy to clipboard"
 msgstr "無法複製至剪貼簿"
 
-#: ../src/imageio/storage/disk.c:79 ../src/libs/export.c:1315
+#: ../src/imageio/storage/disk.c:79 ../src/libs/export.c:1354
 msgid "file on disk"
 msgstr "硬碟裡的檔案"
 
@@ -21986,23 +22010,23 @@ msgstr "修正與創意"
 #: ../src/iop/colorbalancergb.c:182 ../src/iop/colorequal.c:215
 #: ../src/iop/colorharmonizer.c:138 ../src/iop/colorharmonizer.c:140
 #: ../src/iop/colorin.c:157 ../src/iop/contrastntexture.c:187
-#: ../src/iop/contrastntexture.c:189 ../src/iop/crop.c:134 ../src/iop/crop.c:136
-#: ../src/iop/demosaic.c:359 ../src/iop/denoiseprofile.c:826
-#: ../src/iop/denoiseprofile.c:828 ../src/iop/diffuse.c:141
-#: ../src/iop/diffuse.c:143 ../src/iop/enlargecanvas.c:87
-#: ../src/iop/enlargecanvas.c:89 ../src/iop/exposure.c:132
-#: ../src/iop/exposure.c:134 ../src/iop/flip.c:94 ../src/iop/flip.c:95
-#: ../src/iop/hazeremoval.c:115 ../src/iop/hazeremoval.c:117
-#: ../src/iop/lens.cc:301 ../src/iop/lens.cc:303 ../src/iop/liquify.c:297
-#: ../src/iop/liquify.c:299 ../src/iop/overlay.c:179 ../src/iop/overlay.c:181
-#: ../src/iop/primaries.c:74 ../src/iop/primaries.c:76 ../src/iop/retouch.c:209
-#: ../src/iop/retouch.c:211 ../src/iop/satcurvergb.c:192
-#: ../src/iop/satcurvergb.c:193 ../src/iop/satcurvergb.c:194
-#: ../src/iop/scalepixels.c:92 ../src/iop/scalepixels.c:94
-#: ../src/iop/sigmoid.c:230 ../src/iop/spektrafilm.c:817
-#: ../src/iop/splittoning.c:104 ../src/iop/splittoning.c:106
-#: ../src/iop/spots.c:69 ../src/iop/spots.c:71 ../src/iop/toneequal.c:349
-#: ../src/iop/velvia.c:97 ../src/iop/velvia.c:99
+#: ../src/iop/contrastntexture.c:189 ../src/iop/crop.c:134
+#: ../src/iop/crop.c:136 ../src/iop/demosaic.c:359
+#: ../src/iop/denoiseprofile.c:826 ../src/iop/denoiseprofile.c:828
+#: ../src/iop/diffuse.c:141 ../src/iop/diffuse.c:143
+#: ../src/iop/enlargecanvas.c:87 ../src/iop/enlargecanvas.c:89
+#: ../src/iop/exposure.c:132 ../src/iop/exposure.c:134 ../src/iop/flip.c:94
+#: ../src/iop/flip.c:95 ../src/iop/hazeremoval.c:115
+#: ../src/iop/hazeremoval.c:117 ../src/iop/lens.cc:301 ../src/iop/lens.cc:303
+#: ../src/iop/liquify.c:297 ../src/iop/liquify.c:299 ../src/iop/overlay.c:179
+#: ../src/iop/overlay.c:181 ../src/iop/primaries.c:74 ../src/iop/primaries.c:76
+#: ../src/iop/retouch.c:209 ../src/iop/retouch.c:211
+#: ../src/iop/satcurvergb.c:192 ../src/iop/satcurvergb.c:193
+#: ../src/iop/satcurvergb.c:194 ../src/iop/scalepixels.c:92
+#: ../src/iop/scalepixels.c:94 ../src/iop/sigmoid.c:230
+#: ../src/iop/spektrafilm.c:817 ../src/iop/splittoning.c:104
+#: ../src/iop/splittoning.c:106 ../src/iop/spots.c:69 ../src/iop/spots.c:71
+#: ../src/iop/toneequal.c:349 ../src/iop/velvia.c:97 ../src/iop/velvia.c:99
 msgid "linear, RGB, scene-referred"
 msgstr "線性、RGB、場景參照"
 
@@ -22762,7 +22786,8 @@ msgstr ""
 "橫軸表示小波分析後的細節頻率，縱軸表示各頻率的對比度\n"
 "此模組可產生多種效果，建議先試用預設集，了解控制方式"
 
-#: ../src/iop/atrous.c:134 ../src/iop/atrous.c:136 ../src/iop/colorbalance.c:158
+#: ../src/iop/atrous.c:134 ../src/iop/atrous.c:136
+#: ../src/iop/colorbalance.c:158
 msgid "linear, Lab, scene-referred"
 msgstr "線性、Lab、場景參照"
 
@@ -22893,7 +22918,7 @@ msgstr "更精細"
 msgid "finest"
 msgstr "最精細"
 
-#: ../src/iop/atrous.c:1679 ../src/libs/export.c:1557 ../src/libs/export.c:1573
+#: ../src/iop/atrous.c:1679 ../src/libs/export.c:1596 ../src/libs/export.c:1612
 msgid "x"
 msgstr "x"
 
@@ -23025,13 +23050,13 @@ msgstr ""
 
 #: ../src/iop/basecurve.c:372 ../src/iop/cacorrect.c:90
 #: ../src/iop/cacorrectrgb.c:179 ../src/iop/colorreconstruction.c:115
-#: ../src/iop/defringe.c:80 ../src/iop/denoiseprofile.c:825 ../src/iop/flip.c:93
-#: ../src/iop/hazeremoval.c:114 ../src/iop/highlights.c:176
-#: ../src/iop/hotpixels.c:79 ../src/iop/invert.c:131 ../src/iop/lens.cc:300
-#: ../src/iop/nlmeans.c:88 ../src/iop/profile_gamma.c:99
-#: ../src/iop/rawdenoise.c:147 ../src/iop/retouch.c:208
-#: ../src/iop/scalepixels.c:91 ../src/iop/sharpen.c:94 ../src/iop/spots.c:68
-#: ../src/iop/temperature.c:279
+#: ../src/iop/defringe.c:80 ../src/iop/denoiseprofile.c:825
+#: ../src/iop/flip.c:93 ../src/iop/hazeremoval.c:114
+#: ../src/iop/highlights.c:176 ../src/iop/hotpixels.c:79
+#: ../src/iop/invert.c:131 ../src/iop/lens.cc:300 ../src/iop/nlmeans.c:88
+#: ../src/iop/profile_gamma.c:99 ../src/iop/rawdenoise.c:147
+#: ../src/iop/retouch.c:208 ../src/iop/scalepixels.c:91 ../src/iop/sharpen.c:94
+#: ../src/iop/spots.c:68 ../src/iop/temperature.c:279
 msgid "corrective"
 msgstr "修正"
 
@@ -23122,14 +23147,15 @@ msgstr "套用一般的影像調整"
 
 #: ../src/iop/basicadj.c:168 ../src/iop/bilat.c:85 ../src/iop/bloom.c:80
 #: ../src/iop/blurs.c:94 ../src/iop/borders.c:318 ../src/iop/censorize.c:83
-#: ../src/iop/colisa.c:86 ../src/iop/colorcontrast.c:84 ../src/iop/colorize.c:94
-#: ../src/iop/colormapping.c:152 ../src/iop/colorzones.c:151
-#: ../src/iop/contrastntexture.c:186 ../src/iop/grain.c:411
-#: ../src/iop/highpass.c:76 ../src/iop/levels.c:140 ../src/iop/liquify.c:296
-#: ../src/iop/lowlight.c:90 ../src/iop/lowpass.c:103 ../src/iop/monochrome.c:102
-#: ../src/iop/soften.c:98 ../src/iop/spektrafilm.c:817
-#: ../src/iop/splittoning.c:103 ../src/iop/velvia.c:96 ../src/iop/vibrance.c:94
-#: ../src/iop/vignette.c:117 ../src/iop/watermark.c:468
+#: ../src/iop/colisa.c:86 ../src/iop/colorcontrast.c:84
+#: ../src/iop/colorize.c:94 ../src/iop/colormapping.c:152
+#: ../src/iop/colorzones.c:151 ../src/iop/contrastntexture.c:186
+#: ../src/iop/grain.c:411 ../src/iop/highpass.c:76 ../src/iop/levels.c:140
+#: ../src/iop/liquify.c:296 ../src/iop/lowlight.c:90 ../src/iop/lowpass.c:103
+#: ../src/iop/monochrome.c:102 ../src/iop/soften.c:98
+#: ../src/iop/spektrafilm.c:817 ../src/iop/splittoning.c:103
+#: ../src/iop/velvia.c:96 ../src/iop/vibrance.c:94 ../src/iop/vignette.c:117
+#: ../src/iop/watermark.c:468
 msgid "creative"
 msgstr "創意"
 
@@ -23672,13 +23698,14 @@ msgstr ""
 "在去馬賽克前直接處理原始資料，理論上效果最好\n"
 "非拜耳感光元件的 RAW 影像請改用「色像差校正」"
 
-#: ../src/iop/cacorrect.c:91 ../src/iop/cacorrect.c:93 ../src/iop/demosaic.c:357
-#: ../src/iop/highlights.c:177 ../src/iop/highlights.c:179
-#: ../src/iop/hotpixels.c:80 ../src/iop/hotpixels.c:82
-#: ../src/iop/rasterfile.c:113 ../src/iop/rasterfile.c:115
-#: ../src/iop/rawdenoise.c:148 ../src/iop/rawdenoise.c:150
-#: ../src/iop/rawprepare.c:176 ../src/iop/rawprepare.c:178
-#: ../src/iop/temperature.c:280 ../src/iop/temperature.c:282
+#: ../src/iop/cacorrect.c:91 ../src/iop/cacorrect.c:93
+#: ../src/iop/demosaic.c:357 ../src/iop/highlights.c:177
+#: ../src/iop/highlights.c:179 ../src/iop/hotpixels.c:80
+#: ../src/iop/hotpixels.c:82 ../src/iop/rasterfile.c:113
+#: ../src/iop/rasterfile.c:115 ../src/iop/rawdenoise.c:148
+#: ../src/iop/rawdenoise.c:150 ../src/iop/rawprepare.c:176
+#: ../src/iop/rawprepare.c:178 ../src/iop/temperature.c:280
+#: ../src/iop/temperature.c:282
 msgid "linear, raw, scene-referred"
 msgstr "線性、RAW、場景參照"
 
@@ -23796,8 +23823,8 @@ msgstr ""
 "模糊後仍可能被重建，尤其是車牌等簡單文字\n"
 "若要確保資訊無法還原，請以純色遮蓋"
 
-#: ../src/iop/censorize.c:84 ../src/iop/colorin.c:155 ../src/iop/filmicrgb.c:345
-#: ../src/iop/graduatednd.c:144
+#: ../src/iop/censorize.c:84 ../src/iop/colorin.c:155
+#: ../src/iop/filmicrgb.c:345 ../src/iop/graduatednd.c:144
 msgid "linear or non-linear, RGB, scene-referred"
 msgstr "線性或非線性、RGB、場景參照"
 
@@ -26438,28 +26465,28 @@ msgstr "輸出轉換方式"
 msgid "rendering intent"
 msgstr "色彩轉換方式"
 
-#: ../src/iop/colorout.c:1496 ../src/libs/export.c:1675
+#: ../src/iop/colorout.c:1496 ../src/libs/export.c:1716
 #: ../src/libs/print_settings.c:3110 ../src/libs/print_settings.c:3461
-#: ../src/views/darkroom.c:3517
+#: ../src/views/darkroom.c:3515
 msgid "perceptual"
 msgstr "感應式"
 
-#: ../src/iop/colorout.c:1497 ../src/libs/export.c:1676
+#: ../src/iop/colorout.c:1497 ../src/libs/export.c:1717
 #: ../src/libs/print_settings.c:3111 ../src/libs/print_settings.c:3462
-#: ../src/views/darkroom.c:3518
+#: ../src/views/darkroom.c:3516
 msgid "relative colorimetric"
 msgstr "相對色度"
 
-#: ../src/iop/colorout.c:1498 ../src/libs/export.c:1677
+#: ../src/iop/colorout.c:1498 ../src/libs/export.c:1718
 #: ../src/libs/print_settings.c:3112 ../src/libs/print_settings.c:3463
-#: ../src/views/darkroom.c:3519
+#: ../src/views/darkroom.c:3517
 msgctxt "rendering intent"
 msgid "saturation"
 msgstr "飽和度"
 
-#: ../src/iop/colorout.c:1499 ../src/libs/export.c:1678
+#: ../src/iop/colorout.c:1499 ../src/libs/export.c:1719
 #: ../src/libs/print_settings.c:3113 ../src/libs/print_settings.c:3464
-#: ../src/views/darkroom.c:3520
+#: ../src/views/darkroom.c:3518
 msgid "absolute colorimetric"
 msgstr "絶對色度"
 
@@ -27180,7 +27207,7 @@ msgstr "綠色變異數："
 msgid "variance blue: "
 msgstr "藍色變異數："
 
-#: ../src/iop/denoiseprofile.c:3735 ../src/libs/export.c:1624
+#: ../src/iop/denoiseprofile.c:3735 ../src/libs/export.c:1663
 #: ../src/libs/neural_restore.c:4655 ../src/libs/print_settings.c:3053
 #: ../src/libs/print_settings.c:3407
 msgid "profile"
@@ -28065,7 +28092,7 @@ msgstr ""
 "啟用保留彩度時，需設為低於 100%。"
 
 #. Add export intent combo
-#: ../src/iop/filmic.c:1582 ../src/libs/export.c:1656
+#: ../src/iop/filmic.c:1582 ../src/libs/export.c:1697
 #: ../src/libs/print_settings.c:3108 ../src/libs/print_settings.c:3457
 msgid "intent"
 msgstr "轉換方式"
@@ -29264,7 +29291,7 @@ msgstr "相機到主體的對焦距離"
 #. scale
 #. upscale page: scale factor selector
 #: ../src/iop/lens.cc:4957 ../src/iop/overlay.c:1616 ../src/iop/vignette.c:1052
-#: ../src/iop/watermark.c:1512 ../src/libs/export.c:1582
+#: ../src/iop/watermark.c:1512 ../src/libs/export.c:1621
 #: ../src/libs/neural_restore.c:4561
 msgid "scale"
 msgstr "縮放"
@@ -30209,9 +30236,9 @@ msgid "how much to smooth colors"
 msgstr "降低彩色雜訊的程度"
 
 #. color scheme
-#: ../src/iop/overexposed.c:78 ../src/views/darkroom.c:3391
-#: ../src/views/darkroom.c:3416 ../src/views/darkroom.c:3428
-#: ../src/views/darkroom.c:3443 ../src/views/darkroom.c:3461
+#: ../src/iop/overexposed.c:78 ../src/views/darkroom.c:3389
+#: ../src/views/darkroom.c:3414 ../src/views/darkroom.c:3426
+#: ../src/views/darkroom.c:3441 ../src/views/darkroom.c:3459
 msgid "overexposed"
 msgstr "過曝"
 
@@ -30587,9 +30614,9 @@ msgstr ""
 
 #. * let's fill the encapsulating widgets
 #. mode of operation
-#: ../src/iop/rawoverexposed.c:75 ../src/views/darkroom.c:3323
-#: ../src/views/darkroom.c:3347 ../src/views/darkroom.c:3357
-#: ../src/views/darkroom.c:3373
+#: ../src/iop/rawoverexposed.c:75 ../src/views/darkroom.c:3321
+#: ../src/views/darkroom.c:3345 ../src/views/darkroom.c:3355
+#: ../src/views/darkroom.c:3371
 msgid "raw overexposed"
 msgstr "RAW 檔曝光過度"
 
@@ -30744,8 +30771,8 @@ msgstr "幾何與頻率、RGB"
 msgid "cannot display scales when the blending mask is displayed"
 msgstr "顯示混合遮罩時無法顯示小波尺度"
 
-#: ../src/iop/retouch.c:2029 ../src/iop/retouch.c:2031 ../src/iop/retouch.c:2033
-#: ../src/iop/retouch.c:2035
+#: ../src/iop/retouch.c:2029 ../src/iop/retouch.c:2031
+#: ../src/iop/retouch.c:2033 ../src/iop/retouch.c:2035
 #, c-format
 msgid "default tool changed to %s"
 msgstr "預設工具變更為「%s」"
@@ -30770,8 +30797,9 @@ msgstr ""
 "選擇遮罩形狀與修飾方法，再點擊影像中要修飾的位置\n"
 "遮罩只會作用於目前選取的小波尺度（細節頻率）"
 
-#: ../src/iop/retouch.c:2439 ../src/iop/retouch.c:2548 ../src/iop/retouch.c:2554
-#: ../src/iop/retouch.c:2562 ../src/iop/retouch.c:2567 ../src/iop/retouch.c:2574
+#: ../src/iop/retouch.c:2439 ../src/iop/retouch.c:2548
+#: ../src/iop/retouch.c:2554 ../src/iop/retouch.c:2562
+#: ../src/iop/retouch.c:2567 ../src/iop/retouch.c:2574
 #: ../src/iop/retouch.c:2605
 msgid "editing"
 msgstr "編輯"
@@ -31136,7 +31164,7 @@ msgid ""
 "filter, based on local saturation, to reduce halos"
 msgstr "依局部飽和度，以能辨識邊緣的導引濾波器調整各區域的曲線強度，減少光暈"
 
-#: ../src/iop/satcurvergb.c:2201 ../src/libs/export.c:1576
+#: ../src/iop/satcurvergb.c:2201 ../src/libs/export.c:1615
 #: ../src/libs/tools/global_toolbox.c:220
 msgid "px"
 msgstr "像素"
@@ -33617,13 +33645,15 @@ msgid "uncategorized"
 msgstr "未分類"
 
 #: ../src/libs/collect.c:2545 ../src/libs/filters/rating_range.c:107
-#: ../src/libs/filters/rating_range.c:133 ../src/libs/filters/rating_range.c:138
+#: ../src/libs/filters/rating_range.c:133
+#: ../src/libs/filters/rating_range.c:138
 #: ../src/libs/filters/rating_range.c:266
 msgid "rejected"
 msgstr "不合格"
 
 #: ../src/libs/collect.c:2548 ../src/libs/filters/rating_range.c:109
-#: ../src/libs/filters/rating_range.c:133 ../src/libs/filters/rating_range.c:267
+#: ../src/libs/filters/rating_range.c:133
+#: ../src/libs/filters/rating_range.c:267
 msgid "not rated"
 msgstr "未評分"
 
@@ -33760,7 +33790,7 @@ msgstr "拍攝詳細資訊"
 msgid "collections settings"
 msgstr "相冊設定"
 
-#: ../src/libs/collect.c:4053 ../src/libs/export.c:1455
+#: ../src/libs/collect.c:4053 ../src/libs/export.c:1494
 #: ../src/libs/metadata.c:1107 ../src/libs/metadata_view.c:1547
 #: ../src/libs/recentcollect.c:315 ../src/libs/styles.c:1056
 #: ../src/libs/tagging.c:4095
@@ -34132,34 +34162,34 @@ msgid ""
 "which apply your edits"
 msgstr "為套用編輯的所選影像建立新檔案"
 
-#: ../src/libs/export.c:352
+#: ../src/libs/export.c:375
 msgid "invalid format for export selected"
 msgstr "選擇的匯出格式無效"
 
-#: ../src/libs/export.c:357
+#: ../src/libs/export.c:380
 msgid "invalid storage for export selected"
 msgstr "選擇的匯出位置無效"
 
-#: ../src/libs/export.c:369
+#: ../src/libs/export.c:392
 msgid "export to disk"
 msgstr "匯出到硬碟"
 
-#: ../src/libs/export.c:465
+#: ../src/libs/export.c:492
 #, c-format
 msgid "could not login to storage `%s'!"
 msgstr "無法登入以儲存「%s」！"
 
-#: ../src/libs/export.c:637
+#: ../src/libs/export.c:666
 #, c-format
 msgid "which is equal to %s × %s px"
 msgstr "等於 %s x %s 像素"
 
-#: ../src/libs/export.c:684
+#: ../src/libs/export.c:713
 msgctxt "unit"
 msgid "in"
 msgstr "英寸"
 
-#: ../src/libs/export.c:1200
+#: ../src/libs/export.c:1239
 #, c-format
 msgid ""
 "style to be applied on export:\n"
@@ -34168,20 +34198,20 @@ msgstr ""
 "匯出時會套用的風格檔：\n"
 "<b>%s</b>"
 
-#: ../src/libs/export.c:1254 ../src/libs/print_settings.c:1656
-#: ../src/views/darkroom.c:2073
+#: ../src/libs/export.c:1293 ../src/libs/print_settings.c:1656
+#: ../src/views/darkroom.c:2071
 msgid "no styles have been created yet"
 msgstr "還沒有已建立的風格檔"
 
-#: ../src/libs/export.c:1467
+#: ../src/libs/export.c:1506
 msgid "target storage"
 msgstr "儲存目的"
 
-#: ../src/libs/export.c:1491
+#: ../src/libs/export.c:1530
 msgid "file format"
 msgstr "檔案格式"
 
-#: ../src/libs/export.c:1493
+#: ../src/libs/export.c:1532
 msgid ""
 "images will be exported according to the format specified here\n"
 "\n"
@@ -34199,35 +34229,35 @@ msgstr ""
 "若用這些格式，除非在匯出模組的偏好設定中勾選<b>所有</b>詮釋資料選項，否則不會"
 "包含任何詮釋資料欄位"
 
-#: ../src/libs/export.c:1514
+#: ../src/libs/export.c:1553
 msgid "set size"
 msgstr "設定影像尺寸"
 
-#: ../src/libs/export.c:1515
+#: ../src/libs/export.c:1554
 msgid "choose a method for setting the output size"
 msgstr "選擇設定匯出影像尺寸的方式"
 
-#: ../src/libs/export.c:1518
+#: ../src/libs/export.c:1557
 msgid "in pixels (for file)"
 msgstr "像素"
 
-#: ../src/libs/export.c:1519
+#: ../src/libs/export.c:1558
 msgid "in cm (for print)"
 msgstr "公分"
 
-#: ../src/libs/export.c:1520
+#: ../src/libs/export.c:1559
 msgid "in inch (for print)"
 msgstr "英寸"
 
-#: ../src/libs/export.c:1521
+#: ../src/libs/export.c:1560
 msgid "by scale (for file)"
 msgstr "比例"
 
-#: ../src/libs/export.c:1524
+#: ../src/libs/export.c:1563
 msgid "print width"
 msgstr "列印寬度"
 
-#: ../src/libs/export.c:1526 ../src/libs/export.c:1543
+#: ../src/libs/export.c:1565 ../src/libs/export.c:1582
 msgid ""
 "maximum output width limit.\n"
 "click middle mouse button to reset to 0."
@@ -34236,11 +34266,11 @@ msgstr ""
 "0 代表原始影像尺寸，\n"
 "按壓滑鼠中鍵以重設。"
 
-#: ../src/libs/export.c:1530
+#: ../src/libs/export.c:1569
 msgid "print height"
 msgstr "列印高度"
 
-#: ../src/libs/export.c:1532 ../src/libs/export.c:1549
+#: ../src/libs/export.c:1571 ../src/libs/export.c:1588
 msgid ""
 "maximum output height limit.\n"
 "click middle mouse button to reset to 0."
@@ -34249,15 +34279,15 @@ msgstr ""
 "0 代表原始影像尺寸，\n"
 "按壓滑鼠中鍵以重設。"
 
-#: ../src/libs/export.c:1538
+#: ../src/libs/export.c:1577
 msgid "resolution in dot per inch"
 msgstr "解析度（像素 / 英寸）"
 
-#: ../src/libs/export.c:1562
+#: ../src/libs/export.c:1601
 msgid "@"
 msgstr "@"
 
-#: ../src/libs/export.c:1584
+#: ../src/libs/export.c:1623
 msgid ""
 "it can be an integer, decimal number or simple fraction.\n"
 "zero or empty values are equal to 1.\n"
@@ -34267,47 +34297,47 @@ msgstr ""
 "0 或留白代表使用原始影像尺寸，\n"
 "按壓滑鼠中鍵重設為 1。"
 
-#: ../src/libs/export.c:1599
+#: ../src/libs/export.c:1638
 msgid "allow upscaling"
 msgstr "允許放大影像"
 
-#: ../src/libs/export.c:1607
+#: ../src/libs/export.c:1646
 msgid "high quality resampling"
 msgstr "高品質重新採樣"
 
-#: ../src/libs/export.c:1608
+#: ../src/libs/export.c:1647
 msgid "do high quality resampling during export"
 msgstr ""
 "匯出時使用高品質重新採樣\n"
 "先以完整尺寸計算模組效果，最後才縮小至指定尺寸，品質較好，但速度較慢"
 
-#: ../src/libs/export.c:1615
+#: ../src/libs/export.c:1654
 msgid "store masks"
 msgstr "儲存遮罩"
 
-#: ../src/libs/export.c:1616
+#: ../src/libs/export.c:1655
 msgid "store masks as layers in exported images. only works for some formats."
 msgstr "將遮罩儲存為圖層，目前僅 TIFF 和 XCF 格式支援此功能。"
 
-#: ../src/libs/export.c:1625 ../src/libs/export.c:1674
+#: ../src/libs/export.c:1664 ../src/libs/export.c:1715
 #: ../src/libs/neural_restore.c:4656 ../src/libs/print_settings.c:1712
 #: ../src/libs/print_settings.c:3413 ../src/libs/print_settings.c:3460
 msgid "image settings"
 msgstr "遵循影像中模組的設定"
 
-#: ../src/libs/export.c:1635 ../src/libs/print_settings.c:3448
+#: ../src/libs/export.c:1674 ../src/libs/print_settings.c:3448
 msgid "output ICC profiles"
 msgstr "輸出色彩描述檔"
 
-#: ../src/libs/export.c:1644
+#: ../src/libs/export.c:1683
 msgid "PQ peak"
 msgstr "PQ 峰值"
 
-#: ../src/libs/export.c:1646
+#: ../src/libs/export.c:1685
 msgid " nits"
 msgstr " nit"
 
-#: ../src/libs/export.c:1649
+#: ../src/libs/export.c:1690
 msgid ""
 "the brightest highlight of a PQ (HDR) export, in nits.\n"
 "tone mappers that follow the output map their white to it.\n"
@@ -34317,7 +34347,7 @@ msgstr ""
 "配合輸出的階調映射器會將白色映射至此峰值。\n"
 "HLG 匯出峰值固定為 1000 nit。"
 
-#: ../src/libs/export.c:1657
+#: ../src/libs/export.c:1698
 msgid ""
 "• perceptual: smoothly moves out-of-gamut colors into gamut, preserving "
 "gradations,\n"
@@ -34351,60 +34381,60 @@ msgstr ""
 "絕對色度：\n"
 "不進行亮度和彩度對應，只適用於印刷打樣，不適合攝影用途。"
 
-#: ../src/libs/export.c:1685 ../src/libs/print_settings.c:3497
+#: ../src/libs/export.c:1726 ../src/libs/print_settings.c:3497
 msgid ""
 "whether the style items are appended to the history or replacing the history"
 msgstr "風格檔要附加編輯記錄還是替換編輯記錄"
 
-#: ../src/libs/export.c:1688 ../src/libs/print_settings.c:3499
+#: ../src/libs/export.c:1729 ../src/libs/print_settings.c:3499
 msgid "replace history"
 msgstr "替換原有的編輯記錄"
 
-#: ../src/libs/export.c:1688 ../src/libs/print_settings.c:3499
+#: ../src/libs/export.c:1729 ../src/libs/print_settings.c:3499
 msgid "append history"
 msgstr "新增在原有的編輯記錄之上"
 
-#: ../src/libs/export.c:1694
+#: ../src/libs/export.c:1735
 msgid "select style to be applied on export"
 msgstr "選擇要在匯出時套用的風格檔"
 
-#: ../src/libs/export.c:1701
+#: ../src/libs/export.c:1742
 msgid "temporary style to use while exporting"
 msgstr "僅在匯出時暫時套用的風格檔"
 
-#: ../src/libs/export.c:1702 ../src/libs/print_settings.c:3480
+#: ../src/libs/export.c:1743 ../src/libs/print_settings.c:3480
 msgid "style"
 msgstr "風格檔"
 
-#: ../src/libs/export.c:1724
+#: ../src/libs/export.c:1765
 msgctxt "actionbutton"
 msgid "start export"
 msgstr "開始匯出"
 
-#: ../src/libs/export.c:1730
+#: ../src/libs/export.c:1771
 msgctxt "section"
 msgid "storage options"
 msgstr "儲存選項"
 
-#: ../src/libs/export.c:1732
+#: ../src/libs/export.c:1773
 msgctxt "section"
 msgid "format options"
 msgstr "格式選項"
 
-#: ../src/libs/export.c:1734
+#: ../src/libs/export.c:1775
 msgctxt "section"
 msgid "global options"
 msgstr "整體選項"
 
-#: ../src/libs/export.c:1744
+#: ../src/libs/export.c:1785
 msgid "multi-preset export"
 msgstr "多預設集匯出"
 
-#: ../src/libs/export.c:1747
+#: ../src/libs/export.c:1788
 msgid "export the selected images with multiple presets"
 msgstr "以多種預設集匯出選取的影像"
 
-#: ../src/libs/export.c:1773
+#: ../src/libs/export.c:1814
 msgctxt "actionbutton"
 msgid "start batch export"
 msgstr "開始批次匯出"
@@ -37218,7 +37248,7 @@ msgstr "印表機驅動程式的色彩管理"
 msgid "printer ICC profiles"
 msgstr "印表機色彩描述檔"
 
-#: ../src/libs/print_settings.c:3119 ../src/views/darkroom.c:3530
+#: ../src/libs/print_settings.c:3119 ../src/views/darkroom.c:3528
 msgid "black point compensation"
 msgstr "黑點補償"
 
@@ -38305,7 +38335,8 @@ msgstr "無效的控制器搖桿"
 msgid "thumbnails overlays for size"
 msgstr "額外文字訊息的大小"
 
-#: ../src/libs/tools/global_toolbox.c:252 ../src/libs/tools/global_toolbox.c:316
+#: ../src/libs/tools/global_toolbox.c:252
+#: ../src/libs/tools/global_toolbox.c:316
 msgid ""
 "duration before the block overlay is hidden after each mouse movement on the "
 "image\n"
@@ -38314,11 +38345,13 @@ msgstr ""
 "游標停留在影像上多久後，隱藏懸浮資訊\n"
 "設為「-1」則不隱藏"
 
-#: ../src/libs/tools/global_toolbox.c:257 ../src/libs/tools/global_toolbox.c:321
+#: ../src/libs/tools/global_toolbox.c:257
+#: ../src/libs/tools/global_toolbox.c:321
 msgid "timeout only available for block overlay"
 msgstr "時間設定僅適用於懸浮資訊欄"
 
-#: ../src/libs/tools/global_toolbox.c:281 ../src/libs/tools/global_toolbox.c:693
+#: ../src/libs/tools/global_toolbox.c:281
+#: ../src/libs/tools/global_toolbox.c:693
 msgid "culling overlays"
 msgstr "選擇透明套疊資訊"
 
@@ -38330,11 +38363,12 @@ msgstr "預覽套疊資訊"
 msgid "overlays not available here..."
 msgstr "套疊資訊無法用在此處…"
 
-#: ../src/libs/tools/global_toolbox.c:419 ../src/libs/tools/global_toolbox.c:582
+#: ../src/libs/tools/global_toolbox.c:419
+#: ../src/libs/tools/global_toolbox.c:582
 msgid "create new workspace"
 msgstr "建立新工作區"
 
-#: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3870
+#: ../src/libs/tools/global_toolbox.c:422 ../src/views/darkroom.c:3868
 msgid "_create"
 msgstr "建立(_C)"
 
@@ -38367,11 +38401,13 @@ msgstr "工作區"
 msgid "grouping"
 msgstr "群組"
 
-#: ../src/libs/tools/global_toolbox.c:623 ../src/libs/tools/global_toolbox.c:803
+#: ../src/libs/tools/global_toolbox.c:623
+#: ../src/libs/tools/global_toolbox.c:803
 msgid "expand grouped images"
 msgstr "展開群組影像"
 
-#: ../src/libs/tools/global_toolbox.c:625 ../src/libs/tools/global_toolbox.c:805
+#: ../src/libs/tools/global_toolbox.c:625
+#: ../src/libs/tools/global_toolbox.c:805
 msgid "collapse grouped images"
 msgstr "收合群組影像"
 
@@ -38383,7 +38419,8 @@ msgstr "設定縮圖上套疊顯示的資訊"
 msgid "thumbnail overlays options"
 msgstr "縮圖資訊選項"
 
-#: ../src/libs/tools/global_toolbox.c:660 ../src/libs/tools/global_toolbox.c:689
+#: ../src/libs/tools/global_toolbox.c:660
+#: ../src/libs/tools/global_toolbox.c:689
 msgid "overlay mode for size"
 msgstr "尺寸的套疊模式"
 
@@ -38391,7 +38428,8 @@ msgstr "尺寸的套疊模式"
 msgid "thumbnail overlays"
 msgstr "縮圖套疊資訊"
 
-#: ../src/libs/tools/global_toolbox.c:666 ../src/libs/tools/global_toolbox.c:695
+#: ../src/libs/tools/global_toolbox.c:666
+#: ../src/libs/tools/global_toolbox.c:695
 msgid "no overlays"
 msgstr "不顯示任何額外資訊"
 
@@ -38403,11 +38441,13 @@ msgstr "滑鼠經過時顯示基本資訊"
 msgid "extended overlays on mouse hover"
 msgstr "滑鼠經過時顯示額外資訊"
 
-#: ../src/libs/tools/global_toolbox.c:669 ../src/libs/tools/global_toolbox.c:696
+#: ../src/libs/tools/global_toolbox.c:669
+#: ../src/libs/tools/global_toolbox.c:696
 msgid "permanent overlays"
 msgstr "常態顯示基本資訊"
 
-#: ../src/libs/tools/global_toolbox.c:670 ../src/libs/tools/global_toolbox.c:697
+#: ../src/libs/tools/global_toolbox.c:670
+#: ../src/libs/tools/global_toolbox.c:697
 msgid "permanent extended overlays"
 msgstr "常態顯示額外資訊"
 
@@ -38415,15 +38455,18 @@ msgstr "常態顯示額外資訊"
 msgid "permanent overlays extended on mouse hover"
 msgstr "常態顯示基本資訊，滑鼠經過時顯示額外資訊"
 
-#: ../src/libs/tools/global_toolbox.c:673 ../src/libs/tools/global_toolbox.c:699
+#: ../src/libs/tools/global_toolbox.c:673
+#: ../src/libs/tools/global_toolbox.c:699
 msgid "overlays block on mouse hover"
 msgstr "滑鼠經過顯示懸浮資訊欄"
 
-#: ../src/libs/tools/global_toolbox.c:674 ../src/libs/tools/global_toolbox.c:700
+#: ../src/libs/tools/global_toolbox.c:674
+#: ../src/libs/tools/global_toolbox.c:700
 msgid "during (s)"
 msgstr "持續時間（秒）"
 
-#: ../src/libs/tools/global_toolbox.c:679 ../src/libs/tools/global_toolbox.c:705
+#: ../src/libs/tools/global_toolbox.c:679
+#: ../src/libs/tools/global_toolbox.c:705
 msgid "show tooltip"
 msgstr "顯示懸浮資訊（可在偏好設定中自訂顯示內容）"
 
@@ -38650,16 +38693,16 @@ msgstr "Lua 選項"
 msgid "per-script configuration options"
 msgstr "腳本前置設定選項"
 
-#: ../src/views/darkroom.c:746
+#: ../src/views/darkroom.c:744
 msgid "drop image files here to add them to the collection"
 msgstr "將影像檔案拖放至此以加入相冊"
 
-#: ../src/views/darkroom.c:773
+#: ../src/views/darkroom.c:771
 #, c-format
 msgid "the mask is empty - blend mode %s - blend opacity %.0f%%"
 msgstr "空遮罩：混合模式 %s，混合不透明度 %.0f%%"
 
-#: ../src/views/darkroom.c:946
+#: ../src/views/darkroom.c:944
 #, c-format
 msgid ""
 "file `%s' is not available, switching to lighttable now.\n"
@@ -38672,7 +38715,7 @@ msgstr ""
 "若檔案位於外接磁碟，\n"
 "請確認磁碟已連接，且檔案仍位於匯入時的路徑。"
 
-#: ../src/views/darkroom.c:953
+#: ../src/views/darkroom.c:951
 #, c-format
 msgid ""
 "file `%s' appears corrupt, switching to lighttable now.\n"
@@ -38683,18 +38726,18 @@ msgstr ""
 "\n"
 "請確認檔案已從相機完整複製。"
 
-#: ../src/views/darkroom.c:959
+#: ../src/views/darkroom.c:957
 #, c-format
 msgid "file `%s' is not in any recognized format, switching to lighttable now."
 msgstr "無法辨識檔案「%s」的格式，已切換回燈箱。"
 
-#: ../src/views/darkroom.c:964
+#: ../src/views/darkroom.c:962
 #, c-format
 msgid ""
 "file `%s' is from an unsupported camera model, switching to lighttable now."
 msgstr "不支援拍攝檔案「%s」的相機型號，已切換回燈箱。"
 
-#: ../src/views/darkroom.c:969
+#: ../src/views/darkroom.c:967
 #, c-format
 msgid ""
 "file `%s' uses an unsupported feature, switching to lighttable now.\n"
@@ -38710,7 +38753,7 @@ msgstr ""
 "（請參閱 https://www.darktable.org/resources/camera-support/\n"
 "以及此版本的發行說明）"
 
-#: ../src/views/darkroom.c:977
+#: ../src/views/darkroom.c:975
 #, c-format
 msgid ""
 "error while reading file `%s', switching to lighttable now.\n"
@@ -38721,7 +38764,7 @@ msgstr ""
 "\n"
 "請確認檔案完整，沒有被截斷。"
 
-#: ../src/views/darkroom.c:983
+#: ../src/views/darkroom.c:981
 #, c-format
 msgid ""
 "darktable could not load `%s', switching to lighttable now.\n"
@@ -38741,72 +38784,72 @@ msgstr ""
 "若確認受支援，請至 GitHub 回報問題\n"
 "https://github.com/darktable-org/darktable"
 
-#: ../src/views/darkroom.c:1013
+#: ../src/views/darkroom.c:1011
 #, c-format
 msgctxt "darkroom"
 msgid "loading `%s' ..."
 msgstr "正在載入「%s」…"
 
-#: ../src/views/darkroom.c:1259 ../src/views/darkroom.c:3494
+#: ../src/views/darkroom.c:1257 ../src/views/darkroom.c:3492
 msgid "gamut check"
 msgstr "色域檢查"
 
-#: ../src/views/darkroom.c:1260
+#: ../src/views/darkroom.c:1258
 msgid "soft proof"
 msgstr "軟打樣"
 
-#: ../src/views/darkroom.c:1290
+#: ../src/views/darkroom.c:1288
 msgid "drop XMP sidecar files here to apply edits"
 msgstr "將 XMP 附屬檔案拖放至此以套用編輯"
 
 #. fail :(
-#: ../src/views/darkroom.c:1320 ../src/views/print.c:318
+#: ../src/views/darkroom.c:1318 ../src/views/print.c:318
 msgid "no image to open!"
 msgstr "沒有開啟的影像！"
 
-#: ../src/views/darkroom.c:1346
+#: ../src/views/darkroom.c:1344
 msgid "file not found"
 msgstr ""
 "⚠️ 錯誤 ⚠️\n"
 "找不到檔案"
 
-#: ../src/views/darkroom.c:1350
+#: ../src/views/darkroom.c:1348
 msgid "unspecified failure"
 msgstr ""
 "⚠️ 錯誤 ⚠️\n"
 "未指明的載入失敗原因"
 
-#: ../src/views/darkroom.c:1353
+#: ../src/views/darkroom.c:1351
 msgid "unsupported file format"
 msgstr ""
 "⚠️ 錯誤 ⚠️\n"
 "不支援的檔案格式"
 
-#: ../src/views/darkroom.c:1356
+#: ../src/views/darkroom.c:1354
 msgid "unsupported camera model"
 msgstr ""
 "⚠️ 錯誤 ⚠️\n"
 "不支援的相機型號"
 
-#: ../src/views/darkroom.c:1359
+#: ../src/views/darkroom.c:1357
 msgid "unsupported feature in file"
 msgstr ""
 "⚠️ 錯誤 ⚠️\n"
 "檔案中有不支援的功能"
 
-#: ../src/views/darkroom.c:1362
+#: ../src/views/darkroom.c:1360
 msgid "file appears corrupt"
 msgstr "檔案似乎已損壞"
 
-#: ../src/views/darkroom.c:1365
+#: ../src/views/darkroom.c:1363
 msgid "I/O error"
 msgstr "外接裝置錯誤"
 
-#: ../src/views/darkroom.c:1368
+#: ../src/views/darkroom.c:1366
 msgid "cache full"
 msgstr "快取已滿"
 
-#: ../src/views/darkroom.c:1371
+#: ../src/views/darkroom.c:1369
 #, c-format
 msgid ""
 "image `%s' could not be loaded\n"
@@ -38815,115 +38858,115 @@ msgstr ""
 "無法載入影像「%s」\n"
 "%s"
 
-#: ../src/views/darkroom.c:1410 ../src/views/darkroom.c:1784
+#: ../src/views/darkroom.c:1408 ../src/views/darkroom.c:1782
 msgid "can't change image in GIMP plugin mode"
 msgstr "無法在 GIMP 外掛模式時更改影像"
 
-#: ../src/views/darkroom.c:1847
+#: ../src/views/darkroom.c:1845
 msgid "past end of collection, looped to first image"
 msgstr "越過相冊末尾，循環至第一張影像"
 
-#: ../src/views/darkroom.c:1849
+#: ../src/views/darkroom.c:1847
 msgid "past beginning of collection, looped to last image"
 msgstr "越過相冊開頭，循環至最末張影像"
 
-#: ../src/views/darkroom.c:2938
+#: ../src/views/darkroom.c:2936
 msgid "no visible modules"
 msgstr "沒有可見的模組"
 
-#: ../src/views/darkroom.c:2968 ../src/views/darkroom.c:3123
+#: ../src/views/darkroom.c:2966 ../src/views/darkroom.c:3121
 #, c-format
 msgid "focused instance '%s' of '%s'"
 msgstr "目前選取「%2$s」的模組實例「%1$s」"
 
-#: ../src/views/darkroom.c:2970 ../src/views/darkroom.c:3127
+#: ../src/views/darkroom.c:2968 ../src/views/darkroom.c:3125
 #, c-format
 msgid "focused module '%s'"
 msgstr "目前選取模組「%s」"
 
-#: ../src/views/darkroom.c:2978 ../src/views/darkroom.c:3008
-#: ../src/views/darkroom.c:3017 ../src/views/darkroom.c:3041
-#: ../src/views/darkroom.c:3083
+#: ../src/views/darkroom.c:2976 ../src/views/darkroom.c:3006
+#: ../src/views/darkroom.c:3015 ../src/views/darkroom.c:3039
+#: ../src/views/darkroom.c:3081
 msgid "no focused module"
 msgstr "沒有選取模組"
 
-#: ../src/views/darkroom.c:2980
+#: ../src/views/darkroom.c:2978
 #, c-format
 msgid "'%s' cannot be enabled or disabled"
 msgstr "無法啟用或關閉「%s」"
 
-#: ../src/views/darkroom.c:2990
+#: ../src/views/darkroom.c:2988
 #, c-format
 msgid "enabled instance '%s' of '%s'"
 msgstr "已啟用模組實例「%s」（來自「%s」）"
 
-#: ../src/views/darkroom.c:2992
+#: ../src/views/darkroom.c:2990
 #, c-format
 msgid "disabled instance '%s' of '%s'"
 msgstr "關閉實例「%s」（來自「%s」）"
 
-#: ../src/views/darkroom.c:2997
+#: ../src/views/darkroom.c:2995
 #, c-format
 msgid "enabled module '%s'"
 msgstr "已啟用模組「%s」"
 
-#: ../src/views/darkroom.c:2999
+#: ../src/views/darkroom.c:2997
 #, c-format
 msgid "disabled module '%s'"
 msgstr "取消使用模組「%s」"
 
-#: ../src/views/darkroom.c:3019 ../src/views/darkroom.c:3043
+#: ../src/views/darkroom.c:3017 ../src/views/darkroom.c:3041
 #, c-format
 msgid "'%s' does not support multiple instances"
 msgstr "模組「%s」不支援多個模組實例"
 
-#: ../src/views/darkroom.c:3028
+#: ../src/views/darkroom.c:3026
 #, c-format
 msgid "added instance '%s' of '%s'"
 msgstr "新增實例「%s」（來自「%s」）"
 
-#: ../src/views/darkroom.c:3032
+#: ../src/views/darkroom.c:3030
 #, c-format
 msgid "added instance of '%s'"
 msgstr "新增「%s」的實例"
 
-#: ../src/views/darkroom.c:3051
+#: ../src/views/darkroom.c:3049
 #, c-format
 msgid "deleted instance '%s' of '%s'"
 msgstr "刪除實例「%s」（來自「%s」）"
 
-#: ../src/views/darkroom.c:3053
+#: ../src/views/darkroom.c:3051
 #, c-format
 msgid "deleted instance of '%s'"
 msgstr "刪除模組實例「%s」"
 
-#: ../src/views/darkroom.c:3100
+#: ../src/views/darkroom.c:3098
 #, c-format
 msgid "only one instance of '%s'"
 msgstr "只有一個模組實例「%s」"
 
 #. cycle through visible modules and their instances
-#: ../src/views/darkroom.c:3165 ../src/views/darkroom.c:3233
+#: ../src/views/darkroom.c:3163 ../src/views/darkroom.c:3231
 msgid "cycle modules"
 msgstr "循環模組"
 
-#: ../src/views/darkroom.c:3189 ../src/views/darkroom.c:3191
+#: ../src/views/darkroom.c:3187 ../src/views/darkroom.c:3189
 msgid "quick access to presets"
 msgstr "快速存取預設集"
 
-#: ../src/views/darkroom.c:3202
+#: ../src/views/darkroom.c:3200
 msgid "quick access for applying any of your styles"
 msgstr "快速存取並套用自訂風格檔"
 
-#: ../src/views/darkroom.c:3204
+#: ../src/views/darkroom.c:3202
 msgid "quick access to styles"
 msgstr "快速存取預設集"
 
-#: ../src/views/darkroom.c:3215
+#: ../src/views/darkroom.c:3213
 msgid "display a second darkroom image window"
 msgstr "顯示第二個暗房影像視窗"
 
-#: ../src/views/darkroom.c:3217
+#: ../src/views/darkroom.c:3215
 msgid "second window"
 msgstr "第二個視窗"
 
@@ -38931,15 +38974,15 @@ msgstr "第二個視窗"
 #. shortcut works independently of the pin button widget.  The pin button
 #. is wired to this same action in _darkroom_ui_second_window_init() for
 #. right-click shortcut assignment and tooltip display.
-#: ../src/views/darkroom.c:3229 ../src/views/darkroom.c:5565
+#: ../src/views/darkroom.c:3227 ../src/views/darkroom.c:5563
 msgid "toggle pinned state in second window"
 msgstr "切換第二個視窗中的固定狀態"
 
-#: ../src/views/darkroom.c:3241
+#: ../src/views/darkroom.c:3239
 msgid "delete instance"
 msgstr "刪除模組實例"
 
-#: ../src/views/darkroom.c:3250
+#: ../src/views/darkroom.c:3248
 msgid ""
 "toggle color assessment conditions\n"
 "right-click for options"
@@ -38947,19 +38990,19 @@ msgstr ""
 "切換色彩評估條件\n"
 "右鍵點擊以查看和修改選項"
 
-#: ../src/views/darkroom.c:3252
+#: ../src/views/darkroom.c:3250
 msgid "color assessment"
 msgstr "色彩評估"
 
-#: ../src/views/darkroom.c:3273 ../src/views/darkroom.c:3286
+#: ../src/views/darkroom.c:3271 ../src/views/darkroom.c:3284
 msgid "color_assessment"
 msgstr "色彩評估"
 
-#: ../src/views/darkroom.c:3273
+#: ../src/views/darkroom.c:3271
 msgid "total border width relative to screen"
 msgstr "相對於螢幕的總邊框寬度"
 
-#: ../src/views/darkroom.c:3275
+#: ../src/views/darkroom.c:3273
 msgid ""
 "total border width in relation to the screen size for the assessment mode.\n"
 "this includes the outer gray part plus the inner white frame."
@@ -38967,25 +39010,25 @@ msgstr ""
 "色彩評估模式的總邊框寬度，以螢幕尺寸的比例表示。\n"
 "包含外側灰色區域與內側白色邊框。"
 
-#: ../src/views/darkroom.c:3286
+#: ../src/views/darkroom.c:3284
 msgid "white border ratio"
 msgstr "白色邊框比例"
 
-#: ../src/views/darkroom.c:3288
+#: ../src/views/darkroom.c:3286
 msgid "the border ratio specifies the fraction of the white part of the border."
 msgstr "邊框中白色部分所占的比例"
 
-#: ../src/views/darkroom.c:3300
+#: ../src/views/darkroom.c:3298
 msgid ""
 "toggle high quality processing. if activated darktable processes image data "
 "as it does while exporting"
 msgstr "切換高品質渲染，啟用後會以匯出時的方式處理影像"
 
-#: ../src/views/darkroom.c:3303
+#: ../src/views/darkroom.c:3301
 msgid "high quality processing"
 msgstr "高品質渲染"
 
-#: ../src/views/darkroom.c:3321
+#: ../src/views/darkroom.c:3319
 msgid ""
 "toggle indication of raw overexposure\n"
 "right-click for options"
@@ -38993,27 +39036,27 @@ msgstr ""
 "切換 RAW 過曝提示模式\n"
 "右鍵點擊以查看和修改選項"
 
-#: ../src/views/darkroom.c:3349
+#: ../src/views/darkroom.c:3347
 msgid "select how to mark the clipped pixels"
 msgstr "選擇過曝像素的顯示方式"
 
-#: ../src/views/darkroom.c:3352
+#: ../src/views/darkroom.c:3350
 msgid "mark with CFA color"
 msgstr "以感光元件濾鏡 RGB 標示"
 
-#: ../src/views/darkroom.c:3352
+#: ../src/views/darkroom.c:3350
 msgid "mark with solid color"
 msgstr "以純色標示"
 
-#: ../src/views/darkroom.c:3353
+#: ../src/views/darkroom.c:3351
 msgid "false color"
 msgstr "以相反偽色標示"
 
-#: ../src/views/darkroom.c:3358 ../src/views/darkroom.c:3429
+#: ../src/views/darkroom.c:3356 ../src/views/darkroom.c:3427
 msgid "color scheme"
 msgstr "顯示顏色"
 
-#: ../src/views/darkroom.c:3359
+#: ../src/views/darkroom.c:3357
 msgid ""
 "select the solid color to indicate overexposure.\n"
 "will only be used if mode = mark with solid color"
@@ -39021,27 +39064,27 @@ msgstr ""
 "選取標示曝光過度的顏色\n"
 "僅模式選擇為「以純色標示」時才有作用"
 
-#: ../src/views/darkroom.c:3362
+#: ../src/views/darkroom.c:3360
 msgctxt "solidcolor"
 msgid "red"
 msgstr "紅"
 
-#: ../src/views/darkroom.c:3363
+#: ../src/views/darkroom.c:3361
 msgctxt "solidcolor"
 msgid "green"
 msgstr "綠"
 
-#: ../src/views/darkroom.c:3364
+#: ../src/views/darkroom.c:3362
 msgctxt "solidcolor"
 msgid "blue"
 msgstr "藍"
 
-#: ../src/views/darkroom.c:3365
+#: ../src/views/darkroom.c:3363
 msgctxt "solidcolor"
 msgid "black"
 msgstr "黑"
 
-#: ../src/views/darkroom.c:3376
+#: ../src/views/darkroom.c:3374
 msgid ""
 "threshold of what shall be considered overexposed\n"
 "1.0 - white level\n"
@@ -39050,7 +39093,7 @@ msgstr ""
 "超過此數值即標示為過曝\n"
 "通常保留預設值 1.0 即可"
 
-#: ../src/views/darkroom.c:3389
+#: ../src/views/darkroom.c:3387
 msgid ""
 "toggle clipping indication\n"
 "right-click for options"
@@ -39058,11 +39101,11 @@ msgstr ""
 "切換色域及曝光警告模式\n"
 "右鍵點擊以查看和修改選項"
 
-#: ../src/views/darkroom.c:3417
+#: ../src/views/darkroom.c:3415
 msgid "clipping preview mode"
 msgstr "色域裁切預覽模式"
 
-#: ../src/views/darkroom.c:3418
+#: ../src/views/darkroom.c:3416
 msgid ""
 "select the metric you want to preview\n"
 "full gamut is the combination of all other modes"
@@ -39070,39 +39113,39 @@ msgstr ""
 "選擇要標示的指標\n"
 "「全色域」包含其餘所有選項，提示最完整"
 
-#: ../src/views/darkroom.c:3422
+#: ../src/views/darkroom.c:3420
 msgid "full gamut"
 msgstr "全色域"
 
-#: ../src/views/darkroom.c:3423
+#: ../src/views/darkroom.c:3421
 msgid "any RGB channel"
 msgstr "任何 RGB 色版"
 
-#: ../src/views/darkroom.c:3424
+#: ../src/views/darkroom.c:3422
 msgid "luminance only"
 msgstr "僅亮度"
 
-#: ../src/views/darkroom.c:3424
+#: ../src/views/darkroom.c:3422
 msgid "saturation only"
 msgstr "僅飽和度"
 
-#: ../src/views/darkroom.c:3430
+#: ../src/views/darkroom.c:3428
 msgid "select colors to indicate clipping"
 msgstr "選擇顯示警告的色彩"
 
-#: ../src/views/darkroom.c:3434
+#: ../src/views/darkroom.c:3432
 msgid "red & blue"
 msgstr "紅色和藍色"
 
-#: ../src/views/darkroom.c:3435
+#: ../src/views/darkroom.c:3433
 msgid "purple & green"
 msgstr "紫色和綠色"
 
-#: ../src/views/darkroom.c:3443
+#: ../src/views/darkroom.c:3441
 msgid "lower threshold"
 msgstr "黑點下限"
 
-#: ../src/views/darkroom.c:3444
+#: ../src/views/darkroom.c:3442
 msgid ""
 "clipping threshold for the black point,\n"
 "in EV, relatively to white (0 EV).\n"
@@ -39123,11 +39166,11 @@ msgstr ""
 "一般彩色相紙：-8.00 EV\n"
 "一般黑白相紙：-9.00 EV"
 
-#: ../src/views/darkroom.c:3461
+#: ../src/views/darkroom.c:3459
 msgid "upper threshold"
 msgstr "數值上限"
 
-#: ../src/views/darkroom.c:3463
+#: ../src/views/darkroom.c:3461
 #, no-c-format
 msgid ""
 "clipping threshold for the white point.\n"
@@ -39137,7 +39180,7 @@ msgstr ""
 "色域警告檢查飽和度與色域邊界的距離；\n"
 "亮度警告則檢查像素亮度相對於最高亮度的比例。"
 
-#: ../src/views/darkroom.c:3476
+#: ../src/views/darkroom.c:3474
 msgid ""
 "toggle softproofing\n"
 "right-click for profile options"
@@ -39145,11 +39188,11 @@ msgstr ""
 "切換軟打樣模式\n"
 "右鍵點擊以查看和修改描述檔選項"
 
-#: ../src/views/darkroom.c:3478
+#: ../src/views/darkroom.c:3476
 msgid "softproof"
 msgstr "軟打樣"
 
-#: ../src/views/darkroom.c:3492
+#: ../src/views/darkroom.c:3490
 msgid ""
 "toggle gamut checking\n"
 "right-click for profile options"
@@ -39157,40 +39200,40 @@ msgstr ""
 "切換色域檢查模式\n"
 "右鍵點擊以查看和修改描述檔選項"
 
-#: ../src/views/darkroom.c:3524 ../src/views/darkroom.c:3530
-#: ../src/views/darkroom.c:3539 ../src/views/darkroom.c:3541
+#: ../src/views/darkroom.c:3522 ../src/views/darkroom.c:3528
+#: ../src/views/darkroom.c:3537 ../src/views/darkroom.c:3539
 msgid "profiles"
 msgstr "ICC 描述檔"
 
-#: ../src/views/darkroom.c:3524
+#: ../src/views/darkroom.c:3522
 msgid "softproof intent"
 msgstr "軟打樣轉換方式"
 
-#: ../src/views/darkroom.c:3525
+#: ../src/views/darkroom.c:3523
 msgid "rendering intent from the image to the softproof profile"
 msgstr "影像轉換至軟打樣描述檔時的色彩轉換方式"
 
-#: ../src/views/darkroom.c:3541
+#: ../src/views/darkroom.c:3539
 msgid "histogram profile"
 msgstr "直方圖描述檔"
 
-#: ../src/views/darkroom.c:3546
+#: ../src/views/darkroom.c:3544
 msgid "second preview window color assessment"
 msgstr "切換第二個色彩評估視窗"
 
-#: ../src/views/darkroom.c:3549
+#: ../src/views/darkroom.c:3547
 msgid "color assessment second preview"
 msgstr "第二視窗色彩評估"
 
-#: ../src/views/darkroom.c:3577
+#: ../src/views/darkroom.c:3575
 msgid "softproof ICC profiles"
 msgstr "軟打樣色彩描述檔"
 
-#: ../src/views/darkroom.c:3582
+#: ../src/views/darkroom.c:3580
 msgid "histogram and color picker ICC profiles"
 msgstr "直方圖和色彩選取工具的色彩描述檔"
 
-#: ../src/views/darkroom.c:3612
+#: ../src/views/darkroom.c:3610
 msgid ""
 "toggle guide lines\n"
 "right-click for guides options"
@@ -39198,140 +39241,140 @@ msgstr ""
 "顯示 / 隱藏參考線\n"
 "右鍵點擊以查看和修改參考線選項"
 
-#: ../src/views/darkroom.c:3641
+#: ../src/views/darkroom.c:3639
 msgid "show/hide the blend mask panel of the focused module"
 msgstr "顯示／隱藏目前選取模組的混合遮罩面板"
 
-#: ../src/views/darkroom.c:3643
+#: ../src/views/darkroom.c:3641
 msgid "blend mask panel"
 msgstr "混合遮罩面板"
 
 #. Fullscreen preview key
-#: ../src/views/darkroom.c:3666
+#: ../src/views/darkroom.c:3664
 msgid "full preview"
 msgstr "全螢幕預覽"
 
 #. add an option to allow skip mouse events while other overlays are
 #. consuming mouse actions
-#: ../src/views/darkroom.c:3671
+#: ../src/views/darkroom.c:3669
 msgid "force pan/zoom/rotate with mouse"
 msgstr "強制使用滑鼠游標移動和縮放影像"
 
 #. Zoom shortcuts
-#: ../src/views/darkroom.c:3686
+#: ../src/views/darkroom.c:3684
 msgid "zoom close-up"
 msgstr "縮放至特寫"
 
 #. zoom in/out
 #. zoom in/out/min/max
-#: ../src/views/darkroom.c:3690 ../src/views/lighttable.c:1328
+#: ../src/views/darkroom.c:3688 ../src/views/lighttable.c:1328
 msgid "zoom in"
 msgstr "放大"
 
-#: ../src/views/darkroom.c:3692 ../src/views/lighttable.c:1332
+#: ../src/views/darkroom.c:3690 ../src/views/lighttable.c:1332
 msgid "zoom out"
 msgstr "縮小"
 
 #. Shortcut to skip images
-#: ../src/views/darkroom.c:3696
+#: ../src/views/darkroom.c:3694
 msgid "image forward"
 msgstr "下一張影像"
 
-#: ../src/views/darkroom.c:3698
+#: ../src/views/darkroom.c:3696
 msgid "image back"
 msgstr "前一張影像"
 
 #. cycle overlay colors
-#: ../src/views/darkroom.c:3702
+#: ../src/views/darkroom.c:3700
 msgid "cycle overlay colors"
 msgstr "循環疊加色彩"
 
 #. toggle visibility of drawn masks for current gui module
-#: ../src/views/darkroom.c:3706
+#: ../src/views/darkroom.c:3704
 msgid "show drawn masks"
 msgstr "顯示繪製的遮罩"
 
 #. brush size +/-
-#: ../src/views/darkroom.c:3710
+#: ../src/views/darkroom.c:3708
 msgid "increase brush size"
 msgstr "增加筆刷尺寸"
 
-#: ../src/views/darkroom.c:3712
+#: ../src/views/darkroom.c:3710
 msgid "decrease brush size"
 msgstr "縮小筆刷尺寸"
 
 #. brush hardness +/-
-#: ../src/views/darkroom.c:3721
+#: ../src/views/darkroom.c:3719
 msgid "increase brush hardness"
 msgstr "提高筆刷硬度"
 
-#: ../src/views/darkroom.c:3723
+#: ../src/views/darkroom.c:3721
 msgid "decrease brush hardness"
 msgstr "降低筆刷硬度"
 
 #. brush opacity +/-
-#: ../src/views/darkroom.c:3727
+#: ../src/views/darkroom.c:3725
 msgid "increase brush opacity"
 msgstr "提升畫刷不透明度"
 
-#: ../src/views/darkroom.c:3729
+#: ../src/views/darkroom.c:3727
 msgid "decrease brush opacity"
 msgstr "降低畫刷不透明度"
 
 #. undo/redo
-#: ../src/views/darkroom.c:3733 ../src/views/lighttable.c:1316
+#: ../src/views/darkroom.c:3731 ../src/views/lighttable.c:1316
 #: ../src/views/map.c:2506
 msgid "undo"
 msgstr "復原"
 
-#: ../src/views/darkroom.c:3735 ../src/views/lighttable.c:1318
+#: ../src/views/darkroom.c:3733 ../src/views/lighttable.c:1318
 #: ../src/views/map.c:2508
 msgid "redo"
 msgstr "重作"
 
 #. change the precision for adjusting sliders with keyboard shortcuts
-#: ../src/views/darkroom.c:3739
+#: ../src/views/darkroom.c:3737
 msgid "change keyboard shortcut slider precision"
 msgstr "改變鍵盤快速鍵滑桿的精準度"
 
-#: ../src/views/darkroom.c:3742
+#: ../src/views/darkroom.c:3740
 msgid "synchronize selection"
 msgstr "同步所選檔案"
 
-#: ../src/views/darkroom.c:3826
+#: ../src/views/darkroom.c:3824
 #, c-format
 msgid "apply the dropped sidecar '%s'?"
 msgstr "是否套用拖放的附屬檔案「%s」？"
 
-#: ../src/views/darkroom.c:3827
+#: ../src/views/darkroom.c:3825
 msgid "apply sidecar"
 msgstr "套用附屬檔案"
 
-#: ../src/views/darkroom.c:3831
+#: ../src/views/darkroom.c:3829
 msgid ""
 "replace the history of the current image, or create a duplicate and apply the "
 "history to it?"
 msgstr "要取代目前影像的編輯紀錄，或建立複本並將編輯紀錄套用至複本？"
 
-#: ../src/views/darkroom.c:3834
+#: ../src/views/darkroom.c:3832
 msgid "create _duplicate"
 msgstr "建立複本(_D)"
 
-#: ../src/views/darkroom.c:3835
+#: ../src/views/darkroom.c:3833
 msgid "_replace history"
 msgstr "取代編輯紀錄(_R)"
 
-#: ../src/views/darkroom.c:3845 ../src/views/darkroom.c:3855
+#: ../src/views/darkroom.c:3843 ../src/views/darkroom.c:3853
 #, c-format
 msgid "error loading sidecar '%s'"
 msgstr "載入附屬檔案「%s」時發生錯誤"
 
-#: ../src/views/darkroom.c:3847
+#: ../src/views/darkroom.c:3845
 #, c-format
 msgid "applied '%s' to the current image"
 msgstr "已套用「%s」至目前影像"
 
-#: ../src/views/darkroom.c:3861
+#: ../src/views/darkroom.c:3859
 #, c-format
 msgid ""
 "%d duplicate of the current image will be created, one per dropped sidecar."
@@ -39340,66 +39383,66 @@ msgid_plural ""
 msgstr[0] "為目前影像建立 %d 個複本，每個拖放的附屬檔案各對應一個。"
 msgstr[1] "為目前影像建立 %d 個複本，每個拖放的附屬檔案各對應一個。"
 
-#: ../src/views/darkroom.c:3867
+#: ../src/views/darkroom.c:3865
 msgid "create duplicates"
 msgstr "建立複本"
 
-#: ../src/views/darkroom.c:3885
+#: ../src/views/darkroom.c:3883
 #, c-format
 msgid "created %u duplicate from dropped sidecars"
 msgid_plural "created %u duplicates from dropped sidecars"
 msgstr[0] "已依拖放的附屬檔案建立 %u 個複本"
 msgstr[1] "已依拖放的附屬檔案建立 %u 個複本"
 
-#: ../src/views/darkroom.c:3890
+#: ../src/views/darkroom.c:3888
 msgid "error loading the dropped sidecars"
 msgstr "載入拖放的附屬檔案時發生錯誤"
 
-#: ../src/views/darkroom.c:4995
+#: ../src/views/darkroom.c:4993
 msgid "keyboard shortcut slider precision: fine"
 msgstr "鍵盤快速鍵滑桿的精準度：精細"
 
-#: ../src/views/darkroom.c:4997
+#: ../src/views/darkroom.c:4995
 msgid "keyboard shortcut slider precision: normal"
 msgstr "鍵盤快速鍵滑桿的精準度：中等"
 
-#: ../src/views/darkroom.c:4999
+#: ../src/views/darkroom.c:4997
 msgid "keyboard shortcut slider precision: coarse"
 msgstr "鍵盤快速鍵滑桿的精準度：粗糙"
 
-#: ../src/views/darkroom.c:5015
+#: ../src/views/darkroom.c:5013
 msgid "switch to lighttable"
 msgstr "切換到燈箱"
 
-#: ../src/views/darkroom.c:5017 ../src/views/lighttable.c:1162
+#: ../src/views/darkroom.c:5015 ../src/views/lighttable.c:1162
 msgid "zoom in the image"
 msgstr "放大影像"
 
-#: ../src/views/darkroom.c:5019
+#: ../src/views/darkroom.c:5017
 msgid "unbounded zoom in the image"
 msgstr "不限制放大比例"
 
-#: ../src/views/darkroom.c:5021
+#: ../src/views/darkroom.c:5019
 msgid "zoom to 100% 200% and back"
 msgstr "縮放至 100% 200% 並返回"
 
-#: ../src/views/darkroom.c:5023 ../src/views/lighttable.c:1167
+#: ../src/views/darkroom.c:5021 ../src/views/lighttable.c:1167
 msgid "pan a zoomed image"
 msgstr "平移縮放的影像"
 
-#: ../src/views/darkroom.c:5026 ../src/views/lighttable.c:1220
+#: ../src/views/darkroom.c:5024 ../src/views/lighttable.c:1220
 msgid "[modules] expand module without closing others"
 msgstr "展開模組時不收合其他模組"
 
-#: ../src/views/darkroom.c:5027 ../src/views/lighttable.c:1221
+#: ../src/views/darkroom.c:5025 ../src/views/lighttable.c:1221
 msgid "[modules] expand module and close others"
 msgstr "展開模組並收合其他模組"
 
-#: ../src/views/darkroom.c:5029
+#: ../src/views/darkroom.c:5027
 msgid "[modules] rename module"
 msgstr "重新命名模組"
 
-#: ../src/views/darkroom.c:5032
+#: ../src/views/darkroom.c:5030
 msgid "[modules] change module position in pipe"
 msgstr "改變模組的位置（運算順序）"
 
@@ -39698,13 +39741,6 @@ msgstr "滑鼠動作"
 
 #~ msgid "D max"
 #~ msgstr "最高濃度"
-
-#~ msgid ""
-#~ "if enabled on a system with multiple OpenCL devices you may specify a "
-#~ "safety margin per device (headroom, default is 600MB)"
-#~ msgstr ""
-#~ "如果在具有多個 OpenCL 設備的電腦上啟用，可以為每個設備指定安全餘裕（預留空"
-#~ "間，預設為 600 MB）"
 
 #~ msgid "use condensed panels' controls in all views"
 #~ msgstr "在所有視窗中使用精簡面板控制項"
