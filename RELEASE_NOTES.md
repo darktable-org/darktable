@@ -693,6 +693,14 @@ changes (where available).
   each image's own as-shot multipliers, and need to be pasted again
   that way.
 
+- Ultra HDR JPEGs and AVIFs with an HDR gain map (ISO 21496-1), as
+  Android phones write them, can now be loaded as HDR, with
+  the highlights above SDR white that their SDR base image lacks. The
+  option "load HDR gain maps of JPEG and AVIF images" in the processing
+  preferences turns this on. Exported to PQ or HLG without edits, such
+  an image keeps the brightness its gain map describes; for SDR output
+  it needs a tone mapper such as AgX or sigmoid.
+
 ## Bug Fixes
 
 - Fixed inaccurate delta E reports, overlay markers, and delta E
@@ -1488,6 +1496,9 @@ changes (where available).
 
 - libwayland-client 1.20 and wayland-scanner, with GTK's Wayland
   backend, for wide gamut and HDR display on Wayland
+
+- libultrahdr 1.4.0 to load Ultra HDR JPEGs as HDR, and libavif 1.2.0
+  for AVIFs with an HDR gain map
 
 ## Camera support, compared to 5.6
 
