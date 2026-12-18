@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: darktable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 22:45+0100\n"
-"PO-Revision-Date: 2026-12-15 23:56+0200\n"
+"PO-Revision-Date: 2026-12-18 17:29+0200\n"
 "Last-Translator: Victor Forsiuk <vvforce@gmail.com>\n"
 "Language-Team: \n"
 "Language: uk\n"
@@ -22,12 +22,12 @@ msgstr ""
 #: ../build/bin/conf_gen.h:156
 msgctxt "preferences"
 msgid "first instance"
-msgstr "перший екземпляр"
+msgstr "Перший екземпляр"
 
 #: ../build/bin/conf_gen.h:157 ../build/bin/preferences_gen.h:5071
 msgctxt "preferences"
 msgid "last instance"
-msgstr "останній екземпляр"
+msgstr "Останній екземпляр"
 
 #: ../build/bin/conf_gen.h:257 ../build/bin/preferences_gen.h:4705
 msgctxt "preferences"
@@ -55,66 +55,66 @@ msgstr "Брусок"
 #: ../build/bin/preferences_gen.h:3037 ../build/bin/preferences_gen.h:3124
 msgctxt "preferences"
 msgid "never"
-msgstr "ніколи"
+msgstr "Ніколи"
 
 #: ../build/bin/conf_gen.h:334
 msgctxt "preferences"
 msgid "once a month"
-msgstr "раз на місяць"
+msgstr "Раз на місяць"
 
 #: ../build/bin/conf_gen.h:335 ../build/bin/preferences_gen.h:4489
 msgctxt "preferences"
 msgid "once a week"
-msgstr "раз на тиждень"
+msgstr "Раз на тиждень"
 
 #: ../build/bin/conf_gen.h:336
 msgctxt "preferences"
 msgid "once a day"
-msgstr "раз на день"
+msgstr "Раз на день"
 
 #: ../build/bin/conf_gen.h:337
 msgctxt "preferences"
 msgid "on close"
-msgstr "при закритті"
+msgstr "При закритті"
 
 #: ../build/bin/conf_gen.h:410 ../build/bin/conf_gen.h:1959
 #: ../build/bin/conf_gen.h:1980 ../build/bin/conf_gen.h:2027
 msgctxt "preferences"
 msgid "small"
-msgstr "малий"
+msgstr "Малий"
 
 #: ../build/bin/conf_gen.h:411 ../build/bin/conf_gen.h:719
 #: ../build/bin/preferences_gen.h:3923 ../build/bin/preferences_gen.h:3991
 msgctxt "preferences"
 msgid "default"
-msgstr "за замовчуванням"
+msgstr "За замовчуванням"
 
 #: ../build/bin/conf_gen.h:412 ../build/bin/conf_gen.h:4534
 msgctxt "preferences"
 msgid "large"
-msgstr "великий"
+msgstr "Великий"
 
 #: ../build/bin/conf_gen.h:486
 msgctxt "preferences"
 msgid "after edit"
-msgstr "після редагування"
+msgstr "Після редагування"
 
 #: ../build/bin/conf_gen.h:487 ../build/bin/preferences_gen.h:4541
 msgctxt "preferences"
 msgid "on import"
-msgstr "при імпорті"
+msgstr "При імпорті"
 
 #: ../build/bin/conf_gen.h:499 ../build/bin/conf_gen.h:1958
 #: ../build/bin/conf_gen.h:1979 ../build/bin/conf_gen.h:5514
 #: ../build/bin/preferences_gen.h:3509
 msgctxt "preferences"
 msgid "always"
-msgstr "завжди"
+msgstr "Завжди"
 
 #: ../build/bin/conf_gen.h:500 ../build/bin/preferences_gen.h:4559
 msgctxt "preferences"
 msgid "only large entries"
-msgstr "лише великі записи"
+msgstr "Лише великі записи"
 
 #: ../build/bin/conf_gen.h:600
 msgctxt "preferences"
@@ -129,12 +129,12 @@ msgstr "Нечутливо"
 #: ../build/bin/conf_gen.h:720
 msgctxt "preferences"
 msgid "multiple GPUs"
-msgstr "кілька GPU"
+msgstr "Кілька GPU"
 
 #: ../build/bin/conf_gen.h:721
 msgctxt "preferences"
 msgid "very fast GPU"
-msgstr "дуже швидкий GPU"
+msgstr "Дуже швидкий GPU"
 
 #: ../build/bin/conf_gen.h:732
 msgid "tuned GPU memory"
@@ -193,22 +193,22 @@ msgstr "Hex"
 #: ../build/bin/conf_gen.h:5281
 msgctxt "preferences"
 msgid "none"
-msgstr "немає"
+msgstr "Немає"
 
 #: ../build/bin/conf_gen.h:1235
 msgctxt "preferences"
 msgid "mean"
-msgstr "середнє"
+msgstr "Середнє"
 
 #: ../build/bin/conf_gen.h:1236
 msgctxt "preferences"
 msgid "min"
-msgstr "мін"
+msgstr "Мін"
 
 #: ../build/bin/conf_gen.h:1237
 msgctxt "preferences"
 msgid "max"
-msgstr "макс"
+msgstr "Макс"
 
 #: ../build/bin/conf_gen.h:1581
 msgid "select only new images"
@@ -370,52 +370,52 @@ msgstr "8K"
 #: ../build/bin/conf_gen.h:5517 ../build/bin/preferences_gen.h:4399
 msgctxt "preferences"
 msgid "auto"
-msgstr "авто"
+msgstr "Авто"
 
 #: ../build/bin/conf_gen.h:2090
 msgctxt "preferences"
 msgid "off"
-msgstr "вимкнено"
+msgstr "Вимкнено"
 
 #: ../build/bin/conf_gen.h:2091
 msgctxt "preferences"
 msgid "hardness (relative)"
-msgstr "жорсткість (відносна)"
+msgstr "Жорсткість (відносна)"
 
 #: ../build/bin/conf_gen.h:2092
 msgctxt "preferences"
 msgid "hardness (absolute)"
-msgstr "жорсткість (абсолютна)"
+msgstr "Жорсткість (абсолютна)"
 
 #: ../build/bin/conf_gen.h:2093
 msgctxt "preferences"
 msgid "opacity (relative)"
-msgstr "непрозорість (відносна)"
+msgstr "Непрозорість (відносна)"
 
 #: ../build/bin/conf_gen.h:2094
 msgctxt "preferences"
 msgid "opacity (absolute)"
-msgstr "непрозорість (абсолютна)"
+msgstr "Непрозорість (абсолютна)"
 
 #: ../build/bin/conf_gen.h:2095
 msgctxt "preferences"
 msgid "brush size (relative)"
-msgstr "розмір пензля (відносний)"
+msgstr "Розмір пензля (відносний)"
 
 #: ../build/bin/conf_gen.h:2105
 msgctxt "preferences"
 msgid "low"
-msgstr "слабке"
+msgstr "Слабке"
 
 #: ../build/bin/conf_gen.h:2106
 msgctxt "preferences"
 msgid "medium"
-msgstr "середнє"
+msgstr "Середнє"
 
 #: ../build/bin/conf_gen.h:2107
 msgctxt "preferences"
 msgid "high"
-msgstr "сильне"
+msgstr "Сильне"
 
 #: ../build/bin/conf_gen.h:2109
 msgid "smoothing of brush strokes"
@@ -454,37 +454,37 @@ msgstr "Гладко"
 #: ../build/bin/conf_gen.h:2175 ../build/bin/preferences_gen.h:3372
 msgctxt "preferences"
 msgid "false color"
-msgstr "псевдоколір"
+msgstr "Псевдоколір"
 
 #: ../build/bin/conf_gen.h:2176
 msgctxt "preferences"
 msgid "grayscale"
-msgstr "відтінки сірого"
+msgstr "Відтінки сірого"
 
 #: ../build/bin/conf_gen.h:2195
 msgctxt "preferences"
 msgid "top left"
-msgstr "зверху ліворуч"
+msgstr "Зверху ліворуч"
 
 #: ../build/bin/conf_gen.h:2196
 msgctxt "preferences"
 msgid "top right"
-msgstr "зверху праворуч"
+msgstr "Зверху праворуч"
 
 #: ../build/bin/conf_gen.h:2197
 msgctxt "preferences"
 msgid "top center"
-msgstr "зверху в центрі"
+msgstr "Зверху в центрі"
 
 #: ../build/bin/conf_gen.h:2198 ../build/bin/preferences_gen.h:3287
 msgctxt "preferences"
 msgid "bottom"
-msgstr "низ"
+msgstr "Знизу"
 
 #: ../build/bin/conf_gen.h:2199
 msgctxt "preferences"
 msgid "hidden"
-msgstr "приховано"
+msgstr "Приховано"
 
 #: ../build/bin/conf_gen.h:2968
 msgid "show OSD"
@@ -537,12 +537,12 @@ msgstr ""
 #: ../build/bin/conf_gen.h:3012
 msgctxt "preferences"
 msgid "thumbnail"
-msgstr "мініатюри"
+msgstr "Мініатюри"
 
 #: ../build/bin/conf_gen.h:3013
 msgctxt "preferences"
 msgid "count"
-msgstr "кількість зображень"
+msgstr "Кількість зображень"
 
 #: ../build/bin/conf_gen.h:3016
 msgid "thumbnail display"
@@ -568,13 +568,13 @@ msgstr ""
 #: ../build/bin/conf_gen.h:3583 ../build/bin/conf_gen.h:3595
 msgctxt "preferences"
 msgid "bilinear"
-msgstr "білінійний"
+msgstr "Білінійний"
 
 #: ../build/bin/conf_gen.h:3584 ../build/bin/conf_gen.h:3596
 #: ../build/bin/preferences_gen.h:3577
 msgctxt "preferences"
 msgid "bicubic"
-msgstr "бікубічний"
+msgstr "Бікубічний"
 
 #: ../build/bin/conf_gen.h:3585 ../build/bin/conf_gen.h:3597
 msgctxt "preferences"
@@ -609,12 +609,12 @@ msgstr "windows_credentials"
 #: ../build/bin/conf_gen.h:4379
 msgctxt "preferences"
 msgid "vectorscope"
-msgstr "vectorscope"
+msgstr "Vectorscope"
 
 #: ../build/bin/conf_gen.h:4380
 msgctxt "preferences"
 msgid "waveform"
-msgstr "waveform"
+msgstr "Waveform"
 
 #: ../build/bin/conf_gen.h:4381
 msgctxt "preferences"
@@ -629,47 +629,47 @@ msgstr "RGB-парад"
 #: ../build/bin/conf_gen.h:4383
 msgctxt "preferences"
 msgid "histogram"
-msgstr "histogram"
+msgstr "Histogram"
 
 #: ../build/bin/conf_gen.h:4393
 msgctxt "preferences"
 msgid "left"
-msgstr "зліва"
+msgstr "Зліва"
 
 #: ../build/bin/conf_gen.h:4394 ../build/bin/preferences_gen.h:4871
 msgctxt "preferences"
 msgid "right"
-msgstr "справа"
+msgstr "Справа"
 
 #: ../build/bin/conf_gen.h:4413 ../build/bin/conf_gen.h:4458
 msgctxt "preferences"
 msgid "logarithmic"
-msgstr "logarithmic"
+msgstr "Logarithmic"
 
 #: ../build/bin/conf_gen.h:4414 ../build/bin/conf_gen.h:4459
 msgctxt "preferences"
 msgid "linear"
-msgstr "linear"
+msgstr "Linear"
 
 #: ../build/bin/conf_gen.h:4424
 msgctxt "preferences"
 msgid "horizontal"
-msgstr "горизонтально"
+msgstr "Горизонтально"
 
 #: ../build/bin/conf_gen.h:4425
 msgctxt "preferences"
 msgid "vertical"
-msgstr "вертикально"
+msgstr "Вертикально"
 
 #: ../build/bin/conf_gen.h:4435
 msgctxt "preferences"
 msgid "overlaid"
-msgstr "overlaid"
+msgstr "Overlaid"
 
 #: ../build/bin/conf_gen.h:4436
 msgctxt "preferences"
 msgid "parade"
-msgstr "parade"
+msgstr "Parade"
 
 #: ../build/bin/conf_gen.h:4446
 msgctxt "preferences"
@@ -689,62 +689,62 @@ msgstr "RYB"
 #: ../build/bin/conf_gen.h:4506
 msgctxt "preferences"
 msgid "monochromatic"
-msgstr "монохроматична"
+msgstr "Монохроматична"
 
 #: ../build/bin/conf_gen.h:4507
 msgctxt "preferences"
 msgid "analogous"
-msgstr "аналогова"
+msgstr "Аналогова"
 
 #: ../build/bin/conf_gen.h:4508
 msgctxt "preferences"
 msgid "analogous complementary"
-msgstr "аналогова комплементарна"
+msgstr "Аналогова комплементарна"
 
 #: ../build/bin/conf_gen.h:4509
 msgctxt "preferences"
 msgid "complementary"
-msgstr "комплементарна"
+msgstr "Комплементарна"
 
 #: ../build/bin/conf_gen.h:4510
 msgctxt "preferences"
 msgid "split complementary"
-msgstr "спліт-комплементарна"
+msgstr "Спліт-комплементарна"
 
 #: ../build/bin/conf_gen.h:4511
 msgctxt "preferences"
 msgid "dyad"
-msgstr "діада"
+msgstr "Діада"
 
 #: ../build/bin/conf_gen.h:4512
 msgctxt "preferences"
 msgid "triad"
-msgstr "тріада"
+msgstr "Тріада"
 
 #: ../build/bin/conf_gen.h:4513
 msgctxt "preferences"
 msgid "tetrad"
-msgstr "тетрада"
+msgstr "Тетрада"
 
 #: ../build/bin/conf_gen.h:4514
 msgctxt "preferences"
 msgid "square"
-msgstr "квадрат"
+msgstr "Квадрат"
 
 #: ../build/bin/conf_gen.h:4533
 msgctxt "preferences"
 msgid "normal"
-msgstr "нормальна"
+msgstr "Нормальна"
 
 #: ../build/bin/conf_gen.h:4535
 msgctxt "preferences"
 msgid "narrow"
-msgstr "вузька"
+msgstr "Вузька"
 
 #: ../build/bin/conf_gen.h:4536
 msgctxt "preferences"
 msgid "line"
-msgstr "лінія"
+msgstr "Лінія"
 
 #: ../build/bin/conf_gen.h:4996
 msgctxt "preferences"
@@ -779,7 +779,7 @@ msgstr "Темніша"
 #: ../build/bin/conf_gen.h:5057 ../build/bin/preferences_gen.h:4889
 msgctxt "preferences"
 msgid "all"
-msgstr "всі"
+msgstr "Всі"
 
 #: ../build/bin/conf_gen.h:5058
 msgctxt "preferences"
@@ -794,27 +794,27 @@ msgstr "colord"
 #: ../build/bin/conf_gen.h:5276 ../build/bin/preferences_gen.h:3661
 msgctxt "preferences"
 msgid "scene-referred (sigmoid)"
-msgstr "на основі сцен (Сигмоїда)"
+msgstr "На основі сцен (Сигмоїда)"
 
 #: ../build/bin/conf_gen.h:5277
 msgctxt "preferences"
 msgid "scene-referred (filmic)"
-msgstr "на основі сцен (Filmic)"
+msgstr "На основі сцен (Filmic)"
 
 #: ../build/bin/conf_gen.h:5278
 msgctxt "preferences"
 msgid "scene-referred (AgX)"
-msgstr "на основі сцен (AgX)"
+msgstr "На основі сцен (AgX)"
 
 #: ../build/bin/conf_gen.h:5279
 msgctxt "preferences"
 msgid "scene-referred (spektrafilm)"
-msgstr "на основі сцен (Spektrafilm)"
+msgstr "На основі сцен (Spektrafilm)"
 
 #: ../build/bin/conf_gen.h:5280
 msgctxt "preferences"
 msgid "display-referred (legacy)"
-msgstr "на основі відображення (застаріло)"
+msgstr "На основі відображення (застаріло)"
 
 #: ../build/bin/conf_gen.h:5419
 msgid "camera time zone"
@@ -831,57 +831,57 @@ msgstr ""
 #: ../build/bin/conf_gen.h:5436
 msgctxt "preferences"
 msgid "no color"
-msgstr "не змінювати"
+msgstr "Не змінювати"
 
 #: ../build/bin/conf_gen.h:5437
 msgctxt "preferences"
 msgid "illuminant color"
-msgstr "колір джерела світла"
+msgstr "Колір джерела світла"
 
 #: ../build/bin/conf_gen.h:5438
 msgctxt "preferences"
 msgid "effect emulation"
-msgstr "емуляція ефекту"
+msgstr "Емуляція ефекту"
 
 #: ../build/bin/conf_gen.h:5502
 msgctxt "preferences"
 msgid "list"
-msgstr "список"
+msgstr "Список"
 
 #: ../build/bin/conf_gen.h:5503
 msgctxt "preferences"
 msgid "tabs"
-msgstr "вкладки"
+msgstr "Вкладки"
 
 #: ../build/bin/conf_gen.h:5504
 msgctxt "preferences"
 msgid "columns"
-msgstr "колонки"
+msgstr "Колонки"
 
 #: ../build/bin/conf_gen.h:5515
 msgctxt "preferences"
 msgid "active"
-msgstr "при наведенні"
+msgstr "При наведенні"
 
 #: ../build/bin/conf_gen.h:5516
 msgctxt "preferences"
 msgid "dim"
-msgstr "підсвічувати тьмяні"
+msgstr "Підсвічувати тьмяні"
 
 #: ../build/bin/conf_gen.h:5518
 msgctxt "preferences"
 msgid "fade"
-msgstr "поступово прибирати"
+msgstr "Поступово прибирати"
 
 #: ../build/bin/conf_gen.h:5519
 msgctxt "preferences"
 msgid "fit"
-msgstr "пріоритет імені модуля"
+msgstr "Пріоритет імені модуля"
 
 #: ../build/bin/conf_gen.h:5521
 msgctxt "preferences"
 msgid "glide"
-msgstr "витісняти при недостатній ширині"
+msgstr "Витісняти при недостатній ширині"
 
 #. Not to be compiled, generated for translation only
 #: ../build/bin/masks_group_presets_strings.h:3
@@ -1746,8 +1746,7 @@ msgstr "Обробка зображення"
 
 #: ../build/bin/preferences_gen.h:3553
 msgid "always use LittleCMS 2 to apply output color profile"
-msgstr ""
-"Завжди використовувати LittleCMS 2, щоб застосувати вихідний колірний профіль"
+msgstr "Застосовувати вихідний колірний профіль за допомогою Little CMS 2"
 
 #: ../build/bin/preferences_gen.h:3561
 msgid "this is slower than the default."
@@ -21556,7 +21555,7 @@ msgstr ""
 
 #: ../src/gui/welcome.c:866
 msgid "Happy editing with darktable!"
-msgstr "Щасливого редагування з Darktable!"
+msgstr "Приємного редагування з Darktable!"
 
 #: ../src/gui/workspace.c:57 ../src/gui/workspace.c:712
 #: ../src/libs/tools/global_toolbox.c:488 ../src/libs/tools/global_toolbox.c:555
