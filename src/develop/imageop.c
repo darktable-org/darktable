@@ -1779,6 +1779,25 @@ static void _init_presets(dt_iop_module_so_t *module_so)
                module_so->op, name, old_params_version, module_version);
     }
 
+    // a version 15 preset may carry its mask forms after the params, which the
+    // conversion below would drop: the whole blob is rewritten in the current
+    // layout instead
+    if(old_blend_params && old_blend_params_version == 15
+       && dt_masks_blend_blob_has_tail(old_blend_params_size))
+    {
+      int new_size = 0;
+      void *upgraded = dt_develop_blend_blob_from_v15(old_blend_params, old_blend_params_size,
+                                                      &new_size);
+      dt_print(DT_DEBUG_ALWAYS,
+               "[imageop_init_presets] updating '%s' preset '%s' from blendop"
+               " version 15 to version %d",
+               module_so->op, name, dt_develop_blend_version());
+      dt_presets_set_blendop_params(module_so->op, name, dt_develop_blend_version(),
+                                    upgraded, new_size);
+      g_free(upgraded);
+      continue;
+    }
+
     if(!old_blend_params || dt_develop_blend_version() > old_blend_params_version)
     {
       // we need a dt_iop_module_t for dt_develop_blend_legacy_params()

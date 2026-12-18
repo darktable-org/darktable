@@ -28,7 +28,7 @@
 #include "common/imagebuf.h"
 #include "common/gaussian.h"
 
-#define DEVELOP_BLEND_VERSION (15)
+#define DEVELOP_BLEND_VERSION (16)
 
 // where the flexi masks panel lives ("plugins/darkroom/blend/masks_panel_position")
 #define MASKS_PANEL_POS_EMBEDDED 0
@@ -233,7 +233,18 @@ typedef struct dt_develop_blend_params_t
   int raster_mask_instance;
   dt_mask_id_t raster_mask_id;
   gboolean raster_mask_invert;
+  /** morphological mask refinement (since v16): negative values erode,
+   *  positive values dilate the mask; the magnitude is the number of
+   *  min/max iterations, in full-resolution image pixels */
+  float morphology;
 } dt_develop_blend_params_t;
+
+/** the largest erode/dilate amount, in full-resolution pixels */
+#define DEVELOP_MASK_MORPHOLOGY_MAX 100.0f
+
+/** the size of version 11 to 15 blend params: the current layout without the
+ *  trailing `morphology` field of version 16 */
+#define DEVELOP_BLEND_PARAMS_V15_SIZE offsetof(dt_develop_blend_params_t, morphology)
 
 /** point struct for a DT_MASKS_PARAMETRIC form: its own copy of the blendif
     configuration, mirroring the blendif fields of dt_develop_blend_params_t,
@@ -299,6 +310,7 @@ typedef struct dt_blendop_cl_global_t
   int kernel_blendop_rgb_hsl;
   int kernel_blendop_rgb_jzczhz;
   int kernel_blendop_mask_tone_curve;
+  int kernel_blendop_mask_morphology;
   int kernel_blendop_display_channel;
   int kernel_calc_Y0_mask;
   int kernel_calc_scharr_mask;
@@ -442,6 +454,7 @@ typedef struct dt_iop_gui_blend_data_t
   GtkWidget *masks_feathering_guide_combo;
   GtkWidget *feathering_radius_slider;
   GtkWidget *blur_radius_slider;
+  GtkWidget *morphology_slider;
   GtkWidget *contrast_slider;
   GtkWidget *brightness_slider;
 
@@ -855,6 +868,8 @@ static inline gboolean dt_develop_blend_mask_is_classic(const dt_develop_blend_p
       (dt_masks_import_stored_forms())
     - the current version with a classic mask and no forms: migrated
       (dt_develop_blend_migrate_classic_mask())
+    - version 15 with mask forms: rewritten in the current layout
+      (dt_develop_blend_blob_from_v15()) and read as the current version
     - an older version: converted, and its mask migrated
     `history_num` as for dt_develop_blend_legacy_params_ext(). With
     `ignore_mask`, for a module whose locked mask stays
@@ -870,6 +885,14 @@ gboolean dt_develop_blend_params_read(dt_iop_module_t *module,
                                       const int history_num,
                                       const gboolean ignore_mask,
                                       gboolean *converted);
+
+/** a version 15 blob, which may carry its mask forms after the params
+    (dt_masks_blend_blob_encode()), rewritten in the current layout with its
+    forms kept and a neutral morphology. Its size goes to `*new_length`.
+    NULL when `length` is too short; free the result with g_free() */
+void *dt_develop_blend_blob_from_v15(const void *const blob,
+                                     const int length,
+                                     int *new_length);
 
 /** migrates the classic mask of current-version params, as
     dt_develop_blend_legacy_params_ext() migrates a legacy one, with the same

@@ -499,6 +499,7 @@ static void _emit_blend_params(json_t *j, const dt_develop_blend_params_t *b)
   _j_float(j, "feathering_radius", b->feathering_radius);
   _j_int(j, "feathering_guide", b->feathering_guide);
   _j_float(j, "blur_radius", b->blur_radius);
+  _j_float(j, "morphology", b->morphology);
   _j_float(j, "contrast", b->contrast);
   _j_float(j, "brightness", b->brightness);
   _j_float(j, "details", b->details);
@@ -1228,18 +1229,20 @@ gboolean dt_masks_harvest_library(const char *library_path,
       counted_this_image = FALSE;
     }
 
-    // only a blob of this build's size can be decoded field by field: an older
-    // one needs dt_develop_blend_legacy_params(), which needs a module. They
-    // are counted and reported, so that a library of them does not look like
-    // one without masks
-    if(!bp || bp_bytes != (int)sizeof(dt_develop_blend_params_t))
+    // only a blob of this build's layout can be decoded field by field, or a
+    // version 15 one, which lacks only the trailing morphology: an older one
+    // needs dt_develop_blend_legacy_params(), which needs a module. They are
+    // counted and reported, so that a library of them does not look like one
+    // without masks
+    if(!bp || (bp_bytes != (int)sizeof(dt_develop_blend_params_t)
+               && bp_bytes != (int)DEVELOP_BLEND_PARAMS_V15_SIZE))
     {
       skipped_size++;
       continue;
     }
 
-    dt_develop_blend_params_t blend;
-    memcpy(&blend, bp, sizeof(blend));
+    dt_develop_blend_params_t blend = { 0 };
+    memcpy(&blend, bp, bp_bytes);
 
     // without a mask there is nothing to migrate or verify
     const uint32_t interesting = DEVELOP_MASK_MASK | DEVELOP_MASK_CONDITIONAL

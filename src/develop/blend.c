@@ -17,6 +17,7 @@
 */
 
 #include "blend.h"
+#include "common/box_filters.h"
 #include "common/gaussian.h"
 #include "common/guided_filter.h"
 #include "common/imagebuf.h"
@@ -36,7 +37,12 @@ typedef enum _develop_mask_post_processing
   DEVELOP_MASK_POST_FEATHER_IN = 2,
   DEVELOP_MASK_POST_FEATHER_OUT = 3,
   DEVELOP_MASK_POST_TONE_CURVE = 4,
+  DEVELOP_MASK_POST_MORPHOLOGY = 5,
 } _develop_mask_post_processing;
+
+// the most post-processing steps _get_post_operations() can schedule:
+// morphology, feathering, blur and tone curve
+#define DEVELOP_MASK_POST_MAX 4
 
 static dt_develop_blend_params_t _default_blendop_params
     = { DEVELOP_MASK_DISABLED,
@@ -61,7 +67,8 @@ static dt_develop_blend_params_t _default_blendop_params
           0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
           0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
         { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
-        { 0 }, 0, INVALID_MASKID, FALSE };
+        { 0 }, 0, INVALID_MASKID, FALSE,
+        0.0f }; // morphology
 
 static inline dt_develop_blend_colorspace_t _blend_default_module_blend_colorspace(dt_iop_module_t *module,
                                                                                    const gboolean is_scene_referred)
@@ -533,8 +540,9 @@ gboolean dt_blend_may_render_group(dt_iop_module_t *self,
 
 static size_t _get_post_operations(const dt_develop_blend_params_t *const bp,
                                    const dt_dev_pixelpipe_iop_t *const piece,
-                                   _develop_mask_post_processing operations[3])
+                                   _develop_mask_post_processing operations[DEVELOP_MASK_POST_MAX])
 {
+  const gboolean mask_morphology = fabsf(bp->morphology) >= 0.5f;
   const gboolean mask_feather = bp->feathering_radius > 0.1f && piece->colors >= 3;
   const gboolean mask_blur = bp->blur_radius > 0.1f;
   const gboolean mask_tone_curve = fabsf(bp->contrast) >= 0.01f || fabsf(bp->brightness) >= 0.01f;
@@ -549,8 +557,13 @@ static size_t _get_post_operations(const dt_develop_blend_params_t *const bp,
 
   const float opacity = CLIP(bp->opacity / 100.0f);
 
-  memset(operations, 0, sizeof(_develop_mask_post_processing) * 3);
+  memset(operations, 0, sizeof(_develop_mask_post_processing) * DEVELOP_MASK_POST_MAX);
   size_t index = 0;
+
+  // erode/dilate first: it changes the shape of the mask, which feathering
+  // and blur then soften
+  if(mask_morphology)
+    operations[index++] = DEVELOP_MASK_POST_MORPHOLOGY;
 
   if(mask_feather)
   {
@@ -654,6 +667,116 @@ static void _develop_blend_process_feather(const float *const guide,
   }
 }
 
+
+/* morphological mask refinement:
+
+   `amount` < 0 erodes, > 0 dilates. Its magnitude is a number of iterations
+   in full-resolution image pixels, scaled by `scale` to the pipe's resolution
+   so that previews match the export. Each iteration takes the minimum
+   (erode) or maximum (dilate) of a pixel's neighborhood: odd iterations use
+   the 4-connected cross, even ones the 8-connected 3x3 square, which grows
+   the mask as an octagon rather than as a square. Soft masks are handled as
+   grayscale morphology. Pixels beyond the border repeat the edge.
+*/
+static inline int _morphology_iterations(const float amount, const float scale)
+{
+  // the slider stops at DEVELOP_MASK_MORPHOLOGY_MAX, but params from a file
+  // can hold anything, and every iteration is a full pass over the mask
+  return (int)lroundf(fminf(fabsf(amount), DEVELOP_MASK_MORPHOLOGY_MAX) * scale);
+}
+
+// a cross pass: each pixel's maximum, or minimum, with its four neighbors.
+// Rows above and below are clamped, and a missing horizontal neighbor is the
+// pixel itself, so the edge repeats
+static void _morphology_cross_max(const float *const restrict in,
+                                  float *const restrict out,
+                                  const int width,
+                                  const int height)
+{
+  DT_OMP_FOR()
+  for(int y = 0; y < height; y++)
+  {
+    const float *const restrict up = in + (size_t)MAX(y - 1, 0) * width;
+    const float *const restrict row = in + (size_t)y * width;
+    const float *const restrict down = in + (size_t)MIN(y + 1, height - 1) * width;
+    float *const restrict o = out + (size_t)y * width;
+    for(int x = 0; x < width; x++)
+      o[x] = fmaxf(row[x], fmaxf(up[x], down[x]));
+    for(int x = 1; x < width; x++)
+      o[x] = fmaxf(o[x], row[x - 1]);
+    for(int x = 0; x < width - 1; x++)
+      o[x] = fmaxf(o[x], row[x + 1]);
+  }
+}
+
+static void _morphology_cross_min(const float *const restrict in,
+                                  float *const restrict out,
+                                  const int width,
+                                  const int height)
+{
+  DT_OMP_FOR()
+  for(int y = 0; y < height; y++)
+  {
+    const float *const restrict up = in + (size_t)MAX(y - 1, 0) * width;
+    const float *const restrict row = in + (size_t)y * width;
+    const float *const restrict down = in + (size_t)MIN(y + 1, height - 1) * width;
+    float *const restrict o = out + (size_t)y * width;
+    for(int x = 0; x < width; x++)
+      o[x] = fminf(row[x], fminf(up[x], down[x]));
+    for(int x = 1; x < width; x++)
+      o[x] = fminf(o[x], row[x - 1]);
+    for(int x = 0; x < width - 1; x++)
+      o[x] = fminf(o[x], row[x + 1]);
+  }
+}
+
+static void _develop_blend_process_mask_morphology(float *const restrict mask,
+                                                   const int width,
+                                                   const int height,
+                                                   const float amount,
+                                                   const float scale)
+{
+  const int iterations = _morphology_iterations(amount, scale);
+  if(iterations <= 0 || width <= 0 || height <= 0) return;
+
+  float *const restrict tmp = dt_alloc_align_float((size_t)width * height);
+  if(!tmp)
+  {
+    dt_print(DT_DEBUG_ALWAYS, "[blendop] mask morphology: out of memory");
+    return;
+  }
+
+  const gboolean dilate = amount > 0.0f;
+  float *src = mask;
+  float *dst = tmp;
+  for(int i = 0; i < iterations; i++)
+  {
+    if(i & 1)
+    {
+      // the square pass works in place; its window stops at the border,
+      // which for a minimum or maximum is the same as repeating the edge
+      if(dilate)
+        dt_box_max(src, height, width, 1, 1);
+      else
+        dt_box_min(src, height, width, 1, 1);
+    }
+    else
+    {
+      if(dilate)
+        _morphology_cross_max(src, dst, width, height);
+      else
+        _morphology_cross_min(src, dst, width, height);
+      float *const t = src;
+      src = dst;
+      dst = t;
+    }
+  }
+  // after an odd number of cross passes the result is in tmp
+  if(src != mask)
+    dt_iop_image_copy(mask, src, (size_t)width * height);
+
+  dt_free_align(tmp);
+}
 
 static void _develop_blend_process_mask_tone_curve(float *const restrict mask,
                                                    const size_t buffsize,
@@ -1075,7 +1198,7 @@ void dt_develop_blend_process(dt_iop_module_t *self,
   // obtaining the list of mask operations to perform. Previewing the whole
   // mask's refinement as off skips them and the details threshold
   const gboolean global_refine_bypass = _flexi_global_refine_bypassed(piece, d);
-  _develop_mask_post_processing post_operations[3];
+  _develop_mask_post_processing post_operations[DEVELOP_MASK_POST_MAX];
   const size_t post_operations_size =
     global_refine_bypass ? 0 : _get_post_operations(d, piece, post_operations);
 
@@ -1326,6 +1449,11 @@ void dt_develop_blend_process(dt_iop_module_t *self,
           dt_gaussian_blur(g, mask, mask);
           dt_gaussian_free(g);
         }
+      }
+      else if(operation == DEVELOP_MASK_POST_MORPHOLOGY)
+      {
+        _develop_blend_process_mask_morphology(mask, owidth, oheight, d->morphology,
+                                               roi_out->scale / piece->iscale);
       }
       else if(operation == DEVELOP_MASK_POST_TONE_CURVE)
       {
@@ -1648,7 +1776,7 @@ gboolean dt_develop_blend_process_cl(dt_iop_module_t *self,
   // obtaining the list of mask operations to perform. Previewing the whole
   // mask's refinement as off skips them and the details threshold
   const gboolean global_refine_bypass = _flexi_global_refine_bypassed(piece, d);
-  _develop_mask_post_processing post_operations[3];
+  _develop_mask_post_processing post_operations[DEVELOP_MASK_POST_MAX];
   const size_t post_operations_size =
     global_refine_bypass ? 0 : _get_post_operations(d, piece, post_operations);
 
@@ -1696,6 +1824,7 @@ gboolean dt_develop_blend_process_cl(dt_iop_module_t *self,
       break;
   }
   int kernel_mask_tone_curve = darktable.opencl->blendop->kernel_blendop_mask_tone_curve;
+  int kernel_mask_morphology = darktable.opencl->blendop->kernel_blendop_mask_morphology;
   int kernel_display_channel = darktable.opencl->blendop->kernel_blendop_display_channel;
 
   const int devid = piece->pipe->devid;
@@ -2039,6 +2168,33 @@ gboolean dt_develop_blend_process_cl(dt_iop_module_t *self,
           goto error;
         }
       }
+      else if(operation == DEVELOP_MASK_POST_MORPHOLOGY)
+      {
+        // every pass reads dev_mask and writes dev_mask_2; the exchange after
+        // this block leaves the result in dev_mask, as for the other steps
+        const int iterations = _morphology_iterations(d->morphology,
+                                                      roi_out->scale / piece->iscale);
+        const int dilate = d->morphology > 0.0f ? 1 : 0;
+        if(iterations <= 0)
+          err = dt_opencl_enqueue_copy_image(devid, dev_mask, dev_mask_2,
+                                             CLIMG_ORIGIN, CLIMG_ORIGIN, region);
+        for(int i = 0; i < iterations; i++)
+        {
+          const int square = i & 1;
+          err = dt_opencl_enqueue_kernel_2d_args(devid, kernel_mask_morphology, owidth, oheight,
+                                                 CLARG(dev_mask), CLARG(dev_mask_2),
+                                                 CLARG(owidth), CLARG(oheight),
+                                                 CLARG(square), CLARG(dilate));
+          if(err != CL_SUCCESS) break;
+          if(i < iterations - 1) _blend_process_cl_exchange(&dev_mask, &dev_mask_2);
+        }
+        if(err != CL_SUCCESS)
+        {
+          dt_print(DT_DEBUG_OPENCL,
+                   "[opencl_blendop] DEVELOP_MASK_POST_MORPHOLOGY: %s", cl_errstr(err));
+          goto error;
+        }
+      }
       else if(operation == DEVELOP_MASK_POST_TONE_CURVE)
       {
         const float e = expf(3.f * d->contrast);
@@ -2224,6 +2380,8 @@ dt_blendop_cl_global_t *dt_develop_blend_init_cl_global(void)
     dt_opencl_create_kernel(program, "blendop_rgb_jzczhz");
   b->kernel_blendop_mask_tone_curve =
     dt_opencl_create_kernel(program, "blendop_mask_tone_curve");
+  b->kernel_blendop_mask_morphology =
+    dt_opencl_create_kernel(program, "blendop_mask_morphology");
   b->kernel_blendop_display_channel =
     dt_opencl_create_kernel(program, "blendop_display_channel");
   b->kernel_calc_Y0_mask =
@@ -2255,6 +2413,7 @@ void dt_develop_blend_free_cl_global(dt_blendop_cl_global_t *b)
   dt_opencl_free_kernel(b->kernel_blendop_rgb_hsl);
   dt_opencl_free_kernel(b->kernel_blendop_rgb_jzczhz);
   dt_opencl_free_kernel(b->kernel_blendop_mask_tone_curve);
+  dt_opencl_free_kernel(b->kernel_blendop_mask_morphology);
   dt_opencl_free_kernel(b->kernel_blendop_display_channel);
   dt_opencl_free_kernel(b->kernel_calc_Y0_mask);
   dt_opencl_free_kernel(b->kernel_calc_scharr_mask);
@@ -2453,6 +2612,20 @@ static gboolean _develop_blend_legacy_params_convert(dt_iop_module_t *module,
 
     *n = default_display_blend_params;
     return FALSE;
+  }
+
+  // versions 11 to 15 share one layout, which version 16 extends by the
+  // trailing `morphology` field. Such a blob is widened to the current struct,
+  // with a neutral morphology, and the steps below read the widened copy.
+  // Callers converting a struct in memory pass the current size with the
+  // older version, so that size is read the same way
+  dt_develop_blend_params_t widened = default_display_blend_params;
+  if(old_version >= 11 && old_version <= 15)
+  {
+    if(length != DEVELOP_BLEND_PARAMS_V15_SIZE && length != sizeof(dt_develop_blend_params_t))
+      return TRUE;
+    memcpy(&widened, old_params, DEVELOP_BLEND_PARAMS_V15_SIZE);
+    widened.morphology = 0.0f;
   }
 
   if(old_version == 1 && new_version == DEVELOP_BLEND_VERSION)
@@ -2965,9 +3138,7 @@ static gboolean _develop_blend_legacy_params_convert(dt_iop_module_t *module,
   }
   if(old_version == 11 && new_version == DEVELOP_BLEND_VERSION)
   {
-    if(length != sizeof(dt_develop_blend_params_t)) return TRUE;
-
-    dt_develop_blend_params_t *o = (dt_develop_blend_params_t *)old_params;
+    const dt_develop_blend_params_t *o = &widened;
     dt_develop_blend_params_t *n = new_params;
 
     *n = *o;
@@ -2979,9 +3150,7 @@ static gboolean _develop_blend_legacy_params_convert(dt_iop_module_t *module,
   }
   if(old_version == 12 && new_version == DEVELOP_BLEND_VERSION)
   {
-    if(length != sizeof(dt_develop_blend_params_t)) return TRUE;
-
-    dt_develop_blend_params_t *o = (dt_develop_blend_params_t *)old_params;
+    const dt_develop_blend_params_t *o = &widened;
     dt_develop_blend_params_t *n = new_params;
 
     *n = *o;
@@ -2992,9 +3161,7 @@ static gboolean _develop_blend_legacy_params_convert(dt_iop_module_t *module,
   }
   if(old_version == 13 && new_version == DEVELOP_BLEND_VERSION)
   {
-    if(length != sizeof(dt_develop_blend_params_t)) return TRUE;
-
-    dt_develop_blend_params_t *o = (dt_develop_blend_params_t *)old_params;
+    const dt_develop_blend_params_t *o = &widened;
     dt_develop_blend_params_t *n = new_params;
 
     *n = *o;
@@ -3003,12 +3170,18 @@ static gboolean _develop_blend_legacy_params_convert(dt_iop_module_t *module,
   }
   if(old_version == 14 && new_version == DEVELOP_BLEND_VERSION)
   {
-    if(length != sizeof(dt_develop_blend_params_t)) return TRUE;
-
-    dt_develop_blend_params_t *o = (dt_develop_blend_params_t *)old_params;
+    const dt_develop_blend_params_t *o = &widened;
     dt_develop_blend_params_t *n = new_params;
 
     *n = *o;
+    return FALSE;
+  }
+  if(old_version == 15 && new_version == DEVELOP_BLEND_VERSION)
+  {
+    const dt_develop_blend_params_t *o = &widened;
+    dt_develop_blend_params_t *n = new_params;
+
+    *n = *o; // morphology was set neutral when widening
     return FALSE;
   }
 
@@ -3027,10 +3200,19 @@ gboolean dt_develop_blend_legacy_params_ext(dt_iop_module_t *module,
                                                                 new_params, new_version, length);
   if(failed) return TRUE;
 
+  dt_develop_blend_params_t *n = new_params;
+
+  // version 15 already has the flexi masks, the lock and blend_mask_id: only
+  // morphology is new, so its mask is treated as a current one's
+  if(old_version == 15)
+  {
+    dt_develop_blend_migrate_classic_mask(module, n, history_num);
+    return FALSE;
+  }
+
   // every conversion goes to the current version, so new_params has the
   // current layout, maybe with a classic mask_mode, whatever version it came
   // from. Migration cannot fail
-  dt_develop_blend_params_t *n = new_params;
   // a reserved field before, which older versions do not keep zero
   n->blend_mask_id = NO_MASKID;
   dt_masks_migrate_classic_to_flexi(module, n, history_num);
@@ -3057,10 +3239,18 @@ gboolean dt_develop_blend_params_read(dt_iop_module_t *module,
   dt_develop_t *const dev = module ? module->dev : NULL;
   if(ignore_mask && module) module->dev = NULL;
 
+  // a version 15 blob may carry its mask forms after the params, which the
+  // legacy conversion would drop: rewritten in the current layout, it is read
+  // as a current one. Versions before 15 write no forms
+  int data_length = length;
+  void *upgraded = version == 15 && dt_masks_blend_blob_has_tail(length)
+    ? dt_develop_blend_blob_from_v15(blob, length, &data_length)
+    : NULL;
+  const void *const data = upgraded ? upgraded : blob;
+
   gboolean failed = FALSE;
-  if(version != DEVELOP_BLEND_VERSION)
+  if(version != DEVELOP_BLEND_VERSION && !upgraded)
   {
-    // no tail: only this version writes one
     failed = dt_develop_blend_legacy_params_ext(module, blob, version, bp,
                                                 DEVELOP_BLEND_VERSION, length, history_num);
     if(!failed && converted) *converted = TRUE;
@@ -3068,7 +3258,8 @@ gboolean dt_develop_blend_params_read(dt_iop_module_t *module,
   else
   {
     GList *forms = NULL;
-    failed = !dt_masks_blend_blob_decode(blob, length, bp, &forms);
+    failed = !dt_masks_blend_blob_decode(data, data_length, bp, &forms);
+    if(!failed && upgraded && converted) *converted = TRUE;
     if(forms && (ignore_mask || (module && (module->flags() & IOP_FLAGS_NO_MASKS))))
     {
       // the shapes of a module that has no mask are its own content,
@@ -3085,8 +3276,27 @@ gboolean dt_develop_blend_params_read(dt_iop_module_t *module,
       *converted = TRUE;
   }
 
+  g_free(upgraded);
   if(module) module->dev = dev;
   return failed;
+}
+
+void *dt_develop_blend_blob_from_v15(const void *const blob,
+                                     const int length,
+                                     int *new_length)
+{
+  if(!blob || length < (int)DEVELOP_BLEND_PARAMS_V15_SIZE) return NULL;
+
+  const size_t tail = (size_t)length - DEVELOP_BLEND_PARAMS_V15_SIZE;
+  dt_develop_blend_params_t bp = { 0 };
+  memcpy(&bp, blob, DEVELOP_BLEND_PARAMS_V15_SIZE);
+  bp.morphology = 0.0f;
+
+  uint8_t *out = g_malloc(sizeof(bp) + tail);
+  memcpy(out, &bp, sizeof(bp));
+  memcpy(out + sizeof(bp), (const uint8_t *)blob + DEVELOP_BLEND_PARAMS_V15_SIZE, tail);
+  *new_length = (int)(sizeof(bp) + tail);
+  return out;
 }
 
 gboolean dt_develop_blend_migrate_classic_mask(dt_iop_module_t *module,

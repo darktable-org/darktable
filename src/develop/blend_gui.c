@@ -4847,13 +4847,20 @@ static void _refine_set_controls(dt_iop_gui_blend_data_t *bd,
   bd->masks_refine_updating = FALSE;
 }
 
-// is any module-wide refinement actually set? (so "reset mask" can skip
-// committing a history item when there is nothing to clear)
+// is any module-wide refinement that a group can also hold set? Erode/dilate
+// is left out: it has no group storage, so it never moves into a group
 static gboolean _refine_global_is_set(const dt_iop_module_t *module)
 {
   const dt_develop_blend_params_t *bp = module->blend_params;
   return bp->details != 0.0f || bp->feathering_radius != 0.0f || bp->blur_radius != 0.0f
          || bp->brightness != 0.0f || bp->contrast != 0.0f;
+}
+
+// _refine_global_is_set(), or erode/dilate, which only the whole mask has. "reset
+// mask" checks it to skip a history item when there is nothing to clear
+static gboolean _refine_global_or_morphology_is_set(const dt_iop_module_t *module)
+{
+  return _refine_global_is_set(module) || module->blend_params->morphology != 0.0f;
 }
 
 // the module's own ("whole mask") refinement, as a group holds one
@@ -4895,6 +4902,9 @@ static gboolean _refine_clear_global(dt_iop_module_t *module)
   const gboolean had_details = module->blend_params->details != 0.0f;
   const dt_masks_refinement_t neutral = { .feathering_guide = _refine_guide_values[0] };
   _refine_set_global(module, &neutral);
+  // erode/dilate exists for the whole mask only, so it is not part of
+  // dt_masks_refinement_t and is cleared here on its own
+  module->blend_params->morphology = 0.0f;
   return had_details;
 }
 
@@ -4926,6 +4936,14 @@ static void _refine_populate(dt_iop_module_t *module)
     }
   }
   _refine_set_controls(bd, &r);
+
+  // erode/dilate always refines the whole mask, whatever the selection
+  if(bd->morphology_slider)
+  {
+    bd->masks_refine_updating = TRUE;
+    dt_bauhaus_slider_set(bd->morphology_slider, module->blend_params->morphology);
+    bd->masks_refine_updating = FALSE;
+  }
 }
 
 static void _refine_update_header(dt_iop_module_t *module);
@@ -5323,6 +5341,8 @@ static void _refine_commit_global(dt_iop_gui_blend_data_t *bd, GtkWidget *w)
     bp->brightness = dt_bauhaus_slider_get(w);
   else if(w == bd->contrast_slider)
     bp->contrast = dt_bauhaus_slider_get(w);
+  else if(w == bd->morphology_slider)
+    bp->morphology = dt_bauhaus_slider_get(w);
 
   _blendop_mask_enable(bd->module);
   dt_dev_add_history_item(darktable.develop, bd->module, TRUE);
@@ -5358,6 +5378,14 @@ static void _refine_commit_nonglobal(dt_iop_module_t *module)
 static void _refine_control_changed(GtkWidget *w, dt_iop_gui_blend_data_t *bd)
 {
   if(DT_IN_GUI_UPDATE() || !bd || !bd->blend_inited || bd->masks_refine_updating) return;
+  // erode/dilate has no per-group or per-element storage: it always goes to
+  // the module-wide blend params, whichever scope the selection implies
+  if(w == bd->morphology_slider)
+  {
+    _refine_commit_global(bd, w);
+    _refine_update_header(bd->module);
+    return;
+  }
   if(bd->masks_refine_scope_kind == REFINE_SCOPE_GLOBAL)
     _refine_commit_global(bd, w);
   else
@@ -5375,6 +5403,12 @@ static void _refine_reset_clicked(GtkWidget *btn, dt_iop_gui_blend_data_t *bd)
   // neutral refinement: all magnitudes zero, guide back to its first value
   const dt_masks_refinement_t r = { .feathering_guide = _refine_guide_values[0] };
   _refine_set_controls(bd, &r); // updates the six controls, guarded (no commit)
+  if(bd->masks_refine_scope_kind == REFINE_SCOPE_GLOBAL)
+  {
+    bd->masks_refine_updating = TRUE;
+    dt_bauhaus_slider_set(bd->morphology_slider, 0.0f);
+    bd->masks_refine_updating = FALSE;
+  }
 
   if(bd->masks_refine_scope_kind == REFINE_SCOPE_GLOBAL)
   {
@@ -5575,7 +5609,10 @@ static void _refine_update_header(dt_iop_module_t *module)
   // says there is none. The disable keeps its state, for when one comes back
   dt_masks_refinement_t r = { 0 };
   _refine_read_controls(bd, &r);
-  const gboolean has_refinement = (r.enabled != 0);
+  const gboolean has_refinement =
+    (r.enabled != 0)
+    || (bd->masks_refine_scope_kind == REFINE_SCOPE_GLOBAL && bd->morphology_slider
+        && dt_bauhaus_slider_get(bd->morphology_slider) != 0.0f);
   if(bd->masks_refine_reset_btn)
     gtk_widget_set_sensitive(bd->masks_refine_reset_btn, has_refinement);
   if(bd->masks_refine_bypass_btn)
@@ -8856,7 +8893,7 @@ void dt_masks_gui_reset_mask_core(dt_iop_module_t *module)
   // member refinements went with their points; the whole-mask one
   // is in blend_params, and would stay applied with nothing in the panel
   // showing it
-  if(_refine_global_is_set(module))
+  if(_refine_global_or_morphology_is_set(module))
   {
     const gboolean had_details = _refine_clear_global(module);
     dt_dev_add_history_item(darktable.develop, module, TRUE);
@@ -11676,6 +11713,16 @@ static void _update_refine_sensitivity(dt_iop_module_t *module)
   if(bd->brightness_slider) gtk_widget_set_sensitive(bd->brightness_slider, active);
   if(bd->contrast_slider) gtk_widget_set_sensitive(bd->contrast_slider, active);
   if(bd->details_slider) gtk_widget_set_sensitive(bd->details_slider, active);
+  // erode/dilate refines the whole mask whatever is selected, so it only
+  // follows the whole mask's own refinement disable
+  if(bd->morphology_slider)
+  {
+    const gboolean global_bypassed =
+      bd->masks_refine_bypassed
+      && GPOINTER_TO_INT(g_hash_table_lookup(bd->masks_refine_bypassed,
+                                             GUINT_TO_POINTER(DT_MASKS_REFINE_KEY_GLOBAL)));
+    gtk_widget_set_sensitive(bd->morphology_slider, !global_bypassed);
+  }
 }
 
 // say on the add-element controls (shapes, parametric channels, new group,
@@ -12715,7 +12762,10 @@ static void _compose(dt_iop_module_t *module,
     if(mk && mk->refinement.enabled == DT_MASKS_REFINE_OFF)
     {
       mk->refinement = _refine_of_module(module);
+      // erode/dilate has no group storage: it stays on the whole mask
+      const float morphology = module->blend_params->morphology;
       had_details = _refine_clear_global(module);
+      module->blend_params->morphology = morphology;
     }
   }
 
@@ -19492,6 +19542,7 @@ void dt_iop_gui_update_blending(dt_iop_module_t *module)
   dt_bauhaus_slider_set(bd->brightness_slider, bp->brightness);
   dt_bauhaus_slider_set(bd->contrast_slider, bp->contrast);
   dt_bauhaus_slider_set(bd->details_slider, bp->details);
+  dt_bauhaus_slider_set(bd->morphology_slider, bp->morphology);
   _update_refine_sensitivity(module);
 
   // keep the flexi "add parametric" channel buttons in sync with the csp
@@ -20011,6 +20062,26 @@ void dt_iop_gui_init_blending(GtkWidget *iopw,
     g_signal_connect(G_OBJECT(bd->details_slider), "value-changed",
                      G_CALLBACK(_refine_control_changed), bd);
 
+    // erode (left) or dilate (right) the mask; the distance from the center is
+    // the number of iterations, in full-resolution pixels
+    bd->morphology_slider =
+      dt_bauhaus_slider_new_with_range(module, -DEVELOP_MASK_MORPHOLOGY_MAX,
+                                       DEVELOP_MASK_MORPHOLOGY_MAX, 1.0f, 0.0f, 0);
+    dt_bauhaus_widget_set_label(bd->morphology_slider, N_("blend"), N_("erode / dilate"));
+    dt_bauhaus_slider_set_soft_range(bd->morphology_slider, -25.0f, 25.0f);
+    dt_bauhaus_slider_set_format(bd->morphology_slider, _(" px"));
+    gtk_widget_set_tooltip_text
+      (bd->morphology_slider,
+       _("shrink or grow the whole mask by morphological operations\n"
+         "always acts on the whole mask, even when a shape is selected\n"
+         "negative values erode, positive values dilate\n"
+         "the further from zero, the more iterations are applied\n"
+         "(one iteration moves the mask edge by about one pixel)\n"
+         "applied before feathering and blurring"));
+    dt_bauhaus_widget_set_quad_visibility(bd->morphology_slider, FALSE);
+    g_signal_connect(G_OBJECT(bd->morphology_slider), "value-changed",
+                     G_CALLBACK(_refine_control_changed), bd);
+
     // the refinement controls are not bound to blend_params
     // (dt_bauhaus_widget_set_field): _refine_control_changed applies them to
     // the scope the selection implies, and only the global scope is in
@@ -20079,7 +20150,8 @@ void dt_iop_gui_init_blending(GtkWidget *iopw,
     _stash_base_tooltip(bd->masks_refine_section_label);
 
     bd->masks_refine_sliders_box = GTK_BOX(
-      dt_gui_vbox(bd->details_slider, bd->masks_feathering_guide_combo,
+      dt_gui_vbox(bd->details_slider, bd->morphology_slider,
+                  bd->masks_feathering_guide_combo,
                   bd->feathering_radius_slider, bd->blur_radius_slider,
                   bd->brightness_slider, bd->contrast_slider));
     gtk_widget_set_name(GTK_WIDGET(bd->masks_refine_sliders_box), "collapsible");
