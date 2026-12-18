@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 12:19-0600\n"
-"PO-Revision-Date: 2026-12-17 23:17-0600\n"
+"POT-Creation-Date: 2026-12-18 10:40-0600\n"
+"PO-Revision-Date: 2026-12-18 15:49-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -1029,25 +1029,24 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:19
-#, fuzzy
 msgid ""
 "one group combining its parametric channels by\n"
 "product (smooth intersection), as a classic parametric mask did"
 msgstr ""
-"un grupo combinando sus canales paramétricos por producto (intersección "
-"suave), como lo hizo un máscara paramétrica clásica"
+"Un grupo que combina sus canales paramétricos mediante\n"
+"Producto (intersección suave), tal como hace una máscara paramétrica clásica."
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:20
-#, fuzzy
 msgid ""
 "one group combining its shapes by screen (smooth union), so that\n"
 "overlapping feathered edges merge without a seam; a classic drawn mask\n"
 "used maximum (union)"
 msgstr ""
-"un grupo combinando sus formas por pantalla (unión suave), de manera que las "
-"bordes suaves superpuestos se fusionen sin un sello; una máscara dibujada "
-"clásica usaba el máximo (unión)"
+"Un grupo que combina sus formas mediante Trama (unión suave), de modo que\n"
+"los bordes difuminados superpuestos se fundan sin junturas. Una máscara "
+"clásica\n"
+"usaba Máximo (unión)"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:21
@@ -1062,13 +1061,12 @@ msgstr "paramétrica"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:23
-#, fuzzy
 msgid ""
 "start by creating a mask in the <b>drawn + parametric</b> group, then add "
 "elements <b>here</b> to remove the spill"
 msgstr ""
-"comience creando una máscara en el grupo <b>dibujado + paramétrico</b>, luego "
-"agregue elementos <b>aquí</b> para eliminar el desbordamiento"
+"Cree una máscara en el grupo <b>trazo + paramétrica</b> y luego añada "
+"elementos <b>aquí</b> para eliminar el desbordamiento"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:24
@@ -3721,7 +3719,6 @@ msgstr "revertir todo"
 #: ../build/lib/darktable/plugins/introspection_agx.c:665
 #: ../build/lib/darktable/plugins/introspection_sigmoid.c:205
 #: ../build/lib/darktable/plugins/introspection_sigmoid.c:304
-#, fuzzy
 msgid "follow output peak"
 msgstr "seguir pico de salida"
 
@@ -3896,7 +3893,7 @@ msgstr "preservar los colores"
 #: ../src/gui/preferences.c:543 ../src/gui/preferences.c:568
 #: ../src/iop/basecurve.c:2110 ../src/iop/channelmixerrgb.c:5111
 #: ../src/iop/clipping.c:1915 ../src/iop/clipping.c:2097
-#: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:500
+#: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:564
 #: ../src/libs/collect.c:2398 ../src/libs/colorpicker.c:53
 #: ../src/libs/export.c:109 ../src/libs/export.c:1233
 #: ../src/libs/filters/module_order.c:164 ../src/libs/live_view.c:370
@@ -6579,12 +6576,12 @@ msgid "heal"
 msgstr "saneado"
 
 #: ../build/lib/darktable/plugins/introspection_retouch.c:447
-#: ../src/iop/retouch.c:2035
+#: ../src/iop/retouch.c:2095
 msgid "blur"
 msgstr "desenfoque"
 
 #: ../build/lib/darktable/plugins/introspection_retouch.c:448
-#: ../src/iop/retouch.c:2033
+#: ../src/iop/retouch.c:2093
 msgid "fill"
 msgstr "relleno"
 
@@ -7965,7 +7962,7 @@ msgstr "carrete"
 
 #. manage the scripts
 #: ../src/common/collection.c:609
-#: ../src/external/lua-scripts/tools/script_manager.lua:1521
+#: ../src/external/lua-scripts/tools/script_manager.lua:1505
 msgid "folder"
 msgstr "carpeta"
 
@@ -11416,9 +11413,8 @@ msgstr "Otro espacio de color de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1301
-#, fuzzy
 msgid "processed later in the pipe"
-msgstr "Procesar imágenes seleccionadas"
+msgstr "procesado posterior en el flujo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1315
@@ -11458,9 +11454,8 @@ msgstr "vincular figuras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1535
-#, fuzzy
 msgid "shared: editing one changes it everywhere"
-msgstr "compartido: al editar uno, se cambia en todas partes"
+msgstr "Compartido: editar una la cambia en todas partes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1543
@@ -11563,27 +11558,25 @@ msgstr "La máscara está desactivada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2397
-#, fuzzy
 msgid ""
 "mask enabled\n"
 "click to disable\n"
 "right-click for blending options"
 msgstr ""
-"máscara activada\n"
-"clic para desactivar\n"
-"haz clic derecho para opciones de mezcla"
+"Máscara activada\n"
+"Pulse para desactivarla\n"
+"Con Clic Secundario se ven las opciones de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2398
-#, fuzzy
 msgid ""
 "mask disabled\n"
 "click to enable\n"
 "right-click for blending options"
 msgstr ""
-"máscara desactivada\n"
-"clic para activar\n"
-"haz clic derecho para opciones de mezcla"
+"Máscara desactivada\n"
+"Pulse para activarla\n"
+"Con Clic Secundario se ven las opciones de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2419
@@ -11728,15 +11721,13 @@ msgstr "secuencias de 5"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3058
-#, fuzzy
 msgid "shape element options"
-msgstr "opciones de elemento de forma"
+msgstr "opciones del elemento"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3059
-#, fuzzy
 msgid "how new shapes start"
-msgstr "cómo comienzan las nuevas formas"
+msgstr "Aspectos con las que comienzan las nuevas figuras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3062
@@ -12101,24 +12092,22 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5526
-#, fuzzy
 msgid ""
 "the element hovered on the canvas, or else the selected one: the sections "
 "below show and change its controls and refinements"
 msgstr ""
-"el elemento sobre el que se está navegando en el lienzo, o el seleccionado: "
-"las secciones inferiores muestran y cambian sus controles y refinamientos"
+"Elemento sobre el que se sitúa el cursor en el lienzo o el seleccionado: las "
+"secciones inferiores muestran y modifican sus controles y ajustes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5529
-#, fuzzy
 msgid ""
 "the element hovered on the canvas, or else the selected group: the sections "
 "below show and change its controls and refinements"
 msgstr ""
-"el elemento sobre el que se está navegando en el lienzo, o el grupo "
-"seleccionado: las secciones inferiores muestran y cambian sus controles y "
-"refinamientos"
+"Elemento sobre el que se sitúa el cursor en el lienzo o el grupo "
+"seleccionado: las secciones inferiores muestran y modifican sus controles y "
+"ajustes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5531
@@ -12172,8 +12161,8 @@ msgid ""
 "width of the soft edge around the shape, over which\n"
 "it fades from full opacity to none"
 msgstr ""
-"Área atenuada del borde alrededor de la figura, sobre la cual\n"
-"la opacidad máxima cambia gradualmente hasta llegar a ninguna."
+"Área atenuada del contorno de la figura, sobre la cual\n"
+"la opacidad máxima cambia gradualmente hasta llegar a cero."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5645
@@ -12202,8 +12191,10 @@ msgid ""
 "width of the gradient's transition from full opacity\n"
 "to none: lower makes it sharper"
 msgstr ""
-"ancho del tránsito del gradiente desde la opacidad máxima\n"
-"despacio a ninguna: menor lo hace más agudo"
+"anchura de la transición del degradado desde la opacidad total\\n\n"
+"hasta ninguna: un valor menor la hace más nítida\n"
+"Área atenuada del borde alrededor de la figura, sobre la cual\n"
+"\"la opacidad máxima cambia gradualmente hasta llegar a ninguna.\""
 
 # dt•v5.6
 #: ../src/develop/blend_gui.c:5651
@@ -13172,8 +13163,8 @@ msgid "AI object"
 msgstr "Objeto de IA"
 
 #: ../src/develop/blend_gui.c:13982 ../src/iop/liquify.c:3691
-#: ../src/iop/liquify.c:3697 ../src/iop/liquify.c:3703 ../src/iop/retouch.c:2446
-#: ../src/iop/retouch.c:2452 ../src/iop/retouch.c:2457 ../src/iop/retouch.c:2462
+#: ../src/iop/liquify.c:3697 ../src/iop/liquify.c:3703 ../src/iop/retouch.c:2506
+#: ../src/iop/retouch.c:2512 ../src/iop/retouch.c:2517 ../src/iop/retouch.c:2522
 #: ../src/iop/spots.c:880 ../src/iop/spots.c:885 ../src/iop/spots.c:890
 msgid "shapes"
 msgstr "figuras"
@@ -13200,66 +13191,65 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15260
-#, fuzzy, c-format
+#, c-format
 msgid "output picker of %s armed"
-msgstr "selector de salida de %s listo"
+msgstr "selector de salida de %s activado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15261
-#, fuzzy, c-format
+#, c-format
 msgid "input picker of %s armed"
-msgstr "selector de entrada de %s listo"
+msgstr "selector de entrada de %s activado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15264
-#, fuzzy, c-format
+#, c-format
 msgid "output picker of %s unarmed"
 msgstr "selector de salida de %s desactivado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15265
-#, fuzzy, c-format
+#, c-format
 msgid "input picker of %s unarmed"
 msgstr "selector de entrada de %s desactivado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15271
-#, fuzzy, c-format
+#, c-format
 msgid "color picker of %s armed"
-msgstr "selector de color de %s listo"
+msgstr "selector de color de %s activado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15273
-#, fuzzy, c-format
+#, c-format
 msgid "color picker of %s unarmed"
 msgstr "selector de color de %s desactivado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15644
-#, fuzzy
 msgid ""
 "click: set the output range from an area picked on the image\n"
 "ctrl+click: pick GUI color, shown on the sliders (point)\n"
 "ctrl+shift+click: pick GUI color (area)"
 msgstr ""
-"clic: establecer el rango de salida desde una área seleccionada en la imagen\n"
-"crtl+clic: seleccionar el color de la interfaz, mostrado en los deslizadores "
+"Pulsar: establecer el rango de salida desde una área seleccionada en la "
+"imagen\n"
+"Crtl+Clic: seleccionar el color de la interfaz, mostrado en los deslizadores "
 "(punto)\n"
-"crtl+shift+clic: seleccionar el color de la interfaz (área)"
+"Crtl++clic: seleccionar el color de la interfaz (área)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15647
-#, fuzzy
 msgid ""
 "click: set the input range from an area picked on the image\n"
 "ctrl+click: pick GUI color, shown on the sliders (point)\n"
 "ctrl+shift+click: pick GUI color (area)"
 msgstr ""
-"clic: establecer el rango de entrada desde una área seleccionada en la "
+"Pulsar: establecer el rango de entrada desde una área seleccionada en la "
 "imagen\n"
-"crtl+clic: seleccionar el color de la interfaz, mostrado en los deslizadores "
+"Crtl+Clic: seleccionar el color de la interfaz, mostrado en los deslizadores "
 "(punto)\n"
-"crtl+shift+clic: seleccionar el color de la interfaz (área)"
+"Crtl++clic: seleccionar el color de la interfaz (área)"
 
 #: ../src/develop/blend_gui.c:15699 ../src/develop/blend_gui.c:19962
 #: ../src/iop/agx.c:1987 ../src/iop/agx.c:2224 ../src/iop/agx.c:2233
@@ -13298,15 +13288,13 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15755
-#, fuzzy
 msgid "output slider"
-msgstr "deslizador de salida"
+msgstr "Control deslizante de salida"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15755
-#, fuzzy
 msgid "input slider"
-msgstr "deslizador de entrada"
+msgstr "Control deslizante de entrada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16031
@@ -13349,9 +13337,9 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16094
-#, fuzzy, c-format
+#, c-format
 msgid "%s to delete it, once selected\n"
-msgstr "%s para eliminarlo, una vez seleccionado"
+msgstr "%s para eliminarlo una vez seleccionado\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16096 ../src/develop/blend_gui.c:16939
@@ -13365,9 +13353,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16190 ../src/develop/blend_gui.c:17024
-#, fuzzy
 msgid "show/hide this group's members"
-msgstr "mostrar/ocultar los miembros de este grupo"
+msgstr "mostrar/ocultar los elementos de este grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16223
@@ -13430,63 +13417,59 @@ msgstr "Una vez seleccionada la máscara, pulse %s para restaurar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16931
-#, fuzzy
 msgid "empty group: select it, then draw a shape, or drop one here, to fill it"
 msgstr ""
-"grupo vacío: selecciónalo, luego dibuja una forma o déjale una aquí para "
-"llenarlo"
+"Grupo vacío: selecciónalo y luego traza una figura o suelta una aquí para "
+"rellenarlo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16933
-#, fuzzy
 msgid ""
 "click to select this group, click again to select the whole mask\n"
 "alt+click to rename"
 msgstr ""
-"click para seleccionar este grupo, click de nuevo para seleccionar todo el "
+"Pulsa para seleccionar este grupo, vuelve a pulsar para seleccionar toda la "
 "máscara\n"
-"alt+click para renombrar"
+"Alt+Clic para renombrar."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16936
-#, fuzzy
 msgid "ctrl/cmd+click to select it with others, shift+click to select a range"
 msgstr ""
-"ctrl/cmd+click para seleccionarlo con otros, shift+click para seleccionar un "
-"rango"
+"Ctrl/Cmd+Clic para seleccionarla junto con otras, Mayús+Clic para seleccionar "
+"un rango"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16943
-#, fuzzy, c-format
+#, c-format
 msgid "%s to delete it and every member in it, once selected"
-msgstr "%s para eliminarlo y todo el miembro en él, una vez seleccionado"
+msgstr "%s para eliminarla junto con todos sus elementos, una vez seleccionada."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16956
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "mask operator: %s (disabled)\n"
 "the mask keeps its members, but contributes nothing\n"
 "click the eye to switch it back on\n"
 "click to change the operator"
 msgstr ""
-"operador de máscara: %s (desactivado)\n"
-"la máscara mantiene sus miembros, pero contribuye con nada\n"
-"click el ojo para volver a encenderlo\n"
-"click para cambiar el operador"
+"Operador de máscara: %s (desactivado)\n"
+"La máscara conserva sus elementos, pero no contribuyen en nada.\n"
+"Pulsa el ojo para volver a activarla.\n"
+"Pulsa para cambiar el operador."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16960
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "mask operator: %s\n"
 "how the mask combines its members, from the bottom one up\n"
 "click to change the operator"
 msgstr ""
-"operador máscara: %s\n"
-"Cómo combina la máscara a sus miembros, desde el uno más bajo hasta el "
-"superior\n"
-"clic para cambiar el operador"
+"Operador de máscara: %s\n"
+"Combinación de los elementos en la máscara, de abajo hacia arriba.\n"
+"Pulsa para cambiar el operador."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16964
@@ -13519,9 +13502,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:17039
-#, fuzzy
 msgid "this group has no members to show"
-msgstr "este grupo no tiene miembros que mostrar"
+msgstr "Este grupo no tiene elementos para mostrar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:17542
@@ -13559,13 +13541,12 @@ msgstr "¿Desea restablecer la máscara?"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18417
-#, fuzzy
 msgid ""
 "this removes every member from this module's mask, starting over from the "
 "default group layout. continue?"
 msgstr ""
-"esto quita a todos los miembros de esta máscara del módulo, comenzando de "
-"nuevo con el diseño de grupo predeterminado. continuar?"
+"Esta acción elimina todos los elementos de la máscara de este módulo y "
+"comienza desde la disposición de grupos predeterminada. ¿Desea continuar?"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18558
@@ -13575,13 +13556,12 @@ msgstr "envolver en grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18559
-#, fuzzy
 msgid ""
 "put the selection in a new group of the chosen operator,\n"
 "where it is, to combine it with what you add to that group"
 msgstr ""
-"poner la selección en un nuevo grupo con el operador elegido,\n"
-"donde está, para combinarlo con lo que añadas a ese grupo"
+"Coloca la selección en un grupo nuevo con el operador elegido,\n"
+"para combinarla con lo que se añada a ese grupo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18562
@@ -13591,17 +13571,16 @@ msgstr "fotografía compuesta"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18563
-#, fuzzy
 msgid ""
 "use the selection as a building block for a larger mask, for\n"
 "example to subtract from it or to intersect it with something\n"
 "else: it goes into a new group of the chosen operator, with an\n"
 "empty group on top to draw into"
 msgstr ""
-"use the selection as a building block for a larger mask, for\n"
-"example to subtract from it or to intersect it with something\n"
-"else: it goes into a new group of the chosen operator, with an\n"
-"empty group on top to draw into"
+"Usa la selección como bloque base para una máscara más grande,\n"
+"por ejemplo para restarle algo o intersectarla con algo más:\n"
+"va a un grupo nuevo con el operador elegido, con un\n"
+"grupo vacío encima donde trazar."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18567
@@ -13627,9 +13606,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18572
-#, fuzzy
 msgid "only a group can be simplified"
-msgstr "sólo un grupo puede ser simplificado"
+msgstr "Solo se puede simplificar un grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18576
@@ -13639,9 +13617,8 @@ msgstr "reestructurar"
 # dt•v5.8
 #. why nothing is acted on, while it is not: a shape being drawn, a locked mask
 #: ../src/develop/blend_gui.c:18711
-#, fuzzy
 msgid "the shape being drawn is not in the mask yet"
-msgstr "la forma que se está dibujando aún no está en la máscara"
+msgstr "La figura que se está trazando aún no está en la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18722
@@ -13659,42 +13636,37 @@ msgstr "No hay nada que reorganizar: este grupo no puede ser reestructurado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18725
-#, fuzzy
 msgid "this element cannot be restructured where it is"
-msgstr "este elemento no puede ser reestructurado en esta posición"
+msgstr "Este elemento no se puede reorganizar donde está"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18727
-#, fuzzy
 msgid ""
 "reset the mask: remove every member,\n"
 "starting over from the default group layout"
 msgstr ""
-"reiniciar la máscara: eliminar cada miembro,\n"
-"comenzando de nuevo desde el diseño de grupos predeterminado"
+"Reiniciar la máscara: elimina cada miembro\n"
+"comenzando desde el diseño de grupos predeterminado."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18729
-#, fuzzy
 msgid ""
 "delete this group and every member in it\n"
 "shift+click: empty it, keeping the group with its settings and name"
 msgstr ""
-"borra este grupo y todos sus miembros\n"
-"shift+click: lo vacía, manteniendo el grupo con sus configuraciones y nombre"
+"Borra este grupo y todos los elementos en él.\n"
+"Mayús+Clic: lo vacía, manteniendo el grupo con sus configuraciones y nombre."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18733
-#, fuzzy
 msgid ""
 "delete this element here; the other rows and modules it is linked with keep it"
 msgstr ""
-"borra este elemento; los demás elementos y módulos a los que está ligado lo "
-"mantienen"
+"Borra este elemento aquí; los demás elementos y módulos a los que está "
+"vinculado se mantienen"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18735
-#, fuzzy
 msgid "delete this element from the mask"
 msgstr "borra este elemento de la máscara"
 
@@ -13871,9 +13843,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19090
-#, fuzzy
 msgid "edit on canvas"
-msgstr "editar en lienzo"
+msgstr "editar en el lienzo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19091
@@ -13893,40 +13864,40 @@ msgstr ""
 "Muestra y edita las figuras en modo restringido (tamaño o posición de las "
 "figuras inalterable)"
 
-#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2452
+#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2512
 #: ../src/iop/spots.c:881
 msgid "add path"
 msgstr "Trazar ruta"
 
-#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2452
+#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2512
 #: ../src/iop/spots.c:881
 msgid "add multiple paths"
 msgstr "Añadir varias rutas"
 
-#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2447
+#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2507
 msgid "add brush"
 msgstr "Trazar con pincel"
 
-#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2447
+#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2507
 msgid "add multiple brush strokes"
 msgstr "Añadir varias pinceladas"
 
-#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2462
+#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2522
 #: ../src/iop/spots.c:891
 msgid "add circle"
 msgstr "Añadir círculo"
 
-#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2462
+#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2522
 #: ../src/iop/spots.c:891
 msgid "add multiple circles"
 msgstr "Añadir varios círculos"
 
-#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2457
+#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2517
 #: ../src/iop/spots.c:886
 msgid "add ellipse"
 msgstr "Añadir elipse"
 
-#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2457
+#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2517
 #: ../src/iop/spots.c:886
 msgid "add multiple ellipses"
 msgstr "Añadir varias elipses"
@@ -13985,13 +13956,11 @@ msgstr "Modo de fusión \"%d\" desconocido en el módulo \"%s\""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19866
-#, fuzzy
 msgid "mask enabled"
 msgstr "máscara habilitada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19890
-#, fuzzy
 msgid "display mask"
 msgstr "Mostrar máscara"
 
@@ -14015,7 +13984,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19908
-#, fuzzy
 msgid "lock mask"
 msgstr "bloquear máscara"
 
@@ -14101,7 +14069,7 @@ msgstr "radio de difuminado"
 #: ../src/iop/colorbalancergb.c:2084 ../src/iop/colorequal.c:3934
 #: ../src/iop/colorequal.c:3961 ../src/iop/demosaic.c:2184
 #: ../src/iop/demosaic.c:2201 ../src/iop/diffuse.c:1819
-#: ../src/iop/diffuse.c:1829 ../src/iop/retouch.c:2668
+#: ../src/iop/diffuse.c:1829 ../src/iop/retouch.c:2728
 msgid " px"
 msgstr " px"
 
@@ -14119,9 +14087,8 @@ msgstr "Radio del desenfoque gaussiano de la máscara de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20048
-#, fuzzy
 msgid "mask brightness"
-msgstr "brillo de máscara"
+msgstr "brillantez de máscara"
 
 #: ../src/develop/blend_gui.c:20052
 msgid ""
@@ -14697,9 +14664,9 @@ msgstr "<b>Tamaño</b>: Rueda del Ratón"
 #: ../src/develop/masks/circle.c:136 ../src/develop/masks/circle.c:180
 #: ../src/develop/masks/ellipse.c:468 ../src/develop/masks/ellipse.c:528
 #: ../src/develop/masks/path.c:3535
-#, fuzzy, c-format
+#, c-format
 msgid "fade-out border: %3.2f%%"
-msgstr "Dureza: %3.2f%%"
+msgstr "Área de difuminado: %3.2f%%"
 
 #: ../src/develop/masks/circle.c:1379
 msgid "[CIRCLE] change size"
@@ -14738,15 +14705,15 @@ msgstr "Rotación: %3.f°"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:875
-#, fuzzy, c-format
+#, c-format
 msgid "fade-out border: proportional, %3.2f%% of the radius"
-msgstr "borde de desvanecimiento: proporcional, %3.2f%% del radio"
+msgstr "Área de difuminado: proporcional al radio %3.2f%%"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:878
-#, fuzzy, c-format
+#, c-format
 msgid "fade-out border: fixed width, %3.2f%% of the image"
-msgstr "borde de desvanecimiento: ancho fijo, %3.2f%% de la imagen"
+msgstr "Área de difuminado: ancho fijo de la imagen %3.2f%%"
 
 #: ../src/develop/masks/ellipse.c:2004
 msgid "[ELLIPSE] change size"
@@ -15158,9 +15125,8 @@ msgstr "[PATH] rotar forma y fuente juntos"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5853
-#, fuzzy
 msgid "[PATH] grow/shrink"
-msgstr "[PATH] crecer/contruir"
+msgstr "[RUTA] reducir/ampliar"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5855
@@ -15169,9 +15135,8 @@ msgstr "[RUTA] redimensionar"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5857
-#, fuzzy
 msgid "[PATH] change fade-out border"
-msgstr "[RUTA] ajustar dureza"
+msgstr "[RUTA] ajustar área de difuminado"
 
 #: ../src/develop/masks/path.c:5859
 msgid "[PATH] change opacity"
@@ -16481,17 +16446,33 @@ msgstr "$(IMAGE.ID) → Id. de la imagen"
 
 # dt•v5.0
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:937
+#, fuzzy
+msgid "$(IMAGE.ID[n]) - image ID, zero-padded to n digits"
+msgstr ""
+"(IMAGE.ID.NEXT) → El siguiente ID de imagen que se asignará en la importación"
+
+# dt•v5.0
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:938
 #: ../src/gui/gtkentry.c:113
 msgid "$(IMAGE.ID.NEXT) - next image ID to be assigned on import"
 msgstr ""
 "(IMAGE.ID.NEXT) → El siguiente ID de imagen que se asignará en la importación"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:938
+# dt•v5.0
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:939
+#, fuzzy
+msgid ""
+"$(IMAGE.ID.NEXT[n]) - next image ID to be assigned on import, zero-padded to "
+"n digits"
+msgstr ""
+"(IMAGE.ID.NEXT) → El siguiente ID de imagen que se asignará en la importación"
+
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:940
 #: ../src/gui/gtkentry.c:43
 msgid "$(VERSION) - duplicate version"
 msgstr "$(VERSION) → duplicar versión"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:939
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:941
 #: ../src/gui/gtkentry.c:44
 msgid ""
 "$(VERSION.IF_MULTI) - same as $(VERSION) but null string if only one version "
@@ -16500,144 +16481,144 @@ msgstr ""
 "$(VERSION.IF_MULTI) es similar a $(VERSION) sólo que queda con cadena nula si "
 "sólo existe una versión"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:940
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:942
 #: ../src/gui/gtkentry.c:45
 msgid "$(VERSION.NAME) - version name from metadata"
 msgstr "$(VERSION.NAME) → nombre de la versión desde los metadatos"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:941
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:943
 #: ../src/gui/gtkentry.c:124
 msgid "$(DARKTABLE.VERSION) - current darktable version"
 msgstr "$(DARKTABLE.VERSION) → versión actual de darktable"
 
 # dt•v5.6
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:942
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:944
 msgid "$(Xmp.darktable.version) - current darktable version"
 msgstr "$(Xmp.darktable.version) → versión actual de darktable"
 
 #. _("$(DARKTABLE.NAME) - darktable name"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:944
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:946
 #: ../src/gui/gtkentry.c:47
 msgid "$(SEQUENCE[n,m]) - sequence number, n: number of digits, m: start number"
 msgstr ""
 "$(SEQUENCE[n,m]) → número de secuencia, n: cantidad de dígitos, m: número "
 "inicial"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:945
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:947
 #: ../src/gui/gtkentry.c:50
 msgid "$(WIDTH.SENSOR) - image sensor width"
 msgstr "$(WIDTH.SENSOR) → anchura del sensor de imagen"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:946
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:948
 #: ../src/gui/gtkentry.c:55
 msgid "$(HEIGHT.SENSOR) - image sensor height"
 msgstr "$(HEIGHT.SENSOR) → altura del sensor de imagen"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:947
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:949
 #: ../src/gui/gtkentry.c:51
 msgid "$(WIDTH.RAW) - RAW image width"
 msgstr "$(WIDTH.RAW) → anchura de la imagen en bruto"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:948
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:950
 #: ../src/gui/gtkentry.c:56
 msgid "$(HEIGHT.RAW) - RAW image height"
 msgstr "$(HEIGHT.RAW) → altura de la imagen en bruto"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:949
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:951
 #: ../src/gui/gtkentry.c:52
 msgid "$(WIDTH.CROP) - image width after crop"
 msgstr "$(WIDTH.CROP) → anchura de la imagen después del recorte"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:950
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:952
 #: ../src/gui/gtkentry.c:57
 msgid "$(HEIGHT.CROP) - image height after crop"
 msgstr "$(HEIGHT.CROP) → altura máxima después del recorte"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:951
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:953
 #: ../src/gui/gtkentry.c:53
 msgid "$(WIDTH.EXPORT) - exported image width"
 msgstr "$(WIDTH.EXPORT) → anchura de la imagen exportada"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:952
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:954
 #: ../src/gui/gtkentry.c:58
 msgid "$(HEIGHT.EXPORT) - exported image height"
 msgstr "$(HEIGHT.EXPORT) → altura de la imagen exportada"
 
 #. _("$(WIDTH.MAX) - maximum image export width"),  -- not implemented
 #. _("$(HEIGHT.MAX) - maximum image export height"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:955
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:957
 #: ../src/gui/gtkentry.c:59
 msgid "$(YEAR) - year"
 msgstr "$(YEAR) → año"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:956
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:958
 #: ../src/gui/gtkentry.c:60
 msgid "$(YEAR.SHORT) - year without century"
 msgstr "$(YEAR.SHORT) → año sin siglo"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:957
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:959
 #: ../src/gui/gtkentry.c:61
 msgid "$(MONTH) - month"
 msgstr "$(MONTH) → mes"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:958
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:960
 #: ../src/gui/gtkentry.c:63
 msgid "$(MONTH.LONG) - full month name according to the current locale"
 msgstr "$(MONTH.LONG) → nombre del mes según la localización actual"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:959
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:961
 #: ../src/gui/gtkentry.c:62
 msgid "$(MONTH.SHORT) - abbreviated month name according to the current locale"
 msgstr "$(MONTH.SHORT) → nombre del mes abreviado según la localización actual"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:960
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:962
 #: ../src/gui/gtkentry.c:64
 msgid "$(DAY) - day"
 msgstr "$(DAY) → día"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:961
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:963
 #: ../src/gui/gtkentry.c:65
 msgid "$(HOUR) - hour"
 msgstr "$(HOUR) → hora"
 
 #. _("$(HOUR.AMPM) - hour, 12-hour clock"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:963
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:965
 #: ../src/gui/gtkentry.c:67
 msgid "$(MINUTE) - minute"
 msgstr "$(MINUTE) → minuto"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:964
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:966
 #: ../src/gui/gtkentry.c:68
 msgid "$(SECOND) - second"
 msgstr "$(SECOND) → segundo"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:965
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:967
 #: ../src/gui/gtkentry.c:69
 msgid "$(MSEC) - millisecond"
 msgstr "$(MSEC) → milisegundo"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:966
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:968
 #: ../src/gui/gtkentry.c:72
 msgid "$(EXIF.YEAR) - EXIF year"
 msgstr "$(EXIF.YEAR) → año EXIF"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:967
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:969
 #: ../src/gui/gtkentry.c:73
 msgid "$(EXIF.YEAR.SHORT) - EXIF year without century"
 msgstr "$(EXIF.YEAR.SHORT) → año Exif sin siglo"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:968
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:970
 #: ../src/gui/gtkentry.c:74
 msgid "$(EXIF.MONTH) - EXIF month"
 msgstr "$(EXIF.MONTH) → mes Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:969
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:971
 #: ../src/gui/gtkentry.c:76
 msgid ""
 "$(EXIF.MONTH.LONG) - full EXIF month name according to the current locale"
 msgstr "$(EXIF.MONTH.LONG) → nombre del mes EXIF según la localización actual"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:970
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:972
 #: ../src/gui/gtkentry.c:75
 msgid ""
 "$(EXIF.MONTH.SHORT) - abbreviated EXIF month name according to the current "
@@ -16646,108 +16627,108 @@ msgstr ""
 "$(EXIF.MONTH.SHORT) → nombre del mes EXIF abreviado según la localización "
 "actual"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:971
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:973
 #: ../src/gui/gtkentry.c:77
 msgid "$(EXIF.DAY) - EXIF day"
 msgstr "$(EXIF.DAY) → día Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:972
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:974
 #: ../src/gui/gtkentry.c:78
 msgid "$(EXIF.HOUR) - EXIF hour"
 msgstr "$(EXIF.HOUR) → hora Exif"
 
 #. _("$(EXIF.HOUR.AMPM) - EXIF hour, 12-hour clock") ..  "\n" .. -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:974
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:976
 #: ../src/gui/gtkentry.c:80
 msgid "$(EXIF.MINUTE) - EXIF minute"
 msgstr "$(EXIF.MINUTE) → minuto Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:975
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:977
 #: ../src/gui/gtkentry.c:81
 msgid "$(EXIF.SECOND) - EXIF second"
 msgstr "$(EXIF.SECOND) → segundo Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:976
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:978
 #: ../src/gui/gtkentry.c:82
 msgid "$(EXIF.MSEC) - EXIF millisecond"
 msgstr "$(EXIF.MSEC) → milisegundo Exif"
 
 #. _("$(EXIF.DATE.REGIONAL) - localized EXIF date"),  -- not implemented
 #. _("$(EXIF.TIME.REGIONAL) - localized EXIF time"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:979
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:981
 #: ../src/gui/gtkentry.c:83
 msgid "$(EXIF.ISO) - ISO value"
 msgstr "$(EXIF.ISO) → valor ISO"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:980
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:982
 #: ../src/gui/gtkentry.c:86
 msgid "$(EXIF.EXPOSURE) - EXIF exposure"
 msgstr "$(EXIF.EXPOSURE) → exposición Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:981
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:983
 #: ../src/gui/gtkentry.c:84
 msgid "$(EXIF.EXPOSURE.BIAS) - EXIF exposure bias"
 msgstr "$(EXIF.EXPOSURE.BIAS) → Compensación de exposición Exif"
 
 #. _("$(EXIF.EXPOSURE.PROGRAM) - EXIF exposure program"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:983
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:985
 #: ../src/gui/gtkentry.c:87
 msgid "$(EXIF.APERTURE) - EXIF aperture"
 msgstr "$(EXIF.APERTURE) → apertura EXIF"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:984
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:986
 #: ../src/gui/gtkentry.c:88
 msgid "$(EXIF.CROP_FACTOR) - EXIF crop factor"
 msgstr "$(EXIF.CROP_FACTOR) → factor de recorte en el EXIF"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:985
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:987
 #: ../src/gui/gtkentry.c:89
 msgid "$(EXIF.FOCAL.LENGTH) - EXIF focal length"
 msgstr "$(EXIF.FOCAL.LENGTH) → longitud focal Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:986
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:988
 #: ../src/gui/gtkentry.c:90
 msgid "$(EXIF.FOCAL.LENGTH.EQUIV) - EXIF 35 mm equivalent focal length"
 msgstr ""
 "$(EXIF.FOCAL.LENGTH.EQUIV) → longitud focal equivalente a 35 mm del Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:987
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:989
 #: ../src/gui/gtkentry.c:91
 msgid "$(EXIF.FOCUS.DISTANCE) - EXIF focal distance"
 msgstr "$(EXIF.FOCUS.DISTANCE) → distancia focal Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:988
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:990
 #: ../src/gui/gtkentry.c:92
 msgid "$(EXIF.MAKER) - camera maker"
 msgstr "$(EXIF.MAKER) → fabricante de la cámara"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:989
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:991
 #: ../src/gui/gtkentry.c:93
 msgid "$(EXIF.MODEL) - camera model"
 msgstr "$(EXIF.MODEL) → modelo de la cámara"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:990
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:992
 #: ../src/gui/gtkentry.c:94
 msgid "$(EXIF.WHITEBALANCE) - EXIF selected white balance"
 msgstr "$(EXIF.WHITEBALANCE) → Balance de blancos seleccionado Exif"
 
 # dt•v5.0
 #. not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:991
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:993
 #: ../src/gui/gtkentry.c:95
 msgid "$(EXIF.METERING) - EXIF exposure metering mode"
 msgstr "$(EXIF.METERING) → Modo de medición de la exposición Exif"
 
 #. not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:992
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:994
 #: ../src/gui/gtkentry.c:96
 msgid "$(EXIF.LENS) - lens"
 msgstr "$(EXIF.LENS) → lentes"
 
 # dt•v5.0
 #. _("$(EXIF.FLASH.ICON) - icon indicating whether flash was used") ..  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:994
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:996
 #: ../src/gui/gtkentry.c:98
 msgid "$(EXIF.FLASH) - was flash used (yes/no/--)"
 msgstr "$(EXIF.FLASH) → Si el flash fue utilizado (sí/no/--)"
@@ -16757,109 +16738,109 @@ msgstr "$(EXIF.FLASH) → Si el flash fue utilizado (sí/no/--)"
 #. _("$(GPS.LATITUDE) - latitude"),-- not implemented
 #. _("$(GPS.ELEVATION) - elevation"),-- not implemented
 #. _("$(GPS.LOCATION.ICON) - icon indicating whether GPS location is known"),-- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:999
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1001
 #: ../src/gui/gtkentry.c:103
 msgid "$(LONGITUDE) - longitude"
 msgstr "$(LONGITUDE) → longitud"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1000
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1002
 #: ../src/gui/gtkentry.c:104
 msgid "$(LATITUDE) - latitude"
 msgstr "$(LATITUDE) → latitud"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1001
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1003
 #: ../src/gui/gtkentry.c:105
 msgid "$(ELEVATION) - elevation"
 msgstr "$(ELEVATION) → elevación"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1002
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1004
 #: ../src/gui/gtkentry.c:106
 msgid "$(STARS) - star rating as number (-1 for rejected)"
 msgstr "$(STARS) → puntuación en números ( -1 significa rechazada)"
 
 #. _("$(RATING.ICONS) - star/reject rating in icon form"),-- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1004
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1006
 #: ../src/gui/gtkentry.c:108
 msgid "$(LABELS) - color labels as text"
 msgstr "$(LABELS) → marcas de color como texto"
 
 #. _("$(LABELS.ICONS) - color labels as icons"),-- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1006
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1008
 msgid "$(TITLE) - title from metadata"
 msgstr "$(TITLE) → titulo de los metadatos"
 
 # dt•v5.6
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1007
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1009
 msgid "$(Xmp.dc.title) - title from metadata"
 msgstr "$(Xmp.dc.title) → titulo de los metadatos"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1008
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1010
 msgid "$(DESCRIPTION) - description from metadata"
 msgstr "$(DESCRIPTION) → descripción en los metadatos"
 
 # dt•v5.6
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1009
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1011
 msgid "$(Xmp.dc.description) - description from metadata"
 msgstr "$(Xmp.dc.description) → descripción en los metadatos"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1010
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1012
 msgid "$(CREATOR) - creator from metadata"
 msgstr "$(CREATOR) → autor de los metadatos"
 
 # dt•v5.6
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1011
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1013
 msgid "$(Xmp.dc.creator) - creator from metadata"
 msgstr "$(Xmp.dc.creator) → autor de los metadatos"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1012
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1014
 msgid "$(PUBLISHER) - publisher from metadata"
 msgstr "$(PUBLISHER) → editor de los metadatos"
 
 # dt•v5.6
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1013
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1015
 msgid "$(Xmp.dc.publisher) - publisher from metadata"
 msgstr "$(Xmp.dc.publisher) → editor de los metadatos"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1014
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1016
 msgid "$(RIGHTS) - rights from metadata"
 msgstr "$(RIGHTS) → derechos de los metadatos"
 
 # dt•v5.6
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1015
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1017
 msgid "$(Xmp.dc.rights) - rights from metadata"
 msgstr "$(Xmp.dc.rights) → derechos de los metadatos"
 
 #. _("$(TAGS) - tags as set in metadata settings"),
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1017
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1019
 #: ../src/gui/gtkentry.c:120
 msgid "$(CATEGORY[n,category]) - subtag of level n in hierarchical tags"
 msgstr ""
 "$(CATEGORY[n,category]) → subetiqueta de nivel n en etiquetas jerárquicas"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1018
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1020
 #: ../src/gui/gtkentry.c:125
 msgid "$(SIDECAR_TXT) - contents of .txt sidecar file, if present"
 msgstr ""
 "$(SIDECAR_TXT) → En caso de existir, el contenido del archivo asociado .txt"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1019
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1021
 #: ../src/gui/gtkentry.c:116
 msgid "$(FOLDER.PICTURES) - pictures folder"
 msgstr "$(PICTURES.FOLDER) → carpeta de fotos"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1020
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1022
 #: ../src/gui/gtkentry.c:117
 msgid "$(FOLDER.HOME) - home folder"
 msgstr "$(FOLDER.HOME) → carpeta home"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1021
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1023
 #: ../src/gui/gtkentry.c:118
 msgid "$(FOLDER.DESKTOP) - desktop folder"
 msgstr "$(FOLDER.DESKTOP) → carpeta escritorio"
 
 #. _("$(OPENCL.ACTIVATED) - whether OpenCL is activated"),
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1023
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1025
 #: ../src/gui/gtkentry.c:115
 msgid "$(USERNAME) - login name"
 msgstr "$(USERNAME) → nombre de acceso"
@@ -17332,7 +17313,7 @@ msgstr "Establecer los metadatos en las imágenes seleccionadas"
 # dt•v5.0
 #.
 #. This file is part of darktable,
-#. copyright (c) 2014--2018 Tobias Ellinghaus
+#. copyright (c) 2014-2018 Tobias Ellinghaus
 #.
 #. darktable is free software: you can redistribute it and/or modify
 #. it under the terms of the GNU General Public License as published by
@@ -19493,7 +19474,7 @@ msgstr "Generar la caché a partir de archivos JPG"
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #.
 #. This file is part of darktable,
-#. copyright (c) 2018 Bill Ferguson
+#. copyright (c) 2018 Bill Ferguson <wpferguson@gmail.com>
 #.
 #. darktable is free software: you can redistribute it and/or modify
 #. it under the terms of the GNU General Public License as published by
@@ -19598,42 +19579,72 @@ msgstr "Limpiar ruta para %s"
 # dt•v5.0
 #. register the lib
 #.
-#. get_lib_manpages.lua - retrieve the included library documentation and output it as man pages
+#. This file is part of darktable,
+#. copyright (c) 2016 Bill Ferguson <wpferguson@gmail.com>
 #.
-#. Copyright (c) 2016, Bill Ferguson
+#. darktable is free software: you can redistribute it and/or modify
+#. it under the terms of the GNU General Public License as published by
+#. the Free Software Foundation, either version 3 of the License, or
+#. (at your option) any later version.
+#.
+#. darktable is distributed in the hope that it will be useful,
+#. but WITHOUT ANY WARRANTY; without even the implied warranty of
+#. MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#. GNU General Public License for more details.
+#.
+#. You should have received a copy of the GNU General Public License
+#. along with darktable.  If not, see <http://www.gnu.org/licenses/>.
+#.
+#.
+#. get_lib_manpages.lua - retrieve the included library documentation and output it as man pages
 #.
 #. nothing to destroy
 #. find the libraries
 #. loop through the libraries
 #. print the documentation for the library
 #. print the documentation for each of the functions
-#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:91
+#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:106
 msgid "get library man pages"
 msgstr "obtener páginas de manual de la biblioteca"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:92
+#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:107
 msgid "output the internal library documentation as man pages"
 msgstr ""
 "salida de la documentación interna de la biblioteca como páginas de manual"
 
 # dt•v5.0
 #.
-#. get_libdoc.lua - retrieve the included library documentation and output it
+#. This file is part of darktable,
+#. copyright (c) 2016 Bill Ferguson <wpferguson@gmail.com>
 #.
-#. Copyright (c) 2016, Bill Ferguson
+#. darktable is free software: you can redistribute it and/or modify
+#. it under the terms of the GNU General Public License as published by
+#. the Free Software Foundation, either version 3 of the License, or
+#. (at your option) any later version.
+#.
+#. darktable is distributed in the hope that it will be useful,
+#. but WITHOUT ANY WARRANTY; without even the implied warranty of
+#. MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#. GNU General Public License for more details.
+#.
+#. You should have received a copy of the GNU General Public License
+#. along with darktable.  If not, see <http://www.gnu.org/licenses/>.
+#.
+#.
+#. get_libdoc.lua - retrieve the included library documentation and output it
 #.
 #. nothing to destroy
 #. find the libraries
 #. loop through the libraries
 #. print the documentation for the library
 #. print the documentation for each of the functions
-#: ../src/external/lua-scripts/tools/get_libdoc.lua:65
+#: ../src/external/lua-scripts/tools/get_libdoc.lua:80
 msgid "get library docs"
 msgstr "obtener los documentos de la biblioteca"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/get_libdoc.lua:66
+#: ../src/external/lua-scripts/tools/get_libdoc.lua:81
 msgid "retrieve and print the documentation to the console"
 msgstr "recuperar e imprimir la documentación en la consola"
 
@@ -19703,7 +19714,7 @@ msgstr "recuperar e imprimir la documentación en la consola"
 #. script_manager required API version
 #. path separator
 #. command separator
-#. local POWER_ICON = dt.configuration.config_dir .. "/lua/data/data/icons/power.png"
+#. local POWER_ICON = dt.configuration.config_dir .. "/lua/data/data/icons/power.svg"
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #. P R E F E R E N C E S
 #. - - - - - - - - - - - - - - - - - - - - - - -
@@ -19803,8 +19814,8 @@ msgid "official"
 msgstr "oficiales"
 
 #: ../src/external/lua-scripts/tools/script_manager.lua:461
-#: ../src/iop/retouch.c:2470 ../src/iop/retouch.c:2475 ../src/iop/retouch.c:2480
-#: ../src/iop/retouch.c:2485
+#: ../src/iop/retouch.c:2530 ../src/iop/retouch.c:2535 ../src/iop/retouch.c:2540
+#: ../src/iop/retouch.c:2545
 msgid "tools"
 msgstr "herramientas"
 
@@ -19851,8 +19862,8 @@ msgstr "Documentación no disponible"
 #. let's not try and run libraries
 #. don't match files in the .git directory
 #. but let's make sure libraries can be found
-#: ../src/external/lua-scripts/tools/script_manager.lua:802
-#: ../src/external/lua-scripts/tools/script_manager.lua:928
+#: ../src/external/lua-scripts/tools/script_manager.lua:803
+#: ../src/external/lua-scripts/tools/script_manager.lua:930
 msgid ""
 "ERROR: git not found.  Install or specify the location of the git executable."
 msgstr ""
@@ -19860,7 +19871,7 @@ msgstr ""
 "de Git."
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:816
+#: ../src/external/lua-scripts/tools/script_manager.lua:817
 msgid "lua scripts successfully updated"
 msgstr "Los guiones de Lua fueron actualizados correctamente"
 
@@ -19872,7 +19883,7 @@ msgstr "Los guiones de Lua fueron actualizados correctamente"
 #. get everything to the first /
 #. if we have a folder (.git doesn't)
 #. skip plugins
-#: ../src/external/lua-scripts/tools/script_manager.lua:911
+#: ../src/external/lua-scripts/tools/script_manager.lua:913
 msgid ""
 "unable to create user lua directory, installing additional scripts failed"
 msgstr ""
@@ -19880,29 +19891,29 @@ msgstr ""
 "guiones adicionales."
 
 # dt•v5.6
-#: ../src/external/lua-scripts/tools/script_manager.lua:917
+#: ../src/external/lua-scripts/tools/script_manager.lua:919
 #, lua-format
 msgid "folder %s is already in use. Please specify a different folder name."
 msgstr "La carpeta %s ya está en uso. Indique otro nombre de carpeta."
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:949
+#: ../src/external/lua-scripts/tools/script_manager.lua:951
 #, lua-format
 msgid "scripts successfully installed into folder %s"
 msgstr "Los guiones se han instalado correctamente en la carpeta %s"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:967
+#: ../src/external/lua-scripts/tools/script_manager.lua:969
 msgid "no scripts found to install"
 msgstr "No se encontraron guiones para instalar"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:972
+#: ../src/external/lua-scripts/tools/script_manager.lua:974
 msgid "failed to download scripts"
 msgstr "Falló al descargar los guiones"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1125
+#: ../src/external/lua-scripts/tools/script_manager.lua:1127
 #, lua-format
 msgid "page %d of %d"
 msgstr "página %d de %d"
@@ -19917,8 +19928,8 @@ msgstr "página %d de %d"
 #. num_buttons
 #. main menu
 #. Module name
-#: ../src/external/lua-scripts/tools/script_manager.lua:1280
-#: ../src/external/lua-scripts/tools/script_manager.lua:1584
+#: ../src/external/lua-scripts/tools/script_manager.lua:1282
+#: ../src/external/lua-scripts/tools/script_manager.lua:1568
 msgid "scripts"
 msgstr "guiones"
 
@@ -19936,7 +19947,7 @@ msgstr "guiones"
 #. only make changes to clean branches
 #. probably upgraded from an earlier api version so get back to master
 #. to use the latest version of script_manager to get the proper API
-#: ../src/external/lua-scripts/tools/script_manager.lua:1326
+#: ../src/external/lua-scripts/tools/script_manager.lua:1328
 msgid "lua API version reset, please restart darktable"
 msgstr "Versión de la API de lua restablecida. Reinicie darktable."
 
@@ -19946,7 +19957,7 @@ msgstr "Versión de la API de lua restablecida. Reinicie darktable."
 #. api version or checkout/stay on master
 #. stay on master
 #. checkout the appropriate branch for API version if it exists
-#: ../src/external/lua-scripts/tools/script_manager.lua:1373
+#: ../src/external/lua-scripts/tools/script_manager.lua:1375
 msgid "you must restart darktable to use the correct version of the lua scripts"
 msgstr ""
 "darktable debe ser reiniciado para usar la versión correcta de los guiones de "
@@ -19960,83 +19971,77 @@ msgstr ""
 #. U S E R  I N T E R F A C E
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #. update the scripts
-#: ../src/external/lua-scripts/tools/script_manager.lua:1421
+#: ../src/external/lua-scripts/tools/script_manager.lua:1423
 msgid "scripts to update"
 msgstr "Guiones para actualizar"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1422
+#: ../src/external/lua-scripts/tools/script_manager.lua:1424
 msgid "select the scripts installation to update"
 msgstr "Seleccione la instalación de guiones que desea actualizar"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1438
-#: ../src/external/lua-scripts/tools/script_manager.lua:1500
+#: ../src/external/lua-scripts/tools/script_manager.lua:1440
+#: ../src/external/lua-scripts/tools/script_manager.lua:1490
 msgid "update scripts"
 msgstr "actualizar guiones"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1439
+#: ../src/external/lua-scripts/tools/script_manager.lua:1441
 msgid "update the lua scripts from the repository"
 msgstr "Actualizar los guiones de Lua desde el repositorio"
 
 # dt•v5.0
 #. add additional scripts
-#: ../src/external/lua-scripts/tools/script_manager.lua:1450
+#: ../src/external/lua-scripts/tools/script_manager.lua:1452
 msgid ""
 "enter the URL of the git repository containing the scripts you wish to add"
 msgstr ""
 "Ingresa la URL del repositorio Git que contiene los guiones que deseas agregar"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1455
+#: ../src/external/lua-scripts/tools/script_manager.lua:1457
 msgid "name of new folder"
 msgstr "Nombre de la nueva carpeta"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1456
+#: ../src/external/lua-scripts/tools/script_manager.lua:1458
 msgid "enter a folder name for the additional scripts"
 msgstr "introduzca un nombre para la carpeta de los guiones adicionales"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1461
+#: ../src/external/lua-scripts/tools/script_manager.lua:1463
 msgid "URL to download additional scripts from"
 msgstr "URL para descargar guiones adicionales"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1463
+#: ../src/external/lua-scripts/tools/script_manager.lua:1465
 msgid "new folder to place scripts in"
 msgstr "Nueva carpeta para colocar los guiones"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1466
+#: ../src/external/lua-scripts/tools/script_manager.lua:1468
 msgid "install additional scripts"
 msgstr "Instalar guiones adicionales"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1474
-msgid "enable \"disable scripts\" button"
-msgstr "Habilitar el botón \"deshabilitar guiones\""
-
-# dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1486
-#: ../src/external/lua-scripts/tools/script_manager.lua:1511
+#: ../src/external/lua-scripts/tools/script_manager.lua:1476
 msgid "disable scripts"
 msgstr "desactivar guiones"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1492
+#: ../src/external/lua-scripts/tools/script_manager.lua:1482
 msgid "lua scripts will not run the next time darktable is started"
 msgstr ""
 "Los guiones de Lua no se ejecutarán la próxima vez que se inicie darktable"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1506
+#: ../src/external/lua-scripts/tools/script_manager.lua:1496
 msgid "add more scripts"
 msgstr "Añadir más guiones"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1522
+#: ../src/external/lua-scripts/tools/script_manager.lua:1506
 msgid "select the script folder"
 msgstr "Seleccionar la carpeta de guiones"
 
@@ -20044,7 +20049,7 @@ msgstr "Seleccionar la carpeta de guiones"
 #. a button to start and stop the script
 #. a label that contains the name of the script
 #. a horizontal box that contains the button and the label
-#: ../src/external/lua-scripts/tools/script_manager.lua:1553
+#: ../src/external/lua-scripts/tools/script_manager.lua:1537
 #: ../src/iop/agx.c:2682 ../src/iop/channelmixerrgb.c:4866
 #: ../src/iop/clipping.c:2091 ../src/iop/colorbalancergb.c:1822
 #: ../src/iop/colorequal.c:3797 ../src/iop/filmicrgb.c:4369
@@ -20057,45 +20062,45 @@ msgstr "página"
 
 # dt•v5.0
 #. configure options
-#: ../src/external/lua-scripts/tools/script_manager.lua:1593
+#: ../src/external/lua-scripts/tools/script_manager.lua:1577
 msgid "scripts per page"
 msgstr "pulsadores por página"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1594
+#: ../src/external/lua-scripts/tools/script_manager.lua:1578
 msgid "select number of start/stop buttons to display"
 msgstr "Determina la cantidad de pulsadores de inicio/parada listada por página"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1605
+#: ../src/external/lua-scripts/tools/script_manager.lua:1589
 msgid "change number of buttons"
 msgstr "guardar modificación"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1615
+#: ../src/external/lua-scripts/tools/script_manager.lua:1599
 msgid "configuration"
 msgstr "configuración"
 
 #. stack for the options
 #. main menu
-#: ../src/external/lua-scripts/tools/script_manager.lua:1637
+#: ../src/external/lua-scripts/tools/script_manager.lua:1621
 #: ../src/gui/accelerators.c:3270 ../src/gui/accelerators.c:3381
 #: ../src/views/view.c:1771
 msgid "action"
 msgstr "acción"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1643
+#: ../src/external/lua-scripts/tools/script_manager.lua:1627
 msgid "install/update scripts"
 msgstr "instalar/actualizar guiones"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1643
+#: ../src/external/lua-scripts/tools/script_manager.lua:1627
 msgid "configure"
 msgstr "configurar"
 
 # dt•v5.0
-#: ../src/external/lua-scripts/tools/script_manager.lua:1643
+#: ../src/external/lua-scripts/tools/script_manager.lua:1627
 msgid "start/stop scripts"
 msgstr "iniciar/detener guiones"
 
@@ -27515,7 +27520,7 @@ msgid "colorbalance works only on RGB input"
 msgstr "Balance de color sólo trabaja con una entrada RGB"
 
 #: ../src/iop/colorbalancergb.c:1454 ../src/iop/colorzones.c:2394
-#: ../src/iop/contrastntexture.c:860 ../src/iop/retouch.c:2055
+#: ../src/iop/contrastntexture.c:860 ../src/iop/retouch.c:2115
 #: ../src/iop/toneequal.c:2641
 msgid "cannot display masks when the blending mask is displayed"
 msgstr ""
@@ -33099,29 +33104,29 @@ msgstr ""
 msgid "geometric and frequential, RGB"
 msgstr "Geométrico y frecuencial, RGB"
 
-#: ../src/iop/retouch.c:1671
+#: ../src/iop/retouch.c:1728
 msgid "cannot display scales when the blending mask is displayed"
 msgstr "No se puede mostrar las escalas cuando se muestra la máscara de fusión"
 
-#: ../src/iop/retouch.c:2029 ../src/iop/retouch.c:2031 ../src/iop/retouch.c:2033
-#: ../src/iop/retouch.c:2035
+#: ../src/iop/retouch.c:2089 ../src/iop/retouch.c:2091 ../src/iop/retouch.c:2093
+#: ../src/iop/retouch.c:2095
 #, c-format
 msgid "default tool changed to %s"
 msgstr "Herramienta predefinida cambiada a %s"
 
-#: ../src/iop/retouch.c:2029
+#: ../src/iop/retouch.c:2089
 msgid "cloning"
 msgstr "clonado"
 
-#: ../src/iop/retouch.c:2031
+#: ../src/iop/retouch.c:2091
 msgid "healing"
 msgstr "saneado"
 
-#: ../src/iop/retouch.c:2432
+#: ../src/iop/retouch.c:2492
 msgid "shapes:"
 msgstr "figuras: "
 
-#: ../src/iop/retouch.c:2435
+#: ../src/iop/retouch.c:2495
 msgid ""
 "to add a shape select an algorithm and a shape type and click on the image.\n"
 "shapes are added to the current scale"
@@ -33130,63 +33135,63 @@ msgstr ""
 "clic en la imagen.\n"
 "Las formas se añaden a la escala actual"
 
-#: ../src/iop/retouch.c:2439 ../src/iop/retouch.c:2548 ../src/iop/retouch.c:2554
-#: ../src/iop/retouch.c:2562 ../src/iop/retouch.c:2567 ../src/iop/retouch.c:2574
-#: ../src/iop/retouch.c:2605
+#: ../src/iop/retouch.c:2499 ../src/iop/retouch.c:2608 ../src/iop/retouch.c:2614
+#: ../src/iop/retouch.c:2622 ../src/iop/retouch.c:2627 ../src/iop/retouch.c:2634
+#: ../src/iop/retouch.c:2665
 msgid "editing"
 msgstr "Modificando"
 
-#: ../src/iop/retouch.c:2440
+#: ../src/iop/retouch.c:2500
 msgid "show and edit shapes on the current scale"
 msgstr "Muestra y edita las figuras en la escala actual"
 
-#: ../src/iop/retouch.c:2441
+#: ../src/iop/retouch.c:2501
 msgid "show and edit shapes in restricted mode"
 msgstr "Muestra y edita las figuras en modo restringido"
 
 #. algorithm toolbar
-#: ../src/iop/retouch.c:2467
+#: ../src/iop/retouch.c:2527
 msgid "algorithms:"
 msgstr "algoritmos:"
 
-#: ../src/iop/retouch.c:2470 ../src/iop/retouch.c:2493
+#: ../src/iop/retouch.c:2530 ../src/iop/retouch.c:2553
 msgid "activate blur tool"
 msgstr "Activar la herramienta de desenfoque"
 
-#: ../src/iop/retouch.c:2475 ../src/iop/retouch.c:2494
+#: ../src/iop/retouch.c:2535 ../src/iop/retouch.c:2554
 msgid "activate fill tool"
 msgstr "Activar la herramienta de relleno"
 
-#: ../src/iop/retouch.c:2480 ../src/iop/retouch.c:2495
+#: ../src/iop/retouch.c:2540 ../src/iop/retouch.c:2555
 msgid "activate cloning tool"
 msgstr "Activar la herramienta de clonado"
 
-#: ../src/iop/retouch.c:2485 ../src/iop/retouch.c:2496
+#: ../src/iop/retouch.c:2545 ../src/iop/retouch.c:2556
 msgid "activate healing tool"
 msgstr "Activar la herramienta de saneado"
 
-#: ../src/iop/retouch.c:2491
+#: ../src/iop/retouch.c:2551
 msgid "ctrl+click to change tool for current form"
 msgstr ""
 "Para cambiar el tipo de herramienta de la figura actual, pulse Ctrl+Clic"
 
-#: ../src/iop/retouch.c:2492
+#: ../src/iop/retouch.c:2552
 msgid "shift+click to set the tool as default"
 msgstr "Para definir la herramienta como predeterminada, pulse Mayús+Clic"
 
-#: ../src/iop/retouch.c:2503
+#: ../src/iop/retouch.c:2563
 msgid "scales:"
 msgstr "# escalas:"
 
-#: ../src/iop/retouch.c:2510
+#: ../src/iop/retouch.c:2570
 msgid "current:"
 msgstr "actual:"
 
-#: ../src/iop/retouch.c:2517
+#: ../src/iop/retouch.c:2577
 msgid "merge from:"
 msgstr "fusionar desde:"
 
-#: ../src/iop/retouch.c:2528
+#: ../src/iop/retouch.c:2588
 msgid ""
 "top slider adjusts where the merge scales start\n"
 "bottom slider adjusts the number of scales\n"
@@ -33199,45 +33204,45 @@ msgstr ""
 "El círculo interno indica la escala en uso.\n"
 "La línea de color inferior indica la existencia de figuras en la escala."
 
-#: ../src/iop/retouch.c:2548
+#: ../src/iop/retouch.c:2608
 msgid "display masks"
 msgstr "Mostrar máscaras"
 
-#: ../src/iop/retouch.c:2554
+#: ../src/iop/retouch.c:2614
 msgid "temporarily switch off shapes"
 msgstr "Desactivar temporalmente las figuras"
 
-#: ../src/iop/retouch.c:2562
+#: ../src/iop/retouch.c:2622
 msgid "paste cut shapes to current scale"
 msgstr "Pegar las figuras cortadas en la escala actual"
 
-#: ../src/iop/retouch.c:2567
+#: ../src/iop/retouch.c:2627
 msgid "cut shapes from current scale"
 msgstr "Cortar figuras desde la escala actual"
 
-#: ../src/iop/retouch.c:2574
+#: ../src/iop/retouch.c:2634
 msgid "display wavelet scale"
 msgstr "Mostrar la escala de la ondícula"
 
-#: ../src/iop/retouch.c:2588
+#: ../src/iop/retouch.c:2648
 msgid "adjust preview levels"
 msgstr "ajustar los niveles de vista previa"
 
-#: ../src/iop/retouch.c:2605 ../src/iop/rgblevels.c:1069
+#: ../src/iop/retouch.c:2665 ../src/iop/rgblevels.c:1069
 msgid "auto levels"
 msgstr "niveles automáticos"
 
-#: ../src/iop/retouch.c:2609
+#: ../src/iop/retouch.c:2669
 msgctxt "section"
 msgid "preview single scale"
 msgstr "vista previa de una escala"
 
 #. shapes selected (label)
-#: ../src/iop/retouch.c:2613
+#: ../src/iop/retouch.c:2673
 msgid "shape selected:"
 msgstr "figura seleccionada:"
 
-#: ../src/iop/retouch.c:2619
+#: ../src/iop/retouch.c:2679
 msgid ""
 "click on a shape to select it,\n"
 "to unselect click on an empty space"
@@ -33245,63 +33250,63 @@ msgstr ""
 "Pulse en una figura para seleccionarla.\n"
 "Para deseleccionar, pulse en un espacio vacío"
 
-#: ../src/iop/retouch.c:2626
+#: ../src/iop/retouch.c:2686
 msgid "erase the detail or fills with chosen color"
 msgstr "borrar el detalle o rellenar con el color elegido"
 
-#: ../src/iop/retouch.c:2637 ../src/iop/retouch.c:2638
+#: ../src/iop/retouch.c:2697 ../src/iop/retouch.c:2698
 msgid "select fill color"
 msgstr "seleccione el color de relleno"
 
-#: ../src/iop/retouch.c:2646
+#: ../src/iop/retouch.c:2706
 msgid "pick fill color from image"
 msgstr "elegir color de relleno de la imagen"
 
-#: ../src/iop/retouch.c:2647
+#: ../src/iop/retouch.c:2707
 msgid "pick fill color"
 msgstr "recolectar color de relleno"
 
-#: ../src/iop/retouch.c:2650
+#: ../src/iop/retouch.c:2710
 msgid "fill color: "
 msgstr "color de relleno "
 
-#: ../src/iop/retouch.c:2659
+#: ../src/iop/retouch.c:2719
 msgid "adjusts color brightness to fine-tune it. works with erase as well"
 msgstr ""
 "ajustes del brillo del color para afinarlo. funciona también con borrado"
 
-#: ../src/iop/retouch.c:2665
+#: ../src/iop/retouch.c:2725
 msgid "type for the blur algorithm"
 msgstr "tipo de algoritmo de desenfoque"
 
-#: ../src/iop/retouch.c:2669
+#: ../src/iop/retouch.c:2729
 msgid "radius of the selected blur type"
 msgstr "Radio del tipo de desenfoque seleccionado"
 
-#: ../src/iop/retouch.c:2673 ../src/libs/history.c:1133
+#: ../src/iop/retouch.c:2733 ../src/libs/history.c:1133
 msgid "mask opacity"
 msgstr "opacidad de la máscara"
 
-#: ../src/iop/retouch.c:2676
+#: ../src/iop/retouch.c:2736
 msgid "set the opacity on the selected shape"
 msgstr "seleccionar la opacidad en la figura seleccionada"
 
-#: ../src/iop/retouch.c:2682
+#: ../src/iop/retouch.c:2742
 msgctxt "section"
 msgid "retouch tools"
 msgstr "herramienta de retoque"
 
-#: ../src/iop/retouch.c:2684
+#: ../src/iop/retouch.c:2744
 msgctxt "section"
 msgid "wavelet decompose"
 msgstr "descomponer en ondículas"
 
-#: ../src/iop/retouch.c:2688
+#: ../src/iop/retouch.c:2748
 msgctxt "section"
 msgid "shapes"
 msgstr "figuras"
 
-#: ../src/iop/retouch.c:3972 ../src/iop/retouch.c:4803
+#: ../src/iop/retouch.c:4032 ../src/iop/retouch.c:4863
 #, c-format
 msgid "max scale is %i for this image size"
 msgstr "La escala máxima es %i para este tamaño de imagen"
@@ -42809,6 +42814,10 @@ msgstr ""
 #: ../src/views/view.c:1729
 msgid "mouse actions"
 msgstr "acciones con el ratón"
+
+# dt•v5.0
+#~ msgid "enable \"disable scripts\" button"
+#~ msgstr "Habilitar el botón \"deshabilitar guiones\""
 
 # dt•v5.0
 #~ msgid "use condensed panels' controls in all views"
