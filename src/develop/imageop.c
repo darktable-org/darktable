@@ -3509,7 +3509,10 @@ static void _header_pack_indicator(dt_iop_module_t *module, GtkWidget *indicator
 
 void dt_iop_add_remove_mask_indicator(dt_iop_module_t *module, gboolean add)
 {
-  const gboolean show = add && dt_conf_get_bool("darkroom/ui/show_mask_indicator");
+  const gboolean show = add
+                      && dt_conf_get_bool("darkroom/ui/show_mask_indicator")
+                      // we can't visualize as the alpha channel is not available
+                      && module->blend_colorspace(module, NULL, NULL) != IOP_CS_RAW;
 
   if(module->mask_indicator)
   {
