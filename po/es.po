@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-16 12:19-0600\n"
-"PO-Revision-Date: 2026-12-17 15:36-0600\n"
+"PO-Revision-Date: 2026-12-17 23:17-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -1082,60 +1082,54 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:25
-#, fuzzy
 msgid "subtract unwanted spill from a drawn + parametric mask"
 msgstr ""
-"restaure el desbordamiento no deseado de una máscara dibujada + paramétrica"
+"Restar el desbordamiento no deseado de una máscara trazada + paramétrica"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:26
-#, fuzzy
 msgid ""
 "use <b>minimum</b> or <b>product</b> to mask only the pixels covered by "
 "<b>all</b> shapes"
 msgstr ""
-"utilice <b>mínimo</b> o <b>producto</b> para mascarar solo los píxeles "
-"cubiertos por <b>todas</b> las formas"
+"Use <b>Mínimo</b> o <b>Producto</b> para enmascarar solo los pixeles "
+"cubiertos por <b>todas</b> las figuras"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:27
-#, fuzzy
 msgid ""
 "use the <b>difference</b> operator to exclude the area masked by the "
 "<b>drawn</b> group instead"
 msgstr ""
-"utilice el operador <b>diferencia</b> para excluir el área mascarada por el "
-"grupo <b>dibujado</b>"
+"Utilice el operador <b>Diferencia</b> para excluir en su lugar el área "
+"enmascarada por el grupo <b>trazado</b>"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:28
-#, fuzzy
 msgid ""
 "with <b>union</b> operators, the pixels covered by <b>any</b> of the shapes "
 "are masked"
 msgstr ""
-"con los operadores <b>unión</b>, los píxeles cubiertos por <b>cualquier</b> "
-"de las formas se mascaran"
+"Con el operador de <b>Unión</b>, se enmascaran los píxeles cubiertos por "
+"<b>cualquiera</b> de las figuras"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:29
-#, fuzzy
 msgid ""
 "with the <b>intersection</b> operators, only the area where the two groups "
 "overlap is masked"
 msgstr ""
-"con los operadores <b>intersección</b>, solo se mascara el área donde los dos "
-"grupos se superponen"
+"Con el operador de <b>Intersección</b>, solo se enmascara el área donde se "
+"superponen los dos grupos"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:30
-#, fuzzy
 msgid ""
 "with the <b>intersection</b> operators, only the pixels selected by <b>all</"
 "b> channels are masked"
 msgstr ""
-"con los operadores <b>intersección</b>, solo se mascaran los píxeles "
-"seleccionados por <b>todas</b> las canales"
+"Con el operador de <b>Intersección</b>, solo se enmascaran los píxeles "
+"seleccionados por <b>todos</b> los canales"
 
 #: ../build/bin/preferences_gen.h:80 ../build/bin/preferences_gen.h:120
 #: ../src/gui/preferences_ai.c:47 ../src/gui/preferences_ai.c:61
@@ -2002,32 +1996,28 @@ msgstr "alineación HDR"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3730
-#, fuzzy
 msgid "auto-align frames when merging HDR brackets"
-msgstr "alineación automática de cuadros al fusionar HDR brackets"
+msgstr "Alinear fotogramas automáticamente al fusionar horquillados HDR"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3738
-#, fuzzy
 msgid ""
 "register and warp exposure brackets onto a reference frame before merging, "
 "removing ghosting caused by a shaky tripod or handheld shots.\n"
 "only effective when darktable is built with OpenCV."
 msgstr ""
-"registrar y deformar los paréntesis de exposición sobre un marco de "
-"referencia antes de combinar, eliminando las sombras causadas por un trípode "
-"tembloroso o tomas manuales.\n"
-"Sólo es efectivo cuando darktable se construye con OpenCV."
+"Alinea y deforma los horquillados de exposición sobre un fotograma de "
+"referencia antes de fusionarlos, eliminando las imágenes fantasma causadas "
+"por un trípode inestable o tomas con cámara en mano.\n"
+"Solo tiene efecto cuando darktable se compila con OpenCV."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3751
-#, fuzzy
 msgid "pick the HDR alignment reference automatically"
-msgstr "seleccionar la referencia de alineación HDR de manera automática"
+msgstr "Elegir automáticamente la referencia de alineación HDR"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3759
-#, fuzzy
 msgid ""
 "before merging, examine every bracket and align to the one richest in detail "
 "instead of the first frame.\n"
@@ -2035,11 +2025,12 @@ msgid ""
 "one extra decode pass over the frames.\n"
 "requires auto-align and an OpenCV build."
 msgstr ""
-"antes de combinar, examinar cada paréntesis y alinear con el más rico en "
-"detalles en lugar del primer cuadro.\n"
-"Mejora la alineación cuando la primera exposición es un mal modelo, a costa "
-"de un paso adicional de decodificación sobre los cuadros.\n"
-"Requiere alineación automática y una construcción con OpenCV."
+"Antes de fusionar, examine cada horquillado y alinee respecto al más rico en "
+"detalle en lugar del primer fotograma.\n"
+"La alineación mejora cuando el primer fotograma es una plantilla "
+"insuficiente, a costa de una pasada adicional de decodificación sobre los "
+"fotogramas.\n"
+"Requiere la alineación automática y una compilación con OpenCV."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3772
@@ -2055,7 +2046,6 @@ msgstr "Pulsación doble para restablecer a '%.03f'"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3787
-#, fuzzy
 msgid ""
 "fraction of the full sensor resolution at which feature detection and "
 "alignment are computed.\n"
@@ -2063,22 +2053,20 @@ msgid ""
 "low-contrast scenes) but cost roughly (scale / 0.5)^2 more time and memory.\n"
 "0.5 restores the legacy speed."
 msgstr ""
-"fracción de la resolución completa del sensor en la que se computan la "
+"Proporción de la resolución del sensor completo a la que se calculan la "
 "detección de características y la alineación.\n"
-"Valores más altos encuentran más características, más distintivas (mejor en "
-"escenas repetitivas o de baja contraste) pero cuestan aproximadamente "
-"(escala / 0.5)^2 más tiempo y memoria.\n"
-"0.5 restaura la velocidad legada."
+"Los valores más altos encuentran mayor características y más distintivas "
+"(mejor en escenas repetitivas o de bajo contraste), pero consumen más tiempo "
+"y memoria, aproximadamente (scale / 0.5)^2.\n"
+"0.5 restaura la velocidad heredada."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3800
-#, fuzzy
 msgid "shadow lift for feature detection (gamma)"
-msgstr "levantamiento de sombras para la detección de características (gamma)"
+msgstr "Realce de sombras para detección de características (gamma)"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3815
-#, fuzzy
 msgid ""
 "display-gamma applied to the linear raw before feature detection, to lift "
 "shadow detail into the detector's range.\n"
@@ -2086,21 +2074,20 @@ msgid ""
 "shadow noise; the percentile stretch already does part of this, so the effect "
 "is scene-dependent."
 msgstr ""
-"gamma de visualización aplicada al raw lineal antes de la detección de "
-"características, para elevar los detalles de sombra al rango del detector.\n"
-"1.0 lo desactiva. Valores más altos ayudan a las tomas subexponenciadas pero "
-"pueden amplificar el ruido de las sombras; la estiramiento del percentil ya "
-"hace parte de esto, por lo que el efecto depende de la escena."
+"Gamma de pantalla aplicada a la imagen en bruto lineal antes de la detección "
+"de características, para levantar el detalle en sombras dentro del rango del "
+"detector.\n"
+"1.0 la desactiva. Los valores más altos ayudan en fotogramas subexpuestos "
+"pero pueden amplificar el ruido en sombras; el estiramiento porcentual ya "
+"realiza parte de esto, por lo que el efecto dependerá de la escena."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3828
-#, fuzzy
 msgid "local contrast for feature detection (CLAHE clip)"
-msgstr "contraste local para la detección de características (CLAHE clip)"
+msgstr "Contraste local para detección de características (recorte CLAHE)"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3843
-#, fuzzy
 msgid ""
 "clip limit of the local contrast enhancement (CLAHE) applied before feature "
 "detection. 0 disables it.\n"
@@ -2109,38 +2096,36 @@ msgid ""
 "descriptor signatures between exposures and cause mis-alignment, so it is off "
 "by default."
 msgstr ""
-"límite de corte del reforzamiento del contraste local (CLAHE) aplicado antes "
-"de la detección de características. 0 lo desactiva.\n"
-"Habilitarlo (por ejemplo, 2.0) ayuda a detectar características en tomas "
-"subexponenciadas extremadamente, pero en texturas repetitivas (fachadas, "
-"barandillas, follaje) puede cambiar las firmas de descriptor entre "
-"exposiciones y causar mal alineación, por lo que está desactivado por defecto."
+"Límite de recorte de la mejora de contraste local (CLAHE) aplicada antes de "
+"la detección de características. 0 lo desactiva.\n"
+"Activarla (por ejemplo 2.0) ayuda a detectar características en fotogramas "
+"extremadamente subexpuestos, pero en texturas repetitivas (fachadas, "
+"barandillas, follaje). Ya que puede alterar las firmas de los descriptores "
+"entre exposiciones y provocar una desalineación, se encuentra desactivada de "
+"forma predeterminada."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3856
-#, fuzzy
 msgid "feature budget per frame (keypoints)"
-msgstr "presupuesto de características por cuadro (puntos clave)"
+msgstr "Límite de características por fotograma (puntos clave)"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3875
-#, fuzzy
 msgid ""
 "maximum number of SIFT keypoints kept per frame after spatial balancing, "
 "before matching.\n"
 "balancing both frames to a common budget keeps a feature-dense frame from "
 "flooding the matcher with ambiguous candidates."
 msgstr ""
-"número máximo de puntos clave SIFT mantenidos por cuadro después del "
-"equilibrado espacial, antes de la correspondencia.\n"
-"equilibrar ambos cuadros a un presupuesto común mantiene un cuadro denso en "
-"características de modo que no inunde al matcher con candidatos ambiguos."
+"Número máximo de puntos clave SIFT conservados por fotograma tras el "
+"equilibrado espacial, antes del emparejamiento.\n"
+"Equilibrar ambos fotogramas a un límite común evita que un fotograma denso en "
+"características inunde el emparejador con candidatos ambiguos."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3888
-#, fuzzy
 msgid "save alignment debug images"
-msgstr "guardar imágenes de depuración de alineación"
+msgstr "Guardar imágenes de depuración de alineación"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3896
@@ -12154,9 +12139,8 @@ msgstr "opacidad"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5635
-#, fuzzy
 msgid "how strongly this element counts in the mask"
-msgstr "cómo fuertemente este elemento cuenta en la máscara"
+msgstr "Grado de intensidad del efecto que tiene el elemento en la máscara"
 
 #: ../src/develop/blend_gui.c:5636 ../src/iop/bloom.c:381
 #: ../src/iop/soften.c:371 ../src/libs/camera.c:753
@@ -12170,18 +12154,17 @@ msgstr "tamaño de la figura"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5639
-#, fuzzy
 msgid ""
 "how much of the brush stroke's width is at full opacity\n"
 "before it starts to fade out"
 msgstr ""
-"cuánto del ancho del trazo del pincel está a opacidad máxima\n"
-"antes de comenzar a desvanecerse"
+"Área del trazo del pincel que está a máxima opacidad\n"
+"antes de la zona que empieza a difuminarse."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5641
 msgid "fade-out border"
-msgstr "borde de desvanecimiento"
+msgstr "contorno de difuminado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5642
@@ -12199,9 +12182,8 @@ msgstr "Rotación de la figura"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5647
-#, fuzzy
 msgid "how much the gradient's line bends: 0 is straight"
-msgstr "cómo se dobla la línea del gradiente: 0 es recta"
+msgstr "Grado de curvatura de la franja del degradado: 0 es recta"
 
 #. compression
 #. Compression method combo box
@@ -12297,9 +12279,8 @@ msgstr "cantidad de reducción demasiado grande: el camino desaparecería"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6105 ../src/develop/blend_gui.c:6350
-#, fuzzy
 msgid "shrink or grow settings"
-msgstr "ajustes de reducción o crecimiento"
+msgstr "ajustes para reducir/ampliar"
 
 #: ../src/develop/blend_gui.c:6116
 msgid "unit"
@@ -12329,7 +12310,6 @@ msgstr "% del tamaño de la ruta"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6126
-#, fuzzy
 msgid "tracing resolution"
 msgstr "resolución de trazado"
 
@@ -14747,7 +14727,7 @@ msgid ""
 "<b>size</b>: scroll, <b>fade-out border</b>: shift+scroll\n"
 "<b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
-"<b>Tamaño</b>: Rueda del Ratón, <b>Atenuación del borde</b>: Mayús+Rueda del "
+"<b>Tamaño</b>: Rueda del Ratón, <b>Área de difuminado</b>: Mayús+Rueda del "
 "Ratón\n"
 "<b>Opacidad</b>: Ctrl+Rueda del Ratón (%d%%)"
 
@@ -14814,7 +14794,7 @@ msgid ""
 "<b>size</b>: scroll, <b>fade-out border</b>: shift+scroll\n"
 "<b>rotation</b>: ctrl+shift+scroll, <b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
-"<b>Tamaño</b>: Rueda del Ratón, <b>Atenuación del borde</b>: Mayús+Rueda del "
+"<b>Tamaño</b>: Rueda del Ratón, <b>Área de difuminado</b>: Mayús+Rueda del "
 "Ratón\n"
 "<b>Rotación</b>: Ctrl+Mayús+Rueda del Ratón, <b>Opacidad</b>: Ctrl+Rueda del "
 "Ratón (%d%%)"
@@ -14832,7 +14812,7 @@ msgid ""
 msgstr ""
 "<b>Modo de difuminado</b>: Alt+Clic, <b>Rotación</b>: Ctrl+Arrastre,"
 "<b>Tamaño</b>: Desplazamiento\n"
-"<b>Atenuación del borde</b>: Mayús+Desplazamiento, <b>Opacidad</b>: "
+"<b>Área de difuminado</b>: Mayús+Desplazamiento, <b>Opacidad</b>: "
 "Ctrl+Desplazamiento (%d%%)"
 
 # dt•v5.8
@@ -15254,8 +15234,8 @@ msgid ""
 "<b>rotate</b>: ctrl+drag"
 msgstr ""
 "<b>Tamaño</b>: Rueda del Ratón, <b>Difuminado</b>: Mayús+Rueda del Ratón\n"
-"<b>Atenuación del borde</b>: Mayús+Rueda del Ratón, <b>Opacidad</b>: "
-"Ctrl+Rueda del Ratón (%d%%), <b>Rotación</b>: Ctrl+Arrastre"
+"<b>Área de difuminado</b>: Mayús+Rueda del Ratón, <b>Opacidad</b>: Ctrl+Rueda "
+"del Ratón (%d%%), <b>Rotación</b>: Ctrl+Arrastre"
 
 # dt•v5.8
 #. worded for any export pipe: neural restore uses them too
