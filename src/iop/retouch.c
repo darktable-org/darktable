@@ -431,14 +431,78 @@ static float rt_get_shape_opacity(dt_iop_module_t *self,
   return (grpt) ? grpt->opacity : 0.0f;
 }
 
-static void rt_display_selected_fill_color(dt_iop_retouch_gui_data_t *g,
-                                           dt_iop_retouch_params_t *p)
+// the fill color is stored in the RGB of the pipe at the module's position
+// (camera RGB for raws, as retouch comes before colorin), while the color
+// button shows and returns device values of the display. without profiles
+// usable with matrices the values are passed through unconverted, as before
+static gboolean _fill_color_profiles(const dt_iop_module_t *self,
+                                     const dt_iop_order_iccprofile_info_t **pipe_profile,
+                                     const dt_iop_order_iccprofile_info_t **gui_profile)
 {
-  GdkRGBA c
-      = (GdkRGBA){.red = p->fill_color[0],
-                  .green = p->fill_color[1],
-                  .blue = p->fill_color[2],
-                  .alpha = 1.0 };
+  if(!self->dev || !self->dev->full.pipe) return FALSE;
+
+  *pipe_profile = dt_ioppr_get_pipe_current_profile_info(self, self->dev->full.pipe);
+  *gui_profile = dt_ioppr_get_gui_profile_info(self->dev);
+
+  return *pipe_profile && *gui_profile
+    && dt_is_valid_colormatrix((*pipe_profile)->matrix_in[0][0])
+    && dt_is_valid_colormatrix((*pipe_profile)->matrix_out[0][0]);
+}
+
+static void _fill_color_to_gui(const dt_iop_module_t *self,
+                               const float fill_color[3],
+                               GdkRGBA *c)
+{
+  dt_aligned_pixel_t RGB = { fill_color[0], fill_color[1], fill_color[2], 0.0f };
+
+  const dt_iop_order_iccprofile_info_t *pipe_profile = NULL;
+  const dt_iop_order_iccprofile_info_t *gui_profile = NULL;
+  if(_fill_color_profiles(self, &pipe_profile, &gui_profile))
+  {
+    dt_aligned_pixel_t XYZ;
+    dt_ioppr_rgb_matrix_to_xyz(RGB, XYZ, pipe_profile->matrix_in_transposed,
+                               pipe_profile->lut_in, pipe_profile->unbounded_coeffs_in,
+                               pipe_profile->lutsize, pipe_profile->nonlinearlut);
+    dt_ioppr_xyz_to_rgb_matrix(XYZ, RGB, gui_profile->matrix_out_transposed,
+                               gui_profile->lut_out, gui_profile->unbounded_coeffs_out,
+                               gui_profile->lutsize, gui_profile->nonlinearlut);
+  }
+
+  c->red = CLIP(RGB[0]);
+  c->green = CLIP(RGB[1]);
+  c->blue = CLIP(RGB[2]);
+  c->alpha = 1.0;
+}
+
+static void _fill_color_from_gui(const dt_iop_module_t *self,
+                                 const GdkRGBA *c,
+                                 float fill_color[3])
+{
+  dt_aligned_pixel_t RGB = { c->red, c->green, c->blue, 0.0f };
+
+  const dt_iop_order_iccprofile_info_t *pipe_profile = NULL;
+  const dt_iop_order_iccprofile_info_t *gui_profile = NULL;
+  if(_fill_color_profiles(self, &pipe_profile, &gui_profile))
+  {
+    dt_aligned_pixel_t XYZ;
+    dt_ioppr_rgb_matrix_to_xyz(RGB, XYZ, gui_profile->matrix_in_transposed,
+                               gui_profile->lut_in, gui_profile->unbounded_coeffs_in,
+                               gui_profile->lutsize, gui_profile->nonlinearlut);
+    dt_ioppr_xyz_to_rgb_matrix(XYZ, RGB, pipe_profile->matrix_out_transposed,
+                               pipe_profile->lut_out, pipe_profile->unbounded_coeffs_out,
+                               pipe_profile->lutsize, pipe_profile->nonlinearlut);
+  }
+
+  for_three_channels(k) fill_color[k] = RGB[k];
+}
+
+static void rt_display_selected_fill_color(const dt_iop_module_t *self)
+{
+  const dt_iop_retouch_gui_data_t *g = self->gui_data;
+  const dt_iop_retouch_params_t *p = self->params;
+
+  GdkRGBA c;
+  _fill_color_to_gui(self, p->fill_color, &c);
   gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(g->colorpick), &c);
 }
 
@@ -541,7 +605,7 @@ static void rt_shape_selection_changed(dt_iop_module_t *self)
 
       dt_bauhaus_slider_set(g->sl_fill_brightness, p->fill_brightness);
       dt_bauhaus_combobox_set(g->cmb_fill_mode, p->fill_mode);
-      rt_display_selected_fill_color(g, p);
+      rt_display_selected_fill_color(self);
 
       selection_changed = TRUE;
     }
@@ -1110,15 +1174,9 @@ static void rt_colorpick_color_set_callback(GtkColorButton *widget,
   // turn off the other color picker
   dt_iop_color_picker_reset(self, TRUE);
 
-  GdkRGBA c
-      = (GdkRGBA){.red   = p->fill_color[0],
-                  .green = p->fill_color[1],
-                  .blue  = p->fill_color[2],
-                  .alpha = 1.0 };
+  GdkRGBA c;
   gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(widget), &c);
-  p->fill_color[0] = c.red;
-  p->fill_color[1] = c.green;
-  p->fill_color[2] = c.blue;
+  _fill_color_from_gui(self, &c, p->fill_color);
 
   const int index = rt_get_selected_shape_index(p);
   if(index >= 0)
@@ -1582,7 +1640,6 @@ void color_picker_apply(dt_iop_module_t *self,
                         GtkWidget *picker,
                         dt_dev_pixelpipe_t *pipe)
 {
-  dt_iop_retouch_gui_data_t *g = self->gui_data;
   dt_iop_retouch_params_t *p = self->params;
 
   if(fabsf(p->fill_color[0] - self->picked_output_color[0]) < 0.0001f
@@ -1608,7 +1665,7 @@ void color_picker_apply(dt_iop_module_t *self,
     }
   }
 
-  rt_display_selected_fill_color(g, p);
+  rt_display_selected_fill_color(self);
 
   dt_dev_add_history_item(darktable.develop, self, TRUE);
 }
@@ -1742,6 +1799,9 @@ static void rt_develop_ui_pipe_finished_callback(gpointer instance,
 
   // just in case zoom level has changed
   gtk_widget_queue_draw(GTK_WIDGET(g->wd_bar));
+
+  // the pipe's profile at this module may only now be known, or may have changed
+  rt_display_selected_fill_color(self);
 }
 
 static void rt_auto_levels_callback(GtkGestureSingle *gesture,
@@ -2357,7 +2417,7 @@ void gui_update(dt_iop_module_t *self)
   dt_bauhaus_slider_set(g->sl_fill_brightness, p->fill_brightness);
   dt_bauhaus_combobox_set(g->cmb_fill_mode, p->fill_mode);
 
-  rt_display_selected_fill_color(g, p);
+  rt_display_selected_fill_color(self);
 
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(g->bt_display_wavelet_scale),
                                g->display_wavelet_scale);
