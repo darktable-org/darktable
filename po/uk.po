@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: darktable\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 22:45+0100\n"
-"PO-Revision-Date: 2026-12-18 17:18+0200\n"
+"PO-Revision-Date: 2026-12-18 17:29+0200\n"
 "Last-Translator: Victor Forsiuk <vvforce@gmail.com>\n"
 "Language-Team: \n"
 "Language: uk\n"
@@ -21555,7 +21555,7 @@ msgstr ""
 
 #: ../src/gui/welcome.c:866
 msgid "Happy editing with darktable!"
-msgstr "Щасливого редагування з Darktable!"
+msgstr "Приємного редагування з Darktable!"
 
 #: ../src/gui/workspace.c:57 ../src/gui/workspace.c:712
 #: ../src/libs/tools/global_toolbox.c:488 ../src/libs/tools/global_toolbox.c:555
