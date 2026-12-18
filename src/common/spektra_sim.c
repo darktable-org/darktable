@@ -3817,16 +3817,17 @@ sf_sim_t *sf_sim_build(const sf_pack_t *pack,
         dst[1] = acc[1];
         dst[2] = acc[2];
       }
-    /* [su] compute_reflectance_tc_lut, white balance: send the table's OWN
-       emitted neutral to (1,1,1), per channel.
+    /* [su] compute_reflectance_tc_lut, white balance and exposure: a midgray
+       input exposes (1,1,1), per channel, as it does through the irradiance
+       table, whose sensitivities are balanced so that raw_midgray is 1.
 
-       Not a division by a fixed midgray. The neutral is where a neutral input
-       actually lands (the table's reflectance sampled at the scene white,
-       relit by E_ref and put through the sensitivity) so a method whose
-       recovered neutral is not perfectly flat still resolves to gray. This is
-       what the irradiance path gets for free, its sensitivities having been
-       balanced so a neutral is already 1; there is no equivalent step there
-       and none is run */
+       Per channel, the table's OWN emitted neutral is divided out: where a
+       neutral input actually lands (the table's reflectance sampled at the
+       scene white, relit by E_ref and put through the sensitivity), so a method
+       whose recovered neutral is not perfectly flat still resolves to gray.
+       expose_pixel() then scales the cell by b = X+Y+Z of the input, which for
+       a midgray under the scene white is SF_MIDGRAY / y; the neutral is set to
+       y / SF_MIDGRAY so that product is 1 */
     if(reflectance)
     {
       double tc_white[2], neutral[SF_NWL];
@@ -3855,7 +3856,7 @@ sf_sim_t *sf_sim_build(const sf_pack_t *pack,
         for(int j = 0; j < n; j++)
         {
           double *dst = s->tc_lut + ((size_t)i * n + j) * 3;
-          for(int m = 0; m < 3; m++) dst[m] /= raw_neutral[m];
+          for(int m = 0; m < 3; m++) dst[m] *= proj_xy[1] / (raw_neutral[m] * SF_MIDGRAY);
         }
     }
     /* [su] compute_hanatos2025_tc_lut, apply_surface: raw_lut *= 2**surface.
