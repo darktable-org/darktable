@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 10:40-0600\n"
-"PO-Revision-Date: 2026-12-18 15:49-0600\n"
+"PO-Revision-Date: 2026-12-19 04:25-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -1070,13 +1070,12 @@ msgstr ""
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:24
-#, fuzzy
 msgid ""
 "start by selecting the <b>parametric</b> group and adding channels to it, "
 "then move on to the <b>drawn</b> group"
 msgstr ""
-"comience seleccionando el grupo <b>paramétrico</b> y agregando canales a él, "
-"luego progrese al grupo <b>dibujado</b>"
+"Comience seleccionando el grupo <b>paramétrico</b> y añada canales, y luego "
+"pase al grupo <b>trazado</b>"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:25
@@ -11443,9 +11442,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1337
-#, fuzzy
 msgid "history compressed and unused shapes removed"
-msgstr "historial comprimido y formas no utilizadas eliminadas"
+msgstr "HIistorial comprimido y figuras sin utilizar eliminadas"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:1534
@@ -12258,15 +12256,14 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5923
-#, fuzzy, c-format
+#, c-format
 msgid "the value of %s cannot be lower than %.2f%%"
-msgstr "el valor de «%s» no puede ser menor que «%.2f%%»"
+msgstr "El valor de «%s» no puede ser menor que «%.2f%%»"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5962
-#, fuzzy
 msgid "shrink amount too large: the path would disappear"
-msgstr "cantidad de reducción demasiado grande: el camino desaparecería"
+msgstr "Demasiada cantidad de reducción: la ruta desaparecería"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6105 ../src/develop/blend_gui.c:6350
@@ -12401,13 +12398,12 @@ msgstr "opacidad: %.0f%%"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7500
-#, fuzzy
 msgid ""
 "disabled: adds nothing to the mask\n"
 "click to enable"
 msgstr ""
-"desactivado: no añade nada a la máscara\n"
-"clic para activar"
+"Desactivado: no se añade nada a la máscara.\n"
+"Pulse para activar."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7503
@@ -12423,19 +12419,17 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7506
-#, fuzzy
 msgid "click to disable: add nothing to the mask"
-msgstr "clic para desactivar: no añade nada a la máscara"
+msgstr "Pulse para desactivar: no se añade nada a la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7507
-#, fuzzy
 msgid ""
 "click to disable: add nothing to the mask\n"
 "shift+click to solo: use only this"
 msgstr ""
-"clic para desactivar: no añade nada a la máscara\n"
-"shift+clic para solo: usar solo este"
+"Pulse para desactivar: no se añade nada a la máscara.\n"
+"Mayús+Clic para aislar: usar solo este."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7654
@@ -12456,28 +12450,27 @@ msgstr "este grupo contiene al menos un elemento que no tiene efecto"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7791
-#, fuzzy
 msgid ""
 "opacity 0%: this group is fully transparent and\n"
 "contributes nothing to the mask"
 msgstr ""
-"opacidad 0%: este grupo es completamente transparente y\n"
-"no contribuye nada a la máscara"
+"Opacidad 0%: este grupo es completamente transparente y\n"
+"no tiene efecto alguno en la máscara."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7794
-#, fuzzy, c-format
+#, c-format
 msgid "opacity %.0f%%: this group has very little effect on the mask"
-msgstr "opacidad %.0f%%: este grupo tiene muy poca influencia en la máscara"
+msgstr "Opacidad %.0f%%: este grupo tiene muy poco efecto en la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7801
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "this group contains at least one member\n"
 "with opacity below %.0f%%"
 msgstr ""
-"este grupo contiene al menos un miembro\n"
+"Este grupo contiene al menos un elemento\n"
 "con opacidad por debajo de %.0f%%"
 
 # dt•v5.8
@@ -12507,19 +12500,18 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7833
-#, fuzzy
 msgid ""
 "opacity 0%: this element is fully transparent and\n"
 "contributes nothing to the mask"
 msgstr ""
 "Opacidad 0%: este elemento es completamente transparente y\n"
-"no contribuye nada a la máscara"
+"no tiene efecto alguno en la máscara."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7835
-#, fuzzy, c-format
+#, c-format
 msgid "opacity %.0f%%: this element has very little effect on the mask"
-msgstr "Opacidad %.0f%%: este elemento tiene muy poca influencia en la máscara"
+msgstr "Opacidad %.0f%%: este elemento tiene muy poco efecto en la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8508
@@ -12640,31 +12632,29 @@ msgstr ""
 # dt•v5.8
 #. _update_add_target_hints appends where the group goes
 #: ../src/develop/blend_gui.c:8580
-#, fuzzy
 msgid ""
 "add a new, empty group\n"
 "click to pick its operator"
 msgstr ""
-"añadir un nuevo grupo vacío\n"
-"clic para seleccionar su operador"
+"Añadir un nuevo grupo vacío\n"
+"Pulse para seleccionar su operador"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8614
-#, fuzzy
 msgid "a: the members below, b: the next member up"
-msgstr "a: los miembros abajo, b: el miembro siguiente arriba"
+msgstr "a: los elementos abajo, b: el siguiente elemento arriba"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8981
-#, fuzzy, c-format
+#, c-format
 msgid "a group cannot go inside itself, and groups nest at most %d deep"
 msgstr ""
-"un grupo no puede entrar en sí mismo, y los grupos se anidan a lo sumo %d "
+"Un grupo no puede entrar en sí mismo, y los grupos se anidan a lo sumo %d "
 "profundidades"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:9618
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "used %d times in this mask\n"
 "this shape is shared: editing it changes every row it\n"
@@ -12672,12 +12662,11 @@ msgid ""
 "inversion and refinements\n"
 "click to select it"
 msgstr ""
-"se usó %d vez en esta máscara\n"
-"este formato de forma se comparte: al editarlo, se cambia en todas las filas "
-"en las que\n"
+"Se usó %d vez en esta máscara\n"
+"Esta figura está compartida: al editarlo, cambia en todas partes en las que\n"
 "aparece, mientras que cada fila mantiene su propia opacidad, inversión y "
-"refinamientos\n"
-"haga clic para seleccionarlo"
+"ajustes.\n"
+"Pulse para seleccionarla."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:9628
@@ -12723,31 +12712,27 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10029
-#, fuzzy
 msgid "wrap in group..."
-msgstr "envolver en grupo..."
+msgstr "agrupar en..."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10029 ../src/develop/blend_gui.c:10666
-#, fuzzy
 msgid "group together..."
 msgstr "agrupar juntos..."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10030
-#, fuzzy
 msgid "put the selected item in a new group, where it is"
-msgstr "poner el elemento seleccionado en un nuevo grupo, donde está"
+msgstr "Coloca el elemento seleccionado en un grupo nuevo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10031 ../src/develop/blend_gui.c:10667
-#, fuzzy
 msgid ""
 "put the selected items together in a new group, where the topmost of them is. "
 "they must all be in the same group"
 msgstr ""
-"poner los elementos seleccionados juntos en un nuevo grupo, donde el más "
-"superior de ellos está. Todos deben estar en el mismo grupo"
+"Coloca los elementos seleccionados juntos en un grupo nuevo, donde está el "
+"superior de ellos. todos deben estar en el mismo grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10052
@@ -12759,19 +12744,17 @@ msgstr[1] "%d elementos seleccionados"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10068
-#, fuzzy
 msgid ""
 "\n"
 "unavailable: the selected items are not all in the same group"
 msgstr ""
 "\n"
-"no disponible: los elementos seleccionados no están todos en el mismo grupo"
+"No disponible: los elementos seleccionados no están en el mismo grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10517
-#, fuzzy
 msgid "the selection has nowhere else to go"
-msgstr "la selección no puede ir a otro lugar"
+msgstr "La selección no tiene adónde más ir"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10521
@@ -12781,22 +12764,18 @@ msgstr "mover a"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10542 ../src/develop/blend_gui.c:11920
 #: ../src/develop/blend_gui.c:12701
-#, fuzzy
 msgid "this group is nested as deep as groups go"
-msgstr ""
-"este grupo está anidado tan profundamente como pueden estarlo los grupos"
+msgstr "Este grupo ya tiene el nivel máximo de anidamiento"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10575 ../src/develop/blend_gui.c:18561
-#, fuzzy
 msgid "wrap in a new group of"
-msgstr "envolver en un nuevo grupo de"
+msgstr "Integrar a un grupo nuevo de"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10576
-#, fuzzy
 msgid "group together in a new group of"
-msgstr "agrupar en un nuevo grupo de"
+msgstr "Integrar juntos a un grupo nuevo de"
 
 #. delete button label and tooltip will be updated based on trash pref
 #: ../src/develop/blend_gui.c:10660 ../src/develop/imageop.c:4834
@@ -12806,22 +12785,19 @@ msgstr "borrar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10661
-#, fuzzy
 msgid "delete the selected items, and the members of the groups among them"
 msgstr ""
-"borrar los elementos seleccionados, y los miembros de los grupos entre ellos"
+"Elimina los elementos seleccionados y los de los grupos que haya entre ellos"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10663
-#, fuzzy
 msgid "move into..."
 msgstr "mover a..."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10664
-#, fuzzy
 msgid "move the selected items into another group, on top of it"
-msgstr "mover los elementos seleccionados a otro grupo, encima de él"
+msgstr "Mueve los elementos seleccionados a otro grupo en la parte superior"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10711
@@ -12833,7 +12809,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11666
-#, fuzzy
 msgid ""
 "\n"
 "(disabled for this target: the eye on the left enables it again)"
@@ -12854,7 +12829,7 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11696
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "\n"
 "(added to the selected group, %s)"
@@ -12882,13 +12857,12 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11709 ../src/develop/blend_gui.c:11712
-#, fuzzy
 msgid ""
 "\n"
 "shift+click to toggle persistent channel overlay"
 msgstr ""
 "\n"
-"shift+click para alternar el sobreimpresionado persistente del canal"
+"Mayús+Clic para alternar la superposición persistente de canal"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11725
@@ -12922,21 +12896,20 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:12505
-#, fuzzy
 msgid "select group operator"
 msgstr "seleccionar operador de grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:12617
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "opacity: %.0f%%\n"
 "applied on top of -- not instead of -- each member's own opacity, the two "
 "multiply together"
 msgstr ""
-"opacidad: %.0f%%\n"
-"aplicada encima de -- no en lugar de -- la opacidad propia de cada miembro, "
-"las dos se multiplican"
+"Opacidad: %.0f%%\n"
+"Se aplica encima de, no en lugar de, la opacidad propia de cada elemento. "
+"Ambas se multiplican entre sí."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:12786
@@ -12961,9 +12934,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13538
-#, fuzzy
 msgid "opacity of the next shape, before it is placed"
-msgstr "opacidad de la siguiente forma, antes de colocarla"
+msgstr "Opacidad de la siguiente figura, antes de colocarla"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13549
@@ -13044,17 +13016,16 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13613
-#, fuzzy
 msgid "width of the next brush stroke -- same as scrolling on canvas"
 msgstr ""
-"ancho del siguiente trazo de pincel -- mismo que desplazamiento en lienzo"
+"Anchura del siguiente trazo de pincel: igual que el desplazamiento con la "
+"rueda del ratón en el lienzo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13618
-#, fuzzy
 msgid "hardness of the next brush stroke -- same as shift+scrolling on canvas"
 msgstr ""
-"dureza del siguiente trazo de pincel -- mismo que shift+desplazamiento en "
+"Dureza del siguiente trazo de pincel: igual que Mayús+Rueda del Ratón en el "
 "lienzo"
 
 # dt•v5.8
@@ -13093,9 +13064,9 @@ msgstr "presión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13906
-#, fuzzy, c-format
+#, c-format
 msgid "focus %s and show its mask panel"
-msgstr "enfoca %s y muestra su panel de máscara"
+msgstr "centra %s y muestra su panel de máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13974
@@ -13171,23 +13142,21 @@ msgstr "figuras"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:14430
-#, fuzzy
 msgid ""
 "show the output slider\n"
 "the input slider is always shown"
 msgstr ""
-"mostrar el deslizador de salida\n"
-"el deslizador de entrada siempre se muestra"
+"Muestra el control deslizante de salida.\n"
+"El control deslizante de entrada siempre se muestra."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:14498
-#, fuzzy
 msgid ""
 "switched off: this range does not refine the mask.\n"
 "edit it to switch it back on"
 msgstr ""
-"apagado: este rango no refina la máscara.\n"
-"edite para volver a encenderlo"
+"Apagado: este rango no refina la máscara.\n"
+"Edite para volver a encenderlo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:15260
@@ -13298,9 +13267,9 @@ msgstr "Control deslizante de entrada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16031
-#, fuzzy, c-format
+#, c-format
 msgid "focus %s and edit its mask on the canvas"
-msgstr "centrar %s y editar su máscara en el lienzo"
+msgstr "centra %s y edita su máscara en el lienzo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16083
@@ -13310,11 +13279,8 @@ msgstr "un grupo dentro de este grupo, mostrado debajo de esta fila"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16084
-#, fuzzy
 msgid "click to select, click again to deselect\n"
-msgstr ""
-"Pulse para seleccionar.\n"
-"Use Ctrl+Clic para seleccionar varios elementos."
+msgstr "Pulse para seleccionar. Pulse nuevamente para deseleccionar.\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16088
@@ -13329,11 +13295,10 @@ msgstr "Para renombrar pulse Alt+Clic\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16090
-#, fuzzy
 msgid "ctrl/cmd+click to select it with others, shift+click to select a range\n"
 msgstr ""
-"ctrl/cmd+haz clic para seleccionarlo con otros, shift+haz clic para "
-"seleccionar un rango"
+"Ctrl/Cmd+Clic para seleccionarla junto con otras, Mayús+Clic para seleccionar "
+"un rango\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16094
@@ -13358,9 +13323,8 @@ msgstr "mostrar/ocultar los elementos de este grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16223
-#, fuzzy
 msgid "invert this element: it selects what it left out"
-msgstr "invertir este elemento: selecciona lo que dejó de seleccionar"
+msgstr "invertir este elemento: selecciona lo que dejó fuera la selección"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16637
@@ -13590,7 +13554,6 @@ msgstr "componer en un nuevo grupo de"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18568
-#, fuzzy
 msgid "simplify"
 msgstr "simplificar"
 
@@ -13777,9 +13740,8 @@ msgstr "inverso de la salida del grupo seleccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19002
-#, fuzzy
 msgid "invert selected element"
-msgstr "invertir selección"
+msgstr "invertir elemento seleccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19004
@@ -13788,39 +13750,33 @@ msgstr "eliminar selección"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19006
-#, fuzzy
 msgid "move selection into group"
 msgstr "mover selección al grupo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19008
-#, fuzzy
 msgid "group selection"
-msgstr "detener selección"
+msgstr "agrupar selección"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19010 ../src/develop/blend_gui.c:19074
-#, fuzzy
 msgid "solo edit the selection"
-msgstr "editar solo la selección"
+msgstr "aislar edición de la selección"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19012
-#, fuzzy
 msgid "change operator of selected group"
 msgstr "cambiar operador del grupo seleccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19014
-#, fuzzy
 msgid "disable/enable selected group"
 msgstr "desactivar/activar grupo seleccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19018
-#, fuzzy
 msgid "sticky opacity"
-msgstr "opacidad de la máscara"
+msgstr "opacidad persistente"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19027
@@ -14131,9 +14087,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20091
-#, fuzzy
 msgid "toggle refinements section"
-msgstr "alternar sección de refinamientos"
+msgstr "alternar sección de precisión de ajustes"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20097
@@ -14211,7 +14166,6 @@ msgstr "Alternar la sección de ayuda"
 #. "mask consumers": the modules reading this one's raster mask, shown only
 #. while there are any (see _consumers_sync)
 #: ../src/develop/blend_gui.c:20322
-#, fuzzy
 msgid "mask consumers"
 msgstr "consumidores de máscara"
 
@@ -14229,9 +14183,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20331
-#, fuzzy
 msgid "toggle mask consumers section"
-msgstr "visualización de máscara"
+msgstr "Alternar sección de consumidores de máscara"
 
 # dt•v5.6
 #: ../src/develop/develop.c:496
@@ -14279,11 +14232,11 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/develop.c:2856
-#, fuzzy, c-format
+#, c-format
 msgid "%s: module `%s' has unknown version %d, using default parameters"
 msgstr ""
-"%s: el módulo `%s' tiene una versión desconocida %d, utilizando parámetros "
-"predeterminados"
+"%s: el módulo «%s» tiene una versión desconocida %d, utilizando parámetros "
+"predeterminados."
 
 #: ../src/develop/develop.c:2878
 #, c-format
@@ -14344,9 +14297,8 @@ msgstr "Se ha producido un error con \"%s\" (error de introspección)."
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3423
-#, fuzzy
 msgid "this module has a mask with 0 elements (uniform mask)"
-msgstr "este módulo tiene una máscara con 0 elementos (máscara uniforme)"
+msgstr "Este módulo tiene una máscara con 0 elementos (máscara uniforme)"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3428
@@ -14406,11 +14358,11 @@ msgstr[1] "%d máscaras de imagen matricial"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3448
-#, fuzzy, c-format
+#, c-format
 msgid "this module has a mask with %d element (%s)"
 msgid_plural "this module has a mask with %d elements (%s)"
-msgstr[0] "este módulo tiene una máscara con %d elemento (%s)"
-msgstr[1] "este módulo tiene una máscara con %d elementos (%s)"
+msgstr[0] "Este módulo tiene una máscara con %d elemento (%s)"
+msgstr[1] "Este módulo tiene una máscara con %d elementos (%s)"
 
 #: ../src/develop/imageop.c:3466
 #, c-format
@@ -14419,13 +14371,12 @@ msgstr "Tomado del módulo %s"
 
 # dt•v5.8
 #: ../src/develop/imageop.c:3557
-#, fuzzy
 msgid ""
 "mask locked\n"
 "click to unlock"
 msgstr ""
-"máscara bloqueada\n"
-"haga clic para desbloquear"
+"Máscara bloqueada.\n"
+"Pulse para desbloquear."
 
 #: ../src/develop/imageop.c:3610
 msgid "purpose"
@@ -14594,15 +14545,13 @@ msgstr "[PINCEL en el segmento] añadir nodo"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3335
-#, fuzzy
 msgid "[BRUSH] rotate shape (source only on a clone source)"
-msgstr "[PINTURA] rotar forma (fuente solo en una fuente clonada)"
+msgstr "[PINCEL] rotar figura (solo el original en una clonación)"
 
 # dt•v5.8
 #: ../src/develop/masks/brush.c:3339
-#, fuzzy
 msgid "[BRUSH] rotate shape and source together"
-msgstr "[PINTURA] rotar forma y fuente juntos"
+msgstr "[PINCEL] rotar figura y origen juntos"
 
 #: ../src/develop/masks/brush.c:3341
 msgid "[BRUSH] change size"
@@ -14674,7 +14623,6 @@ msgstr "[CÍRCULO] cambiar tamaño"
 
 # dt•v5.8
 #: ../src/develop/masks/circle.c:1381
-#, fuzzy
 msgid "[CIRCLE] change fade-out border"
 msgstr "[CÍRCULO] cambiar área de difuminado"
 
@@ -14721,7 +14669,6 @@ msgstr "[ELIPSE] cambiar tamaño"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:2006
-#, fuzzy
 msgid "[ELLIPSE] change fade-out border"
 msgstr "[ELIPSE] cambiar área de difuminado"
 
@@ -14739,15 +14686,13 @@ msgstr "[ELIPSE] cambiar el modo de difuminado"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:2019
-#, fuzzy
 msgid "[ELLIPSE] rotate shape (source only on a clone source)"
-msgstr "[ELLIPSE] rotar forma (fuente solo en una fuente clonada)"
+msgstr "[ELIPSE] rotar figura (solo el original en una clonación)"
 
 # dt•v5.8
 #: ../src/develop/masks/ellipse.c:2023
-#, fuzzy
 msgid "[ELLIPSE] rotate shape and source together"
-msgstr "[ELIPSE] rotar figura"
+msgstr "[ELIPSE] rotar figura y origen juntos"
 
 #: ../src/develop/masks/ellipse.c:2030
 #, c-format
@@ -14861,29 +14806,30 @@ msgstr "copia de «%s»"
 
 # dt•v5.8
 #: ../src/develop/masks/masks.c:2494
-#, fuzzy, c-format
+#, c-format
 msgid "Image ID=%d has insane circle mask: radius=%.3f border=%.3f"
-msgstr "ID de imagen=%d tiene un máscara circular insana: radio=%.3f borde=%.3f"
+msgstr ""
+"ID de imagen=%d tiene un máscara circular absurda: radio=%.3f borde=%.3f"
 
 # dt•v5.8
 #: ../src/develop/masks/masks.c:2511
-#, fuzzy, c-format
+#, c-format
 msgid "Image ID=%d has insane ellipse mask: radii=%.3f/%.3f, border=%.3f"
 msgstr ""
-"ID de imagen=%d tiene una máscara elíptica insana: radios=%.3f/%.3f, "
+"ID de imagen=%d tiene una máscara elíptica absurda: radios=%.3f/%.3f, "
 "borde=%.3f"
 
 # dt•v5.8
 #: ../src/develop/masks/masks.c:2528
-#, fuzzy, c-format
+#, c-format
 msgid "Image ID=%d has insane path mask: borders=%.3f/%.3f"
-msgstr "ID de imagen=%d tiene una máscara de camino insana: bordes=%.3f/%.3f"
+msgstr "ID de imagen=%d tiene una máscara de ruta absurda: bordes=%.3f/%.3f"
 
 # dt•v5.8
 #: ../src/develop/masks/masks.c:2544
-#, fuzzy, c-format
+#, c-format
 msgid "Image ID=%d has insane brush mask: borders=%.3f/%.3f"
-msgstr "ID de imagen=%d tiene una máscara de pincel insana: bordes=%.3f/%.3f"
+msgstr "ID de imagen=%d tiene una máscara de pincel absurda: bordes=%.3f/%.3f"
 
 #: ../src/develop/masks/masks.c:2578
 #, c-format
@@ -14897,9 +14843,8 @@ msgstr "Las máscaras no pueden contenerse a sí mismas"
 # dt•v5.8
 #: ../src/develop/masks/object.c:1130 ../src/develop/masks/object.c:1236
 #: ../src/develop/masks/object.c:1615
-#, fuzzy
 msgid "could not store the object, it is discarded"
-msgstr "no se pudo almacenar el objeto, se descartó"
+msgstr "No se pudo guardar el objeto, se ha descartado"
 
 # dt•v5.6
 #: ../src/develop/masks/object.c:1154 ../src/develop/masks/object.c:1698
@@ -14930,21 +14875,20 @@ msgstr "limpieza: %d"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:1559
-#, fuzzy
 msgid "the object was removed, the edit is discarded"
-msgstr "el objeto fue eliminado, la edición se descarta"
+msgstr "Se eliminó el objeto, se ha descartado la edición"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:1572
-#, fuzzy
 msgid "could not store the object in the sidecar, it is not changed"
-msgstr "no se pudo almacenar el objeto en el sidecar, no se ha cambiado"
+msgstr ""
+"No se pudo guardar el objeto en el archivo asociado, no se ha modificado"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:1614
-#, fuzzy
 msgid "could not store the object in the sidecar, it is saved as paths"
-msgstr "no se pudo almacenar el objeto en el sidecar, se ha guardado como rutas"
+msgstr ""
+"no se pudo guardar el objeto en el archivo asociado, se ha guardado como rutas"
 
 # dt•v5.8
 #. the stored mask exists but could not be read yet: refining without it
@@ -15007,7 +14951,7 @@ msgstr "[OBJETO] ajustar opacidad"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:2218
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>add</b>: click, <b>subtract</b>: shift+click, <b>clear</b>: "
 "ctrl+shift+click, <b>apply as paths</b>: right-click\n"
@@ -15015,38 +14959,33 @@ msgid ""
 "<b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
 "<b>Añadir</b>: Pulsación, <b>Sustraer</b>: Mayús+Clic, <b>Despejar</b>: "
-"Ctrl+Mayús+Clic, <b>Aplicar</b>: Clic Secundario, <b>Aplicar+Guardar Archivo</"
-"b>: Mayús+Clic Secundario\n"
+"Ctrl+Mayús+Clic, <b>Aplicar</b>: Clic Secundario\n"
 "<b>Suavizar</b>: Desplazamiento (%3.2f), <b>Limpiar</b>: Mayús+Desplazamiento "
 "(%d), <b>Opacidad</b>: Ctrl+Desplazamiento (%d%%)"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:2229
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>add</b>: click, <b>subtract</b>: shift+click, <b>clear</b>: "
 "ctrl+shift+click, <b>apply</b>: right-click, <b>cancel</b>: esc\n"
 "<b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
 "<b>Añadir</b>: Pulsación, <b>Sustraer</b>: Mayús+Clic, <b>Despejar</b>: "
-"Ctrl+Mayús+Clic, <b>Aplicar</b>: Clic Secundario, <b>Aplicar+Guardar Archivo</"
-"b>: Mayús+Clic Secundario\n"
-"<b>Suavizar</b>: Desplazamiento (%3.2f), <b>Limpiar</b>: Mayús+Desplazamiento "
-"(%d), <b>Opacidad</b>: Ctrl+Desplazamiento (%d%%)"
+"Ctrl+Mayús+Clic, <b>Aplicar</b>: Clic Secundario, <b>Cancelar</b>: Esc\n"
+"<b>Opacidad</b>: Ctrl+Desplazamiento (%d%%)"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:2237
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "<b>add</b>: click, <b>subtract</b>: shift+click, <b>clear</b>: "
 "ctrl+shift+click, <b>apply</b>: right-click\n"
 "<b>opacity</b>: ctrl+scroll (%d%%)"
 msgstr ""
 "<b>Añadir</b>: Pulsación, <b>Sustraer</b>: Mayús+Clic, <b>Despejar</b>: "
-"Ctrl+Mayús+Clic, <b>Aplicar</b>: Clic Secundario, <b>Aplicar+Guardar Archivo</"
-"b>: Mayús+Clic Secundario\n"
-"<b>Suavizar</b>: Desplazamiento (%3.2f), <b>Limpiar</b>: Mayús+Desplazamiento "
-"(%d), <b>Opacidad</b>: Ctrl+Desplazamiento (%d%%)"
+"Ctrl+Mayús+Clic, <b>Aplicar</b>: Clic Secundario\n"
+"<b>Opacidad</b>: Ctrl+Desplazamiento (%d%%)"
 
 # dt•v5.6
 #: ../src/develop/masks/object.c:2245
@@ -15058,13 +14997,12 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:2365
-#, fuzzy
 msgid ""
 "editing a stored object needs XMP files: see preferences > storage > create "
 "XMP files"
 msgstr ""
-"la edición de un objeto almacenado necesita archivos XMP: vea preferencias > "
-"almacenamiento > crear archivos XMP"
+"La edición de un objeto almacenado necesita archivos XMP asociados: vea "
+"preferencias → almacenamiento → crear archivos XMP"
 
 # dt•v5.8
 #: ../src/develop/masks/object.c:2444
@@ -15113,15 +15051,13 @@ msgstr "[RUTA en el segmento] añadir nodo"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5848
-#, fuzzy
 msgid "[PATH] rotate shape (source only on a clone source)"
-msgstr "[RUTA] rotar forma (fuente solo en una fuente clonada)"
+msgstr "[RUTA] rotar figura (solo el original en una clonación)"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5852
-#, fuzzy
 msgid "[PATH] rotate shape and source together"
-msgstr "[PATH] rotar forma y fuente juntos"
+msgstr "[RUTA] rotar figura y origen juntos"
 
 # dt•v5.8
 #: ../src/develop/masks/path.c:5853
@@ -15579,13 +15515,11 @@ msgstr "disposición del grupo:"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1144
-#, fuzzy
 msgid "built-in presets"
-msgstr "Listar primero los preajustes integrados"
+msgstr "preajustes integrados"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1159
-#, fuzzy
 msgid "user defined presets"
 msgstr "preajustes definidos por el usuario"
 
@@ -16446,10 +16380,8 @@ msgstr "$(IMAGE.ID) → Id. de la imagen"
 
 # dt•v5.0
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:937
-#, fuzzy
 msgid "$(IMAGE.ID[n]) - image ID, zero-padded to n digits"
-msgstr ""
-"(IMAGE.ID.NEXT) → El siguiente ID de imagen que se asignará en la importación"
+msgstr "$(IMAGE.ID[n]) → ID de imagen, rellenado con ceros a n-dígitos"
 
 # dt•v5.0
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:938
@@ -16460,12 +16392,12 @@ msgstr ""
 
 # dt•v5.0
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:939
-#, fuzzy
 msgid ""
 "$(IMAGE.ID.NEXT[n]) - next image ID to be assigned on import, zero-padded to "
 "n digits"
 msgstr ""
-"(IMAGE.ID.NEXT) → El siguiente ID de imagen que se asignará en la importación"
+"$(IMAGE.ID.NEXT) → El siguiente ID de imagen que se asignará en la "
+"importación, rellenado con ceros a n-dígitos"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:940
 #: ../src/gui/gtkentry.c:43
@@ -21330,21 +21262,21 @@ msgstr "máscara de fusión"
 # dt•v5.8
 #. the panel is out on the other edge, and this click brings it across
 #: ../src/gui/gtk.c:4568
-#, fuzzy, c-format
+#, c-format
 msgid "%s: blend mask panel - click to move it here"
-msgstr "%s: panel de máscara de mezcla - haz clic para moverlo aquí"
+msgstr "%s: panel de máscara de fusión. Pulse para moverlo aquí."
 
 # dt•v5.8
 #: ../src/gui/gtk.c:4570
-#, fuzzy, c-format
+#, c-format
 msgid "%s: blend mask panel - click to hide"
-msgstr "%s: panel de máscara de mezcla - haz clic para ocultarlo"
+msgstr "%s: panel de máscara de fusión. Pulse para ocultarlo."
 
 # dt•v5.8
 #: ../src/gui/gtk.c:4572
-#, fuzzy, c-format
+#, c-format
 msgid "%s: blend mask - %s, click to show the panel here"
-msgstr "%s: máscara de mezcla - %s, haz clic para mostrar el panel aquí"
+msgstr "%s: máscara de fusión: %s. Pulse para mostrar el panel aquí."
 
 # dt•v5.8
 #: ../src/gui/gtk.c:4574
@@ -21353,9 +21285,9 @@ msgstr "activo"
 
 # dt•v5.8
 #: ../src/gui/gtk.c:4577
-#, fuzzy, c-format
+#, c-format
 msgid "%s: blend mask - off, click to show the panel here"
-msgstr "%s: máscara de mezcla - apagado, haz clic para mostrar el panel aquí"
+msgstr "%s: máscara de fusión: desactivada. Pulse para mostrar el panel aquí."
 
 #. ask the user if darktable.org may be accessed
 #: ../src/gui/gtk.c:6090
@@ -21401,13 +21333,12 @@ msgstr "$(JOBCODE) → código de trabajo que se importa"
 
 # dt•v5.8
 #: ../src/gui/gtkentry.c:48
-#, fuzzy
 msgid ""
 "$(CONFLICT[n]) - import filename conflict number, null string if there is no "
 "conflict, n: number of digits"
 msgstr ""
-"$(CONFLICT[n]) - número de conflicto de nombre de archivo de importación, "
-"cadena vacía si no hay conflicto, n: número de dígitos"
+"$(CONFLICT[n]) → número de conflicto de nombre de archivo al importar, cadena "
+"vacía si no hay conflicto. n: número de dígitos"
 
 #: ../src/gui/gtkentry.c:49
 msgid "$(WIDTH.MAX) - maximum image export width"
@@ -21495,13 +21426,12 @@ msgstr "$(OPENCL.ACTIVATED) → determinar si OpenCL está activado"
 
 # dt•v5.8
 #: ../src/gui/gtkentry.c:121
-#, fuzzy
 msgid ""
 "$(CATEGORY_EACH[n,category]) - level-n subtag of each matching tag, one path "
 "per tag"
 msgstr ""
-"$(CATEGORY_EACH[n,category]) → subetiqueta de nivel-n de cada etiqueta "
-"coincidente, un camino por etiqueta"
+"$(CATEGORY_EACH[n,category]) → subetiqueta de nivel n de cada etiqueta "
+"coincidente; una ruta por etiqueta"
 
 #: ../src/gui/gtkentry.c:122
 msgid "$(TAGS) - tags as set in metadata settings"
@@ -22045,24 +21975,22 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/gui/preferences.c:1611
-#, fuzzy, c-format
+#, c-format
 msgid "device %d headroom in MB"
-msgstr "dispositivo %d margen de sobremontaje en MB"
+msgstr "Margen libre del dispositivo %d en MB"
 
 # dt•v5.8
 #: ../src/gui/preferences.c:1622
-#, fuzzy
 msgid ""
 "memory darktable leaves free on this device, only used with 'tuned GPU memory'"
 msgstr ""
-"memoria que darktable deja libre en este dispositivo, solo se usa con "
-"'memoria de GPU ajustada'"
+"Memoria que darktable deja libre en este dispositivo, solo se usa con "
+"«memoria de GPU ajustada»"
 
 # dt•v5.8
 #: ../src/gui/preferences.c:1643
-#, fuzzy
 msgid "only used with two or more OpenCL devices in use"
-msgstr "solo se usa con dos o más dispositivos OpenCL en uso"
+msgstr "Solo se usa cuando hay dos o más dispositivos OpenCL en uso"
 
 # dt•v5.6
 #: ../src/gui/preferences_ai.c:171
@@ -22116,21 +22044,20 @@ msgstr "<i>No disponible, se recurrirá a la CPU</i>"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:729
-#, fuzzy, c-format
+#, c-format
 msgid "could not reach %d model repository"
 msgid_plural "could not reach %d model repositories"
-msgstr[0] "no se pudo alcanzar el repositorio de modelos %d"
-msgstr[1] "no se pudieron alcanzar los %d repositorios de modelos"
+msgstr[0] "No se pudo conectar con el repositorio de modelos %d"
+msgstr[1] "No se pudo conectar con los repositorios de modelos %d"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:732
-#, fuzzy
 msgid "all installed models are up to date"
 msgstr "todos los modelos instalados están actualizados"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:748
-#, fuzzy, c-format
+#, c-format
 msgid "%u model has an update available"
 msgid_plural "%u models have updates available"
 msgstr[0] "%u modelo tiene una actualización disponible"
@@ -22138,7 +22065,7 @@ msgstr[1] "%u modelos tienen actualizaciones disponibles"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:754
-#, fuzzy, c-format
+#, c-format
 msgid "%u model is too old for this version of darktable and must be updated"
 msgid_plural ""
 "%u models are too old for this version of darktable and must be updated"
@@ -22151,7 +22078,7 @@ msgstr[1] ""
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:769
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "%s\n"
 "\n"
@@ -22163,11 +22090,11 @@ msgid_plural ""
 msgstr[0] ""
 "%s\n"
 "\n"
-"%d repositorio no pudo ser alcanzado, por lo que puede haber más"
+"%d repositorio no pudo ser enlazado, por lo que puede haber más"
 msgstr[1] ""
 "%s\n"
 "\n"
-"%d repositorios no pudieron ser alcanzados, por lo que puede haber más"
+"%d repositorios no pudieron ser enlazados, por lo que puede haber más"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:784
@@ -22197,9 +22124,8 @@ msgstr "Error al descargar el modelo"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1321
-#, fuzzy
 msgid "retrieving the list of models…"
-msgstr "retrieving the list of modelos…"
+msgstr "Obteniendo la lista de modelos…"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1343
@@ -22251,9 +22177,8 @@ msgstr "este repositorio no ofrece modelos para esta versión de darktable"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1478
-#, fuzzy
 msgid "repository not usable"
-msgstr "el repositorio no es usable"
+msgstr "Repositorio no utilizable"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1489
@@ -22276,9 +22201,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1567
-#, fuzzy
 msgid "that repository is already listed"
-msgstr "ese repositorio ya está listado"
+msgstr "Ese repositorio ya está en la lista"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1618
@@ -22296,15 +22220,13 @@ msgstr "quitar"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1729
-#, fuzzy
 msgid "no repository configured"
-msgstr "ningún repositorio configurado"
+msgstr "No hay ningún repositorio configurado"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1730
-#, fuzzy
 msgid "set plugins/ai/repository first"
-msgstr "formato de repositorio no válido"
+msgstr "Configura primero complementos/ia/repositorio"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1735
@@ -22948,18 +22870,16 @@ msgstr "gestionar preajustes"
 
 # dt•v5.8
 #: ../src/gui/presets.c:1555
-#, fuzzy
 msgid "edit this preset..."
-msgstr "editar este preajuste.."
+msgstr "editar este preajuste..."
 
 # dt•v5.8
 #. no active preset, or the active preset is writeprotect (a shipped
 #. * default): edit/delete are not allowed, so fall through to store/
 #. * update instead of leaving a bare separator behind the preset list.
 #: ../src/gui/presets.c:1563
-#, fuzzy
 msgid "store new preset..."
-msgstr "almacenar nuevo preajuste.."
+msgstr "almacenar nuevo preajuste..."
 
 # dt•v5.0
 #: ../src/gui/splash.c:118
@@ -23146,7 +23066,7 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/gui/workspace.c:448
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "WARNING\n"
 "\n"
@@ -23154,7 +23074,10 @@ msgid ""
 "\n"
 "%s"
 msgstr ""
-"No se puede borrar físicamente del disco %s%s\n"
+"ADVERTENCIA:\n"
+"\n"
+"No se pudo eliminar el entorno de trabajo «%s».\n"
+"\n"
 "%s"
 
 # dt•v5.4
@@ -23180,7 +23103,6 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/gui/workspace.c:535 ../src/libs/tools/global_toolbox.c:493
-#, fuzzy
 msgid ""
 "WARNING\n"
 "\n"
@@ -23191,10 +23113,10 @@ msgid ""
 msgstr ""
 "ADVERTENCIA:\n"
 "\n"
-"los caracteres / \\ < > : \" | * ? [ ] no están permitidos, ni los nombres \"."
+"Los caracteres / \\ < > : \" | * ? [ ] no están permitidos, ni los nombres \"."
 "\" y \"..\".\n"
 "\n"
-"elige un nombre diferente."
+"Elija un nombre diferente."
 
 # dt•v5.6
 #: ../src/gui/workspace.c:545
