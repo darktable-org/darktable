@@ -976,6 +976,7 @@ void dt_gui_presets_apply_blend_params(dt_iop_module_t *module,
 void dt_gui_presets_apply_preset(const gchar* name,
                                  dt_iop_module_t *module)
 {
+  const gboolean was_enabled = module->enabled;
   dt_presets_params_t p = { 0 };
   if(dt_presets_get_params(module->op, module->version(), name, &p))
   {
@@ -1025,6 +1026,15 @@ void dt_gui_presets_apply_preset(const gchar* name,
     dt_dev_add_masks_history_item(darktable.develop, module, FALSE);
   else
     dt_dev_add_history_item(darktable.develop, module, FALSE);
+
+  // ensure visibility of just-enabled module in DT_MODULEGROUP_ACTIVE_PIPE.
+  // We could update visibility on being toggled but that does not feel
+  // consistent as modules stay visible in that list also if there are disabled
+  // if they are found in history.
+
+  if(module->enabled && !was_enabled)
+    dt_dev_modulegroups_update_visibility(darktable.develop);
+
   gtk_widget_queue_draw(module->widget);
 
   if(dt_conf_get_bool("accel/prefer_enabled")
