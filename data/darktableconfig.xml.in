@@ -4282,6 +4282,13 @@
     <shortdescription>auto-apply per camera basecurve presets</shortdescription>
     <longdescription>use the per-camera basecurve by default instead of the generic manufacturer one if there is one available. (restart required)\nthis option is taken into account when the \"auto-apply pixel workflow defaults\" is set to \"display-referred\".\nto prevent auto-apply basecurve presets \"auto-apply pixel workflow defaults\" should be set to \"none\"</longdescription>
   </dtconfig>
+  <dtconfig prefs="processing" section="general" capability="gainmap">
+    <name>plugins/imageio/decode_gain_maps</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription>load HDR gain maps of JPEG and AVIF images</shortdescription>
+    <longdescription>apply the HDR gain map (ISO 21496-1) of Ultra HDR JPEG and gain map AVIF images on loading, so that they come in as linear HDR data with the highlights above SDR white, instead of the SDR base image only.\nthe HDR data has no tone mapping: apply a tone mapper for SDR output, or export to a PQ or HLG profile.\nthis changes the look of images of these kinds that were already edited.</longdescription>
+  </dtconfig>
   <dtconfig prefs="processing" section="general">
     <name>ui/detect_mono_exif</name>
     <type>bool</type>
