@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: darktable 3.9\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 14:26+0100\n"
-"PO-Revision-Date: 2026-12-19 14:06+0000\n"
-"Last-Translator: Pascal Obry <user-156322@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-19 22:27+0000\n"
+"Last-Translator: manu' <manu-p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/darktable/"
 "darktable-ui/fr/>\n"
 "Language: fr\n"
@@ -14912,34 +14912,24 @@ msgid "clear star rating of selected images"
 msgstr "Supprime la note pour les images sélectionnées"
 
 #: ../src/dtgtk/rating_stars.c:119
-#, fuzzy
-#| msgid "set star rating for selected images"
 msgid "set 1-star rating for selected images"
-msgstr "Définit la note pour les images sélectionnées"
+msgstr "Attribue une étoile pour les images sélectionnées"
 
 #: ../src/dtgtk/rating_stars.c:120
-#, fuzzy
-#| msgid "set star rating for selected images"
 msgid "set 2-star rating for selected images"
-msgstr "Définit la note pour les images sélectionnées"
+msgstr "Attribue 2 étoiles pour les images sélectionnées"
 
 #: ../src/dtgtk/rating_stars.c:121
-#, fuzzy
-#| msgid "set star rating for selected images"
 msgid "set 3-star rating for selected images"
-msgstr "Définit la note pour les images sélectionnées"
+msgstr "Attribue 3 étoiles pour les images sélectionnées"
 
 #: ../src/dtgtk/rating_stars.c:122
-#, fuzzy
-#| msgid "set star rating for selected images"
 msgid "set 4-star rating for selected images"
-msgstr "Définit la note pour les images sélectionnées"
+msgstr "Attribue 4 étoiles pour les images sélectionnées"
 
 #: ../src/dtgtk/rating_stars.c:123
-#, fuzzy
-#| msgid "set star rating for selected images"
 msgid "set 5-star rating for selected images"
-msgstr "Définit la note pour les images sélectionnées"
+msgstr "Attribue 5 étoiles pour les images sélectionnées"
 
 #: ../src/dtgtk/resetlabel.c:69 ../src/libs/metadata.c:620
 msgid "double-click to reset"
@@ -15472,11 +15462,8 @@ msgid "$(IMAGE.ID) - image ID"
 msgstr "$(IMAGE.ID) - Numéro d’image"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:937
-#, fuzzy
-#| msgid "$(IMAGE.ID.NEXT) - next image ID to be assigned on import"
 msgid "$(IMAGE.ID[n]) - image ID, zero-padded to n digits"
-msgstr ""
-"$(IMAGE.ID.NEXT) - Numéro d’image suivante qui sera assigné à l’importation"
+msgstr "$(IMAGE.ID[n]) - ID d’image, complété de zéro sur n chiffres"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:938
 #: ../src/gui/gtkentry.c:113
@@ -15485,13 +15472,12 @@ msgstr ""
 "$(IMAGE.ID.NEXT) - Numéro d’image suivante qui sera assigné à l’importation"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:939
-#, fuzzy
-#| msgid "$(IMAGE.ID.NEXT) - next image ID to be assigned on import"
 msgid ""
 "$(IMAGE.ID.NEXT[n]) - next image ID to be assigned on import, zero-padded to "
 "n digits"
 msgstr ""
-"$(IMAGE.ID.NEXT) - Numéro d’image suivante qui sera assigné à l’importation"
+"$(IMAGE.ID.NEXT[n]) - ID d’image suivante qui sera assigné à l’importation, "
+"complété de zéro sur n chiffres"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:940
 #: ../src/gui/gtkentry.c:43
@@ -25502,7 +25488,7 @@ msgstr "Format de dimension non reconnu. Il doit être un nombre positif."
 
 #: ../src/iop/clipping.c:1918 ../src/iop/clipping.c:2115
 msgid "full"
-msgstr "Les deux"
+msgstr "Complet"
 
 #: ../src/iop/clipping.c:1919
 msgid "old system"
@@ -34239,7 +34225,7 @@ msgstr "Propriété"
 
 #: ../src/libs/camera.c:700
 msgid "add user property"
-msgstr "Ajouter"
+msgstr "Ajouter une propriété utilisateur"
 
 #: ../src/libs/camera.c:723
 msgid "program"
@@ -34251,7 +34237,7 @@ msgstr "Mode de focus"
 
 #: ../src/libs/camera.c:739
 msgid "shutterspeed2"
-msgstr "Vitesse"
+msgstr "shutterspeed2"
 
 #: ../src/libs/camera.c:741
 msgid "shutterspeed"
