@@ -1136,6 +1136,10 @@ void dt_iop_gui_blend_masks_creation_ended(dt_iop_module_t *module);
 // dt_masks_change_form_gui, before its caller has set creation_module
 void dt_iop_gui_blend_masks_creation_continued(dt_iop_module_t *module);
 
+// A few modules might not be usable as the blending colorspace is IOP_CS_RAW
+// but they use RGB data while processing the pipe.
+gboolean dt_iop_gui_blend_unusable(dt_iop_module_t *module);
+
 gboolean blend_color_picker_apply(dt_iop_module_t *module,
                                   GtkWidget *picker,
                                   dt_dev_pixelpipe_t *pipe);

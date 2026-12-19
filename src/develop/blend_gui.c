@@ -1794,7 +1794,8 @@ void dt_iop_gui_blend_mask_header_sync(dt_iop_gui_blend_data_t *data)
   // an off module, against a mask
   if(data->showmask)
   {
-    gtk_widget_set_visible(data->showmask, show);
+    // we can't visualize rawspace modules as there is no free alpha channel
+    gtk_widget_set_visible(data->showmask, show && module->blend_colorspace(module, NULL, NULL) != IOP_CS_RAW);
     gtk_widget_set_sensitive(data->showmask, mask_on || !locked);
   }
   if(data->suppress)
@@ -19320,6 +19321,14 @@ static GtkWidget *_combobox_new_from_list(dt_iop_module_t *module,
   return combo;
 }
 
+gboolean dt_iop_gui_blend_unusable(dt_iop_module_t *module)
+{
+  return module
+    && darktable.develop
+    && module->blend_colorspace(module, NULL, NULL) == IOP_CS_RAW
+    && !dt_image_is_raw(&darktable.develop->image_storage);
+}
+
 void dt_iop_gui_update_blending(dt_iop_module_t *module)
 {
   dt_iop_gui_blend_data_t *bd = module->blend_data;
@@ -19364,6 +19373,14 @@ void dt_iop_gui_update_blending(dt_iop_module_t *module)
   const gboolean is_mask_enabled = (bp->mask_mode != DEVELOP_MASK_DISABLED);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(bd->mask_enable_toggle),
                                is_mask_enabled);
+  if(dt_iop_gui_blend_unusable(module))
+  {
+    dt_masks_gui_flexi_release(module);   // no-op if not hosted
+    gtk_widget_hide(GTK_WIDGET(bd->relocatable_box));
+    dt_iop_gui_blend_mask_header_sync(bd);
+    DT_LEAVE_GUI_UPDATE();
+    return;
+  }
   _update_mask_enable_toggle_tooltip(bd->mask_enable_toggle, is_mask_enabled);
   if(bd->masks_blend_header)
   {
