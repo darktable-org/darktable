@@ -1383,6 +1383,10 @@ changes (where available).
 - Fixed the export module's preset label disappearing after starting
   an export.
 
+- Fixed the GPS pin and flash emoji and the color label icons of the
+  extended overlay staying visible on all lighttable thumbnails instead
+  of only the hovered one.
+
 ## Lua
 
 ### API Version
