@@ -1383,6 +1383,10 @@ changes (where available).
 - Fixed the export module's preset label disappearing after starting
   an export.
 
+- Fixed typing in the styles module list opening a second search box
+  that grabbed the keyboard focus, so shortcuts stopped working until
+  you clicked elsewhere.
+
 ## Lua
 
 ### API Version
