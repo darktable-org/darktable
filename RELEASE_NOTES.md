@@ -672,8 +672,8 @@ changes (where available).
 - Raw files that RawSpeed can't decode are now loaded with LibRaw if
   LibRaw supports their compression mode: Fujifilm lossy compressed
   RAFs, and with LibRaw 0.23 (snapshot 202611) or newer also Nikon
-  High efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9 and Z f and
-  Sony ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs
+  High efficiency (HE/HE*) NEFs from the Z6 III, Z8, Z9, Z f and
+  Z50 II and Sony ARW 6.0 compressed and compressed (HQ) files. Bayer DNGs
   RawSpeed can't decode are loaded with LibRaw as well, e.g. lossless
   JPEG with unsupported predictors or uncompressed files with
   inconsistent strip sizes as written by some DJI drones. This

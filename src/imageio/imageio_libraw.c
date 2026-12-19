@@ -368,7 +368,8 @@ static gboolean _supported_image(const gchar *filename)
 // what the file is and whether the LibRaw in use can decode it.
 
 #if LIBRAW_COMPILE_CHECK_VERSION_NOTLESS(0, 23)
-// Nikon HE/HE*: only the cameras listed by LibRaw (snapshot 202611).
+// Nikon HE/HE*: the cameras listed by LibRaw (snapshot 202611), plus the
+// Z50 II, which LibRaw decodes correctly, although it's not included in the list.
 // Values are the unmodified Exif.Image.Model strings.
 static const char *const _nikon_he_models[] =
 {
@@ -376,6 +377,7 @@ static const char *const _nikon_he_models[] =
   "NIKON Z 9",
   "NIKON Z f",
   "NIKON Z6_3",
+  "NIKON Z50_2",
   NULL
 };
 #endif
