@@ -414,6 +414,7 @@ void dt_masks_harvest_read_blend_params(JsonObject *b, dt_develop_blend_params_t
   p->feathering_radius = dt_masks_harvest_obj_float(b, "feathering_radius", 0.0f);
   p->feathering_guide = (uint32_t)dt_masks_harvest_obj_int(b, "feathering_guide", 0);
   p->blur_radius = dt_masks_harvest_obj_float(b, "blur_radius", 0.0f);
+  p->morphology = dt_masks_harvest_obj_float(b, "morphology", 0.0f);
   p->contrast = dt_masks_harvest_obj_float(b, "contrast", 0.0f);
   p->brightness = dt_masks_harvest_obj_float(b, "brightness", 0.0f);
   p->details = dt_masks_harvest_obj_float(b, "details", 0.0f);
@@ -1136,12 +1137,14 @@ static void _verify_edit(JsonObject *edit, edit_report_t *rep)
       dt_develop_blend_params_t *const p = r.module.blend_params;
       const float keep_feather = p->feathering_radius;
       const float keep_blur = p->blur_radius;
+      const float keep_morphology = p->morphology;
       const float keep_contrast = p->contrast;
       const float keep_brightness = p->brightness;
       const float keep_details = p->details;
 
       p->feathering_radius = 0.0f;
       p->blur_radius = 0.0f;
+      p->morphology = 0.0f;
       p->contrast = 0.0f;
       p->brightness = 0.0f;
       p->details = 0.0f;
@@ -1158,6 +1161,7 @@ static void _verify_edit(JsonObject *edit, edit_report_t *rep)
 
       p->feathering_radius = keep_feather;
       p->blur_radius = keep_blur;
+      p->morphology = keep_morphology;
       p->contrast = keep_contrast;
       p->brightness = keep_brightness;
       p->details = keep_details;

@@ -329,6 +329,10 @@ changes (where available).
   10000 K. As with other sliders, the steps get finer when the slider
   is zoomed in.
 
+- Added an "erode / dilate" slider to the mask refinement section. It
+  shrinks or grows the whole mask by up to 100 pixels before it is
+  feathered and blurred.
+
 ## Performance Improvements
 
 - New edits convert the input color profile directly to the working
