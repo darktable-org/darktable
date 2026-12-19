@@ -1019,6 +1019,8 @@ void dt_develop_blend_process(dt_iop_module_t *self,
   const gboolean mode_parametric = mask_mode & DEVELOP_MASK_CONDITIONAL;
 
   const size_t ch = piece->colors;           // the number of channels in the buffer
+  if(d->blend_cst == DEVELOP_BLEND_CS_RAW && ch != 1) return;
+
   const int owidth = roi_out->width;
   const int oheight = roi_out->height;
   const size_t obuffsize = (size_t)owidth * oheight;
@@ -1587,6 +1589,9 @@ gboolean dt_develop_blend_process_cl(dt_iop_module_t *self,
   const dt_develop_mask_mode_t mask_mode = d->mask_mode;
 
   const size_t ch = piece->colors;           // the number of channels in the buffer
+  if(d->blend_cst == DEVELOP_BLEND_CS_RAW && ch != 1)
+    return TRUE;
+
   const int owidth = roi_out->width;
   const int oheight = roi_out->height;
   const size_t obuffsize = owidth * oheight;
@@ -1674,8 +1679,7 @@ gboolean dt_develop_blend_process_cl(dt_iop_module_t *self,
   switch(blend_csp)
   {
     case DEVELOP_BLEND_CS_RAW:
-      kernel = ch == 1  ? darktable.opencl->blendop->kernel_blendop_RAW
-                        : darktable.opencl->blendop->kernel_blendop_RAW4;
+      kernel = darktable.opencl->blendop->kernel_blendop_RAW;
       kernel_mask = darktable.opencl->blendop->kernel_blendop_mask_RAW;
       break;
 

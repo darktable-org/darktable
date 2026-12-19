@@ -1172,6 +1172,13 @@ void dt_iop_gui_blend_masks_panel_relocate(dt_iop_module_t *module)
   dt_iop_gui_blend_data_t *bd = module->blend_data;
   if(!bd->relocatable_box) return;
 
+  if(dt_iop_gui_blend_unusable(module))
+  {
+    dt_masks_gui_flexi_release(module);   // no-op if not hosted
+    gtk_widget_hide(GTK_WIDGET(bd->relocatable_box));
+    dt_iop_gui_blend_mask_header_sync(bd);
+    return;
+  }
   // the header's buttons follow the module's power too (the eye): here
   // because every power change of the focused module relocates
   dt_iop_gui_blend_mask_header_sync(bd);
