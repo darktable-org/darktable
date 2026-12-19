@@ -37,9 +37,9 @@ You are strongly advised to take a backup first.
 
 Since darktable 5.6:
 
-- ??? commits to darktable+rawspeed
-- ??? pull requests handled
-- ??? issues closed
+- 2470 commits to darktable+rawspeed
+- 1134 pull requests handled
+- 65 issues closed
 
 _Please note that the darktable documentation is not currently complete for release 5.8
 and contributions are greatly appreciated. Please see the
@@ -1522,14 +1522,32 @@ changes (where available).
 - Canon EOS R50 V (requires LibRaw 0.23 or newer)
 - Canon EOS R6 Mark III (requires LibRaw 0.23 or newer)
 - Canon PowerShot V1 (requires LibRaw 0.23 or newer)
+- Fujifilm X-T6 (compressed)
+- Hasselblad Lunar
+- Leica Q3 43 Monochrom (DNG)
+- Nikon D810A (sNEF-uncompressed, 12bit-uncompressed, 12bit-compressed, 14bit-uncompressed, 14bit-compressed)
+- Nikon ZR (14bit-compressed)
+- OM System PEN
+- Olympus SP320
+- Panasonic DC-FZ45 (4:3)
+- Panasonic DC-FZ83 (4:3)
+- Panasonic DC-L10 (4:3, 3:2, 16:9, 1:1)
+- Panasonic DC-ZS300 (3:2)
+- Samsung GX-1S
+- Sigma FP2 (DNG)
+- Sony DSC-RX10M5
+- Sony ILX-LR1
 
 ### White Balance Presets
 
-- N/A
+- OM System PEN
 
 ### Noise Profiles
 
-- N/A
+- OM System OM-5 Mark II
+- OM System PEN
+- Panasonic DC-L10
+- Sony ILCE-7RM6
 
 ### Missing Compression Mode Support
 

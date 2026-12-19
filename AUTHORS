@@ -4,68 +4,98 @@ Hanno Schwalm
 Victor Forsiuk
 Mario Zimmermann
 Ralf Brown
-Andrii Ryzhkov
-Dan Torop
-Jeronimo Pellegrini
-Philipp Lutz
-Robert Mongold
+Arecsu
 Daniele Pighin
-Bill Ferguson
+piratenpanda
+Yi Cao
+Nick Nezis
+Philipp Lutz
+Andrii Ryzhkov
 Kofa
+Robert Mongold
+David Berlioz
+Yannic Meyer
+Jamie Quigley
+Rafat Hossain
+Chris Kennelly
+Benjamin Grimm-Lebsanft
+Bill Ferguson
+Mayk Thewessen
+hennikul
 Martin Straeten
-Miloš Komarčević
-Diederik ter Rahe
+Jakob Andren
+radialmonster
+Christian Bouhon
+Jan Šmucr
+Acts1631
+Andrei Buneyeu
+Florian Rivoal
+Maximilian Wenzkowski
+Nikolaos Karaolidis
+Brad Smith
 EdgarLux
-Ryo Shinozaki
-Matjaž Jeran
-deekayhd
-esq4
-David Smith
-Hpbirkeland
-Marko Vertainen
 
 * Translators:
 Victor Forsiuk
-Pascal Obry
 Jeronimo Pellegrini
-Martin Straeten
-Ryo Shinozaki
+Pascal Obry
 EdgarLux
+Martin Straeten
 Matjaž Jeran
-esq4
+Ryo Shinozaki
 Hpbirkeland
-Marko Vertainen
-RIM
-Andrii Ryzhkov
-Besmir Godolja
-Báthory Péter
+shinoryo
 Johan Schiff
-Kang-Wei Hsu
-Tianhao Chai
-Elia Devito
-GameMaster0x
-Jan Šmucr
-zxs-un
+Marko Vertainen
+manu-p
+manu
+Báthory Péter
+bm10440
+esq4
+Adrian Tam
+BM10440
+Hans Petter Birkeland
+Jamal
+94tiger
+BoneNI
+Christian Bouhon
+Daniel Nylander
+Florian Tham
+HansBull
+Jipivy
+Miroslav Fikar
+Reinder Mulder
+Traduction de Darktable en Français
+Yannic Meyer
+thisnamewasnottaken
 
 * Sub-module rawspeed contributors (at least 1 commit):
 Miloš Komarčević
 Roman Lebedev
-Sidhartha
-Steven Le Rouzic
+Pascal Obry
+Ramya Eliger
+Andrii Ryzhkov
+Kalt2212
+mohammed arib
 
 * Sub-module integration contributors (at least 1 commit):
 Pascal Obry
-yuri
+Daniele Pighin
+Philipp Lutz
+Andrii Ryzhkov
+David Berlioz
+Mayk Thewessen
+Nick Nezis
 
 * Sub-module lua-scripts contributors (at least 1 commit):
 Bill Ferguson
-Tino Mettler
-deekayhd
+Robogenesis
 Andrii Ryzhkov
-Ilya Palopezhentsev
-Martin Straeten
-Björn Lindström
-Dan Zwell
-dterrahe
+Daniel Zwell
+Jonas Schäfer
+Paul Glover
+Samuel88
+Yannic Meyer
+daniel-nicolai-hansten
 
 And all those of you that made previous releases possible
