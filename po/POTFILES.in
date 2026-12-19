@@ -196,6 +196,7 @@ src/develop/pixelpipe_hb.c
 src/develop/tiling.c
 src/dtgtk/culling.c
 src/dtgtk/range.c
+src/dtgtk/rating_stars.c
 src/dtgtk/resetlabel.c
 src/dtgtk/stylemenu.c
 src/dtgtk/thumbnail.c
