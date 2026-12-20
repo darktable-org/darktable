@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 10:40-0600\n"
-"PO-Revision-Date: 2026-12-19 04:25-0600\n"
+"PO-Revision-Date: 2026-12-20 03:34-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -12407,15 +12407,14 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7503
-#, fuzzy
 msgid ""
 "soloed: only this is used\n"
 "click to disable\n"
 "shift+click to clear solo"
 msgstr ""
-"solo: solo se utiliza este\n"
-"clic para desactivar\n"
-"shift+clic para desmarcar solo"
+"Aislado: solo se esto usa.\n"
+"Pulse para desactivar.\n"
+"Mayús+Clic para quitar el aislamiento."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7506
@@ -12444,9 +12443,8 @@ msgstr "Opacidad %.0f%%: este módulo tiene efecto leve en la imagen"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7786
-#, fuzzy
 msgid "this group contains at least one element that has no effect"
-msgstr "este grupo contiene al menos un elemento que no tiene efecto"
+msgstr "Este grupo contiene al menos un elemento que no tiene efecto"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7791
@@ -12475,28 +12473,26 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7823
-#, fuzzy
 msgid ""
 "this raster mask has no mask to read: the module it came from\n"
 "is switched off, no longer carries a mask, or is gone, so this\n"
 "element selects nothing.\n"
 "restore the source module, or remove this element"
 msgstr ""
-"Esta máscara raster no tiene máscara para leer: el módulo de donde proviene\n"
-"está apagado, ya no lleva una máscara o simplemente ha desaparecido, por lo "
-"que este\n"
-"elemento selecciona nada.\n"
-"Restaure el módulo fuente, o quite este elemento"
+"Esta máscara de imagen matricial no tiene máscara para leer: el módulo del "
+"que proviene\n"
+"está desactivado, no contiene una máscara o ya no existe, por lo que este\n"
+"elemento no selecciona nada.\n"
+"Restaure el módulo fuente o quite este elemento."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7828
-#, fuzzy
 msgid ""
 "this channel's range still covers its whole span, so it does\n"
 "not restrict the mask yet: narrow the range to have an effect"
 msgstr ""
 "El rango de este canal aún cubre todo su intervalo, por lo que no\n"
-"restringe la máscara aún: reduzca el rango para tener un efecto"
+"restringe la máscara aún: reduzca el rango para tener efecto."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:7833
@@ -12621,13 +12617,12 @@ msgstr "Exclusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:8536
-#, fuzzy
 msgid ""
 "areas covered by an odd number of members: where two overlap they cancel, a "
 "third brings the area back"
 msgstr ""
-"áreas cubiertas por un número impar de miembros: donde dos se superponen se "
-"anulan, un tercero trae de vuelta la área"
+"Áreas cubiertas por un número impar de miembros: donde dos se superponen se "
+"anulan; un tercero vuelve a incluir el área"
 
 # dt•v5.8
 #. _update_add_target_hints appends where the group goes
@@ -12670,7 +12665,7 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:9628
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "linked with %s\n"
 "this AI object is shared: editing it changes it in every\n"
@@ -12678,15 +12673,15 @@ msgid ""
 "refinements stay separate\n"
 "shift+click to give this module its own copy"
 msgstr ""
-"vinculado con %s\n"
-"este objeto AI se comparte: al editarlo, se cambia en todos los\n"
-"módulos con los que está vinculado, mientras que su opacidad, inversión y\n"
-"refinamientos permanecen separados\n"
-"shift+click para dar a este módulo su propia copia"
+"Vinculado con %s\n"
+"Este objeto de IA es compartido: editarlo lo cambia en cada\n"
+"módulo con el que esté vinculado, mientras que su opacidad, inversión y\n"
+"ajustes finos permanecen separados.\n"
+"Mayús+Clic para darle a este módulo su propia copia."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:9633
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "linked with %s\n"
 "this shape is shared: editing it changes it in every\n"
@@ -12694,11 +12689,11 @@ msgid ""
 "refinements stay separate\n"
 "shift+click to give this module its own copy"
 msgstr ""
-"vinculado con %s\n"
-"este formato de forma se comparte: al editarlo, se cambia en todos los\n"
-"módulos con los que está vinculado, mientras que su opacidad, inversión y\n"
-"refinamientos permanecen separados\n"
-"shift+click para dar a este módulo su propia copia"
+"Vinculado con %s\n"
+"Esta figura es compartida: editarla lo cambia en cada\n"
+"módulo con el que esté vinculado, mientras que su opacidad, inversión y\n"
+"ajustes finos permanecen separados.\n"
+"Mayús+Clic para darle a este módulo su propia copia."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:9643
@@ -12801,11 +12796,10 @@ msgstr "Mueve los elementos seleccionados a otro grupo en la parte superior"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:10711
-#, fuzzy
 msgid "drag and drop is off while several items are selected"
 msgstr ""
-"la arrastrada y soltar está desactivada mientras se seleccionan varios "
-"elementos"
+"Arrastrar y soltar está desactivado mientras hay varios elementos "
+"seleccionados"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:11666
@@ -12913,10 +12907,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:12786
-#, fuzzy
 msgid "nothing to simplify: groups with a name of their own are kept"
-msgstr ""
-"no hay nada que simplificar: se mantienen los grupos con un nombre propio"
+msgstr "Nada que simplificar: los grupos con nombre propio se conservan"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:12787
@@ -12939,10 +12931,10 @@ msgstr "Opacidad de la siguiente figura, antes de colocarla"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13549
-#, fuzzy
 msgid "fade-out border the next node placed on this path will start with"
 msgstr ""
-"desvanecimiento borde el nodo siguiente colocado en este camino comenzará con"
+"Área de difuminado con la que empezará el siguiente nodo que se coloque en "
+"este trazo"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13556
@@ -13284,9 +13276,8 @@ msgstr "Pulse para seleccionar. Pulse nuevamente para deseleccionar.\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16088
-#, fuzzy
 msgid "click its icon on the canvas to refine the selection\n"
-msgstr "Pulse para restringir la navegación a la selección de imágenes."
+msgstr "Pulse el ícono en el lienzo para ajustar con precisión la selección\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16089
@@ -13308,13 +13299,12 @@ msgstr "%s para eliminarlo una vez seleccionado\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16096 ../src/develop/blend_gui.c:16939
-#, fuzzy
 msgid ""
 "drag to rearrange: drop it onto a group to put it inside, onto the group's "
 "top or bottom edge to put it beside"
 msgstr ""
-"arrastrar para reorganizar: suelte en un grupo para colocarlo dentro, en el "
-"borde superior o inferior del grupo para colocarlo a su lado"
+"Arrastrar para reorganizar: suelte en un grupo para colocarlo dentro, en el "
+"borde superior o inferior del grupo para colocarlo al lado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16190 ../src/develop/blend_gui.c:17024
@@ -13344,34 +13334,30 @@ msgstr "página %u de %u"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16873
-#, fuzzy
 msgid ""
 "invert the whole mask\n"
 "shift+click: flip the invert of each member on its own"
 msgstr ""
-"inverso de todo el máscara\n"
-"shift+click: invertir el inverso de cada miembro por separado"
+"Invierte toda la máscara\n"
+"Mayús+Clic: invierte alternadamente cada elemento por separado."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16875
-#, fuzzy
 msgid ""
 "invert what this group gives\n"
 "shift+click: flip the invert of each member on its own"
 msgstr ""
-"inverso de lo que este grupo da\n"
-"shift+click: invertir el inverso de cada miembro por separado"
+"Invierte el grupo\n"
+"Mayús+Clic: invierte alternadamente cada elemento por separado."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16921
-#, fuzzy
 msgid ""
 "the whole mask: every member is inside it\n"
 "click to select it: the refinements then act on the whole mask"
 msgstr ""
-"todo el máscara: cada miembro está dentro de él\n"
-"click para seleccionarlo: los refinamientos actúan entonces sobre todo el "
-"máscara"
+"Toda la máscara: todos los elementos están dentro.\n"
+"Pulse para seleccionarla: los ajustes actuarán sobre toda la máscara."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16926
@@ -13437,7 +13423,7 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16964
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "group operator: %s (disabled)\n"
 "this group keeps its members and its place, but contributes nothing to the "
@@ -13445,24 +13431,24 @@ msgid ""
 "click the eye to switch it back on\n"
 "click to change the operator"
 msgstr ""
-"operador grupo: %s (desactivado)\n"
-"Este grupo mantiene a sus miembros y su lugar, pero no contribuye nada a la "
-"máscara\n"
-"clic el ojo para volver a activarlo\n"
-"clic para cambiar el operador"
+"Operador de grupo: %s (desactivado)\n"
+"Este grupo mantiene a sus elementos y su lugar, pero no contribuye nada a la "
+"máscara.\n"
+"Pulse en el ojo para volver a activarlo.\n"
+"Pulse para cambiar el operador."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16969
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "group operator: %s\n"
 "how this group combines its members, from the bottom one up\n"
 "click to change the operator"
 msgstr ""
-"operador grupo: %s\n"
-"Cómo combina este grupo a sus miembros, desde el uno más bajo hasta el "
-"superior\n"
-"clic para cambiar el operador"
+"Operador de grupo: %s\n"
+"Manera en el que este grupo combina a sus elementos, desde el inferior hasta "
+"el superior.\n"
+"Pulse para cambiar el operador."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:17039
@@ -13514,9 +13500,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18558
-#, fuzzy
 msgid "wrap in group"
-msgstr "envolver en grupo"
+msgstr "agrupar"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18559
@@ -13529,9 +13514,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18562
-#, fuzzy
 msgid "compose"
-msgstr "fotografía compuesta"
+msgstr "componer"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18563
@@ -13548,9 +13532,8 @@ msgstr ""
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18567
-#, fuzzy
 msgid "compose in a new group of"
-msgstr "componer en un nuevo grupo de"
+msgstr "Componer en un nuevo grupo de"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18568
