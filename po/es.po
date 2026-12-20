@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-20 16:01-0600\n"
+"PO-Revision-Date: 2026-12-20 16:38-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -21174,7 +21174,7 @@ msgstr "Mostrar/ocultar módulo"
 #: ../src/gui/gtk.c:3739
 msgid "cannot expand panel: minimum visible canvas size reached"
 msgstr ""
-"no se puede expandir el panel: se ha alcanzado el tamaño mínimo visible del "
+"No se puede expandir el panel: se ha alcanzado el tamaño mínimo visible del "
 "lienzo"
 
 # dt•v5.8
@@ -21191,8 +21191,8 @@ msgid ""
 "drag to resize the mask panel\n"
 "click to hide it"
 msgstr ""
-"arrástralo para cambiar el tamaño del panel de máscara\n"
-"clic para ocultarlo"
+"Arrastre para cambiar el tamaño del panel de máscara\n"
+"Pulse para ocultarlo"
 
 #: ../src/gui/gtk.c:4556
 msgid "blend mask"
@@ -22347,7 +22347,7 @@ msgstr "Habilitar funciones de IA"
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:2485
 msgid "automatically check for model updates"
-msgstr "comprobar automáticamente actualizaciones de modelos"
+msgstr "Buscar actualizaciones de modelos automáticamente"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:2491
@@ -22515,7 +22515,7 @@ msgstr "monocromo"
 # dt•v5.8
 #: ../src/gui/presets.c:116
 msgid "save style without its AI objects?"
-msgstr "guardar el estilo sin sus objetos de IA?"
+msgstr "¿Desea guardar el estilo sin sus objetos de IA?"
 
 # dt•v5.8
 #: ../src/gui/presets.c:117
@@ -22547,7 +22547,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/gui/presets.c:127
 msgid "save preset without its AI objects?"
-msgstr "guardar preajuste sin sus objetos de IA?"
+msgstr "¿Desea guardar el preajuste sin sus objetos de IA?"
 
 # dt•v5.8
 #: ../src/gui/presets.c:128
@@ -23774,7 +23774,7 @@ msgstr "omitir"
 #: ../src/imageio/storage/disk.c:436
 #, c-format
 msgid "filename pattern `%s' expands to too many files"
-msgstr "patrón de nombre de archivo `%s' se expande a demasiados archivos"
+msgstr "El patrón de nombre de archivo «%s» se expande a demasiados archivos"
 
 #: ../src/imageio/storage/disk.c:469
 #, c-format
@@ -24299,7 +24299,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/agx.c:2158
 msgid "max linear output power, relative to the peak of the output"
-msgstr "poder de salida lineal, relativo al pico del rango de salida"
+msgstr "Potencia máxima de salida lineal, relativa al pico de la salida"
 
 # dt•v5.8
 #: ../src/iop/agx.c:2164
@@ -25573,27 +25573,27 @@ msgstr "postal negra 10×15"
 # dt•v5.8
 #: ../src/iop/borders.c:857
 msgid "increase border size to enable the frame line"
-msgstr "incremente el tamaño del borde para habilitar la línea del marco"
+msgstr "Incremente el tamaño del borde para habilitar la línea del marco"
 
 # dt•v5.8
 #: ../src/iop/borders.c:859
 msgid "increase horizontal offset to enable the frame line"
-msgstr "Desplazamiento horizontal del centro del efecto"
+msgstr "Incremente el desplazamiento horizontal para activar la línea de marco"
 
 # dt•v5.8
 #: ../src/iop/borders.c:861
 msgid "decrease horizontal offset to enable the frame line"
-msgstr "Desplazamiento horizontal del centro del efecto"
+msgstr "Decremente el desplazamiento horizontal para activar la línea de marco"
 
 # dt•v5.8
 #: ../src/iop/borders.c:863
 msgid "increase vertical offset to enable the frame line"
-msgstr "incremente el desplazamiento vertical para habilitar la línea del marco"
+msgstr "Incremente el desplazamiento vertical para habilitar la línea del marco"
 
 # dt•v5.8
 #: ../src/iop/borders.c:865
 msgid "decrease vertical offset to enable the frame line"
-msgstr "disminuir el desplazamiento vertical para habilitar la línea del cuadro"
+msgstr "Decremente el desplazamiento vertical para habilitar la línea del marco"
 
 #: ../src/iop/borders.c:876 ../src/iop/borders.c:1030
 msgid "size of the frame line in percent of min border width"
@@ -26131,7 +26131,7 @@ msgid ""
 "black offset: \t%+.4f"
 msgstr ""
 "compensación de exposición: \t%+.2f EV\n"
-"offset negro: \t%+.4f"
+"desplazamiento del negro: \t%+.4f"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:1556
@@ -26139,8 +26139,8 @@ msgid ""
 "not available: the fitted values\n"
 "cannot be set in exposure"
 msgstr ""
-"no disponible: los valores ajustados\n"
-"cannot be set en exposición"
+"No disponible: los valores ajustados\n"
+"no se pueden aplicar en exposición"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:1558
@@ -26149,9 +26149,9 @@ msgid ""
 "instances, a mask or blending,\n"
 "or is in automatic mode"
 msgstr ""
-"no disponible: la exposición tiene varias\n"
-"instancias, una máscara o mezcla,\n"
-"o está en modo automático"
+"No disponible: la exposición tiene varios\n"
+"duplicados, una máscara o fusión,\n"
+"o está en modo automático."
 
 #: ../src/iop/channelmixerrgb.c:2071
 msgid "(daylight)"
@@ -26240,7 +26240,7 @@ msgstr ""
 #: ../src/iop/channelmixerrgb.c:2213
 msgid "not prepared for color calibration's illuminant (<u>details</u>)"
 msgstr ""
-"no preparado para la calibración de color's iluminante (<u>detalles</u>)"
+"No está preparado para el iluminante de calibración de color (<u>detalles</u>)"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:2214
@@ -26265,7 +26265,8 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:2224
 msgid "white balance is not prepared for this illuminant (<u>details</u>)"
-msgstr "El balance de blancos está ausente (<u>detalles</u>)"
+msgstr ""
+"El balance de blancos no está preparado para este iluminante (<u>detalles</u>)"
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:2225
@@ -28088,7 +28089,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/colorharmonizer.c:1441
 msgid "analyzing the image's hue distribution..."
-msgstr "analizando la distribución del tono en la imagen..."
+msgstr "Analizando la distribución de tonos de la imagen..."
 
 # dt•v5.6
 #: ../src/iop/colorharmonizer.c:1549
@@ -28824,14 +28825,14 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:185
 msgid "enhance local contrast and handle highlights and shadows"
-msgstr "mejorar el contraste local y manejar resaltados y sombras"
+msgstr "Mejora el contraste local y gestiona las luces y las sombras"
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:468
 msgid "contrast and texture failed to allocate memory, check your RAM settings"
 msgstr ""
-"El filtro guiado rápido no pudo reservar memoria. Verifique la configuración "
-"de la RAM."
+"El módulo textura y contraste no pudo reservar memoria. Verifique la "
+"configuración de la RAM."
 
 # dt•v5.8
 #: ../src/iop/contrastntexture.c:1144
@@ -32394,7 +32395,7 @@ msgstr "fotografía compuesta"
 # dt•v5.8
 #: ../src/iop/overlay.c:177
 msgid "combine the image with elements from another processed image"
-msgstr "Combina dos elementos visuales para integrarlos como una sola imagen"
+msgstr "Combina la imagen con elementos de otra imagen procesada"
 
 #: ../src/iop/overlay.c:186
 msgid "layer|stack|overlay"
@@ -33258,12 +33259,13 @@ msgstr "curva de saturación"
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:185
 msgid "sat vs sat|saturation versus saturation|brilliance curve|satcurve"
-msgstr "sat vs sat|saturación versus saturación|curva de brillo|satcurve"
+msgstr ""
+"sat vs sat|saturación versus saturación|curva de brillo|curva de saturación"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:190
 msgid "remap saturation and brilliance with curves"
-msgstr "reemap saturación y brillo con curvas"
+msgstr "Reasigna la saturación y la brillantez mediante curvas"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:864 ../src/iop/satcurvergb.c:968
@@ -33343,7 +33345,7 @@ msgstr "px"
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2203
 msgid "size of the neighborhood used to guide the filter"
-msgstr "Pendiente de la sección lineal alrededor del punto medio"
+msgstr "Tamaño de la vecindad usada para guiar el filtro"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2208
@@ -33381,7 +33383,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2239
 msgid "limit curve changes in noisy or uncertain regions"
-msgstr "limita los cambios de curva en regiones ruidosas o inciertas"
+msgstr "Limita los cambios de la curva en regiones ruidosas o inciertas"
 
 #: ../src/iop/scalepixels.c:59
 msgctxt "modulename"
@@ -34245,7 +34247,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6340
 msgid "overall development contrast (1.0 = normal development)"
-msgstr "contraste general del desarrollo (1.0 = desarrollo normal)"
+msgstr "Contraste general del revelado (1.0 = revelado normal)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6346
@@ -34256,7 +34258,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6352
 msgid "contrast of the mid and slow emulsion sub-layers"
-msgstr "contraste de las subcapas de emulsión intermedia y lenta"
+msgstr "Contraste de las subcapas media y lenta de la emulsión"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6357
