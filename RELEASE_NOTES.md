@@ -1591,3 +1591,4 @@ Support for the following cameras is suspended because no samples are available 
 - Swedish
 - Ukrainian
 - Chinese (Simplified)
+- Chinese (Traditional)
