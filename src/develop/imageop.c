@@ -3523,13 +3523,16 @@ void dt_iop_add_remove_mask_indicator(dt_iop_module_t *module, gboolean add)
   else if(show)
   {
     module->mask_indicator = dtgtk_togglebutton_new(dtgtk_cairo_paint_showmask, 0, NULL);
+    // can only be clicked with a valid alpha channel
+    const gboolean valid_alpha = module->blend_colorspace(module, NULL, NULL) != IOP_CS_RAW;
+    gtk_widget_set_sensitive(module->mask_indicator, valid_alpha);
     g_signal_connect(G_OBJECT(module->mask_indicator), "toggled",
                      G_CALLBACK(_display_mask_indicator_callback), module);
     g_signal_connect(G_OBJECT(module->mask_indicator), "query-tooltip",
                      G_CALLBACK(_mask_indicator_tooltip), module);
-    // live with the module off too: clicking it switches the module on
-    // (dt_iop_gui_blend_mask_display)
-    gtk_widget_set_has_tooltip(module->mask_indicator, TRUE);
+      // live with the module off too: clicking it switches the module on
+      // (dt_iop_gui_blend_mask_display)
+    gtk_widget_set_has_tooltip(module->mask_indicator, valid_alpha);
     _header_pack_indicator(module, module->mask_indicator);
   }
 }
