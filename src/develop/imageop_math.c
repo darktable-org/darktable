@@ -584,7 +584,7 @@ void dt_iop_clip_and_zoom_mosaic_third_size_xtrans(uint16_t *const out,
             col += in[xx + in_stride * yy];
             num++;
           }
-      *outc = col / num;
+      *outc = col / MAX(1, num);
     }
   }
 }
@@ -624,7 +624,7 @@ void dt_iop_clip_and_zoom_mosaic_third_size_xtrans_f(float *const out,
             col += in[xx + in_stride * yy];
             num++;
           }
-      *outc = col / (float)num;
+      *outc = col / (float)(MAX(1, num));
     }
   }
 }
