@@ -1795,7 +1795,10 @@ void dt_iop_gui_blend_mask_header_sync(dt_iop_gui_blend_data_t *data)
   if(data->showmask)
   {
     gtk_widget_set_visible(data->showmask, show);
-    gtk_widget_set_sensitive(data->showmask, mask_on || !locked);
+    // we can't visualize rawspace modules as there is no free alpha channel
+    const gboolean valid_alpha = module->blend_colorspace(module, NULL, NULL) != IOP_CS_RAW;
+    gtk_widget_set_sensitive(data->showmask, (mask_on || !locked) && valid_alpha);
+    gtk_widget_set_has_tooltip(data->showmask, valid_alpha);
   }
   if(data->suppress)
   {
@@ -2306,7 +2309,10 @@ void dt_iop_gui_blend_mask_display(dt_iop_module_t *module, const gboolean show)
 {
   // the overlay of an off module or mask would show nothing: both are
   // switched on first, unless the mask is locked, and then it stays off
-  const gboolean on = show && _module_switch_on(module) && _mask_switch_on(module);
+  const gboolean on = show
+                      && (module->blend_colorspace(module, NULL, NULL) != IOP_CS_RAW)
+                      && _module_switch_on(module)
+                      && _mask_switch_on(module);
   module->request_mask_display &= ~(DT_DEV_PIXELPIPE_DISPLAY_MASK
                                     | DT_DEV_PIXELPIPE_DISPLAY_CHANNEL
                                     | DT_DEV_PIXELPIPE_DISPLAY_ANY);
@@ -2616,7 +2622,7 @@ static void _blendop_masks_add_shape(GtkGestureSingle *gesture,
 
   dt_iop_gui_blend_data_t *bd = self->blend_data;
   // hidden there, but its shortcut still reaches it
-  if(!bd->shapes_support) return;
+  if(!bd->shapes_support || dt_iop_gui_blend_unusable(self)) return;
   // ctrl+click draws continuously, no other modifier means anything here
   if(_swallow_unregistered_modifier(gesture, GDK_CONTROL_MASK)) return;
 
@@ -3060,6 +3066,7 @@ static void _add_masks_panel_options_box(GtkWidget *box, dt_iop_module_t *module
 
   _MASKS_OPT_CHECK(
     sticky, _("remember last shape's opacity"),
+    /* xgettext:no-c-format */ 
     _("when enabled (default), a new shape starts at the opacity\n"
       "last used by any shape, so adjusting opacity once carries\n"
       "over to every shape you add afterwards.\n"
@@ -3693,7 +3700,8 @@ const dt_iop_gui_blendif_channel_t *dt_develop_blendif_channels_for_csp(const in
 }
 
 const char *slider_tooltip[] =
-  { N_("adjustment based on input image received by this module:\n"
+  { /* xgettext:no-c-format */ 
+	N_("adjustment based on input image received by this module:\n"
        "- upper markers: full opacity (100% mask)\n"
        "- lower markers: zero opacity (0% mask)\n"
        "- between upper/lower markers: opacity transition\n\n"
@@ -3701,6 +3709,7 @@ const char *slider_tooltip[] =
        "right-click marker for precise numeric entry\n"
        "double-click to reset\n"
        "press 'm' to toggle mask view"),
+    /* xgettext:no-c-format */ 
     N_("adjustment based on unblended output of this module:\n"
        "- upper markers: full opacity (100% mask)\n"
        "- lower markers: zero opacity (0% mask)\n"
@@ -19317,6 +19326,14 @@ static GtkWidget *_combobox_new_from_list(dt_iop_module_t *module,
   return combo;
 }
 
+gboolean dt_iop_gui_blend_unusable(dt_iop_module_t *module)
+{
+  return module
+    && darktable.develop
+    && module->blend_colorspace(module, NULL, NULL) == IOP_CS_RAW
+    && !dt_image_is_raw(&darktable.develop->image_storage);
+}
+
 void dt_iop_gui_update_blending(dt_iop_module_t *module)
 {
   dt_iop_gui_blend_data_t *bd = module->blend_data;
@@ -19361,6 +19378,17 @@ void dt_iop_gui_update_blending(dt_iop_module_t *module)
   const gboolean is_mask_enabled = (bp->mask_mode != DEVELOP_MASK_DISABLED);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(bd->mask_enable_toggle),
                                is_mask_enabled);
+  if(dt_iop_gui_blend_unusable(module))
+  {
+    dt_iop_add_remove_mask_indicator(module, FALSE);
+    dt_iop_add_remove_mask_lock_indicator(module, FALSE);
+    dt_masks_gui_flexi_release(module);   // no-op if not hosted
+    gtk_widget_hide(bd->mask_enable_toggle);
+    gtk_widget_hide(GTK_WIDGET(bd->relocatable_box));
+    dt_iop_gui_blend_mask_header_sync(bd);
+    DT_LEAVE_GUI_UPDATE();
+    return;
+  }
   _update_mask_enable_toggle_tooltip(bd->mask_enable_toggle, is_mask_enabled);
   if(bd->masks_blend_header)
   {

@@ -1598,6 +1598,7 @@ static void _dev_add_history_item(dt_develop_t *dev,
                                   const gboolean new_item,
                                   const gpointer target)
 {
+  // FIXME? not sure if DT_IN_GUI_UPDATE could possibly drop a valid history entry
   if(!darktable.gui || DT_IN_GUI_UPDATE()) return;
 
   // check if newly enabled for later visiblity updates
