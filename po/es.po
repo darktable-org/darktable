@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-20 12:15-0600\n"
+"PO-Revision-Date: 2026-12-20 16:01-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -945,9 +945,10 @@ msgid ""
 "product (smooth intersection), combined by product (smooth\n"
 "intersection), as a classic drawn + parametric mask did"
 msgstr ""
-"un grupo \"dibujado\", máximo (unión), y un grupo \"paramétrico\",\n"
-"producto (intersección suave), combinados por producto (intersección suave), "
-"como una máscara clásicamente dibujada + paramétrica"
+"Un grupo \"trazado\", con máximo (unión), y un grupo \"paramétrico\",\n"
+"con producto (intersección suave), combinados mediante producto "
+"(intersección\n"
+"suave), equivale como hacía una máscara trazada + paramétrica clásica."
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:8
@@ -955,9 +956,9 @@ msgid ""
 "a drawn + parametric mask, with the elements added above it subtracted\n"
 "from it"
 msgstr ""
-"una máscara dibujada + paramétrica, con los elementos agregados encima "
-"restados\n"
-"de ella"
+"Una máscara trazada + paramétrica, a la que se le restan los elementos "
+"añadidos\n"
+"sobre ella."
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:9
@@ -965,13 +966,13 @@ msgid ""
 "add parametric channels here to select the area to mask, e.g. by color or "
 "brightness"
 msgstr ""
-"agregar canales paramétricos aquí para seleccionar el área a máscarar, por "
-"ejemplo, por color o brillo"
+"Añade canales paramétricos aquí para seleccionar el área que quieres "
+"enmascarar (p. ej., por color o brillo)"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:10
 msgid "alternatively, <b>invert</b> the output of the <b>drawn</b> group"
-msgstr "alternativamente, <b>invertir</b> la salida del grupo <b>dibujado</b>"
+msgstr "Como alternativa, <b>invierte</b> la salida del grupo <b>trazado</b>"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:11
@@ -979,8 +980,8 @@ msgid ""
 "change the operator to some type of <b>union</b> to mask the pixels selected "
 "by <b>any</b> channel"
 msgstr ""
-"cambiar el operador a algún tipo de <b>unión</b> para ocultar los píxeles "
-"seleccionados por algún <b>canales</b>"
+"Cambia el operador a algún tipo de <b>unión</b> para ocultar los pixeles "
+"seleccionados por cualquier <b>canal</b>"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:12
@@ -1018,8 +1019,8 @@ msgid ""
 "mask an area with <b>parametric</b> channels, and refine the selection with "
 "<b>drawn</b> shapes"
 msgstr ""
-"ocultar una área con canales <b>paramétricos</b>, y refinando la selección "
-"con formas <b>dibujadas</b>"
+"Enmascara un área con canales <b>paramétricos</b> y configura con precisión "
+"la selección con figuras <b>trazadas</b>"
 
 # dt•v5.8
 #: ../build/bin/masks_group_presets_strings.h:19
@@ -2128,13 +2129,14 @@ msgid ""
 "system temp directory (or the folder named by the DT_HDR_DEBUG_IMAGE_DIR "
 "environment variable). for diagnosing alignment problems; off by default."
 msgstr ""
-"escribir imágenes diagnósticas por marco mientras se fusionan: la entrada de "
-"detección de características, las claves de punto detectadas y todas las "
-"correspondencias de características (verde = encajado, rojo = no encajado).\n"
-"almacenadas como Netpbm (.pgm/.ppm) en una carpeta llamada "
-"netpbm_hdr_align_debug en el directorio temporal del sistema (o la carpeta "
-"nombrada por la variable de entorno DT_HDR_DEBUG_IMAGE_DIR). Para "
-"diagnosticar problemas de alineación; desactivado por defecto."
+"Guarda imágenes de diagnóstico por fotograma durante la fusión: la entrada de "
+"detección de características, los puntos clave detectados y todas las "
+"coincidencias de características (verde = valor interno, rojo = valor "
+"atípico).\n"
+"Se guardan como Netpbm (.pgm/.ppm) en una carpeta darktable_hdr_align_debug "
+"dentro del directorio temporal del sistema (o en la carpeta indicada por la "
+"variable de entorno DT_HDR_DEBUG_IMAGE_DIR). Sirve para diagnosticar "
+"problemas de alineación. Está desactivado de forma predeterminada."
 
 #: ../build/bin/preferences_gen.h:3906
 msgid "CPU / memory"
@@ -2200,9 +2202,9 @@ msgid ""
 "if set the OpenCL compiler generates slightly faster code with reduced "
 "precision so more differences between CPU and OpenCL are expected."
 msgstr ""
-"Si se activa esta opción, el compilador de OpenCL utilizará una optimización "
-"intensiva para mejorar el rendimiento a costa de una menor precisión, por lo "
-"que cabe esperar mayores diferencias entre la CPU y OpenCL."
+"Si se activa, el compilador de OpenCL genera código ligeramente más rápido "
+"con menor precisión, por lo que cabe esperar mayores diferencias entre CPU y "
+"OpenCL."
 
 #: ../build/bin/preferences_gen.h:3984
 msgid "OpenCL scheduling profile"
@@ -8470,9 +8472,9 @@ msgid ""
 "the display profile now comes from the system's color settings: %s is no "
 "longer used. a profile file can replace it in preferences > miscellaneous"
 msgstr ""
-"el perfil de visualización ahora proviene de las configuraciones de color del "
-"sistema: %s ya no se utiliza. un archivo de perfil puede reemplazarlo en "
-"preferencias > diverso"
+"El perfil de pantalla ahora proviene de los ajustes de color del sistema: %s "
+"ya no se usa. Se puede reemplazar por un archivo de perfil en preferencias → "
+"miscelánea"
 
 #: ../src/common/colorspaces.c:1762 ../src/common/colorspaces.c:2104
 msgid "work profile"
@@ -8649,15 +8651,15 @@ msgid ""
 "to hide this window anyway, follow the instructions at:\n"
 "https://www.darktable.org/about/faq/#faq-windows-terminal\n"
 msgstr ""
-"esta ventana de consola es requerida por darktable en esta versión de "
+"Esta ventana de consola es necesaria para darktable en esta versión de "
 "Windows.\n"
 "en Windows 11 24H2 y posteriores, darktable normalmente se ejecuta sin esta "
 "ventana.\n"
-"déjela abierta y no la cierre ni presione ctrl+c mientras se ejecuta "
-"darktable.\n"
-"cerrará automáticamente cuando se cierre darktable.\n"
+"No la cierre ni pulse Ctrl+C mientras darktable esté en ejecución.\n"
+"Se cerrará automáticamente al salir de darktable.\n"
 "\n"
-"de cualquier manera, para ocultar esta ventana, siga las instrucciones en:\n"
+"Para ocultar esta ventana en cualquier caso, las instrucciones se encuentran "
+"en:\n"
 "https://www.darktable.org/about/faq/#faq-windows-terminal\n"
 
 #: ../src/common/darktable.c:658
@@ -10490,15 +10492,14 @@ msgid ""
 "HDR merge aborted: `%s' is not a raw exposure (already merged HDR, monochrome "
 "or non-raw image)"
 msgstr ""
-"se interrumpió la fusión HDR: `%s' no es una exposición cruda (ya se ha "
-"fusionado HDR, imagen monocromática o no cruda)"
+"Fusión HDR cancelada: «%s» no es una exposición de imagen en bruto (imagen "
+"HDR ya fusionada, monocroma o no RAW)"
 
 # dt•v5.8
 #: ../src/control/jobs/control_jobs.c:730
 #, c-format
 msgid "HDR merge aborted: `%s' has a different size or orientation"
-msgstr ""
-"se interrumpió la fusión HDR: `%s' tiene un tamaño o orientación diferente"
+msgstr "Fusión HDR cancelada: «%s» tiene un tamaño u orientación diferente"
 
 #: ../src/control/jobs/control_jobs.c:750 ../src/control/jobs/control_jobs.c:825
 #, c-format
@@ -11424,10 +11425,10 @@ msgid ""
 "\n"
 "shapes still used by earlier steps can only be removed this way."
 msgstr ""
-"esto comprime el historial, descartando cada paso anterior y todo lo que "
-"podrías volver a hacer, luego elimina cada forma que ningún módulo utilice.\n"
-"\n"
-"formas aún utilizadas en pasos anteriores solo pueden eliminarse de esta "
+"Se comprime el historial, descartando todos los pasos anteriores y todo lo "
+"que se podría rehacer, y además elimina todas las figuras que ningún módulo "
+"usa.\n"
+"Las figuras que aún usan pasos anteriores solo se pueden eliminar de esta "
 "manera."
 
 # dt•v5.8
@@ -11524,14 +11525,14 @@ msgid ""
 "everywhere.\n"
 "switches the module and the mask on if they are off"
 msgstr ""
-"mostrar máscara\n"
-"despliega la imagen en gris, con un tono amarillo donde se aplica este "
-"módulo:\n"
-"mayor tono amarillo, mayor efecto. gris puro indica\n"
-"que el módulo no se aplica en ese lugar.\n"
-"una máscara vacía no muestra ningún recorte, solo un mensaje: el módulo se "
-"aplica en todas partes.\n"
-"activa el módulo y la máscara si están desactivados"
+"Mostrar máscara\n"
+"Muestra la imagen en gris, teñida de amarillo donde se aplica este módulo:\n"
+"cuanto más intenso es el amarillo, más intenso es el efecto. El gris liso "
+"significa\n"
+"que el módulo no tiene efecto en esa zona.\n"
+"Una máscara vacía no muestra superposición: el módulo se aplica en todas "
+"partes.\n"
+"Active el módulo y la máscara si están desactivados."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:2365
@@ -11582,10 +11583,10 @@ msgid ""
 "module reset, presets, styles or pasted module parameters.\n"
 "discarding the history still removes it"
 msgstr ""
-"una máscara bloqueada no puede ser editada y no se ve afectada por\n"
-"la restauración del módulo, los preajustes, los estilos o los parámetros del "
-"módulo pegados.\n"
-"el descarte de la historia aún la elimina"
+"Una máscara bloqueada no se puede editar y no se ve afectada por\n"
+"el restablecimiento del módulo, los preajustes, estilos ni parámetros que se "
+"pegan en el módulo.\\n\n"
+"Descartar el historial si la elimina."
 
 # dt•v5.6
 #: ../src/develop/blend_gui.c:2662 ../src/develop/masks/object.c:2358
@@ -11666,8 +11667,9 @@ msgid ""
 "when enabled (default), an icon is shown in the header of\n"
 "any processing module that has a mask applied."
 msgstr ""
-"cuando está habilitado (por defecto), un ícono se muestra en la cabecera de\n"
-"ningún módulo de procesamiento que tenga una máscara aplicada."
+"Cuando está habilitado (predeterminado), se muestra un icono en la cabecera "
+"de\n"
+"cualquier módulo de procesamiento que tenga una máscara aplicada."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3043
@@ -11685,13 +11687,13 @@ msgid ""
 "is never folded away from it.\n"
 "default 3."
 msgstr ""
-"una ejecución de este número de elementos o más, uno tras otro,\n"
-"muestra solo su elemento superior, con una fila representando el\n"
-"resto, que los abre. Los grupos nunca se doblan, y terminan una\n"
-"ejecución, por lo que la estructura de la máscara se mantiene en vista.\n"
-"Una ejecución que contiene la selección, o la forma que se está dibujando,\n"
-"jamás se dobla lejos de ella.\n"
-"defecto 3."
+"Una secuencia de esta cantidad de elementos o más, uno tras otro,\n"
+"muestra solo el elemento superior, con una fila que representa al\n"
+"resto y que los despliega. Los grupos nunca se pliegan y cortan la\n"
+"secuencia, de modo que la estructura de la máscara sigue visible.\n"
+"Una secuencia que contiene la selección, o la figura que se está trazando,\n"
+"nunca se pliega ocultándola.\n"
+"Predeterminado: 3."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3055
@@ -12070,8 +12072,8 @@ msgstr "nuevo %s"
 #: ../src/develop/blend_gui.c:5525
 msgid "the shape being drawn: the sections below show its creation controls"
 msgstr ""
-"la forma que se está dibujando: las secciones inferiores muestran sus "
-"controles de creación"
+"La figura que se traza: las secciones inferiores muestran sus controles de "
+"creación"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5532
@@ -12173,10 +12175,8 @@ msgid ""
 "width of the gradient's transition from full opacity\n"
 "to none: lower makes it sharper"
 msgstr ""
-"anchura de la transición del degradado desde la opacidad total\\n\n"
-"hasta ninguna: un valor menor la hace más nítida\n"
-"Área atenuada del borde alrededor de la figura, sobre la cual\n"
-"\"la opacidad máxima cambia gradualmente hasta llegar a ninguna.\""
+"Anchura de la transición del degradado desde la opacidad total\n"
+"hasta ninguna: un valor menor la hace más nítida."
 
 # dt•v5.6
 #: ../src/develop/blend_gui.c:5657
@@ -12189,9 +12189,8 @@ msgid ""
 "discards small, stray outline fragments below this size\n"
 "(in traced pixels)"
 msgstr ""
-"descarta fragmentos de contorno pequeños y dispersos por debajo de este "
-"tamaño\n"
-"(píxeles trazados)"
+"Descarta pequeños fragmentos sueltos de contorno por debajo de este tamaño\n"
+"(en píxeles trazados)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5661
@@ -12199,8 +12198,9 @@ msgid ""
 "how closely the traced outline follows the AI selection's\n"
 "raw edge: higher gives smoother, more rounded corners"
 msgstr ""
-"cómo de cerca sigue el contorno trazado la borde raw de la selección AI: "
-"mayor da esquinas más suaves y redondeadas"
+"La precisión que sigue el contorno trazado sdobre el borde sin procesar de la "
+"selección de IA:\n"
+"Un mayor valor produce esquinas más suaves y redondeadas."
 
 # dt•v5.6
 #: ../src/develop/blend_gui.c:5663
@@ -12213,9 +12213,9 @@ msgid ""
 "snap the mask boundary to nearby image edges on each click, which recovers "
 "notches the model missed and costs a few hundred ms"
 msgstr ""
-"ajusta la frontera de la máscara a los bordes de la imagen cercana con cada "
-"clic, lo que recupera aristas que el modelo no capturó y cuesta unos pocos "
-"cientos de milisegundos"
+"Ajusta el contorno de la máscara a los bordes cercanos de la imagen en cada "
+"clic, lo que recupera muescas que el modelo pasó por alto. Tarda unos cientos "
+"de ms."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5668
@@ -12229,10 +12229,10 @@ msgid ""
 "storing it as pixels in the image's sidecar.\n"
 "always on when sidecar writing is set to \"never\""
 msgstr ""
-"trazar el objeto en trayectorias que se pueden editar nodo por nodo, en lugar "
-"de almacenarlo como píxeles en el lado cariño de la imagen.\n"
-"se activa siempre cuando la escritura del lado cariño está configurada en "
-"«nunca»"
+"Traza el objeto en trayectorias que se pueden editar nodo por nodo, en lugar "
+"de almacenarlo como pixeles en el archivo asociado de la imagen.\n"
+"Se activa siempre cuando la escritura del archivo asociado está configurada "
+"en «nunca»."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:5929
@@ -12260,9 +12260,9 @@ msgid ""
 "the unit of the step and of the slider: image pixels, or a percentage\n"
 "of the largest dimension of the path as it is before it is resized"
 msgstr ""
-"unidad del paso y del deslizador: píxeles de la imagen, o un porcentaje\n"
-"respecto a la dimensión más grande del camino tal como es antes de ser "
-"redimensionado"
+"La unidad del paso y del control deslizaante: pixeles de imagen o un "
+"porcentaje\n"
+"de la dimensión mayor del trazado tal como está antes de redimensionarlo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6128
@@ -12288,11 +12288,12 @@ msgid ""
 "slower.\n"
 "a small path is never traced finer than the image it is on."
 msgstr ""
-"tamaño del raster sobre el que se traza un camino, en píxeles a lo largo de "
-"su lado más largo.\n"
-"valores más altos siguen más de cerca la línea del camino grande pero son más "
-"lentos.\n"
-"un camino pequeño nunca se traza con más finura que la imagen en la que está."
+"Tamaño de la imagen matricial sobre la que se calcula un trazado, en pixeles, "
+"a lo largo de su lado más largo.\n"
+"Los valores más altos siguen más de cerca la línea de un trazado grande, pero "
+"es más lentos.\n"
+"Un trazado pequeño nunca se calcula con más detalle que la imagen en la que "
+"se encuentra."
 
 #: ../src/develop/blend_gui.c:6141 ../src/iop/toneequal.c:3856
 msgid "curve smoothing"
@@ -12330,7 +12331,7 @@ msgstr "fusión"
 #: ../src/develop/blend_gui.c:6315
 msgid "double-click to undo the edits made since the controls were shown"
 msgstr ""
-"doble clic para deshacer los cambios realizados desde que se mostraron los "
+"Doble clic para deshacer las ediciones realizadas desde que se mostraron los "
 "controles"
 
 # dt•v5.8
@@ -13231,7 +13232,7 @@ msgstr "centra %s y edita su máscara en el lienzo"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16089
 msgid "a group inside this group, shown below this row\n"
-msgstr "un grupo dentro de este grupo, mostrado debajo de esta fila\n"
+msgstr "Un grupo dentro de este grupo, se muestra debajo de esta fila\n"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:16090
