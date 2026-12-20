@@ -3405,6 +3405,12 @@ static gboolean _mask_indicator_tooltip(GtkWidget *treeview,
 {
   if(!module || !module->mask_indicator || !module->blend_params) return FALSE;
 
+  if(module->blend_colorspace(module, NULL, NULL) == IOP_CS_RAW)
+  {
+    gtk_tooltip_set_text(tooltip, _("can't visualize mask for rawspace modules"));
+    return TRUE;
+  }
+
   const gboolean raster = module->blend_params->mask_mode & DEVELOP_MASK_RASTER;
   _mask_counts_t c = { .params = g_hash_table_new(g_str_hash, g_str_equal) };
 
@@ -3530,9 +3536,9 @@ void dt_iop_add_remove_mask_indicator(dt_iop_module_t *module, gboolean add)
                      G_CALLBACK(_display_mask_indicator_callback), module);
     g_signal_connect(G_OBJECT(module->mask_indicator), "query-tooltip",
                      G_CALLBACK(_mask_indicator_tooltip), module);
-      // live with the module off too: clicking it switches the module on
-      // (dt_iop_gui_blend_mask_display)
-    gtk_widget_set_has_tooltip(module->mask_indicator, valid_alpha);
+    // live with the module off too: clicking it switches the module on
+    // (dt_iop_gui_blend_mask_display)
+    gtk_widget_set_has_tooltip(module->mask_indicator, TRUE);
     _header_pack_indicator(module, module->mask_indicator);
   }
 }
