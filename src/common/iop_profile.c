@@ -1156,39 +1156,24 @@ void dt_ioppr_transform_image_colorspace(struct dt_iop_module_t *self,
                                          const dt_iop_order_iccprofile_info_t *const profile_info)
 {
   const gboolean inplace = image_in == image_out;
-
-  if(cst_from == cst_to)
+  if(cst_from != cst_to && (cst_from == IOP_CS_RAW || cst_to == IOP_CS_RAW))
   {
-    *converted_cst = cst_to;
+    *converted_cst = cst_from;
+    return;
+  }
+
+  if(cst_from == cst_to
+      || profile_info == NULL
+      || profile_info->type == DT_COLORSPACE_NONE)
+  {
+    *converted_cst = cst_from;
     const size_t ch = cst_to == IOP_CS_RAW ? 1 : 4;
     if(!inplace)
       dt_iop_image_copy(image_out, image_in, ch * width * height);
     return;
   }
 
-  const gboolean anyraw = cst_to == IOP_CS_RAW || cst_from == IOP_CS_RAW;
-  if(profile_info == NULL
-    || profile_info->type == DT_COLORSPACE_NONE
-    || anyraw)
-  {
-    *converted_cst = cst_from;
-    if(!inplace && !anyraw)
-      dt_iop_image_copy_by_size(image_out, image_in, width, height, 4);
-
-    if(!inplace || anyraw)
-      dt_print(DT_DEBUG_PIPE,
-        "[dt_ioppr_transform_image_colorspace] in `%s%s', profile `%s',"
-        " can't %s from %s to %s",
-        self->op, dt_iop_get_instance_id(self),
-        profile_info
-          ? dt_colorspaces_get_name(profile_info->type, profile_info->filename)
-          : "unknown",
-        inplace ? "convert inplace" : "write converted data",
-        dt_iop_colorspace_to_name(cst_from),
-        dt_iop_colorspace_to_name(cst_to));
-    return;
-  }
-
+  *converted_cst = cst_to;
   dt_times_t start_time = { 0 };
   dt_get_perf_times(&start_time);
 
@@ -1530,41 +1515,20 @@ gboolean dt_ioppr_transform_image_colorspace_cl(struct dt_iop_module_t *self,
   cl_int err = CL_SUCCESS;
 
   const gboolean inplace = dev_img_in == dev_img_out;
-  const gboolean anyraw = cst_to == IOP_CS_RAW || cst_from == IOP_CS_RAW;
-
   const size_t region[2] = { width, height };
 
-  *converted_cst = cst_to;
-  if(cst_from == cst_to)
+  if(cst_from == cst_to
+      || profile_info == NULL
+      || profile_info->type == DT_COLORSPACE_NONE
+      || cst_to == IOP_CS_RAW)
   {
+    *converted_cst = cst_from;
     if(!inplace)
       err = dt_opencl_enqueue_copy_image(devid, dev_img_in, dev_img_out, CLIMG_ORIGIN, CLIMG_ORIGIN, region);
     return err == CL_SUCCESS;
   }
 
-  if(profile_info == NULL
-      || profile_info->type == DT_COLORSPACE_NONE
-      || anyraw)
-  {
-    *converted_cst = cst_from;
-    if(!inplace && !anyraw)
-      err = dt_opencl_enqueue_copy_image(devid, dev_img_in, dev_img_out, CLIMG_ORIGIN, CLIMG_ORIGIN, region);
-
-    if(!inplace || cst_to == IOP_CS_RAW || cst_from == IOP_CS_RAW)
-      dt_print(DT_DEBUG_PIPE,
-        "[dt_ioppr_transform_image_colorspace_cl]%s in `%s%s', profile `%s',"
-        " can't %s from %s to %s",
-        err == CL_SUCCESS ? "" : " error",
-        self->op, dt_iop_get_instance_id(self),
-        profile_info
-          ? dt_colorspaces_get_name(profile_info->type, profile_info->filename)
-          : "unknown",
-        inplace ? "convert inplace" : "write converted data",
-        dt_iop_colorspace_to_name(cst_from),
-        dt_iop_colorspace_to_name(cst_to));
-    return err == CL_SUCCESS;
-  }
-
+  *converted_cst = cst_to;
   float *src_buffer = NULL;
 
   int kernel_transform = 0;
