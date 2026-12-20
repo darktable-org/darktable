@@ -195,8 +195,7 @@ dt_iop_colorspace_type_t default_colorspace(dt_iop_module_t *self,
                                             dt_dev_pixelpipe_t *pipe,
                                             dt_dev_pixelpipe_iop_t *piece)
 {
-  // This module might possible work in RAW or RGB (e.g. for TIFF files) color space
-  // depending on the input but will not change it.
+  // This module might possibly work in RAW or RGB (e.g. for TIFF files) color space
   return (pipe && !dt_image_is_raw(&pipe->image)) ? IOP_CS_RGB : IOP_CS_RAW;
 }
 
