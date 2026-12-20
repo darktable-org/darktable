@@ -252,9 +252,9 @@ void dt_iop_gui_blend_masks_panel_sync_toolbox(void)
   GtkWidget *btn = darktable.develop ? darktable.develop->masks_panel_button : NULL;
   if(!btn || !GTK_IS_TOGGLE_BUTTON(btn)) return;
 
-  const dt_iop_module_t *module = dt_dev_gui_module();
+  dt_iop_module_t *module = dt_dev_gui_module();
   const dt_iop_gui_blend_data_t *bd = module ? module->blend_data : NULL;
-  const gboolean usable = bd && bd->masks_support && bd->masks_inited;
+  const gboolean usable = bd && bd->masks_support && bd->masks_inited && !dt_iop_gui_blend_unusable(module);
 
   // deliberately not gtk_widget_set_sensitive: an insensitive widget receives no
   // motion events, so its tooltip never shows -- and "why can I not use this?"
@@ -291,7 +291,9 @@ void dt_iop_gui_blend_masks_panel_sync_toolbox(void)
                                module ? module->expanded : FALSE, mask_active,
                                _masks_panel_collapsed_for(module),
                                dt_masks_gui_panel_always_on());
-  const gboolean showing = usable && !state.panel_collapsed;
+  const gboolean showing = usable
+          && !state.panel_collapsed
+          && !dt_iop_gui_blend_unusable(module);
 
   if(mask_active) dt_gui_remove_class(btn, "dt_masks_empty");
   else dt_gui_add_class(btn, "dt_masks_empty");
@@ -1117,6 +1119,7 @@ void dt_masks_gui_flexi_release(dt_iop_module_t *module)
 void dt_iop_gui_blend_masks_panel_peek(dt_iop_module_t *module)
 {
   if(!module || !module->blend_data || !darktable.develop) return;
+  if(dt_iop_gui_blend_unusable(module)) return;  // not for rawspace blending
   dt_iop_gui_blend_data_t *bd = module->blend_data;
   if(!bd->relocatable_box || !bd->masks_support) return;
   // the focused module's panel is relocate's
@@ -1172,6 +1175,18 @@ void dt_iop_gui_blend_masks_panel_relocate(dt_iop_module_t *module)
   dt_iop_gui_blend_data_t *bd = module->blend_data;
   if(!bd->relocatable_box) return;
 
+  if(dt_iop_gui_blend_unusable(module))
+  {
+    dt_masks_gui_flexi_release(module);
+    gtk_widget_hide(bd->mask_enable_toggle);
+    gtk_widget_hide(GTK_WIDGET(bd->relocatable_box));
+    dt_iop_gui_blend_mask_header_sync(bd);
+
+    if(darktable.develop->gui_module == module
+        && !darktable.develop->proxy.masks_flexi_host.hosted_module)
+      _masks_panel_show_nothing();
+    return;
+  }
   // the header's buttons follow the module's power too (the eye): here
   // because every power change of the focused module relocates
   dt_iop_gui_blend_mask_header_sync(bd);

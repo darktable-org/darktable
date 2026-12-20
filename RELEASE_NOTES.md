@@ -1380,6 +1380,12 @@ changes (where available).
   saved by an affected version need red, green and blue set back to 1
   in their own output channels.
 
+- The mask visualizing button for rawspace modules now is insensitive and
+  provides no tooltip.
+
+- Mask blending in the highlights module for non-raw images is not supported
+  any more.
+
 - Fixed the export module's preset label disappearing after starting
   an export.
 
