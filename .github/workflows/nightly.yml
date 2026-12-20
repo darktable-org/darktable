@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+  pull_request: # test
 
 permissions:
   contents: read
@@ -13,18 +14,20 @@ jobs:
   AppImage:
     if: github.repository == 'darktable-org/darktable' || github.event_name == 'workflow_dispatch'
     name: Nightly darktable AppImage
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os.runs-on }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04-arm]
+        os:
+          - { runs-on: ubuntu-22.04, codename: jammy }
+          - { runs-on: ubuntu-24.04, codename: noble }
         branch:
           - { code: master, label: gitmaster }
         include:
-          - os: ubuntu-22.04
-            compiler: { compiler: GNU12, CC: gcc-12, CXX: g++-12, packages: gcc-12 g++-12 }
-          - os: ubuntu-24.04-arm
-            compiler: { compiler: GNU14, CC: gcc-14, CXX: g++-14, packages: gcc-14 g++-14 }
+          - os: { runs-on: ubuntu-22.04, codename: jammy }
+            compiler: { compiler: LLVM23, CC: clang-23, CXX: clang++-23, packages: clang-23 libomp-23-dev }
+          - os: { runs-on: ubuntu-24.04, codename: noble }
+            compiler: { compiler: LLVM23, CC: clang-23, CXX: clang++-23, packages: clang-23 libomp-23-dev }
     env:
       CC: ${{ matrix.compiler.CC }}
       CXX: ${{ matrix.compiler.CXX }}
@@ -39,6 +42,10 @@ jobs:
     steps:
       - name: Install compiler ${{ matrix.compiler.compiler }}
         run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg software-properties-common
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+          sudo add-apt-repository -y "deb http://apt.llvm.org/${{ matrix.os.codename }}/ llvm-toolchain-${{ matrix.os.codename }}-23 main"
           sudo apt-get update
           sudo apt-get -y install \
             ${{ matrix.compiler.packages }}
@@ -163,10 +170,15 @@ jobs:
         if: ${{ failure() }}
         uses: andymckay/cancel-action@0.5
       - name: Checkout darktable master branch
-        run: |
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: 'src'
           # Note that we can't make a shallow clone to reduce clone traffic and time, as we have to
           # fetch the entire history to correctly generate the version for the AppImage filename
-          git clone -b ${{ github.ref_name }} https://github.com/${{ github.repository }} src
+          fetch-depth: 0
+          submodules: false
+      - name: Checkout submodules
+        run: |
           pushd src
           git submodule init
           git config submodule.src/tests/integration.update none
@@ -298,10 +310,15 @@ jobs:
       - run: git config --global core.autocrlf input
         shell: bash
       - name: Checkout darktable master branch
-        run: |
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: 'src'
           # Note that we can't make a shallow clone to reduce clone traffic and time, as we have to
-          # fetch the entire history to correctly generate the version for the installation package filename
-          git clone -b ${{ github.ref_name }} https://github.com/${{ github.repository }} src
+          # fetch the entire history to correctly generate the version for the AppImage filename
+          fetch-depth: 0
+          submodules: false
+      - name: Checkout submodules
+        run: |
           pushd src
           git submodule init
           git config submodule.src/tests/integration.update none
@@ -372,10 +389,15 @@ jobs:
       TARGET: ${{ matrix.target }}
     steps:
       - name: Checkout darktable master branch
-        run: |
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: 'src'
           # Note that we can't make a shallow clone to reduce clone traffic and time, as we have to
-          # fetch the entire history to correctly generate the version for the disk image filename
-          git clone -b ${{ github.ref_name }} https://github.com/${{ github.repository }} src
+          # fetch the entire history to correctly generate the version for the AppImage filename
+          fetch-depth: 0
+          submodules: false
+      - name: Checkout submodules
+        run: |
           pushd src
           git submodule init
           git config submodule.src/tests/integration.update none
@@ -481,9 +503,9 @@ jobs:
 
             You can use this if you want to try new features without waiting for releases. From time to time, in development builds, old difficult-to-reproduce bugs are fixed, but it is also true that in the development process with the introduction of new complex code, the stability of the program may suffer compared to official releases, so **use it with caution**!
 
-            Also, new versions can make changes to the database schema, so it's best to run them with a separate library. We recommended to separate your stable installation from the nightly, see our [guide](https://docs.darktable.org/usermanual/development/en/special-topics/test-environment/) in the manual. 
+            Also, new versions can make changes to the database schema, so it's best to run them with a separate library. We recommended to separate your stable installation from the nightly, see our [guide](https://docs.darktable.org/usermanual/development/en/special-topics/test-environment/) in the manual.
 
-            The `*-x86_64.AppImage` package is compatible with distribution releases that have glibc version 2.35 or higher. For example, if we consider some popular distributions, Ubuntu 22.04, Debian 12, Fedora 36 and newer releases are compatible. The `*-aarch64.AppImage` package requires glibc 2.39 or higher (e.g. Ubuntu 24.04, Debian 13, Fedora 40 and newer).
+            The `*-x86_64.AppImage` package is compatible with distribution releases that have glibc version 2.39 or higher. For example, if we consider some popular distributions, Ubuntu 24.04, Debian 13, Fedora 40 and newer releases are compatible.
 
             The `*.AppImage.zsync` file is not intended to be downloaded and used locally. Just ignore it. This file contains technical information required by AppImage auto-updaters such as [AppImageUpdate](https://appimage.github.io/AppImageUpdate/).
 
