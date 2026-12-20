@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: darktable 3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 22:45+0100\n"
-"PO-Revision-Date: 2026-12-18 01:10+0700\n"
+"POT-Creation-Date: 2026-12-19 14:26+0100\n"
+"PO-Revision-Date: 2026-12-21 00:50+0700\n"
 "Last-Translator: Pascal Obry <pascal@obry.net>\n"
 "Language-Team: русский\n"
 "Language: ru\n"
@@ -92,7 +92,7 @@ msgctxt "preferences"
 msgid "default"
 msgstr "По умолчанию"
 
-#: ../build/bin/conf_gen.h:412 ../build/bin/conf_gen.h:4534
+#: ../build/bin/conf_gen.h:412 ../build/bin/conf_gen.h:4535
 msgctxt "preferences"
 msgid "large"
 msgstr "Больш."
@@ -108,7 +108,7 @@ msgid "on import"
 msgstr "При импорте"
 
 #: ../build/bin/conf_gen.h:499 ../build/bin/conf_gen.h:1958
-#: ../build/bin/conf_gen.h:1979 ../build/bin/conf_gen.h:5514
+#: ../build/bin/conf_gen.h:1979 ../build/bin/conf_gen.h:5515
 #: ../build/bin/preferences_gen.h:3509
 msgctxt "preferences"
 msgid "always"
@@ -191,9 +191,9 @@ msgctxt "preferences"
 msgid "Hex"
 msgstr "Hex"
 
-#: ../build/bin/conf_gen.h:1225 ../build/bin/conf_gen.h:3014
-#: ../build/bin/conf_gen.h:4077 ../build/bin/conf_gen.h:4505
-#: ../build/bin/conf_gen.h:5281
+#: ../build/bin/conf_gen.h:1225 ../build/bin/conf_gen.h:3015
+#: ../build/bin/conf_gen.h:4078 ../build/bin/conf_gen.h:4506
+#: ../build/bin/conf_gen.h:5282
 msgctxt "preferences"
 msgid "none"
 msgstr "Нет"
@@ -368,8 +368,8 @@ msgctxt "preferences"
 msgid "8K"
 msgstr "8K"
 
-#: ../build/bin/conf_gen.h:1969 ../build/bin/conf_gen.h:4076
-#: ../build/bin/conf_gen.h:5517 ../build/bin/preferences_gen.h:4399
+#: ../build/bin/conf_gen.h:1969 ../build/bin/conf_gen.h:4077
+#: ../build/bin/conf_gen.h:5518 ../build/bin/preferences_gen.h:4399
 msgctxt "preferences"
 msgid "auto"
 msgstr "Автовыбор"
@@ -438,386 +438,387 @@ msgctxt "preferences"
 msgid "pixels"
 msgstr "Пиксели"
 
-#: ../build/bin/conf_gen.h:2136
+#: ../build/bin/conf_gen.h:2137
+#, no-c-format
 msgctxt "preferences"
 msgid "% of path size"
 msgstr "% от размера контура"
 
-#: ../build/bin/conf_gen.h:2155
+#: ../build/bin/conf_gen.h:2156
 msgctxt "preferences"
 msgid "sharp"
 msgstr "Резкость"
 
-#: ../build/bin/conf_gen.h:2156 ../build/bin/conf_gen.h:5520
+#: ../build/bin/conf_gen.h:2157 ../build/bin/conf_gen.h:5521
 msgctxt "preferences"
 msgid "smooth"
 msgstr "Скрывать блоком"
 
-#: ../build/bin/conf_gen.h:2175 ../build/bin/preferences_gen.h:3372
+#: ../build/bin/conf_gen.h:2176 ../build/bin/preferences_gen.h:3372
 msgctxt "preferences"
 msgid "false color"
 msgstr "Псевдоцвет"
 
-#: ../build/bin/conf_gen.h:2176
+#: ../build/bin/conf_gen.h:2177
 msgctxt "preferences"
 msgid "grayscale"
 msgstr "В градациях серого"
 
-#: ../build/bin/conf_gen.h:2195
+#: ../build/bin/conf_gen.h:2196
 msgctxt "preferences"
 msgid "top left"
 msgstr "Слева вверху"
 
-#: ../build/bin/conf_gen.h:2196
+#: ../build/bin/conf_gen.h:2197
 msgctxt "preferences"
 msgid "top right"
 msgstr "Справа вверху"
 
-#: ../build/bin/conf_gen.h:2197
+#: ../build/bin/conf_gen.h:2198
 msgctxt "preferences"
 msgid "top center"
 msgstr "По центру вверху"
 
-#: ../build/bin/conf_gen.h:2198 ../build/bin/preferences_gen.h:3287
+#: ../build/bin/conf_gen.h:2199 ../build/bin/preferences_gen.h:3287
 msgctxt "preferences"
 msgid "bottom"
 msgstr "Внизу"
 
-#: ../build/bin/conf_gen.h:2199
+#: ../build/bin/conf_gen.h:2200
 msgctxt "preferences"
 msgid "hidden"
 msgstr "Скрыть"
 
-#: ../build/bin/conf_gen.h:2968
+#: ../build/bin/conf_gen.h:2969
 msgid "show OSD"
 msgstr "Экранное меню"
 
-#: ../build/bin/conf_gen.h:2969
+#: ../build/bin/conf_gen.h:2970
 msgid "toggle the visibility of the map overlays"
 msgstr "Показывать на карте элементы управления и вспомогательную информацию"
 
-#: ../build/bin/conf_gen.h:2977 ../src/libs/map_settings.c:119
+#: ../build/bin/conf_gen.h:2978 ../src/libs/map_settings.c:119
 msgid "filtered images"
 msgstr "Фильтр"
 
-#: ../build/bin/conf_gen.h:2978
+#: ../build/bin/conf_gen.h:2979
 msgid "when set limit the images drawn to the current filmstrip"
 msgstr "Показывать только снимки из текущей ленты снимков"
 
-#: ../build/bin/conf_gen.h:2986
+#: ../build/bin/conf_gen.h:2987
 msgid "max images"
 msgstr "Макс. количество снимков"
 
-#: ../build/bin/conf_gen.h:2987
+#: ../build/bin/conf_gen.h:2988
 msgid "the maximum number of image thumbnails drawn on the map"
 msgstr "Максимальное количество миниатюр на карте"
 
-#: ../build/bin/conf_gen.h:2995
+#: ../build/bin/conf_gen.h:2996
 msgid "group size factor"
 msgstr "Размер группы"
 
-#: ../build/bin/conf_gen.h:2996
+#: ../build/bin/conf_gen.h:2997
 msgid ""
 "increase or decrease the spatial size of images groups on the map. can "
 "influence the calculation time"
 msgstr "Размер области, в пределах которой снимки объединяются в одну группу"
 
-#: ../build/bin/conf_gen.h:3004
+#: ../build/bin/conf_gen.h:3005
 msgid "min images per group"
 msgstr "Мин. количество в группе"
 
-#: ../build/bin/conf_gen.h:3005
+#: ../build/bin/conf_gen.h:3006
 msgid ""
 "the minimum number of images to set up an images group. can influence the "
 "calculation time."
 msgstr "Минимальное количество снимков в группе"
 
-#: ../build/bin/conf_gen.h:3012
+#: ../build/bin/conf_gen.h:3013
 msgctxt "preferences"
 msgid "thumbnail"
 msgstr "Вкл."
 
-#: ../build/bin/conf_gen.h:3013
+#: ../build/bin/conf_gen.h:3014
 msgctxt "preferences"
 msgid "count"
 msgstr "Количество снимков"
 
-#: ../build/bin/conf_gen.h:3016
+#: ../build/bin/conf_gen.h:3017
 msgid "thumbnail display"
 msgstr "Миниатюры"
 
-#: ../build/bin/conf_gen.h:3017
+#: ../build/bin/conf_gen.h:3018
 msgid ""
 "three options are available: images thumbnails, only the count of images of "
 "the group or nothing"
 msgstr "Показ миниатюр или количества снимков, расположенных в данном месте"
 
-#: ../build/bin/conf_gen.h:3034
+#: ../build/bin/conf_gen.h:3035
 msgid "max polygon points"
 msgstr "Макс. сложность места"
 
-#: ../build/bin/conf_gen.h:3035
+#: ../build/bin/conf_gen.h:3036
 msgid "limit the number of points imported with polygon in find location module"
 msgstr ""
 "Максимальное количество опорных точек, импортируемых в качестве описателя "
 "места из модуля \"Поиск на карте\""
 
-#: ../build/bin/conf_gen.h:3583 ../build/bin/conf_gen.h:3595
+#: ../build/bin/conf_gen.h:3584 ../build/bin/conf_gen.h:3596
 msgctxt "preferences"
 msgid "bilinear"
 msgstr "Билинейный"
 
-#: ../build/bin/conf_gen.h:3584 ../build/bin/conf_gen.h:3596
+#: ../build/bin/conf_gen.h:3585 ../build/bin/conf_gen.h:3597
 #: ../build/bin/preferences_gen.h:3577
 msgctxt "preferences"
 msgid "bicubic"
 msgstr "Бикубический"
 
-#: ../build/bin/conf_gen.h:3585 ../build/bin/conf_gen.h:3597
+#: ../build/bin/conf_gen.h:3586 ../build/bin/conf_gen.h:3598
 msgctxt "preferences"
 msgid "lanczos2"
 msgstr "Lanczos2"
 
-#: ../build/bin/conf_gen.h:3598 ../build/bin/preferences_gen.h:3595
+#: ../build/bin/conf_gen.h:3599 ../build/bin/preferences_gen.h:3595
 msgctxt "preferences"
 msgid "lanczos3"
 msgstr "Lanczos3"
 
-#: ../build/bin/conf_gen.h:4078
+#: ../build/bin/conf_gen.h:4079
 msgctxt "preferences"
 msgid "libsecret"
 msgstr "libsecret"
 
-#: ../build/bin/conf_gen.h:4079
+#: ../build/bin/conf_gen.h:4080
 msgctxt "preferences"
 msgid "kwallet"
 msgstr "KWallet"
 
-#: ../build/bin/conf_gen.h:4080
+#: ../build/bin/conf_gen.h:4081
 msgctxt "preferences"
 msgid "apple_keychain"
 msgstr "Связка ключей Apple (iCloud)"
 
-#: ../build/bin/conf_gen.h:4081
+#: ../build/bin/conf_gen.h:4082
 msgctxt "preferences"
 msgid "windows_credentials"
 msgstr "Учетные данные Windows"
 
-#: ../build/bin/conf_gen.h:4379
+#: ../build/bin/conf_gen.h:4380
 msgctxt "preferences"
 msgid "vectorscope"
 msgstr "Вектороскоп"
 
-#: ../build/bin/conf_gen.h:4380
+#: ../build/bin/conf_gen.h:4381
 msgctxt "preferences"
 msgid "waveform"
 msgstr "Волновая диаграмма"
 
-#: ../build/bin/conf_gen.h:4381
+#: ../build/bin/conf_gen.h:4382
 msgctxt "preferences"
 msgid "split"
 msgstr "Комбинированный"
 
-#: ../build/bin/conf_gen.h:4382
+#: ../build/bin/conf_gen.h:4383
 msgctxt "preferences"
 msgid "RGB parade"
 msgstr "RGB-парад"
 
-#: ../build/bin/conf_gen.h:4383
+#: ../build/bin/conf_gen.h:4384
 msgctxt "preferences"
 msgid "histogram"
 msgstr "Гистограмма"
 
-#: ../build/bin/conf_gen.h:4393
+#: ../build/bin/conf_gen.h:4394
 msgctxt "preferences"
 msgid "left"
 msgstr "Слева"
 
-#: ../build/bin/conf_gen.h:4394 ../build/bin/preferences_gen.h:4871
+#: ../build/bin/conf_gen.h:4395 ../build/bin/preferences_gen.h:4871
 msgctxt "preferences"
 msgid "right"
 msgstr "Справа"
 
-#: ../build/bin/conf_gen.h:4413 ../build/bin/conf_gen.h:4458
+#: ../build/bin/conf_gen.h:4414 ../build/bin/conf_gen.h:4459
 msgctxt "preferences"
 msgid "logarithmic"
 msgstr "Логарифмический"
 
-#: ../build/bin/conf_gen.h:4414 ../build/bin/conf_gen.h:4459
+#: ../build/bin/conf_gen.h:4415 ../build/bin/conf_gen.h:4460
 msgctxt "preferences"
 msgid "linear"
 msgstr "Линейный"
 
-#: ../build/bin/conf_gen.h:4424
+#: ../build/bin/conf_gen.h:4425
 msgctxt "preferences"
 msgid "horizontal"
 msgstr "Горизонтально"
 
-#: ../build/bin/conf_gen.h:4425
+#: ../build/bin/conf_gen.h:4426
 msgctxt "preferences"
 msgid "vertical"
 msgstr "Вертикально"
 
-#: ../build/bin/conf_gen.h:4435
+#: ../build/bin/conf_gen.h:4436
 msgctxt "preferences"
 msgid "overlaid"
 msgstr "Наложение"
 
-#: ../build/bin/conf_gen.h:4436
+#: ../build/bin/conf_gen.h:4437
 msgctxt "preferences"
 msgid "parade"
 msgstr "Парад"
 
-#: ../build/bin/conf_gen.h:4446
+#: ../build/bin/conf_gen.h:4447
 msgctxt "preferences"
 msgid "u*v*"
 msgstr "u*v*"
 
-#: ../build/bin/conf_gen.h:4447
+#: ../build/bin/conf_gen.h:4448
 msgctxt "preferences"
 msgid "AzBz"
 msgstr "AzBz"
 
-#: ../build/bin/conf_gen.h:4448
+#: ../build/bin/conf_gen.h:4449
 msgctxt "preferences"
 msgid "RYB"
 msgstr "RYB"
 
-#: ../build/bin/conf_gen.h:4506
+#: ../build/bin/conf_gen.h:4507
 msgctxt "preferences"
 msgid "monochromatic"
 msgstr "Ч/Б"
 
-#: ../build/bin/conf_gen.h:4507
+#: ../build/bin/conf_gen.h:4508
 msgctxt "preferences"
 msgid "analogous"
 msgstr "Аналоговая"
 
-#: ../build/bin/conf_gen.h:4508
+#: ../build/bin/conf_gen.h:4509
 msgctxt "preferences"
 msgid "analogous complementary"
 msgstr "Аналоговая комплементарная"
 
-#: ../build/bin/conf_gen.h:4509
+#: ../build/bin/conf_gen.h:4510
 msgctxt "preferences"
 msgid "complementary"
 msgstr "Комплементарная"
 
-#: ../build/bin/conf_gen.h:4510
+#: ../build/bin/conf_gen.h:4511
 msgctxt "preferences"
 msgid "split complementary"
 msgstr "Разделенная комплементарная"
 
-#: ../build/bin/conf_gen.h:4511
+#: ../build/bin/conf_gen.h:4512
 msgctxt "preferences"
 msgid "dyad"
 msgstr "Диада"
 
-#: ../build/bin/conf_gen.h:4512
+#: ../build/bin/conf_gen.h:4513
 msgctxt "preferences"
 msgid "triad"
 msgstr "Триада"
 
-#: ../build/bin/conf_gen.h:4513
+#: ../build/bin/conf_gen.h:4514
 msgctxt "preferences"
 msgid "tetrad"
 msgstr "Тетрада"
 
-#: ../build/bin/conf_gen.h:4514
+#: ../build/bin/conf_gen.h:4515
 msgctxt "preferences"
 msgid "square"
 msgstr "Квадрат"
 
-#: ../build/bin/conf_gen.h:4533
+#: ../build/bin/conf_gen.h:4534
 msgctxt "preferences"
 msgid "normal"
 msgstr "Обычн."
 
-#: ../build/bin/conf_gen.h:4535
+#: ../build/bin/conf_gen.h:4536
 msgctxt "preferences"
 msgid "narrow"
 msgstr "Узкий"
 
-#: ../build/bin/conf_gen.h:4536
+#: ../build/bin/conf_gen.h:4537
 msgctxt "preferences"
 msgid "line"
 msgstr "Линия"
 
-#: ../build/bin/conf_gen.h:4996
+#: ../build/bin/conf_gen.h:4997
 msgctxt "preferences"
 msgid "mm"
 msgstr "мм"
 
-#: ../build/bin/conf_gen.h:4997
+#: ../build/bin/conf_gen.h:4998
 msgctxt "preferences"
 msgid "cm"
 msgstr "см"
 
-#: ../build/bin/conf_gen.h:4998
+#: ../build/bin/conf_gen.h:4999
 msgctxt "preferences"
 msgid "inch"
 msgstr "дюйм"
 
-#: ../build/bin/conf_gen.h:5048 ../build/bin/preferences_gen.h:242
+#: ../build/bin/conf_gen.h:5049 ../build/bin/preferences_gen.h:242
 msgctxt "preferences"
 msgid "grey"
 msgstr "Серый"
 
-#: ../build/bin/conf_gen.h:5049 ../build/bin/preferences_gen.h:243
+#: ../build/bin/conf_gen.h:5050 ../build/bin/preferences_gen.h:243
 msgctxt "preferences"
 msgid "dark"
 msgstr "Тёмный"
 
-#: ../build/bin/conf_gen.h:5050 ../build/bin/preferences_gen.h:244
+#: ../build/bin/conf_gen.h:5051 ../build/bin/preferences_gen.h:244
 msgctxt "preferences"
 msgid "darker"
 msgstr "Очень тёмный"
 
-#: ../build/bin/conf_gen.h:5057 ../build/bin/preferences_gen.h:4889
+#: ../build/bin/conf_gen.h:5058 ../build/bin/preferences_gen.h:4889
 msgctxt "preferences"
 msgid "all"
 msgstr "Все"
 
-#: ../build/bin/conf_gen.h:5058
+#: ../build/bin/conf_gen.h:5059
 msgctxt "preferences"
 msgid "xatom"
 msgstr "xatom"
 
-#: ../build/bin/conf_gen.h:5059
+#: ../build/bin/conf_gen.h:5060
 msgctxt "preferences"
 msgid "colord"
 msgstr "colord"
 
-#: ../build/bin/conf_gen.h:5276 ../build/bin/preferences_gen.h:3661
+#: ../build/bin/conf_gen.h:5277 ../build/bin/preferences_gen.h:3661
 msgctxt "preferences"
 msgid "scene-referred (sigmoid)"
 msgstr "Сцена (Сигмоида)"
 
-#: ../build/bin/conf_gen.h:5277
+#: ../build/bin/conf_gen.h:5278
 msgctxt "preferences"
 msgid "scene-referred (filmic)"
 msgstr "Сцена (Плёночный цвет)"
 
-#: ../build/bin/conf_gen.h:5278
+#: ../build/bin/conf_gen.h:5279
 msgctxt "preferences"
 msgid "scene-referred (AgX)"
 msgstr "Сцена (AgX)"
 
-#: ../build/bin/conf_gen.h:5279
+#: ../build/bin/conf_gen.h:5280
 msgctxt "preferences"
 msgid "scene-referred (spektrafilm)"
 msgstr "Сцена (Плёночный цвет)"
 
-#: ../build/bin/conf_gen.h:5280
+#: ../build/bin/conf_gen.h:5281
 msgctxt "preferences"
 msgid "display-referred (legacy)"
 msgstr "Отображение (старая)"
 
-#: ../build/bin/conf_gen.h:5419
+#: ../build/bin/conf_gen.h:5420
 msgid "camera time zone"
 msgstr "Часовой пояс камеры"
 
-#: ../build/bin/conf_gen.h:5420
+#: ../build/bin/conf_gen.h:5421
 msgid ""
 "most cameras don't store the time zone in EXIF. give the correct time zone so "
 "the GPX data can be correctly matched"
@@ -825,57 +826,57 @@ msgstr ""
 "Большинство камер не записывает часовой пояс в EXIF. \n"
 "Укажите правильно часовой пояс, чтобы данные GPX были корректно применены."
 
-#: ../build/bin/conf_gen.h:5436
+#: ../build/bin/conf_gen.h:5437
 msgctxt "preferences"
 msgid "no color"
 msgstr "Откл."
 
-#: ../build/bin/conf_gen.h:5437
+#: ../build/bin/conf_gen.h:5438
 msgctxt "preferences"
 msgid "illuminant color"
 msgstr "Источник света"
 
-#: ../build/bin/conf_gen.h:5438
+#: ../build/bin/conf_gen.h:5439
 msgctxt "preferences"
 msgid "effect emulation"
 msgstr "Эмуляция эффекта"
 
-#: ../build/bin/conf_gen.h:5502
+#: ../build/bin/conf_gen.h:5503
 msgctxt "preferences"
 msgid "list"
 msgstr "Список"
 
-#: ../build/bin/conf_gen.h:5503
+#: ../build/bin/conf_gen.h:5504
 msgctxt "preferences"
 msgid "tabs"
 msgstr "Вкладки"
 
-#: ../build/bin/conf_gen.h:5504
+#: ../build/bin/conf_gen.h:5505
 msgctxt "preferences"
 msgid "columns"
 msgstr "Колонки"
 
-#: ../build/bin/conf_gen.h:5515
+#: ../build/bin/conf_gen.h:5516
 msgctxt "preferences"
 msgid "active"
 msgstr "Показывать при наведении"
 
-#: ../build/bin/conf_gen.h:5516
+#: ../build/bin/conf_gen.h:5517
 msgctxt "preferences"
 msgid "dim"
 msgstr "Затемнение"
 
-#: ../build/bin/conf_gen.h:5518
+#: ../build/bin/conf_gen.h:5519
 msgctxt "preferences"
 msgid "fade"
 msgstr "Плавно скрывать"
 
-#: ../build/bin/conf_gen.h:5519
+#: ../build/bin/conf_gen.h:5520
 msgctxt "preferences"
 msgid "fit"
 msgstr "Вписать блоком"
 
-#: ../build/bin/conf_gen.h:5521
+#: ../build/bin/conf_gen.h:5522
 msgctxt "preferences"
 msgid "glide"
 msgstr "Скрывать индивидуально"
@@ -1012,7 +1013,7 @@ msgid "parametric (classic)"
 msgstr "Параметрическая (классическая)"
 
 #: ../build/bin/masks_group_presets_strings.h:22
-#: ../src/develop/blend_gui.c:15251 ../src/develop/masks/parametric.c:51
+#: ../src/develop/blend_gui.c:15254 ../src/develop/masks/parametric.c:51
 msgid "parametric"
 msgstr "Параметрическая"
 
@@ -2978,8 +2979,8 @@ msgstr "Осень"
 #: ../build/lib/darktable/plugins/introspection_colorequal.c:559
 #: ../build/lib/darktable/plugins/introspection_enlargecanvas.c:161
 #: ../src/common/collection.c:1489 ../src/common/color_vocabulary.c:324
-#: ../src/common/colorlabels.c:384 ../src/develop/blend_gui.c:3608
-#: ../src/develop/blend_gui.c:3656 ../src/develop/lightroom.c:1242
+#: ../src/common/colorlabels.c:384 ../src/develop/blend_gui.c:3609
+#: ../src/develop/blend_gui.c:3657 ../src/develop/lightroom.c:1242
 #: ../src/gui/gtk.c:6712 ../src/gui/preferences.c:522
 #: ../src/gui/preferences.c:547 ../src/gui/preferences.c:570
 #: ../src/iop/bilateral.cc:617 ../src/iop/channelmixer.c:617
@@ -3109,8 +3110,8 @@ msgstr "Общая"
 #: ../build/lib/darktable/plugins/introspection_colorequal.c:551
 #: ../build/lib/darktable/plugins/introspection_enlargecanvas.c:159
 #: ../src/common/collection.c:1487 ../src/common/color_vocabulary.c:277
-#: ../src/common/colorlabels.c:383 ../src/develop/blend_gui.c:3602
-#: ../src/develop/blend_gui.c:3650 ../src/develop/lightroom.c:1240
+#: ../src/common/colorlabels.c:383 ../src/develop/blend_gui.c:3603
+#: ../src/develop/blend_gui.c:3651 ../src/develop/lightroom.c:1240
 #: ../src/gui/gtk.c:6711 ../src/gui/guides.c:856 ../src/gui/preferences.c:521
 #: ../src/gui/preferences.c:546 ../src/gui/preferences.c:569
 #: ../src/iop/bilateral.cc:612 ../src/iop/channelmixer.c:616
@@ -3186,8 +3187,8 @@ msgstr "Пурпурный"
 #: ../build/lib/darktable/plugins/introspection_colorequal.c:539
 #: ../build/lib/darktable/plugins/introspection_enlargecanvas.c:160
 #: ../src/common/collection.c:1483 ../src/common/color_vocabulary.c:232
-#: ../src/common/colorlabels.c:381 ../src/develop/blend_gui.c:3596
-#: ../src/develop/blend_gui.c:3644 ../src/develop/lightroom.c:1236
+#: ../src/common/colorlabels.c:381 ../src/develop/blend_gui.c:3597
+#: ../src/develop/blend_gui.c:3645 ../src/develop/lightroom.c:1236
 #: ../src/gui/gtk.c:6710 ../src/gui/guides.c:855 ../src/iop/bilateral.cc:607
 #: ../src/iop/channelmixer.c:615 ../src/iop/channelmixer.c:625
 #: ../src/iop/channelmixerrgb.c:5060 ../src/iop/colorequal.c:3738
@@ -3284,7 +3285,7 @@ msgstr "Яркость"
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:79
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:138
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:146
-#: ../src/develop/blend_gui.c:3576 ../src/iop/basicadj.c:647
+#: ../src/develop/blend_gui.c:3577 ../src/iop/basicadj.c:647
 #: ../src/iop/channelmixer.c:613 ../src/iop/colisa.c:273
 #: ../src/iop/colorbalance.c:1844 ../src/iop/colorbalancergb.c:1868
 #: ../src/iop/colorchecker.c:1607 ../src/iop/colorcontrast.c:77
@@ -3674,7 +3675,7 @@ msgstr "Сохранять цвета"
 #: ../src/gui/preferences.c:543 ../src/gui/preferences.c:568
 #: ../src/iop/basecurve.c:2110 ../src/iop/channelmixerrgb.c:5111
 #: ../src/iop/clipping.c:1915 ../src/iop/clipping.c:2097
-#: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:500
+#: ../src/iop/clipping.c:2112 ../src/iop/retouch.c:564
 #: ../src/libs/collect.c:2398 ../src/libs/colorpicker.c:53
 #: ../src/libs/export.c:109 ../src/libs/export.c:1233
 #: ../src/libs/filters/module_order.c:164 ../src/libs/live_view.c:370
@@ -3696,7 +3697,7 @@ msgstr "Нет"
 #: ../build/lib/darktable/plugins/introspection_rgbcurve.c:252
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:154
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:271
-#: ../src/develop/blend_gui.c:3629 ../src/develop/blend_gui.c:3663
+#: ../src/develop/blend_gui.c:3630 ../src/develop/blend_gui.c:3664
 msgid "luminance"
 msgstr "Светлота"
 
@@ -3808,7 +3809,7 @@ msgstr "Отклонение"
 #: ../build/lib/darktable/plugins/introspection_overlay.c:256
 #: ../build/lib/darktable/plugins/introspection_watermark.c:136
 #: ../build/lib/darktable/plugins/introspection_watermark.c:265
-#: ../src/develop/blend_gui.c:5641 ../src/iop/ashift.c:6006
+#: ../src/develop/blend_gui.c:5644 ../src/iop/ashift.c:6006
 msgid "rotation"
 msgstr "Вращение"
 
@@ -3819,7 +3820,7 @@ msgstr "Направление"
 
 #: ../build/lib/darktable/plugins/introspection_blurs.c:125
 #: ../build/lib/darktable/plugins/introspection_blurs.c:202
-#: ../src/develop/blend_gui.c:5643
+#: ../src/develop/blend_gui.c:5646
 msgid "curvature"
 msgstr "Кривизна"
 
@@ -4335,7 +4336,7 @@ msgstr "Подъём, гамма, усиление (sRGB)"
 #: ../build/lib/darktable/plugins/introspection_colorbalancergb.c:489
 #: ../build/lib/darktable/plugins/introspection_colorbalancergb.c:501
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:256
-#: ../src/develop/blend_gui.c:3622 ../src/develop/blend_gui.c:3670
+#: ../src/develop/blend_gui.c:3623 ../src/develop/blend_gui.c:3671
 #: ../src/iop/atrous.c:1782 ../src/iop/channelmixerrgb.c:4928
 #: ../src/iop/channelmixerrgb.c:5016 ../src/iop/colorbalancergb.c:1844
 #: ../src/iop/colorzones.c:2649 ../src/iop/denoiseprofile.c:3674
@@ -4359,8 +4360,8 @@ msgstr "Цветность"
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:73
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:134
 #: ../build/lib/darktable/plugins/introspection_splittoning.c:142
-#: ../src/develop/blend_gui.c:3581 ../src/develop/blend_gui.c:3615
-#: ../src/develop/blend_gui.c:3677 ../src/iop/channelmixer.c:612
+#: ../src/develop/blend_gui.c:3582 ../src/develop/blend_gui.c:3616
+#: ../src/develop/blend_gui.c:3678 ../src/iop/channelmixer.c:612
 #: ../src/iop/channelmixerrgb.c:4922 ../src/iop/channelmixerrgb.c:5009
 #: ../src/iop/colorbalance.c:1828 ../src/iop/colorequal.c:3854
 #: ../src/iop/colorize.c:344 ../src/iop/colorreconstruction.c:1220
@@ -4584,7 +4585,7 @@ msgstr "Насыщенность узла"
 
 #: ../build/lib/darktable/plugins/introspection_colorharmonizer.c:150
 #: ../build/lib/darktable/plugins/introspection_colorharmonizer.c:233
-#: ../src/develop/blend_gui.c:5651 ../src/develop/blend_gui.c:13710
+#: ../src/develop/blend_gui.c:5654 ../src/develop/blend_gui.c:13713
 msgid "smoothing"
 msgstr "Сглаживание"
 
@@ -4710,7 +4711,7 @@ msgid "process mode"
 msgstr "Режим"
 
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:255
-#: ../src/develop/blend_gui.c:3560 ../src/iop/channelmixer.c:614
+#: ../src/develop/blend_gui.c:3561 ../src/iop/channelmixer.c:614
 #: ../src/iop/channelmixerrgb.c:5001 ../src/iop/colorchecker.c:1572
 #: ../src/iop/colorize.c:363 ../src/iop/colorzones.c:2648
 #: ../src/iop/exposure.c:1358
@@ -4719,7 +4720,7 @@ msgstr "Светлота"
 
 #: ../build/lib/darktable/plugins/introspection_colorzones.c:267
 #: ../build/lib/darktable/plugins/introspection_liquify.c:436
-#: ../src/develop/blend_gui.c:6138 ../src/iop/agx.c:2313 ../src/iop/agx.c:2882
+#: ../src/develop/blend_gui.c:6141 ../src/iop/agx.c:2313 ../src/iop/agx.c:2882
 #: ../src/iop/atrous.c:1372 ../src/iop/atrous.c:1376
 #: ../src/iop/denoiseprofile.c:3482 ../src/iop/rawdenoise.c:852
 #: ../src/iop/sigmoid.c:319
@@ -5319,7 +5320,7 @@ msgstr "Целевой белый"
 #: ../build/lib/darktable/plugins/introspection_filmicrgb.c:472
 #: ../build/lib/darktable/plugins/introspection_graduatednd.c:69
 #: ../build/lib/darktable/plugins/introspection_graduatednd.c:140
-#: ../src/develop/blend_gui.c:5635
+#: ../src/develop/blend_gui.c:5638
 msgid "hardness"
 msgstr "Резкость"
 
@@ -5719,7 +5720,7 @@ msgstr "Коррективы"
 #: ../build/lib/darktable/plugins/introspection_rgbcurve.c:219
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:51
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:118
-#: ../src/develop/blend_gui.c:19929 ../src/iop/bilat.c:434
+#: ../src/develop/blend_gui.c:19932 ../src/iop/bilat.c:434
 #: ../src/iop/colorbalance.c:1744 ../src/iop/denoiseprofile.c:3743
 #: ../src/iop/exposure.c:1293 ../src/iop/levels.c:691
 #: ../src/iop/profile_gamma.c:649 ../src/libs/export.c:1725
@@ -6312,12 +6313,12 @@ msgid "heal"
 msgstr "Заживление"
 
 #: ../build/lib/darktable/plugins/introspection_retouch.c:447
-#: ../src/iop/retouch.c:2035
+#: ../src/iop/retouch.c:2095
 msgid "blur"
 msgstr "Размытие"
 
 #: ../build/lib/darktable/plugins/introspection_retouch.c:448
-#: ../src/iop/retouch.c:2033
+#: ../src/iop/retouch.c:2093
 msgid "fill"
 msgstr "Заполнение"
 
@@ -6926,7 +6927,7 @@ msgstr "Соотношение ширины и высоты"
 
 #: ../build/lib/darktable/plugins/introspection_vignette.c:146
 #: ../build/lib/darktable/plugins/introspection_vignette.c:237
-#: ../src/develop/blend_gui.c:5406 ../src/develop/blend_gui.c:13979
+#: ../src/develop/blend_gui.c:5409 ../src/develop/blend_gui.c:13982
 #: ../src/iop/vignette.c:1061
 msgid "shape"
 msgstr "Форма"
@@ -7567,7 +7568,7 @@ msgstr "Съёмка"
 
 #. manage the scripts
 #: ../src/common/collection.c:609
-#: ../src/external/lua-scripts/tools/script_manager.lua:1521
+#: ../src/external/lua-scripts/tools/script_manager.lua:1505
 msgid "folder"
 msgstr "Каталог"
 
@@ -7780,8 +7781,8 @@ msgstr[0] "<b>%d</b> из <b>%d</b>"
 msgstr[1] "<b>%d</b> из <b>%d</b>"
 msgstr[2] "<b>%d</b> из <b>%d</b>"
 
-#: ../src/common/color_vocabulary.c:38 ../src/develop/blend_gui.c:3590
-#: ../src/develop/blend_gui.c:3638 ../src/gui/guides.c:854
+#: ../src/common/color_vocabulary.c:38 ../src/develop/blend_gui.c:3591
+#: ../src/develop/blend_gui.c:3639 ../src/gui/guides.c:854
 #: ../src/iop/channelmixerrgb.c:5071 ../src/iop/levels.c:678
 #: ../src/iop/rgblevels.c:955 ../src/iop/rgblevels.c:1065
 msgid "gray"
@@ -8136,7 +8137,7 @@ msgid "linear XYZ"
 msgstr "XYZ (линейн.)"
 
 #: ../src/common/colorspaces.c:1891 ../src/common/colorspaces.c:2080
-#: ../src/develop/blend_gui.c:157 ../src/develop/blend_gui.c:3181
+#: ../src/develop/blend_gui.c:157 ../src/develop/blend_gui.c:3182
 #: ../src/libs/colorpicker.c:53 ../src/libs/colorpicker.c:370
 msgid "Lab"
 msgstr "Lab"
@@ -9868,7 +9869,7 @@ msgstr "%id %02dh %02dm %02ds"
 msgid "XMP"
 msgstr "XMP"
 
-#: ../src/control/crawler.c:1504 ../src/develop/blend_gui.c:13973
+#: ../src/control/crawler.c:1504 ../src/develop/blend_gui.c:13976
 #: ../src/imageio/storage/disk.c:277 ../src/imageio/storage/gallery.c:209
 #: ../src/imageio/storage/latex.c:187 ../src/imageio/storage/latex.c:201
 msgid "path"
@@ -10795,7 +10796,7 @@ msgctxt "blendoperation"
 msgid "reverse"
 msgstr "Инвертированный"
 
-#: ../src/develop/blend_gui.c:153 ../src/develop/blend_gui.c:3176
+#: ../src/develop/blend_gui.c:153 ../src/develop/blend_gui.c:3177
 #: ../src/gui/preferences_ai.c:2788 ../src/gui/workspace.c:51
 #: ../src/gui/workspace.c:702 ../src/imageio/format/webp.c:442
 #: ../src/libs/styles.c:1034 ../src/libs/tools/global_toolbox.c:451
@@ -10807,11 +10808,11 @@ msgstr "По умолчанию"
 msgid "RAW"
 msgstr "RAW"
 
-#: ../src/develop/blend_gui.c:159 ../src/develop/blend_gui.c:3183
+#: ../src/develop/blend_gui.c:159 ../src/develop/blend_gui.c:3184
 msgid "RGB (display)"
 msgstr "RGB (выход)"
 
-#: ../src/develop/blend_gui.c:161 ../src/develop/blend_gui.c:3185
+#: ../src/develop/blend_gui.c:161 ../src/develop/blend_gui.c:3186
 msgid "RGB (scene)"
 msgstr "RGB (вход)"
 
@@ -10823,7 +10824,7 @@ msgstr "Равномерное"
 msgid "drawn mask"
 msgstr "Нарисованная маска"
 
-#: ../src/develop/blend_gui.c:169 ../src/develop/blend_gui.c:13976
+#: ../src/develop/blend_gui.c:169 ../src/develop/blend_gui.c:13979
 #: ../src/develop/masks_gui_panel_host.c:97
 msgid "parametric mask"
 msgstr "Параметрическая маска"
@@ -10833,8 +10834,8 @@ msgstr "Параметрическая маска"
 #. it "raster mask #N"
 #. the prefix must match _form_type_prefix and _kind_name in blend_gui.c,
 #. which strip it from the name the row shows
-#: ../src/develop/blend_gui.c:170 ../src/develop/blend_gui.c:13977
-#: ../src/develop/blend_gui.c:18279 ../src/develop/masks/raster.c:53
+#: ../src/develop/blend_gui.c:170 ../src/develop/blend_gui.c:13980
+#: ../src/develop/blend_gui.c:18282 ../src/develop/masks/raster.c:53
 #: ../src/develop/masks_gui_panel_host.c:100
 msgid "raster mask"
 msgstr "Растровая маска"
@@ -10969,16 +10970,16 @@ msgid "compress history and clean up unused shapes"
 msgstr "Сжать историю и удалить неиспользуемые фигуры"
 
 #: ../src/develop/blend_gui.c:1826 ../src/develop/blend_gui.c:2251
-#: ../src/develop/blend_gui.c:2587 ../src/develop/blend_gui.c:18710
+#: ../src/develop/blend_gui.c:2587 ../src/develop/blend_gui.c:18713
 msgid "the mask is locked"
 msgstr "Маска заблокирована"
 
-#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14488
+#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14491
 #: ../src/develop/imageop.c:3610
 msgid "output"
 msgstr "На выходе"
 
-#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14488
+#: ../src/develop/blend_gui.c:2164 ../src/develop/blend_gui.c:14491
 #: ../src/develop/imageop.c:3610
 msgid "input"
 msgstr "На входе"
@@ -11184,7 +11185,8 @@ msgstr "Как начинаются новые формы"
 msgid "remember last shape's opacity"
 msgstr "Запомнить непрозрачность последней фигуры"
 
-#: ../src/develop/blend_gui.c:3063
+#: ../src/develop/blend_gui.c:3064
+#, no-c-format
 msgid ""
 "when enabled (default), a new shape starts at the opacity\n"
 "last used by any shape, so adjusting opacity once carries\n"
@@ -11196,19 +11198,19 @@ msgstr ""
 "непрозрачности переносится на каждую добавленную после этого фигуру.\n"
 "Если выключено, то новая фигура всегда начинается с непрозрачности 100%."
 
-#: ../src/develop/blend_gui.c:3070
+#: ../src/develop/blend_gui.c:3071
 msgid "parametric element options"
 msgstr "Параметры параметрического элемента"
 
-#: ../src/develop/blend_gui.c:3071
+#: ../src/develop/blend_gui.c:3072
 msgid "how parametric elements are picked and previewed"
 msgstr "Как выбираются и предпросматриваются параметрические элементы"
 
-#: ../src/develop/blend_gui.c:3074
+#: ../src/develop/blend_gui.c:3075
 msgid "reuse the last picked area"
 msgstr "Использовать последнюю выбранную область"
 
-#: ../src/develop/blend_gui.c:3075
+#: ../src/develop/blend_gui.c:3076
 msgid ""
 "when enabled (default), a parametric element's color picker\n"
 "starts from the area the module's last pick used, and sets the\n"
@@ -11229,11 +11231,11 @@ msgstr ""
 "Если выключено, то каждая пипетка ждёт область, выбранную перетаскиванием на "
 "изображении."
 
-#: ../src/develop/blend_gui.c:3086 ../src/develop/blend_gui.c:19013
+#: ../src/develop/blend_gui.c:3087 ../src/develop/blend_gui.c:19016
 msgid "preview channel under cursor"
 msgstr "Предпросмотр канала под курсором"
 
-#: ../src/develop/blend_gui.c:3087
+#: ../src/develop/blend_gui.c:3088
 msgid ""
 "when enabled (default), resting the pointer on one of the\n"
 "add-parametric-element buttons displays that channel in the\n"
@@ -11249,15 +11251,15 @@ msgstr ""
 "Предпросмотр начинается только после короткой паузы, поэтому\n"
 "проход над кнопками по пути куда-то ещё ничего не стоит."
 
-#: ../src/develop/blend_gui.c:3096
+#: ../src/develop/blend_gui.c:3097
 msgid "editing options"
 msgstr "Параметры редактирования"
 
-#: ../src/develop/blend_gui.c:3099
+#: ../src/develop/blend_gui.c:3100
 msgid "scroll down to increase mask parameters"
 msgstr "Прокрутите вниз, чтобы увеличить параметры маски"
 
-#: ../src/develop/blend_gui.c:3100
+#: ../src/develop/blend_gui.c:3101
 msgid ""
 "when using the mouse scroll wheel to change mask parameters,\n"
 "scroll down to increase the mask size, feather size, opacity,\n"
@@ -11269,16 +11271,16 @@ msgstr ""
 "непрозрачность, жёсткость кисти и кривизну градиента.\n"
 "Если выключено (по умолчанию), прокрутка вверх увеличивает эти параметры."
 
-#: ../src/develop/blend_gui.c:3166
+#: ../src/develop/blend_gui.c:3167
 msgid "instance settings"
 msgstr "Настройки экземпляра"
 
-#: ../src/develop/blend_gui.c:3172
+#: ../src/develop/blend_gui.c:3173
 #: ../src/external/lua-scripts/official/enfuse.lua:166
 msgid "blend colorspace"
 msgstr "Смешивание цветового пространства"
 
-#: ../src/develop/blend_gui.c:3173
+#: ../src/develop/blend_gui.c:3174
 msgid ""
 "the colorspace the mask is blended in.\n"
 "parametric elements are tied to it"
@@ -11286,147 +11288,148 @@ msgstr ""
 "Цветовое пространство, в котором смешивается маска.\n"
 "Параметрические элементы привязаны к нему."
 
-#: ../src/develop/blend_gui.c:3556 ../src/develop/blend_gui.c:3623
-#: ../src/develop/blend_gui.c:19019 ../src/iop/tonecurve.c:1282
+#: ../src/develop/blend_gui.c:3557 ../src/develop/blend_gui.c:3624
+#: ../src/develop/blend_gui.c:19022 ../src/iop/tonecurve.c:1282
 msgid "L"
 msgstr "L"
 
-#: ../src/develop/blend_gui.c:3556
+#: ../src/develop/blend_gui.c:3557
 msgid "add a parametric element selecting by lightness (L)"
 msgstr "Добавить параметрический элемент, выбирающий по светлоте (L)"
 
-#: ../src/develop/blend_gui.c:3561 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3562 ../src/develop/blend_gui.c:19022
 #: ../src/iop/tonecurve.c:1283
 msgid "a"
 msgstr "a"
 
-#: ../src/develop/blend_gui.c:3561
+#: ../src/develop/blend_gui.c:3562
 msgid "add a parametric element selecting by green/red (a)"
 msgstr "Добавить параметрический элемент, выбирающий по зелёный/красный (a)"
 
-#: ../src/develop/blend_gui.c:3565
+#: ../src/develop/blend_gui.c:3566
 msgid "green/red"
 msgstr "Зелёный / Пурпурный"
 
-#: ../src/develop/blend_gui.c:3566 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3567 ../src/develop/blend_gui.c:19022
 #: ../src/iop/tonecurve.c:1284
 msgid "b"
 msgstr "b"
 
-#: ../src/develop/blend_gui.c:3566
+#: ../src/develop/blend_gui.c:3567
 msgid "add a parametric element selecting by blue/yellow (b)"
 msgstr "Добавить параметрический элемент, выбирающий по синий/жёлтый (b)"
 
-#: ../src/develop/blend_gui.c:3570
+#: ../src/develop/blend_gui.c:3571
 msgid "blue/yellow"
 msgstr "Синий / Жёлтый"
 
-#: ../src/develop/blend_gui.c:3571 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3572 ../src/develop/blend_gui.c:19022
 msgid "C"
 msgstr "C"
 
-#: ../src/develop/blend_gui.c:3571
+#: ../src/develop/blend_gui.c:3572
 msgid "add a parametric element selecting by saturation (C)"
 msgstr "Добавить параметрический элемент, выбирающий по насыщенности (C)"
 
-#: ../src/develop/blend_gui.c:3577 ../src/develop/blend_gui.c:19019
+#: ../src/develop/blend_gui.c:3578 ../src/develop/blend_gui.c:19022
 msgid "h"
 msgstr "h"
 
-#: ../src/develop/blend_gui.c:3577
+#: ../src/develop/blend_gui.c:3578
 msgid "add a parametric element selecting by hue (h)"
 msgstr "Добавить параметрический элемент, выбирающий по цветовому тону (h)"
 
-#: ../src/develop/blend_gui.c:3585 ../src/develop/blend_gui.c:3633
-#: ../src/develop/blend_gui.c:19020
+#: ../src/develop/blend_gui.c:3586 ../src/develop/blend_gui.c:3634
+#: ../src/develop/blend_gui.c:19023
 msgid "g"
 msgstr "g"
 
-#: ../src/develop/blend_gui.c:3585 ../src/develop/blend_gui.c:3633
+#: ../src/develop/blend_gui.c:3586 ../src/develop/blend_gui.c:3634
 msgid "add a parametric element selecting by gray (g)"
 msgstr "Добавить параметрический элемент, выбирающий по серому (g)"
 
-#: ../src/develop/blend_gui.c:3591 ../src/develop/blend_gui.c:3639
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5060
+#: ../src/develop/blend_gui.c:3592 ../src/develop/blend_gui.c:3640
+#: ../src/develop/blend_gui.c:19023 ../src/iop/channelmixerrgb.c:5060
 #: ../src/iop/denoiseprofile.c:3666 ../src/iop/rawdenoise.c:987
 #: ../src/iop/rgbcurve.c:1491 ../src/iop/rgblevels.c:1031
 #: ../src/libs/filters/colors.c:190
 msgid "R"
 msgstr "R"
 
-#: ../src/develop/blend_gui.c:3591 ../src/develop/blend_gui.c:3639
+#: ../src/develop/blend_gui.c:3592 ../src/develop/blend_gui.c:3640
 msgid "add a parametric element selecting by red (R)"
 msgstr "Добавить параметрический элемент, выбирающий по красному (R)"
 
-#: ../src/develop/blend_gui.c:3597 ../src/develop/blend_gui.c:3645
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5061
+#: ../src/develop/blend_gui.c:3598 ../src/develop/blend_gui.c:3646
+#: ../src/develop/blend_gui.c:19023 ../src/iop/channelmixerrgb.c:5061
 #: ../src/iop/denoiseprofile.c:3667 ../src/iop/rawdenoise.c:988
 #: ../src/iop/rgbcurve.c:1492 ../src/iop/rgblevels.c:1032
 #: ../src/libs/filters/colors.c:196
 msgid "G"
 msgstr "G"
 
-#: ../src/develop/blend_gui.c:3597 ../src/develop/blend_gui.c:3645
+#: ../src/develop/blend_gui.c:3598 ../src/develop/blend_gui.c:3646
 msgid "add a parametric element selecting by green (G)"
 msgstr "Добавить параметрический элемент, выбирающий по зелёному (G)"
 
-#: ../src/develop/blend_gui.c:3603 ../src/develop/blend_gui.c:3651
-#: ../src/develop/blend_gui.c:19020 ../src/iop/channelmixerrgb.c:5062
+#: ../src/develop/blend_gui.c:3604 ../src/develop/blend_gui.c:3652
+#: ../src/develop/blend_gui.c:19023 ../src/iop/channelmixerrgb.c:5062
 #: ../src/iop/denoiseprofile.c:3668 ../src/iop/rawdenoise.c:989
 #: ../src/iop/rgbcurve.c:1493 ../src/iop/rgblevels.c:1033
 #: ../src/libs/filters/colors.c:199
 msgid "B"
 msgstr "B"
 
-#: ../src/develop/blend_gui.c:3603 ../src/develop/blend_gui.c:3651
+#: ../src/develop/blend_gui.c:3604 ../src/develop/blend_gui.c:3652
 msgid "add a parametric element selecting by blue (B)"
 msgstr "Добавить параметрический элемент, выбирающий по синему (B)"
 
-#: ../src/develop/blend_gui.c:3609 ../src/develop/blend_gui.c:19020
+#: ../src/develop/blend_gui.c:3610 ../src/develop/blend_gui.c:19023
 msgid "H"
 msgstr "H"
 
-#: ../src/develop/blend_gui.c:3609
+#: ../src/develop/blend_gui.c:3610
 msgid "add a parametric element selecting by hue (H)"
 msgstr "Добавить параметрический элемент, выбирающий по цветовому тону (H)"
 
-#: ../src/develop/blend_gui.c:3616 ../src/develop/blend_gui.c:19020
+#: ../src/develop/blend_gui.c:3617 ../src/develop/blend_gui.c:19023
 msgid "S"
 msgstr "S"
 
-#: ../src/develop/blend_gui.c:3616
+#: ../src/develop/blend_gui.c:3617
 msgid "add a parametric element selecting by chroma (S)"
 msgstr "Дбавить параметрический элемент, выбирающий по цветности (S)"
 
-#: ../src/develop/blend_gui.c:3623
+#: ../src/develop/blend_gui.c:3624
 msgid "add a parametric element selecting by luminance (L)"
 msgstr "Добавить параметрический элемент, выбирающий по светимости (L)"
 
-#: ../src/develop/blend_gui.c:3657 ../src/develop/blend_gui.c:19021
+#: ../src/develop/blend_gui.c:3658 ../src/develop/blend_gui.c:19024
 msgid "Jz"
 msgstr "Jz"
 
-#: ../src/develop/blend_gui.c:3657
+#: ../src/develop/blend_gui.c:3658
 msgid "add a parametric element selecting by luminance (Jz)"
 msgstr "Добавить параметрический элемент, выбирающий по светимости (Jz)"
 
-#: ../src/develop/blend_gui.c:3664 ../src/develop/blend_gui.c:19021
+#: ../src/develop/blend_gui.c:3665 ../src/develop/blend_gui.c:19024
 msgid "Cz"
 msgstr "Cz"
 
-#: ../src/develop/blend_gui.c:3664
+#: ../src/develop/blend_gui.c:3665
 msgid "add a parametric element selecting by chroma (Cz)"
 msgstr "Добавить параметрический элемент, выбирающий по цветности (Cz)"
 
-#: ../src/develop/blend_gui.c:3671 ../src/develop/blend_gui.c:19021
+#: ../src/develop/blend_gui.c:3672 ../src/develop/blend_gui.c:19024
 msgid "hz"
 msgstr "hz"
 
-#: ../src/develop/blend_gui.c:3671
+#: ../src/develop/blend_gui.c:3672
 msgid "add a parametric element selecting by hue (hz)"
 msgstr "Добавить параметрический элемент, выбирающий по цветовому тону (hz)"
 
-#: ../src/develop/blend_gui.c:3696
+#: ../src/develop/blend_gui.c:3698
+#, no-c-format
 msgid ""
 "adjustment based on input image received by this module:\n"
 "- upper markers: full opacity (100% mask)\n"
@@ -11448,7 +11451,8 @@ msgstr ""
 "Двойной щелчок сбрасывает.\n"
 "Нажмите 'm' для переключения вида маски."
 
-#: ../src/develop/blend_gui.c:3704
+#: ../src/develop/blend_gui.c:3707
+#, no-c-format
 msgid ""
 "adjustment based on unblended output of this module:\n"
 "- upper markers: full opacity (100% mask)\n"
@@ -11470,32 +11474,32 @@ msgstr ""
 "Двойной щелчок сбрасывает.\n"
 "Нажмите 'm' для переключения вида маски."
 
-#: ../src/develop/blend_gui.c:3718
+#: ../src/develop/blend_gui.c:3721
 msgid "press 'a' to toggle display modes"
 msgstr "Нажмите 'a' для переключения режимов отображения"
 
-#: ../src/develop/blend_gui.c:4169
+#: ../src/develop/blend_gui.c:4172
 #, c-format
 msgid "group #%d"
 msgstr "Группа #%d"
 
-#: ../src/develop/blend_gui.c:5418 ../src/develop/blend_gui.c:11583
-#: ../src/develop/blend_gui.c:16840
+#: ../src/develop/blend_gui.c:5421 ../src/develop/blend_gui.c:11586
+#: ../src/develop/blend_gui.c:16843
 msgid "whole mask"
 msgstr "Вся маска"
 
 #. as the pending row names it (see _make_pending_shape_row)
-#: ../src/develop/blend_gui.c:5515 ../src/develop/blend_gui.c:13498
+#: ../src/develop/blend_gui.c:5518 ../src/develop/blend_gui.c:13501
 #, c-format
 msgid "new %s"
 msgstr "Новый %s"
 
-#: ../src/develop/blend_gui.c:5516
+#: ../src/develop/blend_gui.c:5519
 msgid "the shape being drawn: the sections below show its creation controls"
 msgstr ""
 "Рисуемая фигура: разделы ниже показывают элементы управления её созданием"
 
-#: ../src/develop/blend_gui.c:5523
+#: ../src/develop/blend_gui.c:5526
 msgid ""
 "the element hovered on the canvas, or else the selected one: the sections "
 "below show and change its controls and refinements"
@@ -11503,7 +11507,7 @@ msgstr ""
 "Элемент, на который наведён курсор на холсте, иначе выбранный: разделы ниже\n"
 "показывают и изменяют его элементы управления и уточнения"
 
-#: ../src/develop/blend_gui.c:5526
+#: ../src/develop/blend_gui.c:5529
 msgid ""
 "the element hovered on the canvas, or else the selected group: the sections "
 "below show and change its controls and refinements"
@@ -11512,7 +11516,7 @@ msgstr ""
 "разделы\n"
 "ниже показывают и изменяют её элементы управления и уточнения"
 
-#: ../src/develop/blend_gui.c:5528
+#: ../src/develop/blend_gui.c:5531
 msgid ""
 "the element hovered on the canvas, or else the whole mask while no member is "
 "selected: the sections below show and change its controls and refinements"
@@ -11523,26 +11527,26 @@ msgstr ""
 "уточнения"
 
 #. Add opacity/scale sliders to table
-#: ../src/develop/blend_gui.c:5631 ../src/develop/blend_gui.c:12662
-#: ../src/develop/blend_gui.c:19968 ../src/iop/overlay.c:1605
+#: ../src/develop/blend_gui.c:5634 ../src/develop/blend_gui.c:12665
+#: ../src/develop/blend_gui.c:19971 ../src/iop/overlay.c:1605
 #: ../src/iop/watermark.c:1501
 msgid "opacity"
 msgstr "Непрозрачность"
 
-#: ../src/develop/blend_gui.c:5632
+#: ../src/develop/blend_gui.c:5635
 msgid "how strongly this element counts in the mask"
 msgstr "Насколько сильно этот элемент учитывается в маске"
 
-#: ../src/develop/blend_gui.c:5633 ../src/iop/bloom.c:381
+#: ../src/develop/blend_gui.c:5636 ../src/iop/bloom.c:381
 #: ../src/iop/soften.c:371 ../src/libs/camera.c:753
 msgid "size"
 msgstr "Размер"
 
-#: ../src/develop/blend_gui.c:5634
+#: ../src/develop/blend_gui.c:5637
 msgid "size of the shape"
 msgstr "Размер фигуры"
 
-#: ../src/develop/blend_gui.c:5636
+#: ../src/develop/blend_gui.c:5639
 msgid ""
 "how much of the brush stroke's width is at full opacity\n"
 "before it starts to fade out"
@@ -11550,11 +11554,11 @@ msgstr ""
 "Какая часть ширины мазка кисти имеет полную непрозрачность,\n"
 "прежде чем начать затухать"
 
-#: ../src/develop/blend_gui.c:5638
+#: ../src/develop/blend_gui.c:5641
 msgid "fade-out border"
 msgstr "Растушёвка"
 
-#: ../src/develop/blend_gui.c:5639
+#: ../src/develop/blend_gui.c:5642
 msgid ""
 "width of the soft edge around the shape, over which\n"
 "it fades from full opacity to none"
@@ -11562,17 +11566,17 @@ msgstr ""
 "Ширина мягкого края вокруг фигуры, на которой\n"
 "она плавно переходит от полной непрозрачности к нулю"
 
-#: ../src/develop/blend_gui.c:5642
+#: ../src/develop/blend_gui.c:5645
 msgid "rotation of the shape"
 msgstr "Вращение фигуры"
 
-#: ../src/develop/blend_gui.c:5644
+#: ../src/develop/blend_gui.c:5647
 msgid "how much the gradient's line bends: 0 is straight"
 msgstr "Насколько изгибается линия градиента: 0 — прямая"
 
 #. compression
 #. Compression method combo box
-#: ../src/develop/blend_gui.c:5645 ../src/imageio/format/avif.c:1013
+#: ../src/develop/blend_gui.c:5648 ../src/imageio/format/avif.c:1013
 #: ../src/imageio/format/exr.cc:631 ../src/imageio/format/heif.c:788
 #: ../src/imageio/format/pdf.c:693 ../src/imageio/format/png.c:770
 #: ../src/imageio/format/tiff.c:898 ../src/imageio/format/webp.c:416
@@ -11580,7 +11584,7 @@ msgstr "Насколько изгибается линия градиента: 0
 msgid "compression"
 msgstr "Сжатие"
 
-#: ../src/develop/blend_gui.c:5646
+#: ../src/develop/blend_gui.c:5649
 msgid ""
 "width of the gradient's transition from full opacity\n"
 "to none: lower makes it sharper"
@@ -11588,11 +11592,11 @@ msgstr ""
 "Ширина перехода градиента от полной непрозрачности\n"
 "к нулю: меньшее значение делает его резче"
 
-#: ../src/develop/blend_gui.c:5648
+#: ../src/develop/blend_gui.c:5651
 msgid "cleanup"
 msgstr "Очистить"
 
-#: ../src/develop/blend_gui.c:5649
+#: ../src/develop/blend_gui.c:5652
 msgid ""
 "discards small, stray outline fragments below this size\n"
 "(in traced pixels)"
@@ -11600,7 +11604,7 @@ msgstr ""
 "Отбрасывает мелкие случайные фрагменты контура ниже этого размера\n"
 "(в трассированных пикселях)"
 
-#: ../src/develop/blend_gui.c:5652
+#: ../src/develop/blend_gui.c:5655
 msgid ""
 "how closely the traced outline follows the AI selection's\n"
 "raw edge: higher gives smoother, more rounded corners"
@@ -11608,11 +11612,11 @@ msgstr ""
 "Насколько точно трассируемый контур повторяет исходный край\n"
 "выделения ИИ: большее значение даёт более плавные, скруглённые углы"
 
-#: ../src/develop/blend_gui.c:5654
+#: ../src/develop/blend_gui.c:5657
 msgid "refine mask boundary"
 msgstr "Уточнение границы маски"
 
-#: ../src/develop/blend_gui.c:5655
+#: ../src/develop/blend_gui.c:5658
 msgid ""
 "snap the mask boundary to nearby image edges on each click, which recovers "
 "notches the model missed and costs a few hundred ms"
@@ -11620,11 +11624,11 @@ msgstr ""
 "Привязывать границу маски к ближайшим краям изображения при каждом щелчке, "
 "что восстанавливает пропущенные моделью выемки и занимает несколько сотен мс"
 
-#: ../src/develop/blend_gui.c:5659
+#: ../src/develop/blend_gui.c:5662
 msgid "apply as paths"
 msgstr "Применить как контуры"
 
-#: ../src/develop/blend_gui.c:5660
+#: ../src/develop/blend_gui.c:5663
 msgid ""
 "trace the object into paths that can be edited node by node, instead of "
 "storing it as pixels in the image's sidecar.\n"
@@ -11634,24 +11638,24 @@ msgstr ""
 "сохранения его как пикселей во вспомогательный файл изображения.\n"
 "Всегда включено, если запись вспомогательных файлов установлена в \"никогда\""
 
-#: ../src/develop/blend_gui.c:5920
+#: ../src/develop/blend_gui.c:5923
 #, c-format
 msgid "the value of %s cannot be lower than %.2f%%"
 msgstr "Значение %s не может быть меньше %.2f%%"
 
-#: ../src/develop/blend_gui.c:5959
+#: ../src/develop/blend_gui.c:5962
 msgid "shrink amount too large: the path would disappear"
 msgstr "Величина уменьшения слишком велика: контур исчезнет"
 
-#: ../src/develop/blend_gui.c:6102 ../src/develop/blend_gui.c:6347
+#: ../src/develop/blend_gui.c:6105 ../src/develop/blend_gui.c:6350
 msgid "shrink or grow settings"
 msgstr "Параметры уменьшения/увеличения"
 
-#: ../src/develop/blend_gui.c:6113
+#: ../src/develop/blend_gui.c:6116
 msgid "unit"
 msgstr "Единица"
 
-#: ../src/develop/blend_gui.c:6115
+#: ../src/develop/blend_gui.c:6118
 msgid ""
 "the unit of the step and of the slider: image pixels, or a percentage\n"
 "of the largest dimension of the path as it is before it is resized"
@@ -11659,20 +11663,20 @@ msgstr ""
 "Единица шага и ползунка: пиксели изображения или процент\n"
 "от наибольшего размера контура до его изменения размера"
 
-#: ../src/develop/blend_gui.c:6119
+#: ../src/develop/blend_gui.c:6122
 msgid "pixels"
 msgstr "Пиксели"
 
-#: ../src/develop/blend_gui.c:6119
+#: ../src/develop/blend_gui.c:6122
 #, no-c-format
 msgid "% of path size"
 msgstr "% от размера контура"
 
-#: ../src/develop/blend_gui.c:6123
+#: ../src/develop/blend_gui.c:6126
 msgid "tracing resolution"
 msgstr "Разрешение трассировки"
 
-#: ../src/develop/blend_gui.c:6125
+#: ../src/develop/blend_gui.c:6128
 msgid ""
 "size of the raster a path is traced on, in pixels along its longest side.\n"
 "higher values follow the outline of a large path more closely but are "
@@ -11686,11 +11690,11 @@ msgstr ""
 "Малый контур никогда не трассируется точнее, чем изображение, на котором он "
 "находится."
 
-#: ../src/develop/blend_gui.c:6132 ../src/iop/toneequal.c:3856
+#: ../src/develop/blend_gui.c:6135 ../src/iop/toneequal.c:3856
 msgid "curve smoothing"
 msgstr "Сглаживание кривой"
 
-#: ../src/develop/blend_gui.c:6134
+#: ../src/develop/blend_gui.c:6137
 msgid ""
 "'smooth' follows the resized outline with few nodes and round curves.\n"
 "'sharp' traces it as a polygon, which takes many more nodes."
@@ -11699,42 +11703,42 @@ msgstr ""
 "кривыми.\n"
 "'Острый' трассирует его как многоугольник, что требует гораздо больше узлов."
 
-#: ../src/develop/blend_gui.c:6138
+#: ../src/develop/blend_gui.c:6141
 msgid "sharp"
 msgstr "Резкость"
 
-#: ../src/develop/blend_gui.c:6296 ../src/develop/blend_gui.c:6331
-#: ../src/develop/blend_gui.c:12662 ../src/develop/blend_gui.c:13433
-#: ../src/develop/blend_gui.c:13639 ../src/develop/blend_gui.c:13663
-#: ../src/develop/blend_gui.c:13704 ../src/develop/blend_gui.c:13710
-#: ../src/develop/blend_gui.c:15697 ../src/develop/blend_gui.c:15717
-#: ../src/develop/blend_gui.c:19313 ../src/develop/blend_gui.c:19928
-#: ../src/develop/blend_gui.c:19958 ../src/develop/blend_gui.c:19968
-#: ../src/develop/blend_gui.c:20000 ../src/develop/blend_gui.c:20025
-#: ../src/develop/blend_gui.c:20035 ../src/develop/blend_gui.c:20044
-#: ../src/develop/blend_gui.c:20056
+#: ../src/develop/blend_gui.c:6299 ../src/develop/blend_gui.c:6334
+#: ../src/develop/blend_gui.c:12665 ../src/develop/blend_gui.c:13436
+#: ../src/develop/blend_gui.c:13642 ../src/develop/blend_gui.c:13666
+#: ../src/develop/blend_gui.c:13707 ../src/develop/blend_gui.c:13713
+#: ../src/develop/blend_gui.c:15700 ../src/develop/blend_gui.c:15720
+#: ../src/develop/blend_gui.c:19316 ../src/develop/blend_gui.c:19931
+#: ../src/develop/blend_gui.c:19961 ../src/develop/blend_gui.c:19971
+#: ../src/develop/blend_gui.c:20003 ../src/develop/blend_gui.c:20028
+#: ../src/develop/blend_gui.c:20038 ../src/develop/blend_gui.c:20047
+#: ../src/develop/blend_gui.c:20059
 msgid "blend"
 msgstr "Смешивание"
 
-#: ../src/develop/blend_gui.c:6306
+#: ../src/develop/blend_gui.c:6309
 msgid "double-click to undo the edits made since the controls were shown"
 msgstr ""
 "Двойной щелчок отменяет изменения, сделанные с момента отображения элементов "
 "управления"
 
-#: ../src/develop/blend_gui.c:6307
+#: ../src/develop/blend_gui.c:6310
 msgid "double-click to reset to 100%"
 msgstr "Двойной щелчок сбрасывает значение на 100%"
 
-#: ../src/develop/blend_gui.c:6308
+#: ../src/develop/blend_gui.c:6311
 msgid "double-click to reset to 0"
 msgstr "Двойной щелчок сбрасывает значение на 0"
 
-#: ../src/develop/blend_gui.c:6331 ../src/develop/blend_gui.c:18966
+#: ../src/develop/blend_gui.c:6334 ../src/develop/blend_gui.c:18969
 msgid "shrink or grow"
 msgstr "Уменьшить или увеличить"
 
-#: ../src/develop/blend_gui.c:6335
+#: ../src/develop/blend_gui.c:6338
 msgid ""
 "grow (positive) or shrink (negative) this path's outline\n"
 "0 restores the outline it grew or shrank from, which a move keeps.\n"
@@ -11749,13 +11753,13 @@ msgstr ""
 "новым 0.\n"
 "Двойной щелчок сбрасывает в 0."
 
-#: ../src/develop/blend_gui.c:6743 ../src/develop/masks/masks.c:3009
+#: ../src/develop/blend_gui.c:6746 ../src/develop/masks/masks.c:3009
 #: ../src/develop/masks/masks.c:3735
 #, c-format
 msgid "opacity: %.0f%%"
 msgstr "Непрозрачность: %.0f%%"
 
-#: ../src/develop/blend_gui.c:7497
+#: ../src/develop/blend_gui.c:7500
 msgid ""
 "disabled: adds nothing to the mask\n"
 "click to enable"
@@ -11763,7 +11767,7 @@ msgstr ""
 "Выключено: ничего не добавляет в маску.\n"
 "Нажмите, чтобы включить"
 
-#: ../src/develop/blend_gui.c:7500
+#: ../src/develop/blend_gui.c:7503
 msgid ""
 "soloed: only this is used\n"
 "click to disable\n"
@@ -11773,11 +11777,11 @@ msgstr ""
 "Нажмите, чтобы выключить.\n"
 "shift+щелчок, чтобы очистить Соло"
 
-#: ../src/develop/blend_gui.c:7503
+#: ../src/develop/blend_gui.c:7506
 msgid "click to disable: add nothing to the mask"
 msgstr "Нажмите, чтобы выключить: ничего не добавлять в маску"
 
-#: ../src/develop/blend_gui.c:7504
+#: ../src/develop/blend_gui.c:7507
 msgid ""
 "click to disable: add nothing to the mask\n"
 "shift+click to solo: use only this"
@@ -11785,20 +11789,20 @@ msgstr ""
 "Нажмите, чтобы выключить: ничего не добавлять в маску\n"
 "shift+щелчок для соло: использовать только это"
 
-#: ../src/develop/blend_gui.c:7651
+#: ../src/develop/blend_gui.c:7654
 msgid "opacity 0%: this module has no effect on the image"
 msgstr "Непрозрачность 0%: этот модуль не влияет на изображение"
 
-#: ../src/develop/blend_gui.c:7652
+#: ../src/develop/blend_gui.c:7655
 #, c-format
 msgid "opacity %.0f%%: this module has very little effect on the image"
 msgstr "Непрозрачность %.0f%%: этот модуль очень слабо влияет на изображение"
 
-#: ../src/develop/blend_gui.c:7783
+#: ../src/develop/blend_gui.c:7786
 msgid "this group contains at least one element that has no effect"
 msgstr "Эта группа содержит хотя бы один элемент, не оказывающий влияния"
 
-#: ../src/develop/blend_gui.c:7788
+#: ../src/develop/blend_gui.c:7791
 msgid ""
 "opacity 0%: this group is fully transparent and\n"
 "contributes nothing to the mask"
@@ -11806,12 +11810,12 @@ msgstr ""
 "Непрозрачность 0%: эта группа полностью прозрачна и\n"
 "ничего не вносит в маску"
 
-#: ../src/develop/blend_gui.c:7791
+#: ../src/develop/blend_gui.c:7794
 #, c-format
 msgid "opacity %.0f%%: this group has very little effect on the mask"
 msgstr "Непрозрачность %.0f%%: эта группа очень слабо влияет на маску"
 
-#: ../src/develop/blend_gui.c:7798
+#: ../src/develop/blend_gui.c:7801
 #, c-format
 msgid ""
 "this group contains at least one member\n"
@@ -11820,7 +11824,7 @@ msgstr ""
 "Эта группа содержит хотя бы один элемент\n"
 "с непрозрачностью ниже %.0f%%"
 
-#: ../src/develop/blend_gui.c:7820
+#: ../src/develop/blend_gui.c:7823
 msgid ""
 "this raster mask has no mask to read: the module it came from\n"
 "is switched off, no longer carries a mask, or is gone, so this\n"
@@ -11832,7 +11836,7 @@ msgstr ""
 "элемент ничего не выбирает.\n"
 "Восстановите исходный модуль или удалите этот элемент"
 
-#: ../src/develop/blend_gui.c:7825
+#: ../src/develop/blend_gui.c:7828
 msgid ""
 "this channel's range still covers its whole span, so it does\n"
 "not restrict the mask yet: narrow the range to have an effect"
@@ -11840,7 +11844,7 @@ msgstr ""
 "Диапазон этого канала всё ещё покрывает весь свой интервал, поэтому\n"
 "он пока не ограничивает маску: сузьте диапазон, чтобы появился эффект"
 
-#: ../src/develop/blend_gui.c:7830
+#: ../src/develop/blend_gui.c:7833
 msgid ""
 "opacity 0%: this element is fully transparent and\n"
 "contributes nothing to the mask"
@@ -11848,35 +11852,35 @@ msgstr ""
 "Непрозрачность 0%: этот элемент полностью прозрачен и\n"
 "ничего не вносит в маску"
 
-#: ../src/develop/blend_gui.c:7832
+#: ../src/develop/blend_gui.c:7835
 #, c-format
 msgid "opacity %.0f%%: this element has very little effect on the mask"
 msgstr "Непрозрачность %.0f%%: этот элемент очень слабо влияет на маску"
 
-#: ../src/develop/blend_gui.c:8505
+#: ../src/develop/blend_gui.c:8508
 msgid "maximum (union)"
 msgstr "Максимум (объединение)"
 
-#: ../src/develop/blend_gui.c:8505
+#: ../src/develop/blend_gui.c:8508
 msgid "maximum"
 msgstr "Максимум"
 
-#: ../src/develop/blend_gui.c:8506
+#: ../src/develop/blend_gui.c:8509
 msgid ""
 "everything any member covers: where members overlap, the stronger one wins"
 msgstr ""
 "всё, что покрывает любой элемент: там, где элементы перекрываются, побеждает "
 "более сильный"
 
-#: ../src/develop/blend_gui.c:8509
+#: ../src/develop/blend_gui.c:8512
 msgid "screen (smooth union)"
 msgstr "Экран (плавное объединение)"
 
-#: ../src/develop/blend_gui.c:8509
+#: ../src/develop/blend_gui.c:8512
 msgid "screen"
 msgstr "Экран"
 
-#: ../src/develop/blend_gui.c:8510
+#: ../src/develop/blend_gui.c:8513
 msgid ""
 "like maximum (union), but overlapping feathered edges merge smoothly, without "
 "a seam"
@@ -11884,15 +11888,15 @@ msgstr ""
 "Как Максимум (объединение), но перекрывающиеся растушёванные края сливаются "
 "плавно, без шва"
 
-#: ../src/develop/blend_gui.c:8514
+#: ../src/develop/blend_gui.c:8517
 msgid "sum (additive union)"
 msgstr "Сумма (аддитивное объединение)"
 
-#: ../src/develop/blend_gui.c:8514
+#: ../src/develop/blend_gui.c:8517
 msgid "sum"
 msgstr "Сумма"
 
-#: ../src/develop/blend_gui.c:8515
+#: ../src/develop/blend_gui.c:8518
 msgid ""
 "like maximum (union), but opacities add up where members overlap, clipped at "
 "full opacity"
@@ -11900,28 +11904,28 @@ msgstr ""
 "Как Максимум (объединение), но непрозрачности складываются там, где элементы "
 "перекрываются, с ограничением полной непрозрачностью"
 
-#: ../src/develop/blend_gui.c:8519
+#: ../src/develop/blend_gui.c:8522
 msgid "minimum (intersection)"
 msgstr "Минимум (пересечение)"
 
-#: ../src/develop/blend_gui.c:8519
+#: ../src/develop/blend_gui.c:8522
 msgid "minimum"
 msgstr "Минимум"
 
-#: ../src/develop/blend_gui.c:8520
+#: ../src/develop/blend_gui.c:8523
 msgid "only the area every member covers: the weaker one wins"
 msgstr ""
 "Только область, которую покрывает каждый элемент: побеждает более слабый"
 
-#: ../src/develop/blend_gui.c:8523
+#: ../src/develop/blend_gui.c:8526
 msgid "product (smooth intersection)"
 msgstr "Продукт (плавное пересечение)"
 
-#: ../src/develop/blend_gui.c:8523
+#: ../src/develop/blend_gui.c:8526
 msgid "product"
 msgstr "Произведение"
 
-#: ../src/develop/blend_gui.c:8524
+#: ../src/develop/blend_gui.c:8527
 msgid ""
 "like minimum (intersection), but feathered edges fade together smoothly: "
 "strong only where every member is"
@@ -11929,19 +11933,19 @@ msgstr ""
 "Как Минимум (пересечение), но растушёванные края плавно затухают вместе: "
 "сильно только там, где присутствует каждый элемент"
 
-#: ../src/develop/blend_gui.c:8528
+#: ../src/develop/blend_gui.c:8531
 msgid "difference"
 msgstr "Разница"
 
-#: ../src/develop/blend_gui.c:8529
+#: ../src/develop/blend_gui.c:8532
 msgid "the bottom member, minus every member above it"
 msgstr "Нижний элемент минус каждый элемент над ним"
 
-#: ../src/develop/blend_gui.c:8532
+#: ../src/develop/blend_gui.c:8535
 msgid "exclusion"
 msgstr "Исключение"
 
-#: ../src/develop/blend_gui.c:8533
+#: ../src/develop/blend_gui.c:8536
 msgid ""
 "areas covered by an odd number of members: where two overlap they cancel, a "
 "third brings the area back"
@@ -11950,7 +11954,7 @@ msgstr ""
 "взаимно уничтожаются, третий возвращает область"
 
 #. _update_add_target_hints appends where the group goes
-#: ../src/develop/blend_gui.c:8577
+#: ../src/develop/blend_gui.c:8580
 msgid ""
 "add a new, empty group\n"
 "click to pick its operator"
@@ -11958,18 +11962,18 @@ msgstr ""
 "Добавить новую пустую группу.\n"
 "Нажмите, чтобы выбрать её оператор"
 
-#: ../src/develop/blend_gui.c:8611
+#: ../src/develop/blend_gui.c:8614
 msgid "a: the members below, b: the next member up"
 msgstr "a: элементы ниже, b: следующий элемент выше"
 
-#: ../src/develop/blend_gui.c:8978
+#: ../src/develop/blend_gui.c:8981
 #, c-format
 msgid "a group cannot go inside itself, and groups nest at most %d deep"
 msgstr ""
 "Группа не может быть помещена внутрь самой себя, и группы вкладываются не "
 "более чем на %d уровней"
 
-#: ../src/develop/blend_gui.c:9615
+#: ../src/develop/blend_gui.c:9618
 #, c-format
 msgid ""
 "used %d times in this mask\n"
@@ -11984,7 +11988,7 @@ msgstr ""
 "непрозрачность, инверсию и уточнения.\n"
 "Нажмите, чтобы выбрать её"
 
-#: ../src/develop/blend_gui.c:9625
+#: ../src/develop/blend_gui.c:9628
 #, c-format
 msgid ""
 "linked with %s\n"
@@ -11999,7 +12003,7 @@ msgstr ""
 "уточнения остаются раздельными.\n"
 "shift+щелчок, чтобы дать этому модулю собственную копию"
 
-#: ../src/develop/blend_gui.c:9630
+#: ../src/develop/blend_gui.c:9633
 #, c-format
 msgid ""
 "linked with %s\n"
@@ -12014,7 +12018,7 @@ msgstr ""
 "уточнения остаются раздельными.\n"
 "shift+щелчок, чтобы дать этому модулю собственную копию"
 
-#: ../src/develop/blend_gui.c:9640
+#: ../src/develop/blend_gui.c:9643
 #, c-format
 msgid ""
 "%s\n"
@@ -12023,19 +12027,19 @@ msgstr ""
 "%s\n"
 "Нажмите, чтобы перейти к нему в %s"
 
-#: ../src/develop/blend_gui.c:10026
+#: ../src/develop/blend_gui.c:10029
 msgid "wrap in group..."
 msgstr "Обернуть в группу..."
 
-#: ../src/develop/blend_gui.c:10026 ../src/develop/blend_gui.c:10663
+#: ../src/develop/blend_gui.c:10029 ../src/develop/blend_gui.c:10666
 msgid "group together..."
 msgstr "Сгруппировать вместе..."
 
-#: ../src/develop/blend_gui.c:10027
+#: ../src/develop/blend_gui.c:10030
 msgid "put the selected item in a new group, where it is"
 msgstr "Поместить выбранный элемент в новую группу на том же месте"
 
-#: ../src/develop/blend_gui.c:10028 ../src/develop/blend_gui.c:10664
+#: ../src/develop/blend_gui.c:10031 ../src/develop/blend_gui.c:10667
 msgid ""
 "put the selected items together in a new group, where the topmost of them is. "
 "they must all be in the same group"
@@ -12043,7 +12047,7 @@ msgstr ""
 "Поместить выбранные элементы вместе в новую группу на месте самого верхнего "
 "из них. Все они должны быть в одной группе"
 
-#: ../src/develop/blend_gui.c:10049
+#: ../src/develop/blend_gui.c:10052
 #, c-format
 msgid "%d item selected"
 msgid_plural "%d items selected"
@@ -12051,7 +12055,7 @@ msgstr[0] "%d элемент выбран"
 msgstr[1] "%d элемента выбраны"
 msgstr[2] "%d элементов выбраны"
 
-#: ../src/develop/blend_gui.c:10065
+#: ../src/develop/blend_gui.c:10068
 msgid ""
 "\n"
 "unavailable: the selected items are not all in the same group"
@@ -12059,50 +12063,50 @@ msgstr ""
 "\n"
 "Недоступно: выбранные элементы не все в одной группе"
 
-#: ../src/develop/blend_gui.c:10514
+#: ../src/develop/blend_gui.c:10517
 msgid "the selection has nowhere else to go"
 msgstr "Выделенному больше некуда переместиться"
 
-#: ../src/develop/blend_gui.c:10518
+#: ../src/develop/blend_gui.c:10521
 msgid "move into"
 msgstr "Переместить в"
 
-#: ../src/develop/blend_gui.c:10539 ../src/develop/blend_gui.c:11917
-#: ../src/develop/blend_gui.c:12698
+#: ../src/develop/blend_gui.c:10542 ../src/develop/blend_gui.c:11920
+#: ../src/develop/blend_gui.c:12701
 msgid "this group is nested as deep as groups go"
 msgstr "Эта группа вложена настолько глубоко, насколько возможно"
 
-#: ../src/develop/blend_gui.c:10572 ../src/develop/blend_gui.c:18558
+#: ../src/develop/blend_gui.c:10575 ../src/develop/blend_gui.c:18561
 msgid "wrap in a new group of"
 msgstr "Обернуть в новую группу"
 
-#: ../src/develop/blend_gui.c:10573
+#: ../src/develop/blend_gui.c:10576
 msgid "group together in a new group of"
 msgstr "Сгруппировать вместе в новой группе"
 
 #. delete button label and tooltip will be updated based on trash pref
-#: ../src/develop/blend_gui.c:10657 ../src/develop/imageop.c:4834
+#: ../src/develop/blend_gui.c:10660 ../src/develop/imageop.c:4834
 #: ../src/gui/accelerators.c:181 ../src/libs/image.c:294 ../src/libs/image.c:509
 msgid "delete"
 msgstr "Удалить"
 
-#: ../src/develop/blend_gui.c:10658
+#: ../src/develop/blend_gui.c:10661
 msgid "delete the selected items, and the members of the groups among them"
 msgstr "Удалить выбранные элементы и элементы групп среди них"
 
-#: ../src/develop/blend_gui.c:10660
+#: ../src/develop/blend_gui.c:10663
 msgid "move into..."
 msgstr "Переместить в..."
 
-#: ../src/develop/blend_gui.c:10661
+#: ../src/develop/blend_gui.c:10664
 msgid "move the selected items into another group, on top of it"
 msgstr "Переместить выбранные элементы в другую группу, наверх её"
 
-#: ../src/develop/blend_gui.c:10708
+#: ../src/develop/blend_gui.c:10711
 msgid "drag and drop is off while several items are selected"
 msgstr "Перетаскивание отключено, пока выбрано несколько элементов"
 
-#: ../src/develop/blend_gui.c:11663
+#: ../src/develop/blend_gui.c:11666
 msgid ""
 "\n"
 "(disabled for this target: the eye on the left enables it again)"
@@ -12110,7 +12114,7 @@ msgstr ""
 "\n"
 "(отключено для этой цели: глаз слева снова включает)"
 
-#: ../src/develop/blend_gui.c:11665
+#: ../src/develop/blend_gui.c:11668
 msgid ""
 "\n"
 "(the target is empty, so there is nothing to refine: deselect it to refine "
@@ -12119,7 +12123,7 @@ msgstr ""
 "\n"
 "(цель пуста, поэтому уточнять нечего: снимите выбор, чтобы уточнить всю маску)"
 
-#: ../src/develop/blend_gui.c:11693
+#: ../src/develop/blend_gui.c:11696
 #, c-format
 msgid ""
 "\n"
@@ -12128,7 +12132,7 @@ msgstr ""
 "\n"
 "(добавлено в выбранную группу, %s)"
 
-#: ../src/develop/blend_gui.c:11694
+#: ../src/develop/blend_gui.c:11697
 msgid ""
 "\n"
 "(added to the whole mask)"
@@ -12136,7 +12140,7 @@ msgstr ""
 "\n"
 "(добавлено в выбранную группу, %s)"
 
-#: ../src/develop/blend_gui.c:11705
+#: ../src/develop/blend_gui.c:11708
 msgid ""
 "\n"
 "rest the pointer here to preview this channel"
@@ -12144,7 +12148,7 @@ msgstr ""
 "\n"
 "Задержите указатель здесь, чтобы предпросмотреть этот канал"
 
-#: ../src/develop/blend_gui.c:11706 ../src/develop/blend_gui.c:11709
+#: ../src/develop/blend_gui.c:11709 ../src/develop/blend_gui.c:11712
 msgid ""
 "\n"
 "shift+click to toggle persistent channel overlay"
@@ -12152,7 +12156,7 @@ msgstr ""
 "\n"
 "shift+щелчок, чтобы переключить постоянное наложение канала"
 
-#: ../src/develop/blend_gui.c:11722
+#: ../src/develop/blend_gui.c:11725
 #, c-format
 msgid ""
 "\n"
@@ -12161,7 +12165,7 @@ msgstr ""
 "\n"
 "(вложено в %s)"
 
-#: ../src/develop/blend_gui.c:11723
+#: ../src/develop/blend_gui.c:11726
 msgid ""
 "\n"
 "(nested in the whole mask)"
@@ -12169,7 +12173,7 @@ msgstr ""
 "\n"
 "(вложено во всю маску)"
 
-#: ../src/develop/blend_gui.c:11731 ../src/develop/blend_gui.c:19044
+#: ../src/develop/blend_gui.c:11734 ../src/develop/blend_gui.c:19047
 msgid ""
 "link or copy shapes from other modules, copy their parametric\n"
 "channels, or add or use another module's whole mask\n"
@@ -12180,11 +12184,11 @@ msgstr ""
 "каналы, либо добавить или использовать всю маску другого модуля\n"
 "(нажмите, чтобы выбрать)"
 
-#: ../src/develop/blend_gui.c:12502
+#: ../src/develop/blend_gui.c:12505
 msgid "select group operator"
 msgstr "Выбрать оператор группы"
 
-#: ../src/develop/blend_gui.c:12614
+#: ../src/develop/blend_gui.c:12617
 #, c-format
 msgid ""
 "opacity: %.0f%%\n"
@@ -12195,29 +12199,29 @@ msgstr ""
 "Применяется поверх — а не вместо — собственной непрозрачности каждого "
 "элемента. Две величины - перемножаются."
 
-#: ../src/develop/blend_gui.c:12783
+#: ../src/develop/blend_gui.c:12786
 msgid "nothing to simplify: groups with a name of their own are kept"
 msgstr "Нечего упрощать: группы с собственным именем сохраняются"
 
-#: ../src/develop/blend_gui.c:12784
+#: ../src/develop/blend_gui.c:12787
 msgid "nothing to simplify"
 msgstr "Нечего упрощать"
 
-#: ../src/develop/blend_gui.c:13496 ../src/develop/blend_gui.c:13507
+#: ../src/develop/blend_gui.c:13499 ../src/develop/blend_gui.c:13510
 msgid ""
 "this shape has not been added yet -- finish drawing it on canvas to add it"
 msgstr ""
 "Эта фигура ещё не добавлена — завершите её рисование на холсте, чтобы добавить"
 
-#: ../src/develop/blend_gui.c:13535
+#: ../src/develop/blend_gui.c:13538
 msgid "opacity of the next shape, before it is placed"
 msgstr "Непрозрачность следующей фигуры до её размещения"
 
-#: ../src/develop/blend_gui.c:13546
+#: ../src/develop/blend_gui.c:13549
 msgid "fade-out border the next node placed on this path will start with"
 msgstr "Растушёвка, с которой начнёт следующий узел, помещённый на этот путь"
 
-#: ../src/develop/blend_gui.c:13553
+#: ../src/develop/blend_gui.c:13556
 msgid ""
 "radius of the next circle, before it is placed --\n"
 "same as scrolling on canvas"
@@ -12225,7 +12229,7 @@ msgstr ""
 "Радиус следующей окружности до её размещения -\n"
 "то же, что прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13558
+#: ../src/develop/blend_gui.c:13561
 msgid ""
 "fade-out border of the next circle, before it is placed --\n"
 "same as shift+scrolling on canvas"
@@ -12233,7 +12237,7 @@ msgstr ""
 "Растушёвка следующей окружности до её размещения -\n"
 "то же, что shift+прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13569
+#: ../src/develop/blend_gui.c:13572
 msgid ""
 "size of the next ellipse, before it is placed --\n"
 "same as scrolling on canvas"
@@ -12241,7 +12245,7 @@ msgstr ""
 "Размер следующего эллипса до его размещения -\n"
 "то же, что прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13574
+#: ../src/develop/blend_gui.c:13577
 msgid ""
 "fade-out border of the next ellipse, before it is placed --\n"
 "same as shift+scrolling on canvas"
@@ -12249,7 +12253,7 @@ msgstr ""
 "Растушёвка следующего эллипса до его размещения -\n"
 "то же, что shift+прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13579
+#: ../src/develop/blend_gui.c:13582
 msgid ""
 "rotation of the next ellipse, before it is placed --\n"
 "same as ctrl+shift+scrolling on canvas"
@@ -12257,7 +12261,7 @@ msgstr ""
 "Вращение следующего эллипса до его размещения -\n"
 "то же, что ctrl+shift+прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13592
+#: ../src/develop/blend_gui.c:13595
 msgid ""
 "curvature of the next gradient, before it is placed --\n"
 "same as scrolling on canvas"
@@ -12265,7 +12269,7 @@ msgstr ""
 "Кривизна следующего градиента до его размещения -\n"
 "то же, что прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13601
+#: ../src/develop/blend_gui.c:13604
 msgid ""
 "compression of the next gradient, before it is placed --\n"
 "same as shift+scrolling on canvas"
@@ -12273,15 +12277,15 @@ msgstr ""
 "Сжатие следующего градиента до его размещения -\n"
 "то же, что shift+прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13610
+#: ../src/develop/blend_gui.c:13613
 msgid "width of the next brush stroke -- same as scrolling on canvas"
 msgstr "Ширина следующего мазка кисти - то же, что прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13615
+#: ../src/develop/blend_gui.c:13618
 msgid "hardness of the next brush stroke -- same as shift+scrolling on canvas"
 msgstr "Жёсткость следующего мазка кисти - то же, что shift+прокрутка на холсте"
 
-#: ../src/develop/blend_gui.c:13644
+#: ../src/develop/blend_gui.c:13647
 msgid ""
 "how closely the traced outline follows the AI selection's raw edge.\n"
 "lower: a tighter, more angular fit to the selection.\n"
@@ -12293,7 +12297,7 @@ msgstr ""
 "Больше: более свободное прилегание с более гладкими, скруглёнными углами.\n"
 "то же, что прокрутка на холсте во время рисования"
 
-#: ../src/develop/blend_gui.c:13669
+#: ../src/develop/blend_gui.c:13672
 msgid ""
 "discards small, stray outline fragments below this size (in traced pixels).\n"
 "higher: removes more small islands/holes, at the risk of dropping\n"
@@ -12306,75 +12310,75 @@ msgstr ""
 "действительно малые части выделения.\n"
 "То же, что shift+прокрутка на холсте во время рисования"
 
-#: ../src/develop/blend_gui.c:13704
+#: ../src/develop/blend_gui.c:13707
 msgid "pressure"
 msgstr "Нажатие"
 
-#: ../src/develop/blend_gui.c:13903
+#: ../src/develop/blend_gui.c:13906
 #, c-format
 msgid "focus %s and show its mask panel"
 msgstr "Сфокусироваться на %s и показать его панель маски"
 
-#: ../src/develop/blend_gui.c:13971
+#: ../src/develop/blend_gui.c:13974
 msgid "circles"
 msgstr "Окружности"
 
-#: ../src/develop/blend_gui.c:13971
+#: ../src/develop/blend_gui.c:13974
 msgid "circle"
 msgstr "Окружность"
 
-#: ../src/develop/blend_gui.c:13972
+#: ../src/develop/blend_gui.c:13975
 msgid "ellipses"
 msgstr "Эллипсы"
 
-#: ../src/develop/blend_gui.c:13972
+#: ../src/develop/blend_gui.c:13975
 msgid "ellipse"
 msgstr "Эллипс"
 
-#: ../src/develop/blend_gui.c:13973
+#: ../src/develop/blend_gui.c:13976
 msgid "paths"
 msgstr "Контуры"
 
-#: ../src/develop/blend_gui.c:13974
+#: ../src/develop/blend_gui.c:13977
 msgid "gradients"
 msgstr "Градиенты"
 
-#: ../src/develop/blend_gui.c:13974
+#: ../src/develop/blend_gui.c:13977
 msgid "gradient"
 msgstr "Градиент"
 
-#: ../src/develop/blend_gui.c:13975
+#: ../src/develop/blend_gui.c:13978
 msgid "brushes"
 msgstr "Кисти"
 
-#: ../src/develop/blend_gui.c:13975
+#: ../src/develop/blend_gui.c:13978
 msgid "brush"
 msgstr "Кисть"
 
-#: ../src/develop/blend_gui.c:13976
+#: ../src/develop/blend_gui.c:13979
 msgid "parametric masks"
 msgstr "Параметрические маски"
 
-#: ../src/develop/blend_gui.c:13977
+#: ../src/develop/blend_gui.c:13980
 msgid "raster masks"
 msgstr "Растровые маски"
 
-#: ../src/develop/blend_gui.c:13978
+#: ../src/develop/blend_gui.c:13981
 msgid "AI objects"
 msgstr "Объекты ИИ"
 
-#: ../src/develop/blend_gui.c:13978
+#: ../src/develop/blend_gui.c:13981
 msgid "AI object"
 msgstr "Объект ИИ"
 
-#: ../src/develop/blend_gui.c:13979 ../src/iop/liquify.c:3691
-#: ../src/iop/liquify.c:3697 ../src/iop/liquify.c:3703 ../src/iop/retouch.c:2446
-#: ../src/iop/retouch.c:2452 ../src/iop/retouch.c:2457 ../src/iop/retouch.c:2462
+#: ../src/develop/blend_gui.c:13982 ../src/iop/liquify.c:3691
+#: ../src/iop/liquify.c:3697 ../src/iop/liquify.c:3703 ../src/iop/retouch.c:2506
+#: ../src/iop/retouch.c:2512 ../src/iop/retouch.c:2517 ../src/iop/retouch.c:2522
 #: ../src/iop/spots.c:880 ../src/iop/spots.c:885 ../src/iop/spots.c:890
 msgid "shapes"
 msgstr "Фигуры"
 
-#: ../src/develop/blend_gui.c:14427
+#: ../src/develop/blend_gui.c:14430
 msgid ""
 "show the output slider\n"
 "the input slider is always shown"
@@ -12382,7 +12386,7 @@ msgstr ""
 "Показать ползунок вывода.\n"
 "Ползунок ввода всегда отображается."
 
-#: ../src/develop/blend_gui.c:14495
+#: ../src/develop/blend_gui.c:14498
 msgid ""
 "switched off: this range does not refine the mask.\n"
 "edit it to switch it back on"
@@ -12390,37 +12394,37 @@ msgstr ""
 "Выключено: этот диапазон не уточняет маску.\n"
 "Отредактируйте его, чтобы снова включить"
 
-#: ../src/develop/blend_gui.c:15257
+#: ../src/develop/blend_gui.c:15260
 #, c-format
 msgid "output picker of %s armed"
 msgstr "Пипетка вывода %s активирована"
 
-#: ../src/develop/blend_gui.c:15258
+#: ../src/develop/blend_gui.c:15261
 #, c-format
 msgid "input picker of %s armed"
 msgstr "Пипетка ввода %s активирована"
 
-#: ../src/develop/blend_gui.c:15261
+#: ../src/develop/blend_gui.c:15264
 #, c-format
 msgid "output picker of %s unarmed"
 msgstr "Пипетка вывода %s деактивирована"
 
-#: ../src/develop/blend_gui.c:15262
+#: ../src/develop/blend_gui.c:15265
 #, c-format
 msgid "input picker of %s unarmed"
 msgstr "Пипетка ввода %s деактивирована"
 
-#: ../src/develop/blend_gui.c:15268
+#: ../src/develop/blend_gui.c:15271
 #, c-format
 msgid "color picker of %s armed"
 msgstr "Пипетка цвета %s активирована"
 
-#: ../src/develop/blend_gui.c:15270
+#: ../src/develop/blend_gui.c:15273
 #, c-format
 msgid "color picker of %s unarmed"
 msgstr "Пипетка цвета %s деактивирована"
 
-#: ../src/develop/blend_gui.c:15641
+#: ../src/develop/blend_gui.c:15644
 msgid ""
 "click: set the output range from an area picked on the image\n"
 "ctrl+click: pick GUI color, shown on the sliders (point)\n"
@@ -12430,7 +12434,7 @@ msgstr ""
 "ctrl+щелчок: выбрать цвет интерфейса, отображаемый на ползунках (точка).\n"
 "ctrl+shift+щелчок: выбрать цвет интерфейса (область)."
 
-#: ../src/develop/blend_gui.c:15644
+#: ../src/develop/blend_gui.c:15647
 msgid ""
 "click: set the input range from an area picked on the image\n"
 "ctrl+click: pick GUI color, shown on the sliders (point)\n"
@@ -12440,7 +12444,7 @@ msgstr ""
 "ctrl+щелчок: выбрать цвет интерфейса, отображаемый на ползунках (точка).\n"
 "ctrl+shift+щелчок: выбрать цвет интерфейса (область)."
 
-#: ../src/develop/blend_gui.c:15696 ../src/develop/blend_gui.c:19959
+#: ../src/develop/blend_gui.c:15699 ../src/develop/blend_gui.c:19962
 #: ../src/iop/agx.c:1987 ../src/iop/agx.c:2224 ../src/iop/agx.c:2233
 #: ../src/iop/basicadj.c:623 ../src/iop/colorbalancergb.c:2062
 #: ../src/iop/colorequal.c:3919 ../src/iop/exposure.c:1258
@@ -12462,11 +12466,11 @@ msgstr ""
 msgid " EV"
 msgstr " EV"
 
-#: ../src/develop/blend_gui.c:15697 ../src/develop/blend_gui.c:18969
+#: ../src/develop/blend_gui.c:15700 ../src/develop/blend_gui.c:18972
 msgid "boost factor"
 msgstr "Коэффициент усиления"
 
-#: ../src/develop/blend_gui.c:15704
+#: ../src/develop/blend_gui.c:15707
 msgid ""
 "adjust the channel boost factor.\n"
 "increase to allow matching values over 100%"
@@ -12475,47 +12479,47 @@ msgstr ""
 "Увеличьте значение, чтобы обеспечить \n"
 "согласование значений свыше 100%."
 
-#: ../src/develop/blend_gui.c:15752
+#: ../src/develop/blend_gui.c:15755
 msgid "output slider"
 msgstr "Ползунок вывода"
 
-#: ../src/develop/blend_gui.c:15752
+#: ../src/develop/blend_gui.c:15755
 msgid "input slider"
 msgstr "Ползунок ввода"
 
-#: ../src/develop/blend_gui.c:16028
+#: ../src/develop/blend_gui.c:16031
 #, c-format
 msgid "focus %s and edit its mask on the canvas"
 msgstr "Сфокусироваться на %s и редактировать его маску на холсте"
 
-#: ../src/develop/blend_gui.c:16080
+#: ../src/develop/blend_gui.c:16083
 msgid "a group inside this group, shown below this row\n"
 msgstr "Группа внутри этой группы, показанная ниже этой строки\n"
 
-#: ../src/develop/blend_gui.c:16081
+#: ../src/develop/blend_gui.c:16084
 msgid "click to select, click again to deselect\n"
 msgstr "Нажмите, чтобы выбрать. Нажмите ещё раз, чтобы снять выбор.\n"
 
-#: ../src/develop/blend_gui.c:16085
+#: ../src/develop/blend_gui.c:16088
 msgid "click its icon on the canvas to refine the selection\n"
 msgstr "Нажмите его значок на холсте, чтобы уточнить выделение\n"
 
-#: ../src/develop/blend_gui.c:16086
+#: ../src/develop/blend_gui.c:16089
 msgid "alt+click to rename\n"
 msgstr "alt+щелчок, чтобы переименовать\n"
 
-#: ../src/develop/blend_gui.c:16087
+#: ../src/develop/blend_gui.c:16090
 msgid "ctrl/cmd+click to select it with others, shift+click to select a range\n"
 msgstr ""
 "ctrl/cmd+щелчок — чтобы выбрать вместе с другими, shift+щелчок — чтобы "
 "выбрать диапазон\n"
 
-#: ../src/develop/blend_gui.c:16091
+#: ../src/develop/blend_gui.c:16094
 #, c-format
 msgid "%s to delete it, once selected\n"
 msgstr "%s, чтобы удалить его после выбора\n"
 
-#: ../src/develop/blend_gui.c:16093 ../src/develop/blend_gui.c:16936
+#: ../src/develop/blend_gui.c:16096 ../src/develop/blend_gui.c:16939
 msgid ""
 "drag to rearrange: drop it onto a group to put it inside, onto the group's "
 "top or bottom edge to put it beside"
@@ -12523,28 +12527,28 @@ msgstr ""
 "Перетащите для изменения порядка: бросьте на группу, чтобы поместить внутрь, "
 "на верхний или нижний край группы — чтобы поместить рядом"
 
-#: ../src/develop/blend_gui.c:16187 ../src/develop/blend_gui.c:17021
+#: ../src/develop/blend_gui.c:16190 ../src/develop/blend_gui.c:17024
 msgid "show/hide this group's members"
 msgstr "Показать/скрыть элементы этой группы"
 
-#: ../src/develop/blend_gui.c:16220
+#: ../src/develop/blend_gui.c:16223
 msgid "invert this element: it selects what it left out"
 msgstr "Инвертировать этот элемент: он выбирает то, что было исключено"
 
-#: ../src/develop/blend_gui.c:16634
+#: ../src/develop/blend_gui.c:16637
 msgid "previous page"
 msgstr "Предыдущая страница"
 
-#: ../src/develop/blend_gui.c:16634
+#: ../src/develop/blend_gui.c:16637
 msgid "next page"
 msgstr "Следующая страница"
 
-#: ../src/develop/blend_gui.c:16700
+#: ../src/develop/blend_gui.c:16703
 #, c-format
 msgid "page %u of %u"
 msgstr "Страница %u из %u"
 
-#: ../src/develop/blend_gui.c:16870
+#: ../src/develop/blend_gui.c:16873
 msgid ""
 "invert the whole mask\n"
 "shift+click: flip the invert of each member on its own"
@@ -12552,7 +12556,7 @@ msgstr ""
 "Инвертировать всю маску.\n"
 "shift+щелчок: перевернуть инверсию каждого элемента по отдельности"
 
-#: ../src/develop/blend_gui.c:16872
+#: ../src/develop/blend_gui.c:16875
 msgid ""
 "invert what this group gives\n"
 "shift+click: flip the invert of each member on its own"
@@ -12560,7 +12564,7 @@ msgstr ""
 "Инвертировать то, что даёт эта группа\n"
 "shift+щелчок: перевернуть инверсию каждого элемента по отдельности"
 
-#: ../src/develop/blend_gui.c:16918
+#: ../src/develop/blend_gui.c:16921
 msgid ""
 "the whole mask: every member is inside it\n"
 "click to select it: the refinements then act on the whole mask"
@@ -12568,18 +12572,18 @@ msgstr ""
 "Вся маска: каждый элемент находится внутри неё.\n"
 "Нажмите, чтобы выбрать её: уточнения тогда действуют на всю маску."
 
-#: ../src/develop/blend_gui.c:16923
+#: ../src/develop/blend_gui.c:16926
 #, c-format
 msgid "%s to reset the mask, once selected"
 msgstr "%s, чтобы сбросить маску после выбора"
 
-#: ../src/develop/blend_gui.c:16928
+#: ../src/develop/blend_gui.c:16931
 msgid "empty group: select it, then draw a shape, or drop one here, to fill it"
 msgstr ""
 "Пустая группа: выберите её, затем нарисуйте фигуру или перетащите её сюда,\n"
 "чтобы заполнить"
 
-#: ../src/develop/blend_gui.c:16930
+#: ../src/develop/blend_gui.c:16933
 msgid ""
 "click to select this group, click again to select the whole mask\n"
 "alt+click to rename"
@@ -12587,18 +12591,18 @@ msgstr ""
 "Нажмите, чтобы выбрать эту группу, нажмите ещё раз, чтобы выбрать всю маску\n"
 "alt+щелчок, чтобы переименовать"
 
-#: ../src/develop/blend_gui.c:16933
+#: ../src/develop/blend_gui.c:16936
 msgid "ctrl/cmd+click to select it with others, shift+click to select a range"
 msgstr ""
 "ctrl/cmd+щелчок — чтобы выбрать вместе с другими, shift+щелчок — чтобы "
 "выбрать диапазон"
 
-#: ../src/develop/blend_gui.c:16940
+#: ../src/develop/blend_gui.c:16943
 #, c-format
 msgid "%s to delete it and every member in it, once selected"
 msgstr "%s - чтобы удалить её и каждый элемент в ней после выбора"
 
-#: ../src/develop/blend_gui.c:16953
+#: ../src/develop/blend_gui.c:16956
 #, c-format
 msgid ""
 "mask operator: %s (disabled)\n"
@@ -12611,7 +12615,7 @@ msgstr ""
 "Нажмите на глаз, чтобы снова включить.\n"
 "Нажмите, чтобы изменить оператор."
 
-#: ../src/develop/blend_gui.c:16957
+#: ../src/develop/blend_gui.c:16960
 #, c-format
 msgid ""
 "mask operator: %s\n"
@@ -12622,7 +12626,7 @@ msgstr ""
 "как маска объединяет свои элементы, начиная с нижнего.\n"
 "Нажмите, чтобы изменить оператор"
 
-#: ../src/develop/blend_gui.c:16961
+#: ../src/develop/blend_gui.c:16964
 #, c-format
 msgid ""
 "group operator: %s (disabled)\n"
@@ -12637,7 +12641,7 @@ msgstr ""
 "Нажмите на глаз, чтобы снова включить.\n"
 "Нажмите, чтобы изменить оператор."
 
-#: ../src/develop/blend_gui.c:16966
+#: ../src/develop/blend_gui.c:16969
 #, c-format
 msgid ""
 "group operator: %s\n"
@@ -12648,11 +12652,11 @@ msgstr ""
 "Как эта группа объединяет свои элементы, начиная с нижнего.\n"
 "Нажмите, чтобы изменить оператор."
 
-#: ../src/develop/blend_gui.c:17036
+#: ../src/develop/blend_gui.c:17039
 msgid "this group has no members to show"
 msgstr "У этой группы нет элементов для показа"
 
-#: ../src/develop/blend_gui.c:17539
+#: ../src/develop/blend_gui.c:17542
 #, c-format
 msgid "fold %d element below"
 msgid_plural "fold %d elements below"
@@ -12660,7 +12664,7 @@ msgstr[0] "Свернуть %d элемент ниже"
 msgstr[1] "Свернуть %d элемента ниже"
 msgstr[2] "Свернуть %d элементов ниже"
 
-#: ../src/develop/blend_gui.c:17540 ../src/develop/blend_gui.c:18024
+#: ../src/develop/blend_gui.c:17543 ../src/develop/blend_gui.c:18027
 #, c-format
 msgid "unfold %d element below"
 msgid_plural "unfold %d elements below"
@@ -12668,7 +12672,7 @@ msgstr[0] "Развернуть %d элемент ниже"
 msgstr[1] "Развернуть %d элемента ниже"
 msgstr[2] "Развернуть %d элементов ниже"
 
-#: ../src/develop/blend_gui.c:17988
+#: ../src/develop/blend_gui.c:17991
 #, c-format
 msgid "%d folded element"
 msgid_plural "%d folded elements"
@@ -12676,15 +12680,15 @@ msgstr[0] "%d свёрнутый элемент"
 msgstr[1] "%d свёрнутых элемента"
 msgstr[2] "%d свёрнутых элементов"
 
-#: ../src/develop/blend_gui.c:18053
+#: ../src/develop/blend_gui.c:18056
 msgid "this module does not support parametric masks"
 msgstr "Этот модуль не поддерживает параметрические маски"
 
-#: ../src/develop/blend_gui.c:18413
+#: ../src/develop/blend_gui.c:18416
 msgid "reset the mask?"
 msgstr "Сбросить маску?"
 
-#: ../src/develop/blend_gui.c:18414
+#: ../src/develop/blend_gui.c:18417
 msgid ""
 "this removes every member from this module's mask, starting over from the "
 "default group layout. continue?"
@@ -12692,11 +12696,11 @@ msgstr ""
 "Это удаляет каждый элемент из маски этого модуля, начиная заново с компоновки "
 "группы по умолчанию. Продолжить?"
 
-#: ../src/develop/blend_gui.c:18555
+#: ../src/develop/blend_gui.c:18558
 msgid "wrap in group"
 msgstr "Свернуть в группу"
 
-#: ../src/develop/blend_gui.c:18556
+#: ../src/develop/blend_gui.c:18559
 msgid ""
 "put the selection in a new group of the chosen operator,\n"
 "where it is, to combine it with what you add to that group"
@@ -12704,11 +12708,11 @@ msgstr ""
 "Поместить выделенное в новую группу выбранного оператора\n"
 "там, где оно находится, чтобы объединить с тем, что вы добавите в эту группу"
 
-#: ../src/develop/blend_gui.c:18559
+#: ../src/develop/blend_gui.c:18562
 msgid "compose"
 msgstr "Компоновать"
 
-#: ../src/develop/blend_gui.c:18560
+#: ../src/develop/blend_gui.c:18563
 msgid ""
 "use the selection as a building block for a larger mask, for\n"
 "example to subtract from it or to intersect it with something\n"
@@ -12720,15 +12724,15 @@ msgstr ""
 "оно помещается в новую группу выбранного оператора, с пустой\n"
 "группой сверху для рисования"
 
-#: ../src/develop/blend_gui.c:18564
+#: ../src/develop/blend_gui.c:18567
 msgid "compose in a new group of"
 msgstr "Компоновать в новой группе"
 
-#: ../src/develop/blend_gui.c:18565
+#: ../src/develop/blend_gui.c:18568
 msgid "simplify"
 msgstr "Упростить"
 
-#: ../src/develop/blend_gui.c:18567
+#: ../src/develop/blend_gui.c:18570
 msgid ""
 "remove the groups inside this one that change nothing;\n"
 "groups with a name of their own are kept"
@@ -12736,20 +12740,20 @@ msgstr ""
 "Удалить группы внутри этой, которые ничего не меняют;\n"
 "группы с собственным именем сохраняются"
 
-#: ../src/develop/blend_gui.c:18569
+#: ../src/develop/blend_gui.c:18572
 msgid "only a group can be simplified"
 msgstr "Упростить можно только группу"
 
-#: ../src/develop/blend_gui.c:18573
+#: ../src/develop/blend_gui.c:18576
 msgid "restructure"
 msgstr "Перестроить"
 
 #. why nothing is acted on, while it is not: a shape being drawn, a locked mask
-#: ../src/develop/blend_gui.c:18708
+#: ../src/develop/blend_gui.c:18711
 msgid "the shape being drawn is not in the mask yet"
 msgstr "Нарисованная фигура ещё не в маске"
 
-#: ../src/develop/blend_gui.c:18719
+#: ../src/develop/blend_gui.c:18722
 msgid ""
 "restructure the selection: wrap it in a new group, compose it\n"
 "into a larger mask or, for a group, simplify it"
@@ -12757,15 +12761,15 @@ msgstr ""
 "Перестроить выделенное: обернуть в новую группу, скомпоновать\n"
 "в большую маску или, для группы, упростить"
 
-#: ../src/develop/blend_gui.c:18721
+#: ../src/develop/blend_gui.c:18724
 msgid "nothing to restructure: this group cannot be restructured"
 msgstr "Нечего перестраивать: эту группу нельзя перестроить"
 
-#: ../src/develop/blend_gui.c:18722
+#: ../src/develop/blend_gui.c:18725
 msgid "this element cannot be restructured where it is"
 msgstr "Этот элемент нельзя перестроить на его месте"
 
-#: ../src/develop/blend_gui.c:18724
+#: ../src/develop/blend_gui.c:18727
 msgid ""
 "reset the mask: remove every member,\n"
 "starting over from the default group layout"
@@ -12773,7 +12777,7 @@ msgstr ""
 "Сбросить маску: удалить каждый элемент,\n"
 "начиная заново с компоновки группы по умолчанию"
 
-#: ../src/develop/blend_gui.c:18726
+#: ../src/develop/blend_gui.c:18729
 msgid ""
 "delete this group and every member in it\n"
 "shift+click: empty it, keeping the group with its settings and name"
@@ -12781,18 +12785,18 @@ msgstr ""
 "Удалить эту группу и каждый элемент в ней\n"
 "shift+щелчок: очистить её, сохранив группу с её настройками и именем"
 
-#: ../src/develop/blend_gui.c:18730
+#: ../src/develop/blend_gui.c:18733
 msgid ""
 "delete this element here; the other rows and modules it is linked with keep it"
 msgstr ""
 "Удалить этот элемент здесь; другие строки и модули, с которыми он связан, "
 "сохраняют его"
 
-#: ../src/develop/blend_gui.c:18732
+#: ../src/develop/blend_gui.c:18735
 msgid "delete this element from the mask"
 msgstr "Удалить этот элемент из маски"
 
-#: ../src/develop/blend_gui.c:18746
+#: ../src/develop/blend_gui.c:18749
 msgid ""
 "group layout presets: apply one within this group, replacing what it holds or "
 "added to it, or save the mask's layout as one"
@@ -12801,22 +12805,22 @@ msgstr ""
 "что она содержит, или добавив к этому, либо сохранить компоновку маски как\n"
 "предустановку"
 
-#: ../src/develop/blend_gui.c:18750
+#: ../src/develop/blend_gui.c:18753
 msgid "group layout presets do not apply to a raster mask"
 msgstr "Предустановки компоновки групп не применяются к растровой маске"
 
-#: ../src/develop/blend_gui.c:18751
+#: ../src/develop/blend_gui.c:18754
 msgid "group layout presets apply within a group: select one, or the whole mask"
 msgstr ""
 "Предустановки компоновки групп применяются внутри группы: выберите группу\n"
 "или всю маску"
 
-#: ../src/develop/blend_gui.c:18824
+#: ../src/develop/blend_gui.c:18827
 #, c-format
 msgid "channel '%s' is not supported by this module"
 msgstr "Канал '%s' не поддерживается этим модулем"
 
-#: ../src/develop/blend_gui.c:18917
+#: ../src/develop/blend_gui.c:18920
 msgid "nothing selected in the mask panel has this control"
 msgstr "Ничего выбранного на панели маски не имеет этого элемента управления"
 
@@ -12824,21 +12828,21 @@ msgstr "Ничего выбранного на панели маски не им
 #. refinements', its content following the selection (see
 #. _controls_panel_sync), packed above them below. Built always, shown only
 #. while the controls are in it (see _controls_panel_show)
-#: ../src/develop/blend_gui.c:18964 ../src/develop/blend_gui.c:18966
-#: ../src/develop/blend_gui.c:18967 ../src/develop/blend_gui.c:18968
-#: ../src/develop/blend_gui.c:20201
+#: ../src/develop/blend_gui.c:18967 ../src/develop/blend_gui.c:18969
+#: ../src/develop/blend_gui.c:18970 ../src/develop/blend_gui.c:18971
+#: ../src/develop/blend_gui.c:20204
 msgid "controls"
 msgstr "Элементы управления"
 
-#: ../src/develop/blend_gui.c:18967
+#: ../src/develop/blend_gui.c:18970
 msgid "brush pressure"
 msgstr "Нажатие кисти"
 
-#: ../src/develop/blend_gui.c:18968
+#: ../src/develop/blend_gui.c:18971
 msgid "brush smoothing"
 msgstr "Сглаживание кисти"
 
-#: ../src/develop/blend_gui.c:18970 ../src/develop/blend_gui.c:18971
+#: ../src/develop/blend_gui.c:18973 ../src/develop/blend_gui.c:18974
 #: ../src/iop/borders.c:1057 ../src/iop/borders.c:1071
 #: ../src/iop/colorzones.c:2664 ../src/iop/colorzones.c:2679
 #: ../src/iop/negadoctor.c:852 ../src/iop/negadoctor.c:914
@@ -12847,73 +12851,73 @@ msgstr "Сглаживание кисти"
 msgid "pickers"
 msgstr "Палитра"
 
-#: ../src/develop/blend_gui.c:18970 ../src/iop/colorzones.c:2664
+#: ../src/develop/blend_gui.c:18973 ../src/iop/colorzones.c:2664
 #: ../src/iop/rgbcurve.c:1505
 msgid "show color"
 msgstr "Показать цвет"
 
-#: ../src/develop/blend_gui.c:18971
+#: ../src/develop/blend_gui.c:18974
 msgid "set range"
 msgstr "Установить расстояние"
 
 #. Page masks
-#: ../src/develop/blend_gui.c:18989 ../src/iop/colorbalancergb.c:2003
+#: ../src/develop/blend_gui.c:18992 ../src/iop/colorbalancergb.c:2003
 msgid "masks"
 msgstr "Маска"
 
-#: ../src/develop/blend_gui.c:18991
+#: ../src/develop/blend_gui.c:18994
 msgid "show/hide mask panel"
 msgstr "Показать/скрыть панель маски"
 
-#: ../src/develop/blend_gui.c:18993
+#: ../src/develop/blend_gui.c:18996
 msgid "add group in selected group"
 msgstr "Добавить группу в выбранную группу"
 
-#: ../src/develop/blend_gui.c:18995
+#: ../src/develop/blend_gui.c:18998
 msgid "invert all members of selected group"
 msgstr "Инвертировать все элементы выбранной группы"
 
-#: ../src/develop/blend_gui.c:18997
+#: ../src/develop/blend_gui.c:19000
 msgid "invert output of selected group"
 msgstr "Инвертировать вывод выбранной группы"
 
-#: ../src/develop/blend_gui.c:18999
+#: ../src/develop/blend_gui.c:19002
 msgid "invert selected element"
 msgstr "Инвертировать выбранный элемент"
 
-#: ../src/develop/blend_gui.c:19001
+#: ../src/develop/blend_gui.c:19004
 msgid "delete selection"
 msgstr "Удалить выделенное"
 
-#: ../src/develop/blend_gui.c:19003
+#: ../src/develop/blend_gui.c:19006
 msgid "move selection into group"
 msgstr "Переместить выделенное в группу"
 
-#: ../src/develop/blend_gui.c:19005
+#: ../src/develop/blend_gui.c:19008
 msgid "group selection"
 msgstr "Сгруппировать выделенное"
 
-#: ../src/develop/blend_gui.c:19007 ../src/develop/blend_gui.c:19071
+#: ../src/develop/blend_gui.c:19010 ../src/develop/blend_gui.c:19074
 msgid "solo edit the selection"
 msgstr "Редактировать выделенное отдельно"
 
-#: ../src/develop/blend_gui.c:19009
+#: ../src/develop/blend_gui.c:19012
 msgid "change operator of selected group"
 msgstr "Изменить оператор выбранной группы"
 
-#: ../src/develop/blend_gui.c:19011
+#: ../src/develop/blend_gui.c:19014
 msgid "disable/enable selected group"
 msgstr "Выключить/включить выбранную группу"
 
-#: ../src/develop/blend_gui.c:19015
+#: ../src/develop/blend_gui.c:19018
 msgid "sticky opacity"
 msgstr "Фиксированная непрозрачность"
 
-#: ../src/develop/blend_gui.c:19024
+#: ../src/develop/blend_gui.c:19027
 msgid "channel overlay"
 msgstr "Наложение канала"
 
-#: ../src/develop/blend_gui.c:19076
+#: ../src/develop/blend_gui.c:19079
 msgid ""
 "solo edit the selection\n"
 "while enabled, only the selected shape, or the shapes of the selected\n"
@@ -12925,17 +12929,17 @@ msgstr ""
 "фигура или фигуры выбранной группы; остальные элементы по-прежнему\n"
 "вносят вклад в маску"
 
-#: ../src/develop/blend_gui.c:19087
+#: ../src/develop/blend_gui.c:19090
 msgid "edit on canvas"
 msgstr "Редактировать на холсте"
 
-#: ../src/develop/blend_gui.c:19088
+#: ../src/develop/blend_gui.c:19091
 msgid "edit on canvas in restricted mode (no moving or resizing of shapes)"
 msgstr ""
 "Редактировать на холсте в ограниченном режиме (без перемещения и изменения\n"
 "размера фигур)"
 
-#: ../src/develop/blend_gui.c:19093
+#: ../src/develop/blend_gui.c:19096
 msgid ""
 "edit drawn mask elements on canvas\n"
 "ctrl+click for restricted mode (no moving or resizing of shapes)"
@@ -12944,108 +12948,108 @@ msgstr ""
 "ctrl+щелчок для ограниченного режима (без перемещения \n"
 "и изменения размера фигур)"
 
-#: ../src/develop/blend_gui.c:19104 ../src/iop/retouch.c:2452
+#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2512
 #: ../src/iop/spots.c:881
 msgid "add path"
 msgstr "Добавить контур"
 
-#: ../src/develop/blend_gui.c:19104 ../src/iop/retouch.c:2452
+#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2512
 #: ../src/iop/spots.c:881
 msgid "add multiple paths"
 msgstr "Добавляет несколько элементов"
 
-#: ../src/develop/blend_gui.c:19105 ../src/iop/retouch.c:2447
+#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2507
 msgid "add brush"
 msgstr "Добавить кисть"
 
-#: ../src/develop/blend_gui.c:19105 ../src/iop/retouch.c:2447
+#: ../src/develop/blend_gui.c:19108 ../src/iop/retouch.c:2507
 msgid "add multiple brush strokes"
 msgstr "Добавляет несколько элементов"
 
-#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2462
+#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2522
 #: ../src/iop/spots.c:891
 msgid "add circle"
 msgstr "Добавить окружность"
 
-#: ../src/develop/blend_gui.c:19107 ../src/iop/retouch.c:2462
+#: ../src/develop/blend_gui.c:19110 ../src/iop/retouch.c:2522
 #: ../src/iop/spots.c:891
 msgid "add multiple circles"
 msgstr "Добавляет несколько элементов"
 
-#: ../src/develop/blend_gui.c:19109 ../src/iop/retouch.c:2457
+#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2517
 #: ../src/iop/spots.c:886
 msgid "add ellipse"
 msgstr "Добавить эллипс"
 
-#: ../src/develop/blend_gui.c:19109 ../src/iop/retouch.c:2457
+#: ../src/develop/blend_gui.c:19112 ../src/iop/retouch.c:2517
 #: ../src/iop/spots.c:886
 msgid "add multiple ellipses"
 msgstr "Добавляет несколько элементов"
 
-#: ../src/develop/blend_gui.c:19111
+#: ../src/develop/blend_gui.c:19114
 msgid "add gradient"
 msgstr "Добавить градиент"
 
-#: ../src/develop/blend_gui.c:19111
+#: ../src/develop/blend_gui.c:19114
 msgid "add multiple gradients"
 msgstr "Добавляет несколько градиентов"
 
-#: ../src/develop/blend_gui.c:19114
+#: ../src/develop/blend_gui.c:19117
 msgid "add AI object"
 msgstr "Добавить объект ИИ"
 
-#: ../src/develop/blend_gui.c:19395
+#: ../src/develop/blend_gui.c:19398
 msgid "normal & difference"
 msgstr "Обычные и разностные"
 
-#: ../src/develop/blend_gui.c:19400
+#: ../src/develop/blend_gui.c:19403
 msgid "lighten"
 msgstr "Осветление"
 
-#: ../src/develop/blend_gui.c:19407
+#: ../src/develop/blend_gui.c:19410
 msgid "darken"
 msgstr "Затемнение"
 
-#: ../src/develop/blend_gui.c:19414
+#: ../src/develop/blend_gui.c:19417
 msgid "contrast enhancing"
 msgstr "Усиление контраста"
 
-#: ../src/develop/blend_gui.c:19421 ../src/develop/blend_gui.c:19444
+#: ../src/develop/blend_gui.c:19424 ../src/develop/blend_gui.c:19447
 msgid "color channel"
 msgstr "Цветовой канал"
 
-#: ../src/develop/blend_gui.c:19432 ../src/develop/blend_gui.c:19447
+#: ../src/develop/blend_gui.c:19435 ../src/develop/blend_gui.c:19450
 msgid "chromaticity & lightness"
 msgstr "Цветность и яркость"
 
-#: ../src/develop/blend_gui.c:19439
+#: ../src/develop/blend_gui.c:19442
 msgid "normal & arithmetic"
 msgstr "Обычные и арифметические"
 
 #. add deprecated blend mode
-#: ../src/develop/blend_gui.c:19459
+#: ../src/develop/blend_gui.c:19462
 msgid "deprecated"
 msgstr "Устаревшие"
 
 #. should never happen: unknown blend mode
-#: ../src/develop/blend_gui.c:19463
+#: ../src/develop/blend_gui.c:19466
 #, c-format
 msgid "unknown blend mode '%d' in module '%s'"
 msgstr "Неизвестный режим смешивания \"%d\" в модуле \"%s\""
 
-#: ../src/develop/blend_gui.c:19863
+#: ../src/develop/blend_gui.c:19866
 msgid "mask enabled"
 msgstr "Маска включена"
 
-#: ../src/develop/blend_gui.c:19887
+#: ../src/develop/blend_gui.c:19890
 msgid "display mask"
 msgstr "Показать маску"
 
-#: ../src/develop/blend_gui.c:19894
+#: ../src/develop/blend_gui.c:19897
 msgid "temporarily switch off blend mask"
 msgstr "Временно отключить маску смешивания"
 
-#: ../src/develop/blend_gui.c:19900
+#: ../src/develop/blend_gui.c:19903
 msgid ""
 "temporarily switch off the mask, to compare\n"
 "the module then applies everywhere, at the blend opacity.\n"
@@ -13057,25 +13061,25 @@ msgstr ""
 "Затрагивается только центральный вид, но не экспорт, и маска\n"
 "снова включается при выходе из модуля,"
 
-#: ../src/develop/blend_gui.c:19905
+#: ../src/develop/blend_gui.c:19908
 msgid "lock mask"
 msgstr "Заблокировать маску"
 
 #. shown as "blend mode", against the mask members' own modes and
 #. operators; the action keeps its name (blend > mode), shortcuts with it
-#: ../src/develop/blend_gui.c:19932 ../src/libs/history.c:1128
+#: ../src/develop/blend_gui.c:19935 ../src/libs/history.c:1128
 msgid "blend mode"
 msgstr "Режим смешивания"
 
-#: ../src/develop/blend_gui.c:19935
+#: ../src/develop/blend_gui.c:19938
 msgid "choose blending mode"
 msgstr "Выбор режима смешивания"
 
-#: ../src/develop/blend_gui.c:19944
+#: ../src/develop/blend_gui.c:19947
 msgid "toggle blend order"
 msgstr "Переключить порядок смешивания"
 
-#: ../src/develop/blend_gui.c:19951
+#: ../src/develop/blend_gui.c:19954
 msgid ""
 "toggle the blending order between the input and the output of the module,\n"
 "by default the output will be blended on top of the input,\n"
@@ -13085,32 +13089,32 @@ msgstr ""
 "По умолчанию изображение с выхода будет наложено поверх входного.\n"
 "В противном случае изображение со входа будет наложено поверх выходного."
 
-#: ../src/develop/blend_gui.c:19958
+#: ../src/develop/blend_gui.c:19961
 msgid "fulcrum"
 msgstr "Опорная точка"
 
-#: ../src/develop/blend_gui.c:19962
+#: ../src/develop/blend_gui.c:19965
 msgid "adjust the fulcrum used by some blending operations"
 msgstr "Опорная точка, используемая некоторыми операциями смешивания"
 
-#: ../src/develop/blend_gui.c:19971
+#: ../src/develop/blend_gui.c:19974
 msgid "set the opacity of the blending"
 msgstr "Непрозрачность при смешивании"
 
-#: ../src/develop/blend_gui.c:19991 ../src/libs/history.c:1135
+#: ../src/develop/blend_gui.c:19994 ../src/libs/history.c:1135
 msgid "combine masks"
 msgstr "Объединение масок"
 
-#: ../src/develop/blend_gui.c:19993
+#: ../src/develop/blend_gui.c:19996
 msgid ""
 "how to combine individual drawn mask and different channels of parametric mask"
 msgstr "Как объединить нарисованную маску с каналами параметрической"
 
-#: ../src/develop/blend_gui.c:20000
+#: ../src/develop/blend_gui.c:20003
 msgid "details threshold"
 msgstr "Порог детализации"
 
-#: ../src/develop/blend_gui.c:20004
+#: ../src/develop/blend_gui.c:20007
 msgid ""
 "adjust the threshold for the details mask (using raw data),\n"
 "positive values select areas with strong details,\n"
@@ -13120,45 +13124,45 @@ msgstr ""
 "Позитивные значения выделяют области изображения с мелкими деталями.\n"
 "Негативные значения выделяют монотонные области изображения."
 
-#: ../src/develop/blend_gui.c:20016 ../src/libs/history.c:1138
+#: ../src/develop/blend_gui.c:20019 ../src/libs/history.c:1138
 msgid "feathering guide"
 msgstr "Тип растушёвки"
 
-#: ../src/develop/blend_gui.c:20017
+#: ../src/develop/blend_gui.c:20020
 msgid ""
 "choose to guide mask by input or output image and\n"
 "choose to apply feathering before or after mask blur"
 msgstr "Переключить порядок применения растушёвки"
 
-#: ../src/develop/blend_gui.c:20025 ../src/libs/history.c:1137
+#: ../src/develop/blend_gui.c:20028 ../src/libs/history.c:1137
 msgid "feathering radius"
 msgstr "Растушёвка"
 
-#: ../src/develop/blend_gui.c:20026 ../src/develop/blend_gui.c:20036
+#: ../src/develop/blend_gui.c:20029 ../src/develop/blend_gui.c:20039
 #: ../src/iop/colorbalancergb.c:2084 ../src/iop/colorequal.c:3934
 #: ../src/iop/colorequal.c:3961 ../src/iop/demosaic.c:2184
 #: ../src/iop/demosaic.c:2201 ../src/iop/diffuse.c:1819
-#: ../src/iop/diffuse.c:1829 ../src/iop/retouch.c:2668
+#: ../src/iop/diffuse.c:1829 ../src/iop/retouch.c:2728
 msgid " px"
 msgstr " пикс."
 
-#: ../src/develop/blend_gui.c:20028
+#: ../src/develop/blend_gui.c:20031
 msgid "spatial radius of feathering"
 msgstr "Радиус растушёвки краёв маски"
 
-#: ../src/develop/blend_gui.c:20035
+#: ../src/develop/blend_gui.c:20038
 msgid "blurring radius"
 msgstr "Радиус размытия"
 
-#: ../src/develop/blend_gui.c:20038
+#: ../src/develop/blend_gui.c:20041
 msgid "radius for gaussian blur of blend mask"
 msgstr "Радиус гауссова размытия краёв маски"
 
-#: ../src/develop/blend_gui.c:20045
+#: ../src/develop/blend_gui.c:20048
 msgid "mask brightness"
 msgstr "Яркость маски"
 
-#: ../src/develop/blend_gui.c:20049
+#: ../src/develop/blend_gui.c:20052
 msgid ""
 "shifts and tilts the tone curve of the blend mask to adjust its brightness\n"
 "without affecting fully transparent/fully opaque regions"
@@ -13166,11 +13170,11 @@ msgstr ""
 "Настройка яркости маски путём сдвига и наклона тональной кривой\n"
 "без влияния на полностью прозрачные/полностью непрозрачные области."
 
-#: ../src/develop/blend_gui.c:20056 ../src/libs/history.c:1141
+#: ../src/develop/blend_gui.c:20059 ../src/libs/history.c:1141
 msgid "mask contrast"
 msgstr "Контраст маски"
 
-#: ../src/develop/blend_gui.c:20060
+#: ../src/develop/blend_gui.c:20063
 msgid ""
 "gives the tone curve of the blend mask an s-like shape to adjust its contrast"
 msgstr ""
@@ -13181,11 +13185,11 @@ msgstr ""
 #. the reset button by the arrow, so that the bar is about as heavy on
 #. either side of its title. Both go insensitive while there is nothing to
 #. reset or disable, which is what says there are no refinements
-#: ../src/develop/blend_gui.c:20071
+#: ../src/develop/blend_gui.c:20074
 msgid "refinements"
 msgstr "Уточнения"
 
-#: ../src/develop/blend_gui.c:20073
+#: ../src/develop/blend_gui.c:20076
 msgid ""
 "refines the selected member, or the whole mask if nothing is selected\n"
 "click to expand or collapse"
@@ -13193,15 +13197,15 @@ msgstr ""
 "Уточняет выбранный элемент или всю маску, если ничего не выбрано.\n"
 "Нажмите, чтобы развернуть или свернуть"
 
-#: ../src/develop/blend_gui.c:20088
+#: ../src/develop/blend_gui.c:20091
 msgid "toggle refinements section"
 msgstr "Переключить раздел уточнений"
 
-#: ../src/develop/blend_gui.c:20094
+#: ../src/develop/blend_gui.c:20097
 msgid "reset the refinement of the current target"
 msgstr "Сбросить уточнение текущей цели"
 
-#: ../src/develop/blend_gui.c:20107
+#: ../src/develop/blend_gui.c:20110
 msgid ""
 "disable the refinement of this target, keeping its settings\n"
 "click again to enable it"
@@ -13209,16 +13213,16 @@ msgstr ""
 "Выключить уточнение этой цели, сохранив её настройки.\n"
 "Нажмите ещё раз, чтобы включить"
 
-#: ../src/develop/blend_gui.c:20135
+#: ../src/develop/blend_gui.c:20138
 msgid "click to show or hide the mask panel"
 msgstr "Нажмите, чтобы показать или скрыть панель маски"
 
 #. over the header's own "click to show or hide": the row names the module
-#: ../src/develop/blend_gui.c:20158
+#: ../src/develop/blend_gui.c:20161
 msgid "focused module"
 msgstr "Модуль в фокусе"
 
-#: ../src/develop/blend_gui.c:20203
+#: ../src/develop/blend_gui.c:20206
 msgid ""
 "the controls of the selected member, or the creation controls of a shape "
 "being drawn\n"
@@ -13228,18 +13232,18 @@ msgstr ""
 "рисуемой фигуры\n"
 "Нажмите, чтобы развернуть или свернуть"
 
-#: ../src/develop/blend_gui.c:20221
+#: ../src/develop/blend_gui.c:20224
 msgid "toggle controls section"
 msgstr "Переключить раздел элементов управления"
 
 #. the help section: the note of the group new elements go to, a
 #. collapsible above the controls, filled by _help_panel_sync from a
 #. preset group's note and shown only while it has one
-#: ../src/develop/blend_gui.c:20246 ../src/libs/tools/global_toolbox.c:720
+#: ../src/develop/blend_gui.c:20249 ../src/libs/tools/global_toolbox.c:720
 msgid "help"
 msgstr "Помощь"
 
-#: ../src/develop/blend_gui.c:20248
+#: ../src/develop/blend_gui.c:20251
 msgid ""
 "how to use the selected group, from the group layout preset it was made from\n"
 "the help notes can be disabled in the mask panel options, with\n"
@@ -13252,17 +13256,17 @@ msgstr ""
 "\"показывать подсказки предустановок (для новичков)\".\n"
 "Нажмите, чтобы развернуть или свернуть"
 
-#: ../src/develop/blend_gui.c:20258
+#: ../src/develop/blend_gui.c:20261
 msgid "toggle help section"
 msgstr "Переключить раздел помощи"
 
 #. "mask consumers": the modules reading this one's raster mask, shown only
 #. while there are any (see _consumers_sync)
-#: ../src/develop/blend_gui.c:20319
+#: ../src/develop/blend_gui.c:20322
 msgid "mask consumers"
 msgstr "Потребители маски"
 
-#: ../src/develop/blend_gui.c:20321
+#: ../src/develop/blend_gui.c:20324
 msgid ""
 "the modules further down the pipe that use this module's mask as a raster "
 "mask. click one of them to go to its mask panel\n"
@@ -13272,7 +13276,7 @@ msgstr ""
 "маску. Нажмите на один из них, чтобы перейти к его панели маски.\n"
 "Нажмите здесь, чтобы развернуть или свернуть"
 
-#: ../src/develop/blend_gui.c:20328
+#: ../src/develop/blend_gui.c:20331
 msgid "toggle mask consumers section"
 msgstr "Переключить раздел потребителей маски"
 
@@ -13312,19 +13316,19 @@ msgstr ""
 "Автосохранение истории было отключено для этого снимка \n"
 "из-за очень большой истории или использования медленного диска"
 
-#: ../src/develop/develop.c:2856
+#: ../src/develop/develop.c:2857
 #, c-format
 msgid "%s: module `%s' has unknown version %d, using default parameters"
 msgstr ""
 "%s: модуль `%s' имеет неизвестную версию %d, используются параметры по "
 "умолчанию"
 
-#: ../src/develop/develop.c:2878
+#: ../src/develop/develop.c:2879
 #, c-format
 msgid "%s: module `%s' version mismatch: %d != %d"
 msgstr "%s: несоответствие версии модуля \"%s\": %d != %d"
 
-#: ../src/develop/develop.c:4112
+#: ../src/develop/develop.c:4113
 msgid "duplicate module, can't move new instance after the base one\n"
 msgstr ""
 "Дубликат модуля, не удается переместить новый экземпляр после базового\n"
@@ -14457,7 +14461,7 @@ msgstr "Удалить предустановку?"
 msgid "do you really want to delete the mask layout preset `%s'?"
 msgstr "Вы действительно хотите удалить предустановку компоновки маски \"%s\"?"
 
-#: ../src/develop/masks_gui_presets.c:1057 ../src/gui/presets.c:1556
+#: ../src/develop/masks_gui_presets.c:1057 ../src/gui/presets.c:1566
 msgid "delete this preset"
 msgstr "Удалить эту предустановку"
 
@@ -14534,13 +14538,13 @@ msgstr ""
 "в модуле \"%s\"\n"
 "Пожалуйста, сообщите об ошибке через GitHub."
 
-#: ../src/develop/pixelpipe_hb.c:2555
+#: ../src/develop/pixelpipe_hb.c:2563
 msgid "fatal input misalignment, please report on GitHub\n"
 msgstr ""
 "Фатальное несовпадение входных данных. Пожалуйста, сообщите об этом через "
 "GitHub.\n"
 
-#: ../src/develop/pixelpipe_hb.c:3959
+#: ../src/develop/pixelpipe_hb.c:3967
 msgid ""
 "OpenCL errors encountered; disabling OpenCL for this session! some possible "
 "causes:\n"
@@ -14560,7 +14564,7 @@ msgstr ""
 "- Некоторые драйверы не поддерживают необходимое количество событий,\n"
 "- слишком маленький резерв при использовании всей памяти устройства."
 
-#: ../src/develop/pixelpipe_hb.c:4318
+#: ../src/develop/pixelpipe_hb.c:4326
 #, c-format
 msgid ""
 "module '%s' can't get raster mask from module\n"
@@ -14763,6 +14767,30 @@ msgstr "Задайте диапазон, привязанный к этому з
 #: ../src/dtgtk/range.c:1069
 msgid "current date: "
 msgstr "Текущая дата:"
+
+#: ../src/dtgtk/rating_stars.c:118
+msgid "clear star rating of selected images"
+msgstr "Удалить звезды для выбранных изображений"
+
+#: ../src/dtgtk/rating_stars.c:119
+msgid "set 1-star rating for selected images"
+msgstr "Установить 1 звезду для выбранных изображений"
+
+#: ../src/dtgtk/rating_stars.c:120
+msgid "set 2-star rating for selected images"
+msgstr "Установить 2 звезды для выбранных изображений"
+
+#: ../src/dtgtk/rating_stars.c:121
+msgid "set 3-star rating for selected images"
+msgstr "Установить 3 звезды для выбранных изображений"
+
+#: ../src/dtgtk/rating_stars.c:122
+msgid "set 4-star rating for selected images"
+msgstr "Установить 4 звезды для выбранных изображений"
+
+#: ../src/dtgtk/rating_stars.c:123
+msgid "set 5-star rating for selected images"
+msgstr "Установить 5 звёзд для выбранных изображений"
 
 #: ../src/dtgtk/resetlabel.c:69 ../src/libs/metadata.c:620
 msgid "double-click to reset"
@@ -15280,17 +15308,29 @@ msgid "$(IMAGE.ID) - image ID"
 msgstr "$(IMAGE.ID) — ID изображения"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:937
+msgid "$(IMAGE.ID[n]) - image ID, zero-padded to n digits"
+msgstr "$(IMAGE.ID[n]) — ID снимка, дополненный нулями до n цифр"
+
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:938
 #: ../src/gui/gtkentry.c:113
 msgid "$(IMAGE.ID.NEXT) - next image ID to be assigned on import"
 msgstr ""
 "$(IMAGE.ID.NEXT) - ID следующего снимка, который будет присвоен при импорте."
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:938
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:939
+msgid ""
+"$(IMAGE.ID.NEXT[n]) - next image ID to be assigned on import, zero-padded to "
+"n digits"
+msgstr ""
+"$(IMAGE.ID.NEXT[n]) — ID следующего снимка, который будет присвоен при "
+"импорте, дополненный нулями до n цифр"
+
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:940
 #: ../src/gui/gtkentry.c:43
 msgid "$(VERSION) - duplicate version"
 msgstr "$(VERSION) — версия"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:939
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:941
 #: ../src/gui/gtkentry.c:44
 msgid ""
 "$(VERSION.IF_MULTI) - same as $(VERSION) but null string if only one version "
@@ -15299,246 +15339,246 @@ msgstr ""
 "$(VERSION.IF_MULTI) — идентично $(VERSION), но возвращает null, если "
 "существует лишь одна версия"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:940
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:942
 #: ../src/gui/gtkentry.c:45
 msgid "$(VERSION.NAME) - version name from metadata"
 msgstr "$(VERSION.NAME) — имя версии из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:941
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:943
 #: ../src/gui/gtkentry.c:124
 msgid "$(DARKTABLE.VERSION) - current darktable version"
 msgstr "$(DARKTABLE.VERSION) — текущая версия darktable"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:942
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:944
 msgid "$(Xmp.darktable.version) - current darktable version"
 msgstr "$(Xmp.darktable.version) - текущая версия darktable"
 
 #. _("$(DARKTABLE.NAME) - darktable name"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:944
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:946
 #: ../src/gui/gtkentry.c:47
 msgid "$(SEQUENCE[n,m]) - sequence number, n: number of digits, m: start number"
 msgstr ""
 "$(SEQUENCE[n,m]) - порядковый номер, n: количество цифр, m: начальное число"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:945
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:947
 #: ../src/gui/gtkentry.c:50
 msgid "$(WIDTH.SENSOR) - image sensor width"
 msgstr "$(SENSOR.WIDTH) - ширина сенсора изображения"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:946
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:948
 #: ../src/gui/gtkentry.c:55
 msgid "$(HEIGHT.SENSOR) - image sensor height"
 msgstr "$(SENSOR.HEIGHT) - высота сенсора изображения"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:947
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:949
 #: ../src/gui/gtkentry.c:51
 msgid "$(WIDTH.RAW) - RAW image width"
 msgstr "$(RAW.WIDTH) - ширина изображения RAW"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:948
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:950
 #: ../src/gui/gtkentry.c:56
 msgid "$(HEIGHT.RAW) - RAW image height"
 msgstr "$(RAW.HEIGHT) - высота изображения RAW"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:949
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:951
 #: ../src/gui/gtkentry.c:52
 msgid "$(WIDTH.CROP) - image width after crop"
 msgstr "$(CROP.WIDTH) - ширина изображения после обрезки"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:950
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:952
 #: ../src/gui/gtkentry.c:57
 msgid "$(HEIGHT.CROP) - image height after crop"
 msgstr "$(CROP.HEIGHT) - высота изображения после обрезки"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:951
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:953
 #: ../src/gui/gtkentry.c:53
 msgid "$(WIDTH.EXPORT) - exported image width"
 msgstr "$(EXPORT.WIDTH) - ширина экспортируемого изображения"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:952
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:954
 #: ../src/gui/gtkentry.c:58
 msgid "$(HEIGHT.EXPORT) - exported image height"
 msgstr "$(EXPORT.HEIGHT) - высота экспортируемого изображения"
 
 #. _("$(WIDTH.MAX) - maximum image export width"),  -- not implemented
 #. _("$(HEIGHT.MAX) - maximum image export height"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:955
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:957
 #: ../src/gui/gtkentry.c:59
 msgid "$(YEAR) - year"
 msgstr "$(YEAR) — год"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:956
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:958
 #: ../src/gui/gtkentry.c:60
 msgid "$(YEAR.SHORT) - year without century"
 msgstr "$(YEAR.SHORT) - год (сокр.)"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:957
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:959
 #: ../src/gui/gtkentry.c:61
 msgid "$(MONTH) - month"
 msgstr "$(MONTH) — месяц"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:958
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:960
 #: ../src/gui/gtkentry.c:63
 msgid "$(MONTH.LONG) - full month name according to the current locale"
 msgstr "$(MONTH.LONG) - название месяца на заданном языке"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:959
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:961
 #: ../src/gui/gtkentry.c:62
 msgid "$(MONTH.SHORT) - abbreviated month name according to the current locale"
 msgstr "$(MONTH.SHORT) - месяц (сокр.) на заданном языке"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:960
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:962
 #: ../src/gui/gtkentry.c:64
 msgid "$(DAY) - day"
 msgstr "$(DAY) — день"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:961
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:963
 #: ../src/gui/gtkentry.c:65
 msgid "$(HOUR) - hour"
 msgstr "$(HOUR) — час"
 
 #. _("$(HOUR.AMPM) - hour, 12-hour clock"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:963
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:965
 #: ../src/gui/gtkentry.c:67
 msgid "$(MINUTE) - minute"
 msgstr "$(MINUTE) — минута"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:964
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:966
 #: ../src/gui/gtkentry.c:68
 msgid "$(SECOND) - second"
 msgstr "$(SECOND) — секунда"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:965
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:967
 #: ../src/gui/gtkentry.c:69
 msgid "$(MSEC) - millisecond"
 msgstr "$(MSEC) — миллисекунда"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:966
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:968
 #: ../src/gui/gtkentry.c:72
 msgid "$(EXIF.YEAR) - EXIF year"
 msgstr "$(EXIF.YEAR) — год по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:967
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:969
 #: ../src/gui/gtkentry.c:73
 msgid "$(EXIF.YEAR.SHORT) - EXIF year without century"
 msgstr "$(EXIF.YEAR.SHORT) — год по Exif (сокр.)"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:968
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:970
 #: ../src/gui/gtkentry.c:74
 msgid "$(EXIF.MONTH) - EXIF month"
 msgstr "$(EXIF.MONTH) — месяц по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:969
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:971
 #: ../src/gui/gtkentry.c:76
 msgid ""
 "$(EXIF.MONTH.LONG) - full EXIF month name according to the current locale"
 msgstr "$(EXIF.MONTH.LONG) - месяц по Exif на заданном языке"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:970
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:972
 #: ../src/gui/gtkentry.c:75
 msgid ""
 "$(EXIF.MONTH.SHORT) - abbreviated EXIF month name according to the current "
 "locale"
 msgstr "$(EXIF.MONTH.SHORT) - месяц по Exif (сокр.) на заданном языке"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:971
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:973
 #: ../src/gui/gtkentry.c:77
 msgid "$(EXIF.DAY) - EXIF day"
 msgstr "$(EXIF.DAY) — день по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:972
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:974
 #: ../src/gui/gtkentry.c:78
 msgid "$(EXIF.HOUR) - EXIF hour"
 msgstr "$(EXIF.HOUR) — час по Exif"
 
 #. _("$(EXIF.HOUR.AMPM) - EXIF hour, 12-hour clock") ..  "\n" .. -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:974
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:976
 #: ../src/gui/gtkentry.c:80
 msgid "$(EXIF.MINUTE) - EXIF minute"
 msgstr "$(EXIF.MINUTE) — минута по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:975
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:977
 #: ../src/gui/gtkentry.c:81
 msgid "$(EXIF.SECOND) - EXIF second"
 msgstr "$(EXIF.SECOND) — секунда по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:976
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:978
 #: ../src/gui/gtkentry.c:82
 msgid "$(EXIF.MSEC) - EXIF millisecond"
 msgstr "$(EXIF.SECOND) — секунда по Exif"
 
 #. _("$(EXIF.DATE.REGIONAL) - localized EXIF date"),  -- not implemented
 #. _("$(EXIF.TIME.REGIONAL) - localized EXIF time"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:979
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:981
 #: ../src/gui/gtkentry.c:83
 msgid "$(EXIF.ISO) - ISO value"
 msgstr "$(EXIF.ISO) — значение ISO"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:980
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:982
 #: ../src/gui/gtkentry.c:86
 msgid "$(EXIF.EXPOSURE) - EXIF exposure"
 msgstr "$(EXIF.EXPOSURE) — экспозиция по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:981
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:983
 #: ../src/gui/gtkentry.c:84
 msgid "$(EXIF.EXPOSURE.BIAS) - EXIF exposure bias"
 msgstr "$(EXIF_EXPOSURE.BIAS) — смещение экспозиции по Exif"
 
 #. _("$(EXIF.EXPOSURE.PROGRAM) - EXIF exposure program"),  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:983
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:985
 #: ../src/gui/gtkentry.c:87
 msgid "$(EXIF.APERTURE) - EXIF aperture"
 msgstr "$(EXIF.APERTURE) — диафрагма по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:984
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:986
 #: ../src/gui/gtkentry.c:88
 msgid "$(EXIF.CROP_FACTOR) - EXIF crop factor"
 msgstr "$(EXIF.CROP_FACTOR) - кроп-фактор по EXIF"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:985
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:987
 #: ../src/gui/gtkentry.c:89
 msgid "$(EXIF.FOCAL.LENGTH) - EXIF focal length"
 msgstr "$(EXIF.FOCAL.LENGTH) — фокусное расстояние по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:986
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:988
 #: ../src/gui/gtkentry.c:90
 msgid "$(EXIF.FOCAL.LENGTH.EQUIV) - EXIF 35 mm equivalent focal length"
 msgstr "$(EXIF.FOCAL.LENGTH) — фокусное расстояние эквивалентное 35 мм. по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:987
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:989
 #: ../src/gui/gtkentry.c:91
 msgid "$(EXIF.FOCUS.DISTANCE) - EXIF focal distance"
 msgstr "$(EXIF.FOCUS.DISTANCE) — дистанция (фокус) по Exif"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:988
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:990
 #: ../src/gui/gtkentry.c:92
 msgid "$(EXIF.MAKER) - camera maker"
 msgstr "$(EXIF.MAKER) - производитель камеры"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:989
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:991
 #: ../src/gui/gtkentry.c:93
 msgid "$(EXIF.MODEL) - camera model"
 msgstr "$(EXIF.MODEL) — модель камеры"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:990
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:992
 #: ../src/gui/gtkentry.c:94
 msgid "$(EXIF.WHITEBALANCE) - EXIF selected white balance"
 msgstr "$(EXIF.WHITEBALANCE) —баланс белого по EXIF"
 
 #. not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:991
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:993
 #: ../src/gui/gtkentry.c:95
 msgid "$(EXIF.METERING) - EXIF exposure metering mode"
 msgstr "$(EXIF.METERING) —режим замера экспозиции по EXIF"
 
 #. not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:992
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:994
 #: ../src/gui/gtkentry.c:96
 msgid "$(EXIF.LENS) - lens"
 msgstr "$(EXIF.LENS) — объектив"
 
 #. _("$(EXIF.FLASH.ICON) - icon indicating whether flash was used") ..  -- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:994
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:996
 #: ../src/gui/gtkentry.c:98
 msgid "$(EXIF.FLASH) - was flash used (yes/no/--)"
 msgstr "$(EXIF.FLASH) - вспышка (да/нет/--)"
@@ -15548,101 +15588,101 @@ msgstr "$(EXIF.FLASH) - вспышка (да/нет/--)"
 #. _("$(GPS.LATITUDE) - latitude"),-- not implemented
 #. _("$(GPS.ELEVATION) - elevation"),-- not implemented
 #. _("$(GPS.LOCATION.ICON) - icon indicating whether GPS location is known"),-- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:999
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1001
 #: ../src/gui/gtkentry.c:103
 msgid "$(LONGITUDE) - longitude"
 msgstr "$(LONGITUDE) — долгота"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1000
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1002
 #: ../src/gui/gtkentry.c:104
 msgid "$(LATITUDE) - latitude"
 msgstr "$(LATITUDE) — широта"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1001
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1003
 #: ../src/gui/gtkentry.c:105
 msgid "$(ELEVATION) - elevation"
 msgstr "$(ELEVATION) — высота"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1002
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1004
 #: ../src/gui/gtkentry.c:106
 msgid "$(STARS) - star rating as number (-1 for rejected)"
 msgstr "$(STARS) - звездный рейтинг как число (-1 для отклоненных)"
 
 #. _("$(RATING.ICONS) - star/reject rating in icon form"),-- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1004
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1006
 #: ../src/gui/gtkentry.c:108
 msgid "$(LABELS) - color labels as text"
 msgstr "$(LABELS) — текстовые цветовые метки"
 
 #. _("$(LABELS.ICONS) - color labels as icons"),-- not implemented
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1006
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1008
 msgid "$(TITLE) - title from metadata"
 msgstr "$(TITLE) — название из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1007
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1009
 msgid "$(Xmp.dc.title) - title from metadata"
 msgstr "$(Xmp.dc.title) - название из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1008
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1010
 msgid "$(DESCRIPTION) - description from metadata"
 msgstr "$(DESCRIPTION) — описание из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1009
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1011
 msgid "$(Xmp.dc.description) - description from metadata"
 msgstr "$(Xmp.dc.description) - описание из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1010
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1012
 msgid "$(CREATOR) - creator from metadata"
 msgstr "$(CREATOR) — создатель из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1011
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1013
 msgid "$(Xmp.dc.creator) - creator from metadata"
 msgstr "$(Xmp.dc.creator) - создатель из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1012
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1014
 msgid "$(PUBLISHER) - publisher from metadata"
 msgstr "$(PUBLISHER) — издатель из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1013
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1015
 msgid "$(Xmp.dc.publisher) - publisher from metadata"
 msgstr "$(Xmp.dc.publisher) - издатель из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1014
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1016
 msgid "$(RIGHTS) - rights from metadata"
 msgstr "$(RIGHTS) — авторские права из метаданных"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1015
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1017
 msgid "$(Xmp.dc.rights) - rights from metadata"
 msgstr "$(Xmp.dc.rights) - авторские права из метаданных"
 
 #. _("$(TAGS) - tags as set in metadata settings"),
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1017
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1019
 #: ../src/gui/gtkentry.c:120
 msgid "$(CATEGORY[n,category]) - subtag of level n in hierarchical tags"
 msgstr "$(CATEGORY0(n, category)) - уровень n в иерархических метках"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1018
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1020
 #: ../src/gui/gtkentry.c:125
 msgid "$(SIDECAR_TXT) - contents of .txt sidecar file, if present"
 msgstr "$(SIDECAR_TXT) - содержимое файлов sidecar .txt, если представлены"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1019
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1021
 #: ../src/gui/gtkentry.c:116
 msgid "$(FOLDER.PICTURES) - pictures folder"
 msgstr "$(PICTURES.FOLDER) — каталог со снимками"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1020
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1022
 #: ../src/gui/gtkentry.c:117
 msgid "$(FOLDER.HOME) - home folder"
 msgstr "$(FOLDER.HOME) — домашний каталог"
 
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1021
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1023
 #: ../src/gui/gtkentry.c:118
 msgid "$(FOLDER.DESKTOP) - desktop folder"
 msgstr "$(FOLDER.DESKTOP) — каталог рабочего стола"
 
 #. _("$(OPENCL.ACTIVATED) - whether OpenCL is activated"),
-#: ../src/external/lua-scripts/lib/dtutils/string.lua:1023
+#: ../src/external/lua-scripts/lib/dtutils/string.lua:1025
 #: ../src/gui/gtkentry.c:115
 msgid "$(USERNAME) - login name"
 msgstr "$(USERNAME) - имя пользователя"
@@ -16096,7 +16136,7 @@ msgstr "Вставить метаданные в выбранные снимки
 
 #.
 #. This file is part of darktable,
-#. copyright (c) 2014--2018 Tobias Ellinghaus
+#. copyright (c) 2014-2018 Tobias Ellinghaus
 #.
 #. darktable is free software: you can redistribute it and/or modify
 #. it under the terms of the GNU General Public License as published by
@@ -18136,7 +18176,7 @@ msgstr "Создание кэша из файлов JPG"
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #.
 #. This file is part of darktable,
-#. copyright (c) 2018 Bill Ferguson
+#. copyright (c) 2018 Bill Ferguson <wpferguson@gmail.com>
 #.
 #. darktable is free software: you can redistribute it and/or modify
 #. it under the terms of the GNU General Public License as published by
@@ -18232,38 +18272,68 @@ msgstr "Очистить путь для %s"
 
 #. register the lib
 #.
-#. get_lib_manpages.lua - retrieve the included library documentation and output it as man pages
+#. This file is part of darktable,
+#. copyright (c) 2016 Bill Ferguson <wpferguson@gmail.com>
 #.
-#. Copyright (c) 2016, Bill Ferguson
+#. darktable is free software: you can redistribute it and/or modify
+#. it under the terms of the GNU General Public License as published by
+#. the Free Software Foundation, either version 3 of the License, or
+#. (at your option) any later version.
+#.
+#. darktable is distributed in the hope that it will be useful,
+#. but WITHOUT ANY WARRANTY; without even the implied warranty of
+#. MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#. GNU General Public License for more details.
+#.
+#. You should have received a copy of the GNU General Public License
+#. along with darktable.  If not, see <http://www.gnu.org/licenses/>.
+#.
+#.
+#. get_lib_manpages.lua - retrieve the included library documentation and output it as man pages
 #.
 #. nothing to destroy
 #. find the libraries
 #. loop through the libraries
 #. print the documentation for the library
 #. print the documentation for each of the functions
-#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:91
+#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:106
 msgid "get library man pages"
 msgstr "Получить страницы справки библиотеки"
 
-#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:92
+#: ../src/external/lua-scripts/tools/get_lib_manpages.lua:107
 msgid "output the internal library documentation as man pages"
 msgstr "Вывести внутреннюю библиотечную документацию в виде страниц справки"
 
 #.
-#. get_libdoc.lua - retrieve the included library documentation and output it
+#. This file is part of darktable,
+#. copyright (c) 2016 Bill Ferguson <wpferguson@gmail.com>
 #.
-#. Copyright (c) 2016, Bill Ferguson
+#. darktable is free software: you can redistribute it and/or modify
+#. it under the terms of the GNU General Public License as published by
+#. the Free Software Foundation, either version 3 of the License, or
+#. (at your option) any later version.
+#.
+#. darktable is distributed in the hope that it will be useful,
+#. but WITHOUT ANY WARRANTY; without even the implied warranty of
+#. MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#. GNU General Public License for more details.
+#.
+#. You should have received a copy of the GNU General Public License
+#. along with darktable.  If not, see <http://www.gnu.org/licenses/>.
+#.
+#.
+#. get_libdoc.lua - retrieve the included library documentation and output it
 #.
 #. nothing to destroy
 #. find the libraries
 #. loop through the libraries
 #. print the documentation for the library
 #. print the documentation for each of the functions
-#: ../src/external/lua-scripts/tools/get_libdoc.lua:65
+#: ../src/external/lua-scripts/tools/get_libdoc.lua:80
 msgid "get library docs"
 msgstr "Получить"
 
-#: ../src/external/lua-scripts/tools/get_libdoc.lua:66
+#: ../src/external/lua-scripts/tools/get_libdoc.lua:81
 msgid "retrieve and print the documentation to the console"
 msgstr "Извлечь и распечатать документацию в консоли"
 
@@ -18332,7 +18402,7 @@ msgstr "Извлечь и распечатать документацию в к�
 #. script_manager required API version
 #. path separator
 #. command separator
-#. local POWER_ICON = dt.configuration.config_dir .. "/lua/data/data/icons/power.png"
+#. local POWER_ICON = dt.configuration.config_dir .. "/lua/data/data/icons/power.svg"
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #. P R E F E R E N C E S
 #. - - - - - - - - - - - - - - - - - - - - - - -
@@ -18427,8 +18497,8 @@ msgid "official"
 msgstr "Офиц."
 
 #: ../src/external/lua-scripts/tools/script_manager.lua:461
-#: ../src/iop/retouch.c:2470 ../src/iop/retouch.c:2475 ../src/iop/retouch.c:2480
-#: ../src/iop/retouch.c:2485
+#: ../src/iop/retouch.c:2530 ../src/iop/retouch.c:2535 ../src/iop/retouch.c:2540
+#: ../src/iop/retouch.c:2545
 msgid "tools"
 msgstr "Инструменты"
 
@@ -18473,15 +18543,15 @@ msgstr "Нет доступной документации"
 #. let's not try and run libraries
 #. don't match files in the .git directory
 #. but let's make sure libraries can be found
-#: ../src/external/lua-scripts/tools/script_manager.lua:802
-#: ../src/external/lua-scripts/tools/script_manager.lua:928
+#: ../src/external/lua-scripts/tools/script_manager.lua:803
+#: ../src/external/lua-scripts/tools/script_manager.lua:930
 msgid ""
 "ERROR: git not found.  Install or specify the location of the git executable."
 msgstr ""
 "ОШИБКА: git не найден. Установите или укажите местоположение исполняемого "
 "файла git."
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:816
+#: ../src/external/lua-scripts/tools/script_manager.lua:817
 msgid "lua scripts successfully updated"
 msgstr "Скрипты Lua успешно обновлены"
 
@@ -18492,32 +18562,32 @@ msgstr "Скрипты Lua успешно обновлены"
 #. get everything to the first /
 #. if we have a folder (.git doesn't)
 #. skip plugins
-#: ../src/external/lua-scripts/tools/script_manager.lua:911
+#: ../src/external/lua-scripts/tools/script_manager.lua:913
 msgid ""
 "unable to create user lua directory, installing additional scripts failed"
 msgstr ""
 "Не удалось создать каталог lua для пользователя, установка дополнительных "
 "скриптов завершилась неудачей."
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:917
+#: ../src/external/lua-scripts/tools/script_manager.lua:919
 #, lua-format
 msgid "folder %s is already in use. Please specify a different folder name."
 msgstr "Папка %s уже используется. Пожалуйста, укажите другое имя папки."
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:949
+#: ../src/external/lua-scripts/tools/script_manager.lua:951
 #, lua-format
 msgid "scripts successfully installed into folder %s"
 msgstr "Скрипты успешно установлены в папку %s"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:967
+#: ../src/external/lua-scripts/tools/script_manager.lua:969
 msgid "no scripts found to install"
 msgstr "Не найдено скриптов для установки"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:972
+#: ../src/external/lua-scripts/tools/script_manager.lua:974
 msgid "failed to download scripts"
 msgstr "Не удалось скачать скрипты"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1125
+#: ../src/external/lua-scripts/tools/script_manager.lua:1127
 #, lua-format
 msgid "page %d of %d"
 msgstr "Страница %d из %d"
@@ -18531,8 +18601,8 @@ msgstr "Страница %d из %d"
 #. num_buttons
 #. main menu
 #. Module name
-#: ../src/external/lua-scripts/tools/script_manager.lua:1280
-#: ../src/external/lua-scripts/tools/script_manager.lua:1584
+#: ../src/external/lua-scripts/tools/script_manager.lua:1282
+#: ../src/external/lua-scripts/tools/script_manager.lua:1568
 msgid "scripts"
 msgstr "Скрипты"
 
@@ -18549,7 +18619,7 @@ msgstr "Скрипты"
 #. only make changes to clean branches
 #. probably upgraded from an earlier api version so get back to master
 #. to use the latest version of script_manager to get the proper API
-#: ../src/external/lua-scripts/tools/script_manager.lua:1326
+#: ../src/external/lua-scripts/tools/script_manager.lua:1328
 msgid "lua API version reset, please restart darktable"
 msgstr "Сброс версии API Lua, пожалуйста, перезапустите darktable"
 
@@ -18558,7 +18628,7 @@ msgstr "Сброс версии API Lua, пожалуйста, перезапу�
 #. api version or checkout/stay on master
 #. stay on master
 #. checkout the appropriate branch for API version if it exists
-#: ../src/external/lua-scripts/tools/script_manager.lua:1373
+#: ../src/external/lua-scripts/tools/script_manager.lua:1375
 msgid "you must restart darktable to use the correct version of the lua scripts"
 msgstr ""
 "Необходимо перезапустить darktable, чтобы использовать правильную версию lua-"
@@ -18571,68 +18641,63 @@ msgstr ""
 #. U S E R  I N T E R F A C E
 #. - - - - - - - - - - - - - - - - - - - - - - -
 #. update the scripts
-#: ../src/external/lua-scripts/tools/script_manager.lua:1421
+#: ../src/external/lua-scripts/tools/script_manager.lua:1423
 msgid "scripts to update"
 msgstr "Обновить скрипты"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1422
+#: ../src/external/lua-scripts/tools/script_manager.lua:1424
 msgid "select the scripts installation to update"
 msgstr "Выберите установку скриптов для обновления"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1438
-#: ../src/external/lua-scripts/tools/script_manager.lua:1500
+#: ../src/external/lua-scripts/tools/script_manager.lua:1440
+#: ../src/external/lua-scripts/tools/script_manager.lua:1490
 msgid "update scripts"
 msgstr "Обновить скрипты"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1439
+#: ../src/external/lua-scripts/tools/script_manager.lua:1441
 msgid "update the lua scripts from the repository"
 msgstr "Обновить скрипты Lua из репозитория"
 
 #. add additional scripts
-#: ../src/external/lua-scripts/tools/script_manager.lua:1450
+#: ../src/external/lua-scripts/tools/script_manager.lua:1452
 msgid ""
 "enter the URL of the git repository containing the scripts you wish to add"
 msgstr ""
 "Введите URL git-репозитория, содержащего скрипты, которые вы хотите добавить."
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1455
+#: ../src/external/lua-scripts/tools/script_manager.lua:1457
 msgid "name of new folder"
 msgstr "Имя нового каталога"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1456
+#: ../src/external/lua-scripts/tools/script_manager.lua:1458
 msgid "enter a folder name for the additional scripts"
 msgstr "Введите имя каталога для дополнительных скриптов"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1461
+#: ../src/external/lua-scripts/tools/script_manager.lua:1463
 msgid "URL to download additional scripts from"
 msgstr "URL для загрузки дополнительных скриптов с"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1463
+#: ../src/external/lua-scripts/tools/script_manager.lua:1465
 msgid "new folder to place scripts in"
 msgstr "Новый каталог для скриптов"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1466
+#: ../src/external/lua-scripts/tools/script_manager.lua:1468
 msgid "install additional scripts"
 msgstr "Установить дополнительные скрипты"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1474
-msgid "enable \"disable scripts\" button"
-msgstr "Воспользуйтесь кнопкой \"Отключить скрипты\"."
-
-#: ../src/external/lua-scripts/tools/script_manager.lua:1486
-#: ../src/external/lua-scripts/tools/script_manager.lua:1511
+#: ../src/external/lua-scripts/tools/script_manager.lua:1476
 msgid "disable scripts"
 msgstr "Отключить скрипты"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1492
+#: ../src/external/lua-scripts/tools/script_manager.lua:1482
 msgid "lua scripts will not run the next time darktable is started"
 msgstr "Скрипты Lua не будут запускаться при следующем запуске darktable."
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1506
+#: ../src/external/lua-scripts/tools/script_manager.lua:1496
 msgid "add more scripts"
 msgstr "Добавить скрипты"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1522
+#: ../src/external/lua-scripts/tools/script_manager.lua:1506
 msgid "select the script folder"
 msgstr "Выбрать каталог для скрипта"
 
@@ -18640,7 +18705,7 @@ msgstr "Выбрать каталог для скрипта"
 #. a button to start and stop the script
 #. a label that contains the name of the script
 #. a horizontal box that contains the button and the label
-#: ../src/external/lua-scripts/tools/script_manager.lua:1553
+#: ../src/external/lua-scripts/tools/script_manager.lua:1537
 #: ../src/iop/agx.c:2682 ../src/iop/channelmixerrgb.c:4866
 #: ../src/iop/clipping.c:2091 ../src/iop/colorbalancergb.c:1822
 #: ../src/iop/colorequal.c:3797 ../src/iop/filmicrgb.c:4369
@@ -18652,39 +18717,39 @@ msgid "page"
 msgstr "Страница"
 
 #. configure options
-#: ../src/external/lua-scripts/tools/script_manager.lua:1593
+#: ../src/external/lua-scripts/tools/script_manager.lua:1577
 msgid "scripts per page"
 msgstr "Скрипты на странице"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1594
+#: ../src/external/lua-scripts/tools/script_manager.lua:1578
 msgid "select number of start/stop buttons to display"
 msgstr "Выберите, сколько кнопок запуска/остановки отображать"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1605
+#: ../src/external/lua-scripts/tools/script_manager.lua:1589
 msgid "change number of buttons"
 msgstr "Изменить количество кнопок"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1615
+#: ../src/external/lua-scripts/tools/script_manager.lua:1599
 msgid "configuration"
 msgstr "Настройка"
 
 #. stack for the options
 #. main menu
-#: ../src/external/lua-scripts/tools/script_manager.lua:1637
+#: ../src/external/lua-scripts/tools/script_manager.lua:1621
 #: ../src/gui/accelerators.c:3270 ../src/gui/accelerators.c:3381
 #: ../src/views/view.c:1771
 msgid "action"
 msgstr "Действие"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1643
+#: ../src/external/lua-scripts/tools/script_manager.lua:1627
 msgid "install/update scripts"
 msgstr "Установить/обновить скрипты"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1643
+#: ../src/external/lua-scripts/tools/script_manager.lua:1627
 msgid "configure"
 msgstr "Настроить"
 
-#: ../src/external/lua-scripts/tools/script_manager.lua:1643
+#: ../src/external/lua-scripts/tools/script_manager.lua:1627
 msgid "start/stop scripts"
 msgstr "Запустить/остановить скрипты"
 
@@ -21278,54 +21343,54 @@ msgstr "Обновление предустановки"
 msgid "do you really want to update the preset `%s'?"
 msgstr "Вы действительно хотите обновить предустановку \"%s\"?"
 
-#: ../src/gui/presets.c:1043
+#: ../src/gui/presets.c:1053
 msgid "(first)"
 msgstr "(первый)"
 
-#: ../src/gui/presets.c:1043
+#: ../src/gui/presets.c:1053
 msgid "(last)"
 msgstr "(последний)"
 
-#: ../src/gui/presets.c:1059
+#: ../src/gui/presets.c:1069
 #, c-format
 msgid "preset '%s' %s"
 msgstr ""
 "Предустановка %s\n"
 "%s"
 
-#: ../src/gui/presets.c:1060
+#: ../src/gui/presets.c:1070
 msgid "no presets"
 msgstr "Нет предустановок"
 
-#: ../src/gui/presets.c:1219 ../src/libs/modulegroups.c:4279
+#: ../src/gui/presets.c:1229 ../src/libs/modulegroups.c:4279
 #: ../src/libs/modulegroups.c:4287
 msgid "manage module layouts"
 msgstr "Группировка модулей"
 
-#: ../src/gui/presets.c:1228
+#: ../src/gui/presets.c:1238
 msgid "manage quick presets"
 msgstr "Профили модулей"
 
-#: ../src/gui/presets.c:1413
+#: ../src/gui/presets.c:1423
 msgid "manage quick presets list..."
 msgstr "Профили модулей..."
 
-#: ../src/gui/presets.c:1427
+#: ../src/gui/presets.c:1437
 msgid "update preset"
 msgstr "Обновить профиль"
 
-#: ../src/gui/presets.c:1552
+#: ../src/gui/presets.c:1562
 msgid "manage presets..."
 msgstr "Управление предустановками..."
 
-#: ../src/gui/presets.c:1555
+#: ../src/gui/presets.c:1565
 msgid "edit this preset..."
 msgstr "Изменить эту предустановку..."
 
 #. no active preset, or the active preset is writeprotect (a shipped
 #. * default): edit/delete are not allowed, so fall through to store/
 #. * update instead of leaving a bare separator behind the preset list.
-#: ../src/gui/presets.c:1563
+#: ../src/gui/presets.c:1573
 msgid "store new preset..."
 msgstr "Создать новую предустановку..."
 
@@ -23531,7 +23596,7 @@ msgstr ""
 #: ../src/iop/basecurve.c:372 ../src/iop/cacorrect.c:90
 #: ../src/iop/cacorrectrgb.c:179 ../src/iop/colorreconstruction.c:115
 #: ../src/iop/defringe.c:80 ../src/iop/denoiseprofile.c:825 ../src/iop/flip.c:93
-#: ../src/iop/hazeremoval.c:114 ../src/iop/highlights.c:176
+#: ../src/iop/hazeremoval.c:114 ../src/iop/highlights.c:178
 #: ../src/iop/hotpixels.c:79 ../src/iop/invert.c:131 ../src/iop/lens.cc:300
 #: ../src/iop/nlmeans.c:88 ../src/iop/profile_gamma.c:99
 #: ../src/iop/rawdenoise.c:147 ../src/iop/retouch.c:208
@@ -24130,7 +24195,7 @@ msgstr ""
 "Коррекция хроматических аберраций для сенсоров, использующих фильтр Байера"
 
 #: ../src/iop/cacorrect.c:91 ../src/iop/cacorrect.c:93 ../src/iop/demosaic.c:357
-#: ../src/iop/highlights.c:177 ../src/iop/highlights.c:179
+#: ../src/iop/highlights.c:179 ../src/iop/highlights.c:181
 #: ../src/iop/hotpixels.c:80 ../src/iop/hotpixels.c:82
 #: ../src/iop/rasterfile.c:113 ../src/iop/rasterfile.c:115
 #: ../src/iop/rawdenoise.c:148 ../src/iop/rawdenoise.c:150
@@ -25624,7 +25689,7 @@ msgid "colorbalance works only on RGB input"
 msgstr "Цветовой баланс RGB работает только с данными в формате RGB"
 
 #: ../src/iop/colorbalancergb.c:1454 ../src/iop/colorzones.c:2394
-#: ../src/iop/contrastntexture.c:860 ../src/iop/retouch.c:2055
+#: ../src/iop/contrastntexture.c:860 ../src/iop/retouch.c:2115
 #: ../src/iop/toneequal.c:2641
 msgid "cannot display masks when the blending mask is displayed"
 msgstr ""
@@ -26884,7 +26949,7 @@ msgid "the hue tone which should be given precedence over other hue tones"
 msgstr "Приоритетный цветовой тон"
 
 #: ../src/iop/colorreconstruction.c:1241 ../src/iop/demosaic.c:2215
-#: ../src/iop/highlights.c:1435
+#: ../src/iop/highlights.c:1441
 msgid "not applicable"
 msgstr "Не может быть применено"
 
@@ -29062,21 +29127,21 @@ msgstr ""
 "При удалении дымки не удалось рассчитать окружающий свет из-за содержания "
 "снимка"
 
-#: ../src/iop/highlights.c:170
+#: ../src/iop/highlights.c:172
 msgid "highlight reconstruction"
 msgstr "Восстановление пересветов"
 
-#: ../src/iop/highlights.c:175
+#: ../src/iop/highlights.c:177
 msgid "avoid magenta highlights and try to recover highlights colors"
 msgstr ""
 "Восстановление пересвеченных участков изображения. \n"
 "Например, для подавления пурпурных артефактов в небе"
 
-#: ../src/iop/highlights.c:178 ../src/iop/hotpixels.c:81
+#: ../src/iop/highlights.c:180 ../src/iop/hotpixels.c:81
 msgid "reconstruction, raw"
 msgstr "Восстановление, RAW"
 
-#: ../src/iop/highlights.c:1236
+#: ../src/iop/highlights.c:1242
 msgid ""
 "highlights: mode not available for this type of image. falling back to "
 "inpaint opposed."
@@ -29084,11 +29149,11 @@ msgstr ""
 "Света: режим недоступен для изображений такого типа. Вернуться к нанесению "
 "цвета."
 
-#: ../src/iop/highlights.c:1378
+#: ../src/iop/highlights.c:1384
 msgid "highlight reconstruction method"
 msgstr "Алгоритм обработки пересвеченных участков"
 
-#: ../src/iop/highlights.c:1383
+#: ../src/iop/highlights.c:1389
 msgid ""
 "manually adjust the clipping threshold mostly used against magenta "
 "highlights.\n"
@@ -29101,7 +29166,7 @@ msgstr ""
 "режимов «Лапласианы», «Закрасить противоположным» или «Сегментация», \n"
 "особенно если точка белого камеры указана неверно."
 
-#: ../src/iop/highlights.c:1387
+#: ../src/iop/highlights.c:1393
 msgid ""
 "visualize clipped highlights in a false color representation.\n"
 "the effective clipping level also depends on the reconstruction method."
@@ -29109,7 +29174,7 @@ msgstr ""
 "Отобразить пересветы в условном цвете.\n"
 "Эффективный уровень обрезки также зависит от метода реконструкции."
 
-#: ../src/iop/highlights.c:1392
+#: ../src/iop/highlights.c:1398
 msgid ""
 "combine closely related clipped segments by morphological operations.\n"
 "this often leads to improved color reconstruction for tiny segments before "
@@ -29118,11 +29183,11 @@ msgstr ""
 "Объедините тесно связанные засвеченные сегменты морфологическими операциями.\n"
 "Это часто улучшает цветопередачу для мелких сегментов на темном фоне."
 
-#: ../src/iop/highlights.c:1395
+#: ../src/iop/highlights.c:1401
 msgid "visualize the combined segments in a false color representation."
 msgstr "Отобразить объединенные сегменты в условном цвете."
 
-#: ../src/iop/highlights.c:1398
+#: ../src/iop/highlights.c:1404
 msgid ""
 "select inpainting after segmentation analysis.\n"
 "increase to favor candidates found in segmentation analysis, decrease for "
@@ -29132,13 +29197,13 @@ msgstr ""
 "Увеличьте в пользу кандидатов, найденных при анализе, \n"
 "уменьшите для закрашивания противоположного."
 
-#: ../src/iop/highlights.c:1403
+#: ../src/iop/highlights.c:1409
 msgid ""
 "visualize segments that are considered to have a good candidate in a false "
 "color representation."
 msgstr "Отобразить сегменты, которые считаются подходящими, в условном цвете."
 
-#: ../src/iop/highlights.c:1406
+#: ../src/iop/highlights.c:1412
 msgid ""
 "approximate lost data in regions with all photosites clipped, the effect "
 "depends on segment size and border gradients.\n"
@@ -29159,17 +29224,17 @@ msgstr ""
 "(например, линии электропередач), \n"
 "чтобы сохранить света и избежать градиентов."
 
-#: ../src/iop/highlights.c:1412
+#: ../src/iop/highlights.c:1418
 msgid "set strength of rebuilding in regions with all photosites clipped."
 msgstr ""
 "Установите интенсивность перестройки в областях со всеми засвеченными "
 "сенсорами."
 
-#: ../src/iop/highlights.c:1416
+#: ../src/iop/highlights.c:1422
 msgid "show the effect that is added to already reconstructed data."
 msgstr "Показать эффект, который добавляется к уже восстановленным данным."
 
-#: ../src/iop/highlights.c:1419
+#: ../src/iop/highlights.c:1425
 msgid ""
 "add noise to visually blend the reconstructed areas\n"
 "into the rest of the noisy image. useful at high ISO."
@@ -29177,7 +29242,7 @@ msgstr ""
 "Добавление шума для интеграции реконструированных областей\n"
 "в остальную часть изображения с шумом. Полезно при высоком ISO."
 
-#: ../src/iop/highlights.c:1423
+#: ../src/iop/highlights.c:1429
 msgid ""
 "increase if magenta highlights don't get fully corrected\n"
 "each new iteration brings a performance penalty."
@@ -29186,7 +29251,7 @@ msgstr ""
 "полностью.\n"
 "Каждая новая итерация приводит к снижению производительности."
 
-#: ../src/iop/highlights.c:1428
+#: ../src/iop/highlights.c:1434
 msgid ""
 "increase if magenta highlights don't get fully corrected.\n"
 "this may produce non-smooth boundaries between valid and clipped regions."
@@ -29195,7 +29260,7 @@ msgstr ""
 "не полностью. Это может привести к несглаженным границам между \n"
 "допустимыми и засвеченными областями."
 
-#: ../src/iop/highlights.c:1432
+#: ../src/iop/highlights.c:1438
 msgid ""
 "increase to correct larger clipped areas.\n"
 "large values bring huge performance penalties"
@@ -29204,7 +29269,7 @@ msgstr ""
 "Большие значения приводят к значительным \n"
 "потерям производительности."
 
-#: ../src/iop/highlights.c:1436
+#: ../src/iop/highlights.c:1442
 msgid "this module does not work with monochrome RAW files"
 msgstr "Этот модуль не работает с монохромными RAW"
 
@@ -30816,31 +30881,31 @@ msgstr "Ретуширование пятен на изображении и ч�
 msgid "geometric and frequential, RGB"
 msgstr "Геометрия, частотный разбор, RGB"
 
-#: ../src/iop/retouch.c:1671
+#: ../src/iop/retouch.c:1728
 msgid "cannot display scales when the blending mask is displayed"
 msgstr ""
 "Не возможно отобразить уровни при включенном режиме отображения маски "
 "смешивания"
 
-#: ../src/iop/retouch.c:2029 ../src/iop/retouch.c:2031 ../src/iop/retouch.c:2033
-#: ../src/iop/retouch.c:2035
+#: ../src/iop/retouch.c:2089 ../src/iop/retouch.c:2091 ../src/iop/retouch.c:2093
+#: ../src/iop/retouch.c:2095
 #, c-format
 msgid "default tool changed to %s"
 msgstr "Инструмент по умолчанию изменён на \"%s\""
 
-#: ../src/iop/retouch.c:2029
+#: ../src/iop/retouch.c:2089
 msgid "cloning"
 msgstr "Клонирование"
 
-#: ../src/iop/retouch.c:2031
+#: ../src/iop/retouch.c:2091
 msgid "healing"
 msgstr "Восстановление"
 
-#: ../src/iop/retouch.c:2432
+#: ../src/iop/retouch.c:2492
 msgid "shapes:"
 msgstr "Фигуры:"
 
-#: ../src/iop/retouch.c:2435
+#: ../src/iop/retouch.c:2495
 msgid ""
 "to add a shape select an algorithm and a shape type and click on the image.\n"
 "shapes are added to the current scale"
@@ -30849,62 +30914,62 @@ msgstr ""
 "изображении.\n"
 "Фигуры добавляются в текущий уровень."
 
-#: ../src/iop/retouch.c:2439 ../src/iop/retouch.c:2548 ../src/iop/retouch.c:2554
-#: ../src/iop/retouch.c:2562 ../src/iop/retouch.c:2567 ../src/iop/retouch.c:2574
-#: ../src/iop/retouch.c:2605
+#: ../src/iop/retouch.c:2499 ../src/iop/retouch.c:2608 ../src/iop/retouch.c:2614
+#: ../src/iop/retouch.c:2622 ../src/iop/retouch.c:2627 ../src/iop/retouch.c:2634
+#: ../src/iop/retouch.c:2665
 msgid "editing"
 msgstr "Изменить"
 
-#: ../src/iop/retouch.c:2440
+#: ../src/iop/retouch.c:2500
 msgid "show and edit shapes on the current scale"
 msgstr "Показывать и менять фигуры в текущем уровне"
 
-#: ../src/iop/retouch.c:2441
+#: ../src/iop/retouch.c:2501
 msgid "show and edit shapes in restricted mode"
 msgstr "Показывать и менять фигуры в ограниченном режиме"
 
 #. algorithm toolbar
-#: ../src/iop/retouch.c:2467
+#: ../src/iop/retouch.c:2527
 msgid "algorithms:"
 msgstr "Инструменты:"
 
-#: ../src/iop/retouch.c:2470 ../src/iop/retouch.c:2493
+#: ../src/iop/retouch.c:2530 ../src/iop/retouch.c:2553
 msgid "activate blur tool"
 msgstr "Размытие"
 
-#: ../src/iop/retouch.c:2475 ../src/iop/retouch.c:2494
+#: ../src/iop/retouch.c:2535 ../src/iop/retouch.c:2554
 msgid "activate fill tool"
 msgstr "Заливка"
 
-#: ../src/iop/retouch.c:2480 ../src/iop/retouch.c:2495
+#: ../src/iop/retouch.c:2540 ../src/iop/retouch.c:2555
 msgid "activate cloning tool"
 msgstr "Клонирование"
 
-#: ../src/iop/retouch.c:2485 ../src/iop/retouch.c:2496
+#: ../src/iop/retouch.c:2545 ../src/iop/retouch.c:2556
 msgid "activate healing tool"
 msgstr "Восстановление"
 
-#: ../src/iop/retouch.c:2491
+#: ../src/iop/retouch.c:2551
 msgid "ctrl+click to change tool for current form"
 msgstr "Ctrl+Щелчок для изменения инструмента для активной фигуры"
 
-#: ../src/iop/retouch.c:2492
+#: ../src/iop/retouch.c:2552
 msgid "shift+click to set the tool as default"
 msgstr "Shift+Щелчок для выбора инструмента по умолчанию"
 
-#: ../src/iop/retouch.c:2503
+#: ../src/iop/retouch.c:2563
 msgid "scales:"
 msgstr "Уровней:"
 
-#: ../src/iop/retouch.c:2510
+#: ../src/iop/retouch.c:2570
 msgid "current:"
 msgstr "Текущий:"
 
-#: ../src/iop/retouch.c:2517
+#: ../src/iop/retouch.c:2577
 msgid "merge from:"
 msgstr "Объединение с:"
 
-#: ../src/iop/retouch.c:2528
+#: ../src/iop/retouch.c:2588
 msgid ""
 "top slider adjusts where the merge scales start\n"
 "bottom slider adjusts the number of scales\n"
@@ -30918,45 +30983,45 @@ msgstr ""
 "Верхняя линия показывает видимость уровня при данном масштабировании.\n"
 "Нижняя линия показывает наличие фигур в уровне."
 
-#: ../src/iop/retouch.c:2548
+#: ../src/iop/retouch.c:2608
 msgid "display masks"
 msgstr "Показать маски"
 
-#: ../src/iop/retouch.c:2554
+#: ../src/iop/retouch.c:2614
 msgid "temporarily switch off shapes"
 msgstr "Временно отключить фигуры"
 
-#: ../src/iop/retouch.c:2562
+#: ../src/iop/retouch.c:2622
 msgid "paste cut shapes to current scale"
 msgstr "Вставить вырезанные фигуры в текущий уровень"
 
-#: ../src/iop/retouch.c:2567
+#: ../src/iop/retouch.c:2627
 msgid "cut shapes from current scale"
 msgstr "Вырезать фигуры из текущего уровня"
 
-#: ../src/iop/retouch.c:2574
+#: ../src/iop/retouch.c:2634
 msgid "display wavelet scale"
 msgstr "Показать уровень"
 
-#: ../src/iop/retouch.c:2588
+#: ../src/iop/retouch.c:2648
 msgid "adjust preview levels"
 msgstr "Уровни предпросмотра"
 
-#: ../src/iop/retouch.c:2605 ../src/iop/rgblevels.c:1069
+#: ../src/iop/retouch.c:2665 ../src/iop/rgblevels.c:1069
 msgid "auto levels"
 msgstr "Автоуровни"
 
-#: ../src/iop/retouch.c:2609
+#: ../src/iop/retouch.c:2669
 msgctxt "section"
 msgid "preview single scale"
 msgstr "Предпросмотр одного уровня"
 
 #. shapes selected (label)
-#: ../src/iop/retouch.c:2613
+#: ../src/iop/retouch.c:2673
 msgid "shape selected:"
 msgstr "Выбранная фигура: "
 
-#: ../src/iop/retouch.c:2619
+#: ../src/iop/retouch.c:2679
 msgid ""
 "click on a shape to select it,\n"
 "to unselect click on an empty space"
@@ -30964,62 +31029,62 @@ msgstr ""
 "Щёлкните по фигуре, чтобы её выбрать.\n"
 "Щёлкните по пустому пространству, чтобы снять выделение."
 
-#: ../src/iop/retouch.c:2626
+#: ../src/iop/retouch.c:2686
 msgid "erase the detail or fills with chosen color"
 msgstr "Стереть детали или залить их выбранным цветом"
 
-#: ../src/iop/retouch.c:2637 ../src/iop/retouch.c:2638
+#: ../src/iop/retouch.c:2697 ../src/iop/retouch.c:2698
 msgid "select fill color"
 msgstr "Выбор цвета заливки"
 
-#: ../src/iop/retouch.c:2646
+#: ../src/iop/retouch.c:2706
 msgid "pick fill color from image"
 msgstr "Взять цвет заливки с изображения"
 
-#: ../src/iop/retouch.c:2647
+#: ../src/iop/retouch.c:2707
 msgid "pick fill color"
 msgstr "Снять цвет заливки"
 
-#: ../src/iop/retouch.c:2650
+#: ../src/iop/retouch.c:2710
 msgid "fill color: "
 msgstr "Цвет заливки: "
 
-#: ../src/iop/retouch.c:2659
+#: ../src/iop/retouch.c:2719
 msgid "adjusts color brightness to fine-tune it. works with erase as well"
 msgstr "Меняет яркость цвета, работает в режиме стирания"
 
-#: ../src/iop/retouch.c:2665
+#: ../src/iop/retouch.c:2725
 msgid "type for the blur algorithm"
 msgstr "Алгоритм размытия"
 
-#: ../src/iop/retouch.c:2669
+#: ../src/iop/retouch.c:2729
 msgid "radius of the selected blur type"
 msgstr "Радиус для выбранного вида размытия"
 
-#: ../src/iop/retouch.c:2673 ../src/libs/history.c:1133
+#: ../src/iop/retouch.c:2733 ../src/libs/history.c:1133
 msgid "mask opacity"
 msgstr "Непрозрачность маски"
 
-#: ../src/iop/retouch.c:2676
+#: ../src/iop/retouch.c:2736
 msgid "set the opacity on the selected shape"
 msgstr "Непрозрачность выбранной фигуры"
 
-#: ../src/iop/retouch.c:2682
+#: ../src/iop/retouch.c:2742
 msgctxt "section"
 msgid "retouch tools"
 msgstr "Инструменты ретуши"
 
-#: ../src/iop/retouch.c:2684
+#: ../src/iop/retouch.c:2744
 msgctxt "section"
 msgid "wavelet decompose"
 msgstr "Частотный разбор"
 
-#: ../src/iop/retouch.c:2688
+#: ../src/iop/retouch.c:2748
 msgctxt "section"
 msgid "shapes"
 msgstr "Фигуры"
 
-#: ../src/iop/retouch.c:3972 ../src/iop/retouch.c:4803
+#: ../src/iop/retouch.c:4032 ../src/iop/retouch.c:4863
 #, c-format
 msgid "max scale is %i for this image size"
 msgstr "Максимальный масштаб %i"
@@ -39815,6 +39880,9 @@ msgstr ""
 msgid "mouse actions"
 msgstr "Действия мышью"
 
+#~ msgid "enable \"disable scripts\" button"
+#~ msgstr "Воспользуйтесь кнопкой \"Отключить скрипты\"."
+
 #~ msgid "maximum number of lines in thumbnail history tooltip"
 #~ msgstr ""
 #~ "Максимальное количество строк во всплывающей подсказке истории миниатюры"
@@ -39922,16 +39990,6 @@ msgstr "Действия мышью"
 
 #~ msgid "add selected entries to image library"
 #~ msgstr "Добавить снимки в библиотеку"
-
-#~ msgid "$(IMAGE.ID[n]) - image ID, zero-padded to n digits"
-#~ msgstr "$(IMAGE.ID[n]) — ID снимка, дополненный нулями до n цифр"
-
-#~ msgid ""
-#~ "$(IMAGE.ID.NEXT[n]) - next image ID to be assigned on import, zero-padded "
-#~ "to n digits"
-#~ msgstr ""
-#~ "$(IMAGE.ID.NEXT[n]) — ID следующего снимка, который будет присвоен при "
-#~ "импорте, дополненный нулями до n цифр"
 
 #~ msgid "capture sharpen"
 #~ msgstr "Резкость при захвате"
