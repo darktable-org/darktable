@@ -71,6 +71,9 @@ changes (where available).
 
 - N/A
 
+- Fixed memory leaks in mask and retouch form creation that could cause
+  slowdowns when these features are used heavily in an image.
+
 ## Bug Fixes
 
 - N/A
