@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-20 20:33-0600\n"
+"PO-Revision-Date: 2026-12-20 21:39-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -15746,29 +15746,35 @@ msgstr "Establecer el límite del rango con este valor"
 msgid "current date: "
 msgstr "fecha actual:"
 
+# dt•v5.8
 #: ../src/dtgtk/rating_stars.c:118
 msgid "clear star rating of selected images"
-msgstr "Establecer la puntuación en las imágenes seleccionadas"
+msgstr "Borrar la puntuación en las imágenes seleccionadas"
 
+# dt•v5.8
 #: ../src/dtgtk/rating_stars.c:119
 msgid "set 1-star rating for selected images"
-msgstr "Establecer la puntuación en las imágenes seleccionadas"
+msgstr "Establecer la puntuación en las imágenes seleccionadas de 1"
 
+# dt•v5.8
 #: ../src/dtgtk/rating_stars.c:120
 msgid "set 2-star rating for selected images"
-msgstr "Establecer la puntuación en las imágenes seleccionadas"
+msgstr "Establecer la puntuación en las imágenes seleccionadas de 2"
 
+# dt•v5.8
 #: ../src/dtgtk/rating_stars.c:121
 msgid "set 3-star rating for selected images"
-msgstr "Establecer la puntuación en las imágenes seleccionadas"
+msgstr "Establecer la puntuación en las imágenes seleccionadas de 3"
 
+# dt•v5.8
 #: ../src/dtgtk/rating_stars.c:122
 msgid "set 4-star rating for selected images"
-msgstr "Establecer la puntuación en las imágenes seleccionadas"
+msgstr "Establecer la puntuación en las imágenes seleccionadas de 4"
 
+# dt•v5.8
 #: ../src/dtgtk/rating_stars.c:123
 msgid "set 5-star rating for selected images"
-msgstr "Establecer la puntuación en las imágenes seleccionadas"
+msgstr "Establecer la puntuación en las imágenes seleccionadas de 5"
 
 #: ../src/dtgtk/resetlabel.c:69 ../src/libs/metadata.c:620
 msgid "double-click to reset"
@@ -22106,12 +22112,12 @@ msgid ""
 msgstr ""
 "\"%s\" ya está instalado desde %s.\n"
 "\n"
-"instalarlo desde %s reemplaza esos archivos"
+"Instalarlo desde %s reemplaza esos archivos."
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1476
 msgid "this repository offers no models for this version of darktable"
-msgstr "este repositorio no ofrece modelos para esta versión de darktable"
+msgstr "Este repositorio no ofrece modelos para esta versión de darktable"
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1478
@@ -22134,8 +22140,8 @@ msgid ""
 msgstr ""
 "«%s» ofrece %d modelo(s) para esta versión de darktable\n"
 "\n"
-"no es mantenido ni revisado por el proyecto darktable, y un modelo instalado "
-"desde él reemplaza cualquier modelo instalado con el mismo nombre"
+"No es mantenido ni revisado por el proyecto de darktable y un modelo desde "
+"ahí reemplaza cualquiera instalado que tenga el mismo nombre."
 
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:1567
@@ -22204,7 +22210,7 @@ msgstr "Gestionar repositorios"
 #: ../src/gui/preferences_ai.c:1830
 msgid "add or remove the repositories models can be installed from"
 msgstr ""
-"añadir o eliminar los repositorios desde los cuales se pueden instalar modelos"
+"Añadir o eliminar los repositorios desde los cuales se pueden instalar modelos"
 
 # dt•v5.6
 #: ../src/gui/preferences_ai.c:1913
@@ -22356,10 +22362,10 @@ msgid ""
 "models.\n"
 "when off, updates are only looked for when you press the button below"
 msgstr ""
-"contactar con los repositorios de modelos para buscar versiones más recientes "
+"Contactar con los repositorios de modelos para buscar versiones más recientes "
 "de los modelos instalados.\n"
-"Cuando está desactivado, solo se buscan actualizaciones cuando presiones el "
-"botón inferior"
+"Cuando está desactivado, solo se buscan actualizaciones al pulsar el botón "
+"debajo."
 
 # dt•v5.0
 #. provider dropdown
@@ -22464,7 +22470,7 @@ msgid ""
 "browse every model the configured repository offers for this version of "
 "darktable, including any not listed above"
 msgstr ""
-"navegar por cada modelo que ofrece el repositorio configurado para esta "
+"Navegar por cada modelo que ofrece el repositorio configurado para esta "
 "versión de darktable, incluyendo aquellos no listados anteriormente"
 
 # dt•v5.4
@@ -22481,7 +22487,7 @@ msgstr "Eliminar los modelos seleccionados del disco de almacenamiento"
 # dt•v5.8
 #: ../src/gui/preferences_ai.c:2887
 msgid "look for newer versions of the installed models"
-msgstr "buscar versiones más recientes de los modelos instalados"
+msgstr "Buscar versiones más recientes de los modelos instalados"
 
 # dt•v5.6
 #: ../src/gui/preferences_ai.c:2894
@@ -23474,8 +23480,8 @@ msgid ""
 "example: 210 mm x 297 mm"
 msgstr ""
 "Formato del papel del PDF\n"
-"Bien sea uno de la lista o \"<width> [unidad] × <height> <unit>\n"
-"Ejemplo: 210 mm x 2.97 cm"
+"Bien sea uno de la lista o \"<width> [unidad] × <height> <unit>\"\n"
+"Ejemplo: 210 mm × 297 mm"
 
 #. orientation
 #: ../src/imageio/format/pdf.c:617
@@ -26455,7 +26461,8 @@ msgstr "El balance de blancos fue extraído con éxito de la imagen en bruto."
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:4419
 msgid "white balance successfully extracted from white balance module"
-msgstr "El balance de blancos fue extraído con éxito de la imagen en bruto."
+msgstr ""
+"El balance de blancos fue extraído con éxito del módulo de balance de blancos"
 
 #. We need to recompute only the full preview
 #: ../src/iop/channelmixerrgb.c:4426
@@ -27917,7 +27924,7 @@ msgid ""
 msgstr ""
 "Pulsado Doble para reestablecer la curva.\n"
 "Pulse Botón Medio para mostrar/ocultar los controles deslizantes.\n"
-"Use Alt+Desplazamiento para cambiar de pestaña."
+"Use Alt+Desplazamiento para cambiar de pági."
 
 #: ../src/iop/colorequal.c:3828
 msgid "shift nodes to lower or higher hue"
@@ -33273,8 +33280,8 @@ msgid ""
 "saturation curve: guided filter failed to allocate memory, disabling it for "
 "this run"
 msgstr ""
-"curva de saturación: el filtro guiado falló al asignar memoria, "
-"deshabilitándolo para esta ejecución"
+"Curva de saturación: el filtro guiado no pudo reservar memoria. Se "
+"deshabilitó para esta ejecución."
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:1472
@@ -33300,8 +33307,8 @@ msgstr "brillo en los tonos medios, protege los extremos"
 #: ../src/iop/satcurvergb.c:1956
 msgid "cannot display saturation masks while the blending mask is displayed"
 msgstr ""
-"no se puede mostrar las máscaras de saturación mientras se muestra la máscara "
-"de mezcla"
+"No se pueden mostrar las máscaras de saturación mientras se muestra la "
+"máscara de fusión"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2158
@@ -33353,8 +33360,8 @@ msgid ""
 "precision of the feathering: higher values produce softer, less edge-"
 "sensitive transitions"
 msgstr ""
-"precisión del suavizado: valores más altos producen transiciones más suaves, "
-"menos sensibles a los bordes"
+"Precisión del difuminado: valores más altos producen transiciones más "
+"graduales, menos sensibles a los bordes"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2213
@@ -33364,7 +33371,7 @@ msgstr "proteger tonos casi neutros"
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2218
 msgid "center of the saturation range protected from the guided filter"
-msgstr "centro del rango de saturación protegido por el filtro guiado"
+msgstr "Centro del rango de saturación protegido por el filtro guiado"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2225
@@ -33377,8 +33384,8 @@ msgid ""
 "width of the smooth transition around the protected center; wider values give "
 "a gentler, less abrupt protection falloff"
 msgstr ""
-"ancho de la transición suave alrededor del centro protegido; valores más "
-"anchos dan un suavizado más suave, menos abrupto"
+"Anchura de la transición gradual alrededor del centro protegido. Valores "
+"mayores producen un cambio menos abrupto"
 
 # dt•v5.8
 #: ../src/iop/satcurvergb.c:2239
@@ -33615,12 +33622,13 @@ msgid ""
 "(1000 nits for HLG, the PQ peak set in export), up to 1600%\n"
 "(3248 nits). SDR output does not change"
 msgstr ""
-"este ajuste predating la salida HDR mantiene blanco objetivo como se "
-"estableció.\n"
-"activar para escalar blanco objetivo al pico de una salida HDR\n"
+"Este ajuste es anterior a la salida HDR y mantiene el punto blanco objetivo "
+"tal como se configuró.\n"
+"Active esta opción para escalar el punto blanco objetivo al pico de una "
+"salida HDR\n"
 "(1000 nits para HLG, el pico PQ establecido en la exportación), hasta un "
 "1600%\n"
-"(3248 nits). La salida SDR no cambia"
+"(3248 nits). La salida SDR no cambia."
 
 #: ../src/iop/soften.c:75
 msgid "soften"
@@ -33737,8 +33745,8 @@ msgid ""
 "simulates the physical process of developing and printing analog film,\n"
 "using spectral emulsion and paper data from the spektrafilm project"
 msgstr ""
-"simula el proceso físico de desarrollar e imprimir película analógica,\n"
-"utilizando datos de emulsión y papel del proyecto Spektrafilm"
+"Simula el proceso físico de revelado y positivado de película analógica,\n"
+"utilizando datos espectrales de emulsión y papel del proyecto Spektrafilm."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:1801
@@ -34566,8 +34574,8 @@ msgstr ""
 #: ../src/iop/spektrafilm.c:6620
 msgid "print diffusion filter type (same presets as the film-stage filter)"
 msgstr ""
-"tipo de filtro de difusión de la impresión (misma preajustes que el filtro de "
-"la película)"
+"Tipo de filtro de difusión de positivado (los mismos preajustes que el filtro "
+"de la etapa de película)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6627
@@ -34575,9 +34583,9 @@ msgid ""
 "light diverted into the print diffusion halo, in filter stops\n"
 "(1/8 = 0.125; 0 = off). spreads the print's dark areas into lighter ones."
 msgstr ""
-"luz desviada hacia el halo de difusión de la impresión, en paradas de filtro\n"
-"(1/8 = 0.125; 0 = apagado). difumina las áreas oscuras de la impresión en más "
-"claras."
+"Luz desviada hacia el halo de difusión del positivado, en pasos de filtro\n"
+"(1/8 = 0.125; 0 = desactivado). Extiende las zonas oscuras del positivado "
+"hacia las más claras."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6633
