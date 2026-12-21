@@ -60,7 +60,10 @@ Key members:
 ### Input color profile output
 
 The input color profile module (`colorin`) version 8 outputs the selected
-working RGB profile for new settings. Matrix profiles combine the input-to-XYZ
+working RGB profile for new settings. The working profile menu offers
+linear RGB matrix profiles because scene-referred operations assume linear
+light. Histories using an encoded working profile remain readable and show
+that selection as legacy. Matrix profiles combine the input-to-XYZ
 and XYZ-to-working-RGB matrices; ICC fallback transforms target the working
 profile directly. Gamut clipping still happens in the selected clipping gamut.
 DNG hue/saturation maps operate in ProPhoto RGB before returning working RGB.
