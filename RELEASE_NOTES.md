@@ -71,6 +71,10 @@ changes (where available).
 
 - N/A
 
+- Copy & import can now also copy existing XMP sidecars, including
+  those of duplicates, so edits made elsewhere are kept. Enable it in
+  preferences > import.
+
 ## Bug Fixes
 
 - N/A
