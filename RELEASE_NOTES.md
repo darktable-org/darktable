@@ -73,10 +73,12 @@ changes (where available).
 
 ## Bug Fixes
 
-- Fixed denoise (profiled) barely denoising luma in its default Y0U0V0
-  color mode, where the luma channel was normalized several times too
-  large. New edits get the fix; existing edits render as before and
-  show a "fix Y0U0V0 luma normalization" option to switch to it.
+- Fixed two problems in denoise (profiled)'s default Y0U0V0 color mode:
+  luma was normalized several times too large, so the module barely
+  denoised it, and gray texture leaked into chroma through the white
+  balance adaptive transform, where denoising left a faint tint. New
+  edits get both fixes; existing edits render as before and show a "fix
+  Y0U0V0 conversion" option to switch to them.
 
 ## Lua
 
