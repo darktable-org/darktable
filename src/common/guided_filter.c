@@ -83,7 +83,7 @@ static inline float *_get_color_pixel(color_image img, size_t i)
 // for computational efficiency, we'll pack them into a four-channel image and a 9-channel image
 // image instead of running 13 separate box filters: guide+input, R/G/B/R-R/R-G/R-B/G-G/G-B/B-B.
 // make sure the tiles are always aligned for 16 floats
-static void _guided_filter_tiling(color_image imgg,
+static gboolean _guided_filter_tiling(color_image imgg,
                                   gray_image img,
                                   gray_image img_out,
                                   tile target,
@@ -121,6 +121,14 @@ static void _guided_filter_tiling(color_image imgg,
   const size_t img_dimen = dt_round_size(mean.width, 16);
   size_t img_bak_sz;
   float *img_bak = dt_alloc_perthread_float(9*img_dimen, &img_bak_sz);
+  if(!mean.data || !variance.data || !img_bak)
+  {
+    dt_free_align(img_bak);
+    _free_color_image(&variance);
+    _free_color_image(&mean);
+    return FALSE;
+  }
+
   DT_OMP_FOR(shared(img, imgg, mean, variance, img_bak) dt_omp_sharedconst(source))
   for(int j_imgg = source.lower; j_imgg < source.upper; j_imgg++)
   {
@@ -154,8 +162,14 @@ static void _guided_filter_tiling(color_image imgg,
     dt_box_mean_horizontal(varpx, variance.width, 9|BOXFILTER_KAHAN_SUM, w, scratch);
   }
   dt_free_align(img_bak);
-  dt_box_mean_vertical(mean.data, mean.height, mean.width, 4|BOXFILTER_KAHAN_SUM, w);
-  dt_box_mean_vertical(variance.data, variance.height, variance.width, 9|BOXFILTER_KAHAN_SUM, w);
+  if(!dt_box_mean_vertical(mean.data, mean.height, mean.width, 4|BOXFILTER_KAHAN_SUM, w)
+     || !dt_box_mean_vertical(variance.data, variance.height, variance.width,
+                              9|BOXFILTER_KAHAN_SUM, w))
+  {
+    _free_color_image(&variance);
+    _free_color_image(&mean);
+    return FALSE;
+  }
   // we will recycle memory of 'mean' for the new coefficient arrays a_? and b to reduce memory foot print
   color_image a_b = mean;
   #define A_RED 0
@@ -218,7 +232,11 @@ static void _guided_filter_tiling(color_image imgg,
   }
   _free_color_image(&variance);
 
-  dt_box_mean(a_b.data, a_b.height, a_b.width, a_b.stride|BOXFILTER_KAHAN_SUM, w, 1);
+  if(!dt_box_mean(a_b.data, a_b.height, a_b.width, a_b.stride|BOXFILTER_KAHAN_SUM, w, 1))
+  {
+    _free_color_image(&mean);
+    return FALSE;
+  }
 
   DT_OMP_FOR(shared(target, imgg, a_b, img_out) dt_omp_sharedconst(source))
   for(int j_imgg = target.lower; j_imgg < target.upper; j_imgg++)
@@ -239,9 +257,10 @@ static void _guided_filter_tiling(color_image imgg,
     }
   }
   _free_color_image(&mean);
+  return TRUE;
 }
 
-void guided_filter(const float *const guide,
+gboolean guided_filter(const float *const guide,
                     const float *const in,
                     float *const out,
                     const int width,
@@ -268,9 +287,12 @@ void guided_filter(const float *const guide,
     {
       tile target = { i, MIN(i + tile_dim, width),
                       j, MIN(j + tile_dim, height) };
-      _guided_filter_tiling(img_guide, img_in, img_out, target, w, eps, guide_weight, min, max);
+      if(!_guided_filter_tiling(img_guide, img_in, img_out, target, w, eps,
+                                 guide_weight, min, max))
+        return FALSE;
     }
   }
+  return TRUE;
 }
 
 #ifdef HAVE_OPENCL
@@ -681,7 +703,12 @@ static int _guided_filter_cl_fallback(int devid,
   err = dt_opencl_copy_image_to_host(devid, in_host, in, width, height, sizeof(float));
   if(err != CL_SUCCESS) goto error;
 
-  guided_filter(guide_host, in_host, out_host, width, height, ch, w, sqrt_eps, guide_weight, min, max);
+  if(!guided_filter(guide_host, in_host, out_host, width, height, ch, w, sqrt_eps,
+                    guide_weight, min, max))
+  {
+    err = CL_OUT_OF_HOST_MEMORY;
+    goto error;
+  }
   err = dt_opencl_write_host_to_image(devid, out_host, out, width, height, sizeof(float));
 
 error:
