@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-20 21:39-0600\n"
+"PO-Revision-Date: 2026-12-20 22:06-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -34689,7 +34689,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6707
 msgid "radius of the recovery sharpening, in pixels (0 = off)"
-msgstr "radio del enfoque de recuperación, en píxeles (0 = desactivado)"
+msgstr "Radio de recuperación de la nitidez en pixeles (0 = desactivado)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6713
@@ -34697,9 +34697,10 @@ msgid ""
 "strength of the recovery sharpening, restoring what the grain blur\n"
 "softened (0 = off). too much makes grain look crunchy."
 msgstr ""
-"intensidad del enfoque de recuperación, restaura lo que el desenfoque de la "
-"granulometría suavizó (0 = desactivado). demasiado puede hacer que la "
-"granulometría parezca crujiente."
+"Intensidad de la recuperación de nitidez. Restaura lo que el desenfoque del "
+"grano\n"
+"suavizó (0 = desactivado). Un valor excesivo hace que el grano se vea áspero "
+"y artificial."
 
 # dt•v5.8
 #. ---- tab 4: halation ----
@@ -34713,8 +34714,8 @@ msgid ""
 "switches the in-emulsion scatter on and off together with halation.\n"
 "the highlight boost is not affected."
 msgstr ""
-"activa o desactiva la dispersión en emulsión junto con la halación. el "
-"aumento de los destellos no se ve afectado."
+"Activa o desactiva la dispersión en la emulsión junto con el efecto halo. El "
+"refuerzo de las luces no se ve afectado."
 
 # dt•v5.8
 #. Two distinct effects share this tab: scatter is the spread inside the
@@ -34864,12 +34865,12 @@ msgstr "nitidez"
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6822
 msgid "scanner lens softness, in pixels (0 = off)"
-msgstr "suavidad de lente del escáner, en píxeles (0 = desactivado)"
+msgstr "Suavidad de la lente del escáner en pixeles (0 = desactivado)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6826
 msgid "scanner sharpening radius, in pixels"
-msgstr "radio de agudeza del escáner, en píxeles"
+msgstr "Radio de nitidez del escáner en pixeles"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6830
@@ -35912,7 +35913,7 @@ msgstr "eliminar esta propiedad"
 #: ../src/libs/camera.c:437
 #, c-format
 msgid "cannot add camera property '%s'"
-msgstr "no se puede agregar la propiedad de la cámara '%s'"
+msgstr "No se puede añadir la propiedad de la cámara «%s»"
 
 #: ../src/libs/camera.c:518
 msgid "battery"
@@ -36804,7 +36805,7 @@ msgstr "perfiles ICC de salida"
 # dt•v5.8
 #: ../src/libs/export.c:1683
 msgid "PQ peak"
-msgstr "PQ pico"
+msgstr "valor máximo de PQ"
 
 # dt•v5.8
 #: ../src/libs/export.c:1685
@@ -36818,9 +36819,10 @@ msgid ""
 "tone mappers that follow the output map their white to it.\n"
 "HLG exports always peak at 1000 nits."
 msgstr ""
-"el punto de luz más brillante de una exportación PQ (HDR), en nits.\n"
-"los tonemapeadores que siguen la salida mapean su blanco a este valor.\n"
-"las exportaciones HLG siempre pican a 1000 nits."
+"El punto de luz más brillante en nits de una exportación PQ (HDR). \n"
+"Los mapeadores de tonales que dan salida a esta, asignan su blanco a este "
+"valor.\n"
+"Las exportaciones HLG siempre tienen un pico de 1000 nits."
 
 #: ../src/libs/export.c:1698
 msgid ""
@@ -37568,15 +37570,14 @@ msgid ""
 "\n"
 "right-click to get existing image dimensions"
 msgstr ""
-"ingrese las dimensiones de la imagen a buscar.\n"
-"use el formato anchoxalto, es decir,\n"
-"'6000x4000' para un ajuste completo,\n"
-"'6000x' para el ancho solo,\n"
-"'x4000' para el alto solo.\n"
-"múltiples valores pueden separarse por ','\n"
+"Ingresa las dimensiones de la imagen para buscar.\n"
+"El formato es ancho×alto, es decir:\n"
+"«6000x4000» para una coincidencia exacta,\n"
+"«6000x» solo para el ancho,\n"
+"«×4000» solo para el alto.\n"
+"Pueden separarse múltiples valores con ','\n"
 "\n"
-"haga clic con el botón derecho para obtener las dimensiones de imagen "
-"existentes"
+"Con Clic Secundario se obtienen las dimensiones de imágenes existentes"
 
 # dt•v5.6
 #: ../src/libs/filters/misc.c:443
@@ -37974,12 +37975,12 @@ msgstr ""
 # dt•v5.8
 #: ../src/libs/history.c:205 ../src/libs/snapshots.c:1158
 msgid "turn the split between left/right and top/bottom"
-msgstr "cambiar la división entre izquierda/derecha y arriba/abajo"
+msgstr "Alterna la división entre izquierda/derecha y arriba/abajo"
 
 # dt•v5.8
 #: ../src/libs/history.c:386
 msgid "compare the live edit with the image as it was at this step"
-msgstr "comparar la edición en vivo con la imagen tal como estaba en este paso"
+msgstr "Compara la edición actual con la imagen tal como estaba en ese paso"
 
 #: ../src/libs/history.c:399 ../src/libs/history.c:1051
 msgid "always-on module"
@@ -39064,8 +39065,8 @@ msgstr "Cierre '%s' antes de cambiarse al panel de control modular"
 #, c-format
 msgid "finish mask work in `%s` before switching to quick access panel"
 msgstr ""
-"finalizar el trabajo de máscara en «%s» antes de cambiar al panel de acceso "
-"rápido"
+"Finalice el trabajo con la máscara en «%s» antes de cambiar al panel de "
+"control modular"
 
 #: ../src/libs/modulegroups.c:1735 ../src/libs/modulegroups.c:1832
 #: ../src/libs/modulegroups.c:1869 ../src/libs/modulegroups.c:1923
@@ -39561,7 +39562,7 @@ msgstr "No se ha podido cargar el modelo de IA %s"
 # dt•v5.8
 #: ../src/libs/neural_restore.c:1644
 msgid "neural restore: the output pattern expands to nothing"
-msgstr "restauración neural: el patrón de salida se expande a nada"
+msgstr "Restauración neuronal: el patrón de salida no genera ningún resultado"
 
 # dt•v5.4
 #: ../src/libs/neural_restore.c:1656
@@ -39634,7 +39635,8 @@ msgstr "formato de salida: DNG LinearRaw"
 # dt•v5.8
 #: ../src/libs/neural_restore.c:1876
 msgid "preview unavailable – process to save result"
-msgstr "vista previa no disponible – procesar para guardar el resultado"
+msgstr ""
+"Vista previa no disponible. Procese la imagen para guardar el resultado."
 
 # dt•v5.6
 #: ../src/libs/neural_restore.c:1897
