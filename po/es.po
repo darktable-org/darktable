@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-20 16:38-0600\n"
+"PO-Revision-Date: 2026-12-20 20:33-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -13672,12 +13672,12 @@ msgstr "agregar un grupo en un grupo seleccionado"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19004
 msgid "invert all members of selected group"
-msgstr "inverso de todos los miembros del grupo seleccionado"
+msgstr "invertir todos los elementos del grupo seleccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19006
 msgid "invert output of selected group"
-msgstr "inverso de la salida del grupo seleccionado"
+msgstr "invertir la salida del grupo seleccionado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19008
@@ -13732,10 +13732,10 @@ msgid ""
 "group, are shown and editable on canvas; the other members still\n"
 "contribute to the mask"
 msgstr ""
-"solo edita la selección\n"
-"mientras esté habilitado, solo se muestra y se puede editar en el lienzo la "
-"forma seleccionada, o las formas del grupo seleccionado; los demás miembros "
-"siguen contribuir al máscara"
+"Aislar edición de la selección\n"
+"Mientras está habilitado, solo se muestran y se editan en el lienzo la(s) "
+"figura(s) seleccionada(s) del grupo; los demás elementos siguen\n"
+"contribuyendo a la máscara."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19096
@@ -13746,8 +13746,7 @@ msgstr "editar en el lienzo"
 #: ../src/develop/blend_gui.c:19097
 msgid "edit on canvas in restricted mode (no moving or resizing of shapes)"
 msgstr ""
-"Muestra y edita las figuras en modo restringido (tamaño o posición de las "
-"figuras inalterable)"
+"Editar en el lienzo en modo restringido (sin mover ni redimensionar figuras)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19102
@@ -13755,8 +13754,8 @@ msgid ""
 "edit drawn mask elements on canvas\n"
 "ctrl+click for restricted mode (no moving or resizing of shapes)"
 msgstr ""
-"Muestra y edita las figuras en modo restringido (tamaño o posición de las "
-"figuras inalterable)"
+"Editar los elementos de la máscara dibujada en el lienzo\n"
+"Ctrl+Clic para el modo restringido (sin mover ni redimensionar figuras)"
 
 #: ../src/develop/blend_gui.c:19113 ../src/iop/retouch.c:2512
 #: ../src/iop/spots.c:881
@@ -13870,10 +13869,10 @@ msgid ""
 "only the center view is affected, not exports, and the mask\n"
 "switches back on when you leave the module"
 msgstr ""
-"apagar temporalmente la máscara para comparar\n"
-"el módulo se aplica en todas partes, en la opacidad de mezcla.\n"
-"solo se ve afectado el vista central, no los exportes, y la máscara\n"
-"vuelve a estar habilitada cuando se sale del módulo"
+"Desactive temporalmente la máscara para comparar.\n"
+"El módulo se aplica en todas partes, con la opacidad de fusión.\n"
+"Sólo afecta a la vista central, no la exportación, y la máscara\n"
+"se vuelve a activar al salir del módulo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:19933
@@ -14018,8 +14017,9 @@ msgid ""
 "refines the selected member, or the whole mask if nothing is selected\n"
 "click to expand or collapse"
 msgstr ""
-"refinar el miembro seleccionado, o toda la máscara si nada está seleccionado\n"
-"clic para expandir o contraer"
+"Perfeccionar el elemento seleccionado, o si no hay nada seleccionado, toda la "
+"máscara.\n"
+"Pulse para plegar o desplegar."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20116
@@ -14029,7 +14029,7 @@ msgstr "alternar sección de precisión de ajustes"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20122
 msgid "reset the refinement of the current target"
-msgstr "¿Desea restablecer la configuración del atajo de teclado?"
+msgstr "restablecer la configuración del objeto seleccionado actual"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20135
@@ -14037,8 +14037,8 @@ msgid ""
 "disable the refinement of this target, keeping its settings\n"
 "click again to enable it"
 msgstr ""
-"desactivar la refinación de este objetivo, manteniendo sus configuraciones\n"
-"clic para activarlo nuevamente"
+"Desactiva la configuración del objeto seleccionado, manteniendo sus ajustes.\n"
+"Pulse de nuevo para activarlo,"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20163
@@ -14058,9 +14058,9 @@ msgid ""
 "being drawn\n"
 "click to expand or collapse"
 msgstr ""
-"los controles del miembro seleccionado, o los controles de creación de una "
-"forma que se está dibujando\n"
-"clic para expandir o contraer"
+"Controles del elemento seleccionado, o los controles de creación de la figura "
+"que se esté trazando.\n"
+"Pulse para plegar o desplegar."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20249
