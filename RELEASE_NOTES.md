@@ -330,8 +330,8 @@ changes (where available).
   is zoomed in.
 
 - Added an "erode / dilate" slider to the mask refinement section. It
-  shrinks or grows the whole mask by up to 100 pixels before it is
-  feathered and blurred.
+  shrinks or grows the whole mask, a group or a single shape by up to
+  100 pixels before it is feathered and blurred.
 
 ## Performance Improvements
 
