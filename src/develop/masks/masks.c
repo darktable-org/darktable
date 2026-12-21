@@ -1065,6 +1065,51 @@ static int _masks_legacy_params_v6_to_v7(dt_develop_t *dev, void *params)
   return 0;
 }
 
+static int _masks_legacy_params_v7_to_v8(dt_develop_t *dev, void *params)
+{
+  /*
+   * difference affecting group
+   * v8 appended the morphology to the refinement of the group point. The
+   * loader reads a v7 point into the new layout with it zero-filled
+   * (dt_masks_point_group_from_stored), which is neutral
+   */
+
+  dt_masks_form_t *m = (dt_masks_form_t *)params;
+  m->version = 8;
+
+  return 0;
+}
+
+// the group point of masks v7, before the refinement grew its morphology
+typedef struct _masks_refinement_v7_t
+{
+  int32_t enabled;
+  float details;
+  float feathering_radius;
+  uint32_t feathering_guide;
+  float blur_radius;
+  float contrast;
+  float brightness;
+} _masks_refinement_v7_t;
+
+typedef struct _masks_point_group_v7_t
+{
+  dt_mask_id_t formid;
+  dt_mask_id_t parentid;
+  int state;
+  float opacity;
+  _masks_refinement_v7_t refinement;
+  char name[128];
+  float group_opacity;
+  char preset_note[64];
+} _masks_point_group_v7_t;
+
+// v8 only appended the morphology to the refinement, so everything up to
+// it is laid out as in v7
+G_STATIC_ASSERT(offsetof(_masks_point_group_v7_t, refinement)
+                == offsetof(dt_masks_point_group_t, refinement));
+G_STATIC_ASSERT(sizeof(_masks_refinement_v7_t) == offsetof(dt_masks_refinement_t, morphology));
+
 size_t dt_masks_point_stride(const dt_masks_type_t type,
                              const int version,
                              const size_t point_size)
@@ -1072,7 +1117,29 @@ size_t dt_masks_point_stride(const dt_masks_type_t type,
   // a group point stored before masks v7 stops where the refinement starts
   if((type & DT_MASKS_GROUP) && version < 7)
     return offsetof(dt_masks_point_group_t, refinement);
+  if((type & DT_MASKS_GROUP) && version == 7)
+    return sizeof(_masks_point_group_v7_t);
   return point_size;
+}
+
+void dt_masks_point_group_from_stored(dt_masks_point_group_t *pt,
+                                      const void *stored,
+                                      const int version)
+{
+  if(version != 7)
+  {
+    // a point before v7 is a prefix of ours, and a current one is ours
+    memcpy(pt, stored, dt_masks_point_stride(DT_MASKS_GROUP, version, sizeof(*pt)));
+    return;
+  }
+
+  // the fields after the refinement moved in v8
+  _masks_point_group_v7_t o;
+  memcpy(&o, stored, sizeof(o));
+  memcpy(pt, &o, offsetof(_masks_point_group_v7_t, name));
+  memcpy(pt->name, o.name, sizeof(pt->name));
+  pt->group_opacity = o.group_opacity;
+  memcpy(pt->preset_note, o.preset_note, sizeof(pt->preset_note));
 }
 
 int dt_masks_legacy_params(dt_develop_t *dev,
@@ -1096,6 +1163,8 @@ int dt_masks_legacy_params(dt_develop_t *dev,
     res = _masks_legacy_params_v5_to_v6(dev, params);
   if(!res && old_version < 7 && new_version >= 7)
     res = _masks_legacy_params_v6_to_v7(dev, params);
+  if(!res && old_version < 8 && new_version >= 8)
+    res = _masks_legacy_params_v7_to_v8(dev, params);
 
   return res;
 }
@@ -2342,8 +2411,9 @@ static inline gboolean _sane_val(const float val)
 
 // the point structs before the mask versions that grew them, so an older
 // history is read at its stored size. only ellipse, gradient and group points
-// ever changed size: see _masks_legacy_params_v3_to_v4, the two after it and
-// _masks_legacy_params_v6_to_v7
+// ever changed size: see _masks_legacy_params_v3_to_v4, the two after it,
+// _masks_legacy_params_v6_to_v7 and _masks_legacy_params_v7_to_v8, whose
+// group point is with dt_masks_point_stride
 typedef struct _masks_point_ellipse_v3_t
 {
   float center[2];
@@ -2454,9 +2524,14 @@ dt_masks_form_t *dt_masks_form_from_stored(dt_develop_t *dev,
     for(int i = 0; i < nb_points; i++)
     {
       // zeroed: a point stored at an older version is shorter than ours,
-      // and dt_masks_legacy_params below defaults the fields added since
+      // and dt_masks_legacy_params below defaults the fields added since.
+      // a v7 group point is laid out differently, not just shorter
       char *point = calloc(1, point_size);
-      memcpy(point, ptbuf + i*stored_size, stored_size);
+      if(form->functions == &dt_masks_functions_group)
+        dt_masks_point_group_from_stored((dt_masks_point_group_t *)point,
+                                         ptbuf + i*stored_size, form->version);
+      else
+        memcpy(point, ptbuf + i*stored_size, stored_size);
       form->points = g_list_append(form->points, point);
     }
 

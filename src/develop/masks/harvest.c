@@ -267,6 +267,7 @@ static void _emit_point(json_t *j,
       _j_float(j, "contrast", g->refinement.contrast);
       _j_float(j, "brightness", g->refinement.brightness);
       _j_float(j, "details", g->refinement.details);
+      _j_float(j, "morphology", g->refinement.morphology);
       _j_close(j, '}');
       _j_float(j, "group_opacity", g->group_opacity);
     }
@@ -412,7 +413,11 @@ static void _emit_one_form(json_t *j,
         // reader would give it rather than with uninitialized memory.
         char point[sizeof(dt_masks_point_group_t)];
         memset(point, 0, sizeof(point));
-        memcpy(point, (const char *)pts + stride * (size_t)i, stride);
+        if(type & DT_MASKS_GROUP)
+          dt_masks_point_group_from_stored((dt_masks_point_group_t *)point,
+                                           (const char *)pts + stride * (size_t)i, version);
+        else
+          memcpy(point, (const char *)pts + stride * (size_t)i, stride);
         _emit_point(j, type, version, point);
 
         if(type & DT_MASKS_GROUP)

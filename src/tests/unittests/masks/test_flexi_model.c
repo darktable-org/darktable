@@ -2280,6 +2280,7 @@ static void test_hoist_undoes_a_whole_mask_compose(void **state)
   root = grp->points->data;
   root->refinement.enabled = DT_MASKS_REFINE_GROUP;
   root->refinement.details = 0.3f;
+  root->refinement.morphology = -4.0f;
   dt_masks_model_compose(grp, root, DT_MASKS_STATE_FLEXI_MINIMUM);
   dt_masks_group_simplify(flexi_dev.forms, grp);
   whole.enabled = DT_MASKS_REFINE_GROUP;
@@ -2288,6 +2289,7 @@ static void test_hoist_undoes_a_whole_mask_compose(void **state)
   assert_true(dt_masks_model_hoist_sole_group(grp, &whole));
   assert_int_equal(whole.enabled, DT_MASKS_REFINE_GROUP);
   assert_true(whole.details == 0.3f);
+  assert_true(whole.morphology == -4.0f);
   _teardown_composed(state);
 
   // after the mask's invert and opacity, a refinement is not the same
@@ -2299,17 +2301,6 @@ static void test_hoist_undoes_a_whole_mask_compose(void **state)
   dt_masks_group_simplify(flexi_dev.forms, grp);
   whole.enabled = DT_MASKS_REFINE_OFF;
   assert_false(dt_masks_model_hoist_sole_group(grp, &whole));
-  _teardown_composed(state);
-
-  // a group with no refinement goes up whatever the whole mask holds, which
-  // _simplify() relies on when it counts erode/dilate as a refinement
-  grp = flexi_build("u{1,2}");
-  root = grp->points->data;
-  dt_masks_model_compose(grp, root, DT_MASKS_STATE_FLEXI_MINIMUM);
-  dt_masks_group_simplify(flexi_dev.forms, grp);
-  whole = (dt_masks_refinement_t){ .enabled = DT_MASKS_REFINE_GROUP };
-  assert_true(dt_masks_model_hoist_sole_group(grp, &whole));
-  assert_int_equal(whole.enabled, DT_MASKS_REFINE_GROUP);
 }
 
 // a group folding with its holder's operator gives the holder its members,

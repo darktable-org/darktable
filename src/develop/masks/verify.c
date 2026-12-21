@@ -212,6 +212,7 @@ static void _read_point(JsonObject *p, const int type, void *out)
         g->refinement.contrast = dt_masks_harvest_obj_float(r, "contrast", 0.0f);
         g->refinement.brightness = dt_masks_harvest_obj_float(r, "brightness", 0.0f);
         g->refinement.details = dt_masks_harvest_obj_float(r, "details", 0.0f);
+        g->refinement.morphology = dt_masks_harvest_obj_float(r, "morphology", 0.0f);
       }
     }
   }

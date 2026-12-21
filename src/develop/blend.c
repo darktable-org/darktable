@@ -936,21 +936,28 @@ void dt_develop_blend_refine_form_mask(dt_iop_module_t *self,
                                        const dt_masks_refinement_t *const r)
 {
   // refine one element's raw [0, 1] mask before the group applies its opacity,
-  // in the order of the whole-mask refinement (details, feathering and blur,
-  // tone curve), which still runs on the finished mask
+  // in the order of the whole-mask refinement (details, erode/dilate,
+  // feathering and blur, tone curve), which still runs on the finished mask.
+  // That order is what lets compose move the whole mask's refinement into a
+  // group, and simplify move a group's back, without changing the mask
   if(!r || !r->enabled) return;
 
   const size_t buffsize = (size_t)roi->width * roi->height;
   const int ch = piece->colors;
 
   dt_print(DT_DEBUG_MASKS,
-           "[masks] per-shape refine: details=%.3f feather=%.1f(guide=%u)"
+           "[masks] per-shape refine: details=%.3f morphology=%.1f feather=%.1f(guide=%u)"
            " blur=%.1f contrast=%.2f brightness=%.2f",
-           r->details, r->feathering_radius, r->feathering_guide,
+           r->details, r->morphology, r->feathering_radius, r->feathering_guide,
            r->blur_radius, r->contrast, r->brightness);
 
   // detail threshold (uses the pipe scharr data reachable from piece)
   _refine_with_detail_mask(self, piece, mask, roi, roi, r->details);
+
+  // the threshold _get_post_operations() uses for the whole mask
+  if(fabsf(r->morphology) >= 0.5f)
+    _develop_blend_process_mask_morphology(mask, roi->width, roi->height, r->morphology,
+                                           roi->scale / piece->iscale);
 
   const gboolean mask_feather = r->feathering_radius > 0.1f && ch >= 3;
   const gboolean mask_blur = r->blur_radius > 0.1f;

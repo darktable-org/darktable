@@ -880,8 +880,10 @@ void dt_dtdata_sweep(const dt_imgid_t imgid)
     // an unknown mask version can hold its ref anywhere in the blob, and
     // reading our layout would sweep the live entry: leave the file alone.
     // a DEVELOP_MASKS_VERSION bump must be handled here too, the way
-    // _point_size_at_version() handles the older point layouts
-    if(sqlite3_column_int(stmt, 1) != DEVELOP_MASKS_VERSION)
+    // _point_size_at_version() handles the older point layouts. v8 changed
+    // only the group point, so a v7 pixel form holds its ref as ours does
+    const int version = sqlite3_column_int(stmt, 1);
+    if(version != DEVELOP_MASKS_VERSION && version != 7)
     {
       readable = FALSE;
       break;
