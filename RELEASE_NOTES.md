@@ -75,6 +75,11 @@ changes (where available).
 
 - N/A
 
+- Fixed darktable on macOS starting with an oversized, blurry layout,
+  with clipped panel labels and a half-drawn bottom panel, when it was
+  last closed maximized. Until now, it only looked right after the
+  window was resized once.
+
 ## Lua
 
 ### API Version
