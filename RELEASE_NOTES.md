@@ -71,6 +71,10 @@ changes (where available).
 
 - N/A
 
+- The capture date in XMP sidecars and exports keeps its time zone offset,
+  also after the date is changed in darktable. If the sidecar has none, the
+  offset the camera recorded in the image is used.
+
 ## Bug Fixes
 
 - N/A
