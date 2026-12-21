@@ -75,6 +75,10 @@ changes (where available).
 
 - N/A
 
+- Fixed the first scroll over the image in tone equalizer doing nothing
+  when the module was off: it now enables the module and applies the
+  adjustment once the image has been processed.
+
 ## Lua
 
 ### API Version
