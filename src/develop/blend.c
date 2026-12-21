@@ -939,7 +939,8 @@ void dt_develop_blend_refine_form_mask(dt_iop_module_t *self,
   // in the order of the whole-mask refinement (details, erode/dilate,
   // feathering and blur, tone curve), which still runs on the finished mask.
   // That order is what lets compose move the whole mask's refinement into a
-  // group, and simplify move a group's back, without changing the mask
+  // group, and simplify move a group's back, without changing the mask, as
+  // long as no invert runs between the two
   if(!r || !r->enabled) return;
 
   const size_t buffsize = (size_t)roi->width * roi->height;

@@ -2265,14 +2265,14 @@ static void test_hoist_undoes_a_whole_mask_compose(void **state)
   root->group_opacity = 0.7f;
   dt_masks_model_compose(grp, root, DT_MASKS_STATE_FLEXI_DIFFERENCE);
   dt_masks_refinement_t whole = { 0 };
-  assert_false(dt_masks_model_hoist_sole_group(grp, &whole)); // the empty group is still there
+  assert_false(dt_masks_model_hoist_sole_group(grp, &whole, FALSE)); // the empty group is still there
   assert_true(dt_masks_group_simplify(flexi_dev.forms, grp));
   assert_tree(grp, "d{o@0.7{1,2}}");
-  assert_true(dt_masks_model_hoist_sole_group(grp, &whole));
+  assert_true(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
   assert_tree(grp, "o@0.7{1,2}");
   assert_int_equal(whole.enabled, DT_MASKS_REFINE_OFF);
   assert_int_equal(dt_masks_gui_group_point(grp, 1)->parentid, grp->formid);
-  assert_false(dt_masks_model_hoist_sole_group(grp, &whole));
+  assert_false(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
   _teardown_composed(state);
 
   // a group's refinement becomes the whole mask's, unless that has one
@@ -2284,9 +2284,9 @@ static void test_hoist_undoes_a_whole_mask_compose(void **state)
   dt_masks_model_compose(grp, root, DT_MASKS_STATE_FLEXI_MINIMUM);
   dt_masks_group_simplify(flexi_dev.forms, grp);
   whole.enabled = DT_MASKS_REFINE_GROUP;
-  assert_false(dt_masks_model_hoist_sole_group(grp, &whole));
+  assert_false(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
   whole.enabled = DT_MASKS_REFINE_OFF;
-  assert_true(dt_masks_model_hoist_sole_group(grp, &whole));
+  assert_true(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
   assert_int_equal(whole.enabled, DT_MASKS_REFINE_GROUP);
   assert_true(whole.details == 0.3f);
   assert_true(whole.morphology == -4.0f);
@@ -2300,7 +2300,53 @@ static void test_hoist_undoes_a_whole_mask_compose(void **state)
   dt_masks_model_compose(grp, root, DT_MASKS_STATE_FLEXI_MINIMUM);
   dt_masks_group_simplify(flexi_dev.forms, grp);
   whole.enabled = DT_MASKS_REFINE_OFF;
-  assert_false(dt_masks_model_hoist_sole_group(grp, &whole));
+  assert_false(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
+}
+
+// a refinement does not move across an invert, the group's own or the
+// module's: it would refine what the mask leaves out, so a dilate would erode
+static void test_refinement_stays_on_its_side_of_an_invert(void **state)
+{
+  const dt_masks_refinement_t dilate = { .enabled = DT_MASKS_REFINE_GROUP, .morphology = 5.0f };
+
+  // compose moves it into the group the members went into
+  dt_masks_form_t *grp = flexi_build("u{1,2}");
+  dt_masks_model_compose(grp, grp->points->data, DT_MASKS_STATE_FLEXI_MINIMUM);
+  dt_masks_point_group_t *ref = grp->points->next->data;
+  dt_masks_point_group_t *mk = dt_masks_get_from_id(&flexi_dev, ref->formid)->points->data;
+  dt_masks_refinement_t whole = dilate;
+  assert_false(dt_masks_model_sink_refinement(grp, &whole, TRUE));
+  mk->state |= DT_MASKS_STATE_OP_INVERT;
+  assert_false(dt_masks_model_sink_refinement(grp, &whole, FALSE));
+  assert_true(whole.morphology == 5.0f);
+  assert_int_equal(mk->refinement.enabled, DT_MASKS_REFINE_OFF);
+  mk->state &= ~DT_MASKS_STATE_OP_INVERT;
+  assert_true(dt_masks_model_sink_refinement(grp, &whole, FALSE));
+  assert_int_equal(whole.enabled, DT_MASKS_REFINE_OFF);
+  assert_true(whole.morphology == 0.0f);
+  assert_true(mk->refinement.morphology == 5.0f);
+
+  // simplify moves it back
+  dt_masks_group_simplify(flexi_dev.forms, grp);
+  assert_false(dt_masks_model_hoist_sole_group(grp, &whole, TRUE));
+  mk->state |= DT_MASKS_STATE_OP_INVERT;
+  assert_false(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
+  mk->state &= ~DT_MASKS_STATE_OP_INVERT;
+  assert_int_equal(whole.enabled, DT_MASKS_REFINE_OFF);
+  assert_true(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
+  assert_true(whole.morphology == 5.0f);
+  _teardown_composed(state);
+
+  // an inverted group with no refinement goes up, the whole mask's staying
+  grp = flexi_build("u{1,2}");
+  ((dt_masks_point_group_t *)grp->points->data)->state |= DT_MASKS_STATE_OP_INVERT;
+  dt_masks_model_compose(grp, grp->points->data, DT_MASKS_STATE_FLEXI_MINIMUM);
+  dt_masks_group_simplify(flexi_dev.forms, grp);
+  whole = dilate;
+  assert_false(dt_masks_model_sink_refinement(grp, &whole, FALSE));
+  assert_true(dt_masks_model_hoist_sole_group(grp, &whole, FALSE));
+  assert_true(((dt_masks_point_group_t *)grp->points->data)->state & DT_MASKS_STATE_OP_INVERT);
+  assert_true(whole.morphology == 5.0f);
 }
 
 // a group folding with its holder's operator gives the holder its members,
@@ -2630,6 +2676,7 @@ int main(void)
     cmocka_unit_test_teardown(test_move_the_picks_into_a_group, _teardown_composed),
     cmocka_unit_test_teardown(test_simplify_undoes_a_compose, _teardown_composed),
     cmocka_unit_test_teardown(test_hoist_undoes_a_whole_mask_compose, _teardown_composed),
+    cmocka_unit_test_teardown(test_refinement_stays_on_its_side_of_an_invert, _teardown_composed),
     cmocka_unit_test_teardown(test_simplify_splices_same_operator_groups, _teardown_composed),
     cmocka_unit_test_teardown(test_simplify_leaves_a_group_another_module_renders,
                               _teardown_composed),

@@ -4738,7 +4738,28 @@ static dt_masks_form_t *_sole_held_group(dt_masks_form_t *grp, dt_masks_point_gr
   return refs == 1 ? sub : NULL;
 }
 
-gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp, dt_masks_refinement_t *whole)
+gboolean dt_masks_model_sink_refinement(dt_masks_form_t *grp,
+                                        dt_masks_refinement_t *whole,
+                                        const gboolean inverted)
+{
+  if(whole->enabled == DT_MASKS_REFINE_OFF || !dt_masks_group_marker(grp) || !grp->points->next)
+    return FALSE;
+  const dt_masks_point_group_t *ref = grp->points->next->data;
+  const dt_masks_form_t *sub = dt_masks_get_from_id(darktable.develop, ref->formid);
+  dt_masks_point_group_t *mk = sub ? dt_masks_group_marker(sub) : NULL;
+  // the whole mask's refinement runs after either invert, and the group's
+  // would run before it: a dilate would erode
+  if(!mk || mk->refinement.enabled != DT_MASKS_REFINE_OFF
+     || inverted || (mk->state & DT_MASKS_STATE_OP_INVERT))
+    return FALSE;
+  mk->refinement = *whole;
+  memset(whole, 0, sizeof(*whole));
+  return TRUE;
+}
+
+gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp,
+                                         dt_masks_refinement_t *whole,
+                                         const gboolean inverted)
 {
   dt_masks_point_group_t *ref = NULL;
   dt_masks_form_t *sub = _sole_held_group(grp, &ref);
@@ -4754,10 +4775,12 @@ gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp, dt_masks_refineme
   // the mask's own group takes no name, and the group's bypass has nowhere to go
   if(mk->name[0] || (mk->state & DT_MASKS_STATE_OP_DISABLE)) return FALSE;
   // the group's refinement becomes the whole mask's, which runs after the
-  // mask's invert and opacity where the group's ran before its own
+  // mask's invert and opacity where the group's ran before its own, and after
+  // the module's invert where the group's ran before that
   const gboolean refined = mk->refinement.enabled != DT_MASKS_REFINE_OFF;
   if(refined
-     && (whole->enabled || (mk->state & DT_MASKS_STATE_OP_INVERT) || mk->group_opacity != 1.0f))
+     && (whole->enabled || inverted || (mk->state & DT_MASKS_STATE_OP_INVERT)
+         || mk->group_opacity != 1.0f))
     return FALSE;
 
   root->state = (root->state & ~(DT_MASKS_STATE_FLEXI_OP | DT_MASKS_STATE_OP_INVERT))
@@ -12691,6 +12714,14 @@ static GtkWidget *_build_group_opacity_editor(dt_iop_module_t *module, const dt_
   return ex_op_box;
 }
 
+// does the module invert its finished mask itself? Migration leaves that to
+// the module where its mask group is not its alone (_polarity_movable in
+// migrate_legacy.c); otherwise the invert is on the group's marker
+static gboolean _module_inverts_mask(const dt_iop_module_t *module)
+{
+  return (module->blend_params->mask_combine & DEVELOP_COMBINE_MASKS_POS) != 0;
+}
+
 // "compose": the member of `pt` goes into a new group folding with
 // `flexi_op`, under a new empty group, which is selected so the next shape
 // drawn lands in it
@@ -12711,20 +12742,15 @@ static void _compose(dt_iop_module_t *module,
   }
 
   // the whole mask's refinement refined what is now the group at its bottom,
-  // and goes with it: the whole mask starts over. A refinement that group
-  // already holds, which only a migrated edit can give the mask's own group,
-  // leaves it where it is
+  // and goes with it: the whole mask starts over. It stays where it is when
+  // the mask is inverted, or when that group already holds a refinement, which
+  // only a migrated edit can give the mask's own group
   gboolean had_details = FALSE;
-  if(whole && _refine_global_is_set(module))
+  if(whole)
   {
-    const dt_masks_point_group_t *ref = grp->points->next->data;
-    dt_masks_form_t *sub = dt_masks_get_from_id(darktable.develop, ref->formid);
-    dt_masks_point_group_t *mk = sub ? sub->points->data : NULL;
-    if(mk && mk->refinement.enabled == DT_MASKS_REFINE_OFF)
-    {
-      mk->refinement = _refine_of_module(module);
+    dt_masks_refinement_t r = _refine_of_module(module);
+    if(dt_masks_model_sink_refinement(grp, &r, _module_inverts_mask(module)))
       had_details = _refine_clear_global(module);
-    }
   }
 
   bd->panel_selected_formid = INVALID_MASKID;
@@ -12784,7 +12810,7 @@ static void _simplify(dt_iop_module_t *module, const dt_mask_id_t cid)
   for(int pass = 0; pass <= DT_MASKS_NESTING_MAX; pass++)
   {
     gboolean again = dt_masks_group_simplify(darktable.develop->forms, target);
-    if(whole) again |= dt_masks_model_hoist_sole_group(grp, &r);
+    if(whole) again |= dt_masks_model_hoist_sole_group(grp, &r, _module_inverts_mask(module));
     changed |= again;
     if(!again) break;
   }
