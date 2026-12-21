@@ -12752,9 +12752,11 @@ static void _compose(dt_iop_module_t *module,
   // the whole mask's refinement refined what is now the group at its bottom,
   // and goes with it: the whole mask starts over. A refinement that group
   // already holds, which only a migrated edit can give the mask's own group,
-  // leaves it where it is
+  // leaves it where it is. So does erode/dilate, which a group cannot hold:
+  // the refinement moved into the group would run before it instead of after
+  // it, and the two do not commute
   gboolean had_details = FALSE;
-  if(whole && _refine_global_is_set(module))
+  if(whole && module->blend_params->morphology == 0.0f && _refine_global_is_set(module))
   {
     const dt_masks_point_group_t *ref = grp->points->next->data;
     dt_masks_form_t *sub = dt_masks_get_from_id(darktable.develop, ref->formid);
@@ -12762,10 +12764,7 @@ static void _compose(dt_iop_module_t *module,
     if(mk && mk->refinement.enabled == DT_MASKS_REFINE_OFF)
     {
       mk->refinement = _refine_of_module(module);
-      // erode/dilate has no group storage: it stays on the whole mask
-      const float morphology = module->blend_params->morphology;
       had_details = _refine_clear_global(module);
-      module->blend_params->morphology = morphology;
     }
   }
 
@@ -12822,6 +12821,12 @@ static void _simplify(dt_iop_module_t *module, const dt_mask_id_t cid)
   dt_masks_clear_form_gui(darktable.develop);
   dt_masks_refinement_t r = _refine_of_module(module);
   const gboolean had_refine = r.enabled != DT_MASKS_REFINE_OFF;
+  // erode/dilate runs first in the whole mask's refinement: a group's
+  // refinement hoisted into it would run after it instead of before, and the
+  // two do not commute. Counted as a refinement here, it keeps a refined
+  // group from being hoisted (dt_masks_model_hoist_sole_group)
+  const gboolean morphology = module->blend_params->morphology != 0.0f;
+  if(morphology && !had_refine) r.enabled = DT_MASKS_REFINE_GROUP;
   gboolean changed = FALSE;
   for(int pass = 0; pass <= DT_MASKS_NESTING_MAX; pass++)
   {
@@ -12839,7 +12844,8 @@ static void _simplify(dt_iop_module_t *module, const dt_mask_id_t cid)
   }
 
   // a hoisted group's refinement is the whole mask's now
-  if(!had_refine && r.enabled != DT_MASKS_REFINE_OFF) _refine_set_global(module, &r);
+  if(!had_refine && !morphology && r.enabled != DT_MASKS_REFINE_OFF)
+    _refine_set_global(module, &r);
 
   bd->panel_selected_formid = INVALID_MASKID;
   bd->panel_selected_group_cid = cid;

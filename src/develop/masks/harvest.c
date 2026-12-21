@@ -1058,15 +1058,18 @@ gboolean dt_masks_harvest_xmp_dir(const char *dir, const char *output_path)
       scanned++;
 
       // same rule as the library harvest: only blobs this build's struct can
-      // decode field by field, counted rather than silently dropped
-      if(!h->blendop || h->blendop_bytes != (int)sizeof(dt_develop_blend_params_t))
+      // decode field by field, or version 15 ones, counted rather than
+      // silently dropped
+      if(!h->blendop
+         || (h->blendop_bytes != (int)sizeof(dt_develop_blend_params_t)
+             && h->blendop_bytes != (int)DEVELOP_BLEND_PARAMS_V15_SIZE))
       {
         if(h->blendop) skipped_size++;
         continue;
       }
 
-      dt_develop_blend_params_t blend;
-      memcpy(&blend, h->blendop, sizeof(blend));
+      dt_develop_blend_params_t blend = { 0 };
+      memcpy(&blend, h->blendop, h->blendop_bytes);
 
       const uint32_t interesting = DEVELOP_MASK_MASK | DEVELOP_MASK_CONDITIONAL
                                  | DEVELOP_MASK_RASTER | DEVELOP_MASK_FLEXI;

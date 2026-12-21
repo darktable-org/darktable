@@ -1289,6 +1289,98 @@ static void test_v15_keeps_lock(void **state)
   assert_true(out.morphology == 0.0f);
 }
 
+// the history rows of `imgid` as version 15 stored them: an image not opened
+// since is left so, as only its load converts a history row
+static void _history_to_v15(const dt_imgid_t imgid)
+{
+  sqlite3_stmt *stmt;
+  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                              "UPDATE main.history"
+                              " SET blendop_params = substr(blendop_params, 1, ?2),"
+                              "     blendop_version = 15"
+                              " WHERE imgid = ?1 AND blendop_version = ?3"
+                              "   AND length(blendop_params) = ?4",
+                              -1, &stmt, NULL);
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, imgid);
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 2, (int)DEVELOP_BLEND_PARAMS_V15_SIZE);
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 3, dt_develop_blend_version());
+  DT_DEBUG_SQLITE3_BIND_INT(stmt, 4, (int)sizeof(dt_develop_blend_params_t));
+  assert_int_equal(sqlite3_step(stmt), SQLITE_DONE);
+  sqlite3_finalize(stmt);
+  assert_true(sqlite3_changes(dt_database_get(darktable.db)) > 0);
+}
+
+// a style made from version 15 history rows carries their forms, and its
+// items are stored in the current layout
+static void test_v15_history_style_keeps_forms(void **state)
+{
+  _ensure_source();
+  const dt_imgid_t imgid = dt_image_duplicate(dt_test_catalog_image("mire1.cr2"));
+  dt_develop_t dev;
+  _open(&dev, imgid);
+  dt_iop_module_t *module = _module(&dev);
+  _build_mask(&dev, module);
+  _commit(&dev, module);
+  GBytes *canon = _canon(dev.forms, module->blend_params);
+  dt_dev_cleanup(&dev);
+  _history_to_v15(imgid);
+
+  const char *name = "test flexi v15 history style";
+  assert_true(dt_styles_create_from_image(name, "", imgid, NULL, FALSE));
+  GBytes *item = _select_blob(STYLE_BLOB_QUERY, name);
+  assert_non_null(item);
+  assert_true(g_bytes_get_size(item) > sizeof(dt_develop_blend_params_t));
+  g_bytes_unref(item);
+
+  sqlite3_stmt *stmt;
+  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                              "SELECT i.blendop_version FROM data.style_items i"
+                              " JOIN data.styles s ON s.id = i.styleid"
+                              " WHERE s.name = ?1 AND i.operation = '" OP "'"
+                              " ORDER BY i.num DESC LIMIT 1",
+                              -1, &stmt, NULL);
+  DT_DEBUG_SQLITE3_BIND_TEXT(stmt, 1, name, -1, SQLITE_TRANSIENT);
+  assert_int_equal(sqlite3_step(stmt), SQLITE_ROW);
+  assert_int_equal(sqlite3_column_int(stmt, 0), dt_develop_blend_version());
+  sqlite3_finalize(stmt);
+
+  const dt_imgid_t dst = dt_image_duplicate(dt_test_catalog_image("bayer4.crw"));
+  dt_styles_apply_to_image(name, FALSE, FALSE, dst);
+  _open(&dev, dst);
+  GBytes *applied = _canon_item(&dev);
+  assert_true(g_bytes_equal(applied, canon));
+  g_bytes_unref(applied);
+  dt_dev_cleanup(&dev);
+  g_bytes_unref(canon);
+}
+
+// an overwrite paste keeps a locked mask held in version 15 history rows, as
+// it keeps a current one
+static void test_v15_lock_kept_on_overwrite_paste(void **state)
+{
+  _ensure_source();
+  dt_develop_t dev;
+  GBytes *canon = NULL;
+  int n_forms = 0;
+  const dt_imgid_t imgid = _locked_image(&dev, &canon, &n_forms);
+  _commit(&dev, _module(&dev));
+  dt_dev_cleanup(&dev);
+  _history_to_v15(imgid);
+
+  dt_history_copy_and_paste_on_image(_src, imgid, FALSE, NULL, FALSE, FALSE, FALSE);
+
+  // the pasted image's own forms stay in the masks history, so unlike
+  // _assert_kept() the forms are not counted
+  _open(&dev, imgid);
+  const dt_develop_blend_params_t *bp = _last_item(&dev)->blend_params;
+  assert_true(dt_develop_blend_mask_locked(bp));
+  GBytes *now = _canon(dev.forms, bp);
+  assert_true(g_bytes_equal(now, canon));
+  g_bytes_unref(now);
+  dt_dev_cleanup(&dev);
+  g_bytes_unref(canon);
+}
+
 int main(int argc, char *argv[])
 {
   const struct CMUnitTest tests[] = {
@@ -1311,6 +1403,8 @@ int main(int argc, char *argv[])
     cmocka_unit_test(test_v15_auto_apply_keeps_forms),
     cmocka_unit_test(test_v15_style_keeps_forms),
     cmocka_unit_test(test_v15_keeps_lock),
+    cmocka_unit_test(test_v15_history_style_keeps_forms),
+    cmocka_unit_test(test_v15_lock_kept_on_overwrite_paste),
   };
   return cmocka_run_group_tests(tests, dt_test_catalog_setup, dt_test_catalog_teardown);
 }

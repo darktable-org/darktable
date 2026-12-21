@@ -317,16 +317,21 @@ static gboolean dt_styles_create_style_header(const char *name,
 // the flexi mask of stored blend params `blob`, of module `operation`, into
 // `bp`: FALSE when there is none to carry. A module without masks references
 // its shapes from its params: they are its content, not a mask to carry (see
-// dt_develop_blend_params_read())
+// dt_develop_blend_params_read()). History rows of an image not opened since
+// version 16 are still version 15, which lacks only the trailing morphology:
+// those are widened to the current layout
 static gboolean _flexi_mask_of(const char *operation,
                                const void *blob,
                                const int bytes,
                                const int version,
                                dt_develop_blend_params_t *bp)
 {
-  if(!blob || version != dt_develop_blend_version() || bytes != sizeof(*bp)) return FALSE;
+  const gboolean current = version == dt_develop_blend_version() && bytes == sizeof(*bp);
+  const gboolean v15 = version == 15 && bytes == DEVELOP_BLEND_PARAMS_V15_SIZE;
+  if(!blob || !(current || v15)) return FALSE;
   const dt_iop_module_so_t *so = dt_iop_get_module_so(operation);
-  memcpy(bp, blob, sizeof(*bp));
+  memset(bp, 0, sizeof(*bp));
+  memcpy(bp, blob, bytes);
   return so && !(so->flags() & IOP_FLAGS_NO_MASKS)
     && (bp->mask_mode & DEVELOP_MASK_FLEXI) && dt_is_valid_maskid(bp->mask_id);
 }
@@ -433,15 +438,18 @@ static gboolean _style_item_attach_mask(const int styleid,
     size > sizeof(bp) && dt_masks_tree_has_pixel_forms(forms, bp.mask_id);
   g_list_free_full(forms, (GDestroyNotify)dt_masks_free_form);
 
+  // the blob is in the current layout, whatever version the row copied
   if(size > sizeof(bp))
   {
     DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
-                                "UPDATE data.style_items SET blendop_params = ?3"
+                                "UPDATE data.style_items"
+                                " SET blendop_params = ?3, blendop_version = ?4"
                                 " WHERE styleid = ?1 AND num = ?2",
                                 -1, &stmt, NULL);
     DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, styleid);
     DT_DEBUG_SQLITE3_BIND_INT(stmt, 2, style_num);
     DT_DEBUG_SQLITE3_BIND_BLOB(stmt, 3, blob, size, SQLITE_TRANSIENT);
+    DT_DEBUG_SQLITE3_BIND_INT(stmt, 4, dt_develop_blend_version());
     sqlite3_step(stmt);
     sqlite3_finalize(stmt);
   }
