@@ -1591,7 +1591,7 @@ GtkWidget *dt_gui_presets_popup_menu_show(GtkWidget *button,
   {
     mainmenu = g_menu_new();
     g_menu_append_section(menu, NULL, G_MENU_MODEL(mainmenu));
-    ops->prefs(mainmenu, ops->data);
+    ops->prefs(mainmenu, action_group, ops->data);
   }
 
   // mark the active preset
@@ -1668,11 +1668,9 @@ static gboolean _iop_is_active(const dt_presets_params_t *row, gpointer data,
   return FALSE;
 }
 
-static void _iop_prefs(GMenu *menu, gpointer data)
+static void _iop_prefs(GMenu *menu, GActionGroup *action_group, gpointer data)
 {
   dt_iop_module_t *module = data;
-
-  GActionGroup *action_group = gtk_widget_get_action_group(module->presets_button, "presets");
 
   // the guide checkbox
   if(module->flags() & IOP_FLAGS_GUIDES_WIDGET)

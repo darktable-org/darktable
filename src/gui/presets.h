@@ -165,7 +165,7 @@ typedef struct dt_gui_presets_menu_ops_t
   void *del_cb;                  /* "delete this preset" */
   void *store_cb;                /* "store new preset.." */
   void *update_cb;               /* "update preset" */
-  void (*prefs)(GMenu *menu, gpointer data); /* trailing prefs section; NULL = none */
+  void (*prefs)(GMenu *menu, GActionGroup *action_group, gpointer data); /* trailing prefs section; NULL = none */
 } dt_gui_presets_menu_ops_t;
 
 /** build the shared preset popup menu (the iop darkroom and lib header/

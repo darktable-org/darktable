@@ -392,11 +392,10 @@ static gboolean _lib_presets_is_active(const dt_presets_params_t *row, gpointer 
   return FALSE;
 }
 
-static void _lib_presets_prefs(GMenu *menu, gpointer data)
+static void _lib_presets_prefs(GMenu *menu, GActionGroup *action_group, gpointer data)
 {
   const dt_lib_module_info_t *minfo = data;
 
-  GActionGroup *action_group = gtk_widget_get_action_group(minfo->module->presets_button, "presets");
   minfo->module->set_preferences(menu, action_group, minfo->module);
 }
 
