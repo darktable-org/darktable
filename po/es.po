@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-22 01:59-0600\n"
+"PO-Revision-Date: 2026-12-22 02:40-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -7087,7 +7087,7 @@ msgstr "CineBloom"
 #: ../build/lib/darktable/plugins/introspection_temperature.c:87
 #: ../build/lib/darktable/plugins/introspection_temperature.c:150
 msgid "prepare data for color calibration"
-msgstr "Preparar los datos para la calibración de color"
+msgstr "adecuar datos para la calibración de color"
 
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:135
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:232
@@ -14049,7 +14049,7 @@ msgstr "Pulse para mostrar/ocultar panel de máscara"
 #. over the header's own "click to show or hide": the row names the module
 #: ../src/develop/blend_gui.c:20186
 msgid "focused module"
-msgstr "Módulo en foco"
+msgstr "Módulo en uso"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20231
@@ -15336,8 +15336,8 @@ msgid ""
 "the preset's groups go into the mask, next to what it holds; the mask keeps "
 "its own operator and opacity"
 msgstr ""
-"los grupos del preajuste entran en la máscara, a su lado de lo que contiene; "
-"la máscara mantiene su propio operador y opacidad"
+"Los grupos del preajuste entran en la máscara junto a su contenido. La "
+"máscara conserva su propio operador y opacidad."
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:441
@@ -15381,10 +15381,10 @@ msgid ""
 "(only the layout of the selected group and the groups in it is saved,\n"
 "not the shapes/channels inside them):"
 msgstr ""
-"ingrese un nombre para este preajuste\n"
-"(solo se guarda la disposición del grupo seleccionado y los grupos que "
-"contiene,\n"
-"no las formas/canales dentro de ellos):"
+"Ingrese un nombre para este preajuste.\n"
+"(solo se guarda la disposición del grupo seleccionado y de los grupos que "
+"contiene\n"
+"exceptuando las figuras/canales en de ellos):"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:900
@@ -15465,9 +15465,8 @@ msgid ""
 "the group layout preset a module's mask starts with\n"
 "when it is switched on for the first time"
 msgstr ""
-"el preajuste de disposición del grupo de una máscara que se activa por "
-"primera vez\n"
-"es el preajuste de disposición del módulo"
+"Preajuste de disposición de grupo con el que inicia la máscara de un módulo\n"
+"cuando se activa por primera vez."
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1341
@@ -21707,7 +21706,7 @@ msgstr "Usar la variante redondeada de encabezado de módulo"
 #. focused module border
 #: ../src/gui/preferences.c:507
 msgid "focused module border"
-msgstr "Borde del módulo en foco"
+msgstr "Borde del módulo en uso"
 
 # dt•v5.8
 #: ../src/gui/preferences.c:519 ../src/gui/preferences.c:544
@@ -21722,7 +21721,7 @@ msgstr "oscuro"
 # dt•v5.8
 #: ../src/gui/preferences.c:529
 msgid "set the focused module border color"
-msgstr "Determinar el color del borde del módulo que tiene el foco"
+msgstr "Determinar el color del borde del módulo activo"
 
 # dt•v5.8
 #. expanded module border
@@ -24316,11 +24315,11 @@ msgid ""
 "an HDR output (1000 nits for HLG, the PQ peak set in export),\n"
 "as in Blender's AgX HDR. SDR output does not change"
 msgstr ""
-"esta edición precede a la salida HDR y mantiene su blanco en 203 nits\n"
-"blanco de referencia. Active para estirar los detalles brillantes al pico\n"
-"de una salida HDR (1000 nits para HLG, el pico de PQ configurado en la "
-"exportación),\n"
-"como en AgX HDR de Blender. La salida SDR no cambia"
+"Esta edición es previa a la salida HDR y mantiene el blanco en el de\n"
+"referencia de 203 nits. Habilite esta opción para extender las luces hasta el "
+"pico de\n"
+"salida HDR (1000 nits para HLG, el pico PQ establecido en la exportación),\n"
+"como en el AgX HDR de Blender. La salida SDR no cambia."
 
 # dt•v5.8
 #: ../src/iop/agx.c:2174
@@ -26285,13 +26284,12 @@ msgid ""
 "screen to replace the camera reference, select another\n"
 "illuminant here"
 msgstr ""
-"este iluminante solo sigue el equilibrio de blancos si 'preparar datos\n"
-"para la calibración de color' está marcado allí. En caso contrario, da\n"
-"el mismo resultado que el iluminante 'como se tomó en la cámara'.\n"
-"Si los coeficientes del equilibrio de blancos se midieron en una pantalla "
-"D65\n"
-"para reemplazar la referencia de la cámara, seleccione otro\n"
-"iluminante aquí"
+"Este iluminante sigue al balance de blancos solo si está marcada allí\n"
+"la opción «adecuar datos para calibración de color». De lo contrario, da\n"
+"el mismo resultado que el iluminante «acorde al disparo».\n"
+"Si los coeficientes del balance de blancos se midieron con una pantalla\n"
+"D65 para reemplazar la referencia de la cámara, seleccione otro\n"
+"iluminante aquí."
 
 #: ../src/iop/channelmixerrgb.c:2287
 msgid "double CAT applied"
@@ -28474,11 +28472,11 @@ msgid ""
 "minimal\n"
 "visual differences might be possible."
 msgstr ""
-"el modo de mapeo azul ha sido obsoleto durante mucho tiempo y se ha "
+"El modo de corrección de gamut azul lleva mucho tiempo obsoleto y se ha "
 "eliminado.\n"
-"restablecer a los valores predeterminados o cambiar a cualquier perfil de "
-"color e inspeccionar los resultados. Se pueden presentar diferencias visuales "
-"mínimas."
+"Restablece los valores predeterminados o cambia a cualquier perfil de entrada "
+"y comprueba los resultados. Es posible\n"
+"que haya diferencias visuales aunque mínimas."
 
 #: ../src/iop/colorin.c:2580
 msgid "input profile"
@@ -34920,8 +34918,8 @@ msgstr ""
 #: ../src/iop/spektrafilm.c:6857
 msgid "lift (above 0) or crush (below 0) the shadows. 0 is true black."
 msgstr ""
-"levantar (por encima de 0) o aplastar (por debajo de 0) las sombras. 0 es el "
-"negro verdadero."
+"Levanta (por encima de 0) o emplasta (por debajo de 0) las sombras. 0 es "
+"negro puro."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6863
@@ -34929,8 +34927,8 @@ msgid ""
 "set the lightest tone of the image with white level below.\n"
 "off, the highlights stay where the film puts them."
 msgstr ""
-"establecer el tono más claro de la imagen con el nivel de blanco debajo. "
-"Desactivado, los destellos permanecen donde las pone la película."
+"Establece el tono más claro de la imagen con el nivel de blanco de abajo.\n"
+"Si está inhabilitado, las luces altas permanecen donde las sitúa la película."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6870
@@ -34938,8 +34936,8 @@ msgid ""
 "brightness of the lightest tone (1 = full white). lowering it also\n"
 "darkens the shadows a little, since mid-gray is held."
 msgstr ""
-"brillo del tono más claro (1 = blanco completo). Al bajarlo también se "
-"oscurecen un poco las sombras, ya que se mantiene el gris medio."
+"Brillo del tono más claro (1 = blanco puro). Reducirlo también\n"
+"obscurece un poco las sombras, ya que el gris medio se mantiene invariable."
 
 #: ../src/iop/splittoning.c:79
 msgid "split-toning"
@@ -35205,10 +35203,10 @@ msgid ""
 "keep this checked for non-reference white balance in the modern scene-"
 "referred workflow."
 msgstr ""
-"asegura que los coeficientes de equilibrio de blancos se traten como una "
-"referencia para el módulo de calibración de color. Mantén esta casilla "
-"marcada para un equilibrio de blancos no referencial en el flujo de trabajo "
-"moderno escenario-referido."
+"Garantiza que los coeficientes del balance de blancos se tomen como "
+"referencia para el módulo calibración de color.\n"
+"Dejar esta opción marcada para el balance de blancos sin referencia en el "
+"flujo de trabajo basado la escena."
 
 # dt•v5.8
 #: ../src/iop/temperature.c:2298
@@ -38698,8 +38696,9 @@ msgid ""
 "blend mask panel of the focused module\n"
 "(right-click the mask on/off toggle for its options)"
 msgstr ""
-"panel de máscara del módulo enfocado\n"
-"(haz clic derecho en el interruptor de máscara para opciones)"
+"Panel de máscara de fusión del módulo en uso\n"
+"(Clic Secundario en el control activar/desactivar máscara para ver sus "
+"opciones)"
 
 #: ../src/libs/metadata.c:64
 msgid "metadata editor"
@@ -41669,14 +41668,14 @@ msgstr "Duplicado «%s» del módulo «%s» en foco"
 #: ../src/views/darkroom.c:2968 ../src/views/darkroom.c:3125
 #, c-format
 msgid "focused module '%s'"
-msgstr "Módulo «%s» en foco"
+msgstr "Módulo «%s» en uso"
 
 # dt•v5.6
 #: ../src/views/darkroom.c:2976 ../src/views/darkroom.c:3006
 #: ../src/views/darkroom.c:3015 ../src/views/darkroom.c:3039
 #: ../src/views/darkroom.c:3081
 msgid "no focused module"
-msgstr "Ningún módulo en foco"
+msgstr "Ningún módulo en uso"
 
 # dt•v5.6
 #: ../src/views/darkroom.c:2978
