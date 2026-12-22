@@ -153,7 +153,7 @@ void free_params(dt_imageio_module_storage_t *self,
 gboolean supported(struct dt_imageio_module_storage_t *storage,
                    struct dt_imageio_module_format_t *format)
 {
-  return g_strcmp0(format->mime(NULL), "x-copy") != 0;
+  return dt_imageio_format_renders(format);
 }
 
 int initialize_store(dt_imageio_module_storage_t *self,
@@ -214,9 +214,7 @@ int store(dt_imageio_module_storage_t *self,
           const gboolean is_scaling,
           const double scale_factor,
           const gboolean export_masks,
-          dt_colorspaces_color_profile_type_t icc_type,
-          const gchar *icc_filename,
-          dt_iop_color_intent_t icc_intent,
+          const dt_color_target_t *icc,
           dt_export_metadata_t *metadata)
 {
   dt_imageio_clipboard_t *d = (dt_imageio_clipboard_t *)sdata;
@@ -242,8 +240,7 @@ int store(dt_imageio_module_storage_t *self,
 
   if(dt_imageio_export(imgid, file, format, fdata, high_quality,
                        upscale, is_scaling, scale_factor,
-                       TRUE, export_masks, icc_type,
-                       icc_filename, icc_intent, self, sdata, num, total, metadata) != 0)
+                       TRUE, export_masks, icc, self, sdata, num, total, metadata) != 0)
   {
     dt_print(DT_DEBUG_ALWAYS,
              "[imageio_storage_clipboard] could not export to file: `%s'!", file);

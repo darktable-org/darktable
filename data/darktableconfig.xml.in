@@ -963,10 +963,13 @@
     <type>
       <enum>
 	<option>RGB</option>
+	<option>RGB%</option>
 	<option>Lab</option>
 	<option>LCh</option>
 	<option>HSL</option>
+	<option>HSV</option>
 	<option>Hex</option>
+	<option>device</option>
 	<option>none</option>
       </enum>
     </type>
@@ -1009,9 +1012,16 @@
     <longdescription/>
   </dtconfig>
   <dtconfig>
-    <name>ui_last/color/softproof_bpc</name>
-    <type>bool</type>
-    <default>true</default>
+    <name>ui_last/color/proof_device_type</name>
+    <type>int</type>
+    <default>-1</default>
+    <shortdescription/>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>ui_last/color/proof_device_filename</name>
+    <type>string</type>
+    <default></default>
     <shortdescription/>
     <longdescription/>
   </dtconfig>
@@ -2704,11 +2714,18 @@
     <longdescription>this is slower than the default.</longdescription>
   </dtconfig>
   <dtconfig>
-    <name>plugins/lighttable/export/pq_peak_nits</name>
-    <type min="203" max="10000">int</type>
-    <default>1000</default>
-    <shortdescription>PQ peak luminance</shortdescription>
-    <longdescription>the brightest highlight a PQ (HDR) output should reach, in nits. tone mappers that follow the output map their white to this peak. HLG output always peaks at 1000 nits and SDR output at the 203 nit reference white.</longdescription>
+    <name>plugins/lighttable/export/target_peak_nits</name>
+    <type min="0" max="10000">int</type>
+    <default>0</default>
+    <shortdescription>target peak</shortdescription>
+    <longdescription>peak brightness in nits for tone mapping, if icctype is not set to -1. 0 selects the default of the profile.</longdescription>
+  </dtconfig>
+  <dtconfig>
+    <name>plugins/lighttable/export/black_point_compensation</name>
+    <type>bool</type>
+    <default>true</default>
+    <shortdescription>black point compensation</shortdescription>
+    <longdescription/>
   </dtconfig>
   <dtconfig>
     <name>plugins/lighttable/export/high_quality_processing</name>
@@ -2774,18 +2791,11 @@
     <longdescription/>
   </dtconfig>
   <dtconfig>
-    <name>darkroom/ui/overexposed/lower</name>
-    <type>float</type>
-    <default>-12.69</default>
-    <shortdescription/>
-    <longdescription/>
-  </dtconfig>
-  <dtconfig>
-    <name>darkroom/ui/overexposed/upper</name>
-    <type>float</type>
-    <default>99.99</default>
-    <shortdescription/>
-    <longdescription/>
+    <name>darkroom/ui/overexposed/margin</name>
+    <type min="0" max="0.1">float</type>
+    <default>0</default>
+    <shortdescription>gamut warning clipping threshold</shortdescription>
+    <longdescription>distance from clipping at which colors are marked.</longdescription>
   </dtconfig>
   <dtconfig>
     <name>plugins/darkroom/channelmixerrgb/gui_page</name>
@@ -3326,9 +3336,9 @@
   <dtconfig>
     <name>plugins/lighttable/export/iccintent</name>
     <type>int</type>
-    <default>-1</default>
+    <default>0</default>
     <shortdescription>ICC rendering intent</shortdescription>
-    <longdescription>if non-negative, this overrides the per-image output color profile rendering intent on export.</longdescription>
+    <longdescription>rendering intent on export, if icctype is not set to -1.</longdescription>
   </dtconfig>
   <dtconfig>
     <name>plugins/darkroom/groups</name>

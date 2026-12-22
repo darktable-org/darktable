@@ -46,11 +46,12 @@ typedef enum dt_lib_colorpicker_model_t
   DT_LIB_COLORPICKER_MODEL_HSL,
   DT_LIB_COLORPICKER_MODEL_HSV,
   DT_LIB_COLORPICKER_MODEL_HEX,
+  DT_LIB_COLORPICKER_MODEL_DEVICE,
   DT_LIB_COLORPICKER_MODEL_NONE,
 } dt_lib_colorpicker_model_t;
 
 const gchar *dt_lib_colorpicker_model_names[]
-  = { N_("RGB"), N_("RGB%"), N_("Lab"), N_("LCh"), N_("HSL"), N_("HSV"), N_("Hex"), N_("none"), NULL };
+  = { N_("RGB"), N_("RGB%"), N_("Lab"), N_("LCh"), N_("HSL"), N_("HSV"), N_("Hex"), N_("device"), N_("none"), NULL };
 const gchar *dt_lib_colorpicker_statistic_names[]
   = { N_("mean"), N_("min"), N_("max"), NULL };
 
@@ -211,21 +212,23 @@ static void _update_sample_label(dt_lib_module_t *self,
                sample->label_rgb[0], sample->label_rgb[1], sample->label_rgb[2]);
       break;
     case DT_LIB_COLORPICKER_MODEL_RGB_PERCENT:
+      // RGB reads the export's codes, as the scopes plot them; RGB% their
+      // light, relative to reference white and unbounded, as HDRView does
       snprintf(text, sizeof(text), "%6.1f%% %6.1f%% %6.1f%%",
-            (sample->scope[statistic][0] * 100.f),
-            (sample->scope[statistic][1] * 100.f),
-            (sample->scope[statistic][2] * 100.f));
+               sample->light[statistic][0] * 100.f,
+               sample->light[statistic][1] * 100.f,
+               sample->light[statistic][2] * 100.f);
       break;
     case DT_LIB_COLORPICKER_MODEL_LAB:
       snprintf(text, sizeof(text), "%6.02f %6.02f %6.02f",
-               CLAMP(sample->lab[statistic][0], .0f, 100.0f),
+               sample->lab[statistic][0],
                sample->lab[statistic][1], sample->lab[statistic][2]);
       break;
 
     case DT_LIB_COLORPICKER_MODEL_LCH:
       dt_Lab_2_LCH(sample->lab[statistic], alt);
       snprintf(text, sizeof(text), "%6.02f %6.02f %6.02f",
-               CLAMP(alt[0], .0f, 100.0f), alt[1], alt[2] * 360.f);
+               alt[0], alt[1], alt[2] * 360.f);
       break;
 
     case DT_LIB_COLORPICKER_MODEL_HSL:
@@ -248,6 +251,20 @@ static void _update_sample_label(dt_lib_module_t *self,
                CLAMP(sample->label_rgb[2], 0, 255));
       break;
 
+    case DT_LIB_COLORPICKER_MODEL_DEVICE:
+      if(!sample->device_channels)
+        g_strlcpy(text, _("n/a"), sizeof(text));
+      else
+      {
+        text[0] = '\0';
+        for(int c = 0; c < MIN(sample->device_channels, 4); c++)
+        {
+          char value[16];
+          snprintf(value, sizeof(value), "%s%.1f%%", c ? " " : "", 100.f * sample->device[statistic][c]);
+          g_strlcat(text, value, sizeof(text));
+        }
+      }
+      break;
     default:
     case DT_LIB_COLORPICKER_MODEL_NONE:
       snprintf(text, sizeof(text), "◎");
@@ -890,10 +907,12 @@ void gui_reset(dt_lib_module_t *self)
     {
       data->primary_sample.display[s][i] = 0.f;
       data->primary_sample.scope[s][i] = 0.f;
+      data->primary_sample.light[s][i] = 0.f;
       data->primary_sample.lab[s][i] = 0.f;
     }
     data->primary_sample.label_rgb[i] = 0;
   }
+  data->primary_sample.device_channels = 0;
   data->primary_sample.swatch.red = data->primary_sample.swatch.green
     = data->primary_sample.swatch.blue = 0.0;
 

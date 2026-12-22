@@ -55,6 +55,10 @@ add_cmocka_test(test_pipe_cache
                 SOURCES test_pipe_cache.c
                 LINK_LIBRARIES lib_darktable cmocka)
 
+add_cmocka_test(test_color_output
+                SOURCES test_color_output.c
+                LINK_LIBRARIES lib_darktable cmocka)
+
 add_cmocka_test(test_frame
                 SOURCES test_frame.c
                 LINK_LIBRARIES lib_darktable cmocka)
@@ -91,6 +95,7 @@ if(WIN32)
     _copy_required_library(test_display_to_8bit lib_darktable)
     _copy_required_library(test_system_display_profiles lib_darktable)
     _copy_required_library(test_display_output_diff lib_darktable)
+    _copy_required_library(test_color_output lib_darktable)
     _copy_required_library(test_frame lib_darktable)
     _copy_required_library(test_pipe_cache lib_darktable)
     _copy_required_library(test_presenter_above lib_darktable)

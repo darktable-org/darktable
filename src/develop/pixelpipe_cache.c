@@ -96,6 +96,15 @@ void dt_dev_pixelpipe_cache_cleanup(dt_dev_pixelpipe_t *pipe)
   cache->data = NULL;
 }
 
+dt_hash_t dt_dev_pixelpipe_output_hash(dt_hash_t hash,
+                                       const dt_dev_pixelpipe_iop_t *piece)
+{
+  if(!(piece->module->flags() & IOP_FLAGS_AIMS_AT_OUTPUT)) return hash;
+  const dt_dev_pixelpipe_t *const pipe = piece->pipe;
+  hash = dt_hash(hash, &pipe->image_profile_info, sizeof(pipe->image_profile_info));
+  return dt_hash(hash, &pipe->image_headroom, sizeof(pipe->image_headroom));
+}
+
 static dt_hash_t _dev_pixelpipe_cache_basichash(dt_dev_pixelpipe_t *pipe,
                                                 const int position,
                                                 const dt_iop_roi_t *roi)
@@ -109,7 +118,9 @@ static dt_hash_t _dev_pixelpipe_cache_basichash(dt_dev_pixelpipe_t *pipe,
           Do we have to keep the roi of details mask? No as that is always defined by roi_in
           of the mask writing module (rawprepare or demosaic)
        4) If we change any color profile they are committed for every history entry so we can't check
-          for them in the piece->hash but must use the final profiles available via pipe->xxx_profile_info
+          for them in the piece->hash but must use the final profiles available via pipe->xxx_profile_info.
+          The image output counts from the first module that aims at it, so that a new target peak
+          keeps the results of the modules before
        5) Please note that position is not the iop_order but the position in the pipe
        6) Please note that pipe->type, want_details and request_color_pick are only used if a roi is provided
           for better support of dt_dev_pixelpipe_piece_hash()
@@ -120,12 +131,6 @@ static dt_hash_t _dev_pixelpipe_cache_basichash(dt_dev_pixelpipe_t *pipe,
   dt_hash_t hash = dt_hash(DT_INITHASH, &hashing_pipemode, sizeof(uint32_t) * (roi ? 3 : 1));
   hash = dt_hash(hash, &pipe->input_profile_info, sizeof(pipe->input_profile_info));
   hash = dt_hash(hash, &pipe->work_profile_info, sizeof(pipe->work_profile_info));
-  hash = dt_hash(hash, &pipe->output_profile_info, sizeof(pipe->output_profile_info));
-  hash = dt_hash(hash, &pipe->export_profile_info, sizeof(pipe->export_profile_info));
-  // the PQ peak is a preference, so the output profile alone does not fix the headroom
-  hash = dt_hash(hash, &pipe->output_headroom, sizeof(pipe->output_headroom));
-  // colorout renders a window's output with the output's intent, which the profile info leaves out
-  hash = dt_hash(hash, &pipe->output.image.intent, sizeof(pipe->output.image.intent));
 
   // go through all modules up to position and compute a hash using the operation and params.
   GList *pieces = pipe->nodes;
@@ -141,6 +146,7 @@ static dt_hash_t _dev_pixelpipe_cache_basichash(dt_dev_pixelpipe_t *pipe,
     if(!skipped && included)
     {
       hash = dt_hash(hash, &piece->hash, sizeof(piece->hash));
+      hash = dt_dev_pixelpipe_output_hash(hash, piece);
       if(piece->module->request_color_pick != DT_REQUEST_COLORPICK_OFF && roi)
       {
         if(darktable.lib->proxy.colorpicker.primary_sample->size == DT_LIB_COLORPICKER_SIZE_BOX)
@@ -153,11 +159,20 @@ static dt_hash_t _dev_pixelpipe_cache_basichash(dt_dev_pixelpipe_t *pipe,
         }
       }
     }
-    // what colorout's output is, for colorout and the stages after it: the
-    // output profile info is a matrix stand-in, the same sRGB for every LUT
-    // profile, so two LUT proofs share it
+    // for colorout and the stages after it: its output, as the profile
+    // info's matrix stand-in is the same sRGB for every LUT profile, what
+    // it resolved, soft proof included, and the device encoding of the UI
+    // tones after it
     if(dt_iop_module_is(piece->module, "colorout"))
+    {
+      hash = dt_hash(hash, &pipe->output_profile_info, sizeof(pipe->output_profile_info));
       hash = dt_hash(hash, &pipe->colorout_encoding, sizeof(pipe->colorout_encoding));
+      hash = dt_hash(hash, &pipe->colorout_request, sizeof(pipe->colorout_request));
+      const dt_color_encoding_t *const device = &pipe->output.device;
+      hash = dt_hash(hash, &device->type, sizeof(device->type));
+      hash = dt_hash(hash, &device->profile, sizeof(device->profile));
+      hash = dt_hash(hash, &device->intent, sizeof(device->intent));
+    }
     pieces = g_list_next(pieces);
   }
   return hash;

@@ -100,7 +100,6 @@ dt_help_url urls_db[] =
   {"rawoverexposed",             "module-reference/utility-modules/darkroom/raw-overexposed/"},
   {"overexposed",                "module-reference/utility-modules/darkroom/clipping/"},
   {"softproof",                  "module-reference/utility-modules/darkroom/soft-proof/"},
-  {"gamut",                      "module-reference/utility-modules/darkroom/gamut/"},
   {"shortcuts",                  "preferences-settings/shortcuts/"},
   {"presets",                    "preferences-settings/presets/"},
   {"ai",                         "preferences-settings/ai/"},

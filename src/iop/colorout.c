@@ -17,6 +17,7 @@
 */
 
 #include "bauhaus/bauhaus.h"
+#include "common/color_output.h"
 #include "common/colorspaces.h"
 #include "common/hdr-transfer.h"
 #include "common/colorspaces_inline_conversions.h"
@@ -29,8 +30,10 @@
 #include "control/control.h"
 #include "develop/develop.h"
 #include "develop/imageop.h"
+#include "develop/imageop_gui.h"
 #include "develop/imageop_math.h"
 #include "gui/accelerators.h"
+#include "gui/color_target.h"
 #include "gui/gtk.h"
 #include "iop/iop_api.h"
 
@@ -46,38 +49,23 @@
 // grid of the LittleCMS transform baked for the GPU, see _bake_clut()
 #define CLUT_LEVEL 65
 
-DT_MODULE_INTROSPECTION(5, dt_iop_colorout_params_t)
+DT_MODULE_INTROSPECTION(6, dt_iop_colorout_params_t)
 
 typedef struct dt_iop_colorout_data_t
 {
   dt_colorspaces_color_profile_type_t type;
-  dt_colorspaces_color_mode_t mode;
   int hdr_transfer;
   float lut[3][LUT_SAMPLES];
   dt_colormatrix_t cmatrix;
   cmsHTRANSFORM *xform;
   float *clut;       // xform baked into a CLUT_LEVEL^3 LUT for the GPU, built on first use
   float unbounded_coeffs[3][3]; // for extrapolation of shaper curves
-  // a soft proof renders as an export to the proof profile and clips where
-  // an integer export clips (clip). the gamut check marks the colors that
-  // clip changes: from their linear values, within gamut_tolerance of
-  // their magnitude and gamut_black, on the matrix path and for PQ and HLG,
-  // where gamut_scale takes the linear value at which each channel's
-  // encoding reaches 1 to 1; elsewhere by littlecms' gamut check
-  // (gamut_xform)
-  gboolean clip;
-  float gamut_scale[4];
-  float gamut_tolerance;
-  float gamut_black;
-  // what the gamut check paints: device cyan of the window, rendered as
-  // the pixels are (see _gamut_mark())
-  float gamut_mark[4];
-  cmsContext gamut_context;
-  cmsHTRANSFORM gamut_xform;
-  // an ink proof, which no frame holds: Lab to the proof's values
-  // (proof_xform), which xform takes on to the window's output
-  int proof_channels;
-  cmsHTRANSFORM proof_xform;
+  // the gamut warning: a pixel's fourth channel takes the dt_color_fit_t
+  // of its color for the volume of the output, an RGB range or else an ICC
+  // profile. the end of the pipe paints it
+  gboolean warn;
+  dt_color_range_t range;
+  dt_color_gamut_t *gamut;
 } dt_iop_colorout_data_t;
 
 typedef struct dt_iop_colorout_global_data_t
@@ -91,11 +79,13 @@ typedef struct dt_iop_colorout_params_t
   dt_colorspaces_color_profile_type_t type; // $DEFAULT: DT_COLORSPACE_SRGB
   char filename[DT_IOP_COLOR_ICC_LEN];
   dt_iop_color_intent_t intent; // $DEFAULT: DT_INTENT_PERCEPTUAL
+  gboolean bpc; // $DEFAULT: TRUE $DESCRIPTION: "black point compensation"
+  float peak; // $MIN: 203.0 $MAX: 10000.0 $DEFAULT: 203.0 $DESCRIPTION: "target peak"
 } dt_iop_colorout_params_t;
 
 typedef struct dt_iop_colorout_gui_data_t
 {
-  GtkWidget *output_intent, *output_profile;
+  GtkWidget *output_intent, *output_profile, *bpc, *peak, *warning;
 } dt_iop_colorout_gui_data_t;
 
 
@@ -224,6 +214,19 @@ int legacy_params(dt_iop_module_t *self,
     *new_version = 5;
     return 0;
   }
+  if(old_version == 5)
+  {
+    const dt_iop_colorout_params_v5_t *o = old_params;
+    dt_iop_colorout_params_t *n = calloc(1, sizeof(*n));
+    n->type = o->type;
+    dt_strlcpy_fixed_to_fixed(n->filename, sizeof(n->filename), o->filename, sizeof(o->filename));
+    n->intent = o->intent;
+    n->peak = dt_color_accept_peak(dt_colorspaces_get_profile(n->type, n->filename, DT_PROFILE_DIRECTION_OUT), 0.0f);
+    *new_params = n;
+    *new_params_size = sizeof(*n);
+    *new_version = 6;
+    return 0;
+  }
   if(old_version == 4)
   {
     typedef struct dt_iop_colorout_params_v4_t
@@ -271,11 +274,42 @@ void cleanup_global(dt_iop_module_so_t *self)
   self->data = NULL;
 }
 
+static const dt_colorspaces_color_profile_t *_profile(const dt_iop_colorout_params_t *p)
+{
+  return dt_colorspaces_get_profile(p->type, p->filename, DT_PROFILE_DIRECTION_OUT);
+}
+
+static dt_color_target_t _target(const dt_iop_colorout_params_t *p)
+{
+  dt_color_target_t target = { .type = p->type, .intent = p->intent, .bpc = p->bpc, .peak = p->peak };
+  dt_strlcpy_fixed_to_fixed(target.filename, sizeof(target.filename), p->filename, sizeof(p->filename));
+  return target;
+}
+
+static void _update_target_widgets(dt_iop_module_t *self)
+{
+  const dt_iop_colorout_gui_data_t *g = self->gui_data;
+  const dt_iop_colorout_params_t *p = self->params;
+  dt_gui_color_target_update(&(dt_gui_color_target_t){ g->peak, g->output_intent, g->bpc }, _profile(p), p->intent);
+}
+
+void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
+{
+  const dt_iop_colorout_gui_data_t *g = self->gui_data;
+  const dt_iop_colorout_params_t *p = self->params;
+  const dt_colorspaces_color_profile_t *profile = _profile(p);
+  _update_target_widgets(self);
+  gtk_widget_set_visible(g->warning, !profile);
+}
+
 static void _intent_changed(GtkWidget *widget, dt_iop_module_t *self)
 {
   DT_GUARD_GUI_UPDATE();
   dt_iop_colorout_params_t *p = self->params;
   p->intent = (dt_iop_color_intent_t)dt_bauhaus_combobox_get(widget);
+  DT_ENTER_GUI_UPDATE();
+  gui_update(self);
+  DT_LEAVE_GUI_UPDATE();
   dt_dev_add_history_item(darktable.develop, self, TRUE);
 }
 
@@ -292,6 +326,10 @@ static void _output_profile_changed(GtkWidget *widget, dt_iop_module_t *self)
     {
       p->type = pp->type;
       dt_strlcpy_to_fixed(p->filename, pp->filename, sizeof(p->filename));
+      p->peak = dt_color_accept_peak(pp, p->peak);
+      DT_ENTER_GUI_UPDATE();
+      gui_update(self);
+      DT_LEAVE_GUI_UPDATE();
       dt_dev_add_history_item(darktable.develop, self, TRUE);
 
       DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_EXPORT);
@@ -328,6 +366,13 @@ static float _lerp_lut(const float *const lut, const float v)
   const float l1 = lut[t];
   const float l2 = lut[t + 1];
   return mixf(l1, l2, f);
+}
+
+// a mask takes the fourth channel for itself
+static gboolean _warns(const dt_iop_colorout_data_t *const d,
+                       const dt_dev_pixelpipe_t *const pipe)
+{
+  return d->warn && !pipe->mask_display;
 }
 
 #ifdef HAVE_OPENCL
@@ -394,7 +439,7 @@ static int _process_cl_clut(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece
   if(dev_clut)
     err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_colorout_clut, width, height,
       CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(dev_clut), CLARG(level),
-      CLARG(d->hdr_transfer), CLARG(d->clip));
+      CLARG(d->hdr_transfer));
 
   dt_opencl_release_mem_object(dev_clut);
   return err;
@@ -423,7 +468,7 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
   if(!dt_is_valid_colormatrix(d->cmatrix[0][0]))
     return _process_cl_clut(self, piece, dev_in, dev_out, width, height);
 
-  const int gamutcheck = d->mode == DT_PROFILE_GAMUTCHECK;
+  const int warn = _warns(d, piece->pipe);
 
   float cmatrix[9];
   pack_3xSSE_to_3x3(d->cmatrix, cmatrix);
@@ -440,9 +485,8 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
   if(dev_coeffs == NULL) goto error;
   err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_colorout, width, height,
     CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height), CLARG(dev_m), CLARG(dev_r), CLARG(dev_g),
-    CLARG(dev_b), CLARG(dev_coeffs), CLARG(d->hdr_transfer), CLARG(d->clip), CLARG(gamutcheck),
-    CLARRAY(4, d->gamut_scale), CLARG(d->gamut_tolerance), CLARG(d->gamut_black),
-    CLARRAY(4, d->gamut_mark));
+    CLARG(dev_b), CLARG(dev_coeffs), CLARG(d->hdr_transfer), CLARG(warn),
+    CLARRAY(4, d->range.low), CLARRAY(4, d->range.high), CLARG(d->range.tolerance), CLARG(d->range.black));
 
 error:
   dt_opencl_release_mem_object(dev_m);
@@ -591,128 +635,39 @@ static void _transform_lcms(const dt_iop_colorout_data_t *const d,
   {
     size_t count = MIN(chunkstart + chunksize, npixels) - chunkstart;
     cmsDoTransform(d->xform, in + 4*chunkstart, out + 4*chunkstart, count);
+    // littlecms leaves the fourth channel alone, and the gamut warning reads it
+    for(size_t k = chunkstart; k < chunkstart + count; k++) out[4*k+3] = 0.0f;
   }
 }
 
-// pixels per block of the littlecms gamut check, whose buffers are on the stack
-#define PROOF_BLOCK 256
-
-// a soft proof's export clips the linear value v: below 0, or above the
-// range its encoding stores, by more than the tolerance. the range: up
-// to 1 / gamut_scale for an SDR proof, light up to the peak for PQ and
-// scene light up to 1 for HLG, what dt_hdr_encode() clamps
-static inline gboolean _out_of_gamut(const float *const v,
-                                     const dt_iop_colorout_data_t *const d)
+// how the colors fit the output: the linear ones the transform wrote for an
+// RGB range, else the Lab input. NULL without memory
+static int8_t *_fits(const dt_iop_colorout_data_t *const d,
+                     const float *const lab,
+                     const float *const linear,
+                     const size_t npixels)
 {
-  float scale[3] = { d->gamut_scale[0], d->gamut_scale[1], d->gamut_scale[2] };
-  if(d->hdr_transfer == DT_HDR_PQ)
+  int8_t *const fits = dt_calloc_aligned(npixels);
+  if(!fits) return NULL;
+  if(d->gamut)
   {
-    for(int c = 0; c < 3; c++) scale[c] = DT_HDR_PQ_WHITE_SCALE;
-  }
-  else if(d->hdr_transfer != DT_HDR_NONE)
-  {
-    const float positive[3] = { MAX(v[0], 0.0f), MAX(v[1], 0.0f), MAX(v[2], 0.0f) };
-    const float hlg = dt_hdr_hlg_scene_scale(dt_hdr_hlg_luminance(positive, d->hdr_transfer));
-    for(int c = 0; c < 3; c++) scale[c] = hlg;
-  }
-  const float tolerance = d->gamut_tolerance;
-  const float below = -tolerance * MAX(MAX(MAX(v[0], v[1]), v[2]), 0.0f) - d->gamut_black;
-  for(int c = 0; c < 3; c++)
-    if(v[c] < below || v[c] * scale[c] > 1.0f + tolerance) return TRUE;
-  return FALSE;
-}
-
-// marks the colors of a block of Lab pixels that are out of the proof's
-// gamut, by littlecms' gamut check
-static void _gamut_alarm(const dt_iop_colorout_data_t *const d,
-                         const float *const in,
-                         uint8_t *const marked,
-                         const size_t count)
-{
-  // gamut_xform gives its alarm codes, zero, for a color out of the
-  // proof's gamut: Lab 0, -128, -128, the corner of the encoding, which
-  // an in-gamut color only comes back as through an identity Lab proof,
-  // as the hidden Lab output is, for an input that encodes there
-  cmsUInt16Number lab[3 * PROOF_BLOCK] = { 0 }, gamut[3 * PROOF_BLOCK];
-  for(size_t j = 0; j < count; j++)
-  {
-    const float *const l = in + 4 * j;
-    const cmsCIELab ref = { l[0], l[1], l[2] };
-    cmsFloat2LabEncoded(lab + 3 * j, &ref);
-  }
-  cmsDoTransform(d->gamut_xform, lab, gamut, count);
-  for(size_t j = 0; j < count; j++)
-  {
-    const cmsUInt16Number *const g = gamut + 3 * j;
-    marked[j] = !(g[0] | g[1] | g[2]);
-  }
-}
-
-// the gamut check's marks of npixels pixels, from the Lab input through
-// gamut_xform or else from the linear values the transform wrote; NULL
-// without memory, which leaves the proof unmarked
-static uint8_t *_gamut_marks(const dt_iop_colorout_data_t *const d,
-                             const float *const lab,
-                             const float *const linear,
-                             const size_t npixels)
-{
-  uint8_t *const marked = dt_alloc_aligned(npixels);
-  if(!marked) return NULL;
-  if(d->gamut_xform)
-  {
+    const size_t chunk = 256;
     DT_OMP_FOR()
-    for(size_t start = 0; start < npixels; start += PROOF_BLOCK)
-      _gamut_alarm(d, lab + 4 * start, marked + start, MIN(start + PROOF_BLOCK, npixels) - start);
+    for(size_t start = 0; start < npixels; start += chunk)
+      dt_color_gamut_check(d->gamut, lab + 4 * start, fits + start, MIN(npixels - start, chunk));
   }
   else
   {
     DT_OMP_FOR()
     for(size_t k = 0; k < npixels; k++)
-      marked[k] = _out_of_gamut(linear + 4 * k, d);
+      fits[k] = dt_color_range_fit(linear + 4 * k, &d->range);
   }
-  return marked;
-}
-
-static void _paint_gamut_marks(const dt_iop_colorout_data_t *const d,
-                               float *const out,
-                               const uint8_t *const marked,
-                               const size_t npixels)
-{
-  const float *const mark = d->gamut_mark;
-  DT_OMP_FOR()
-  for(size_t k = 0; k < npixels; k++)
-    if(marked[k])
-      for(int c = 0; c < 3; c++) out[4 * k + c] = mark[c];
-}
-
-// an ink proof shows a deliverable darktable does not export, and a frame
-// holds RGB: Lab to the proof's values, clipped to what its integer
-// encoding holds, and from there to the window's output. the proper place
-// for it is a soft proof in the print module. marked, if not NULL, takes
-// the gamut check's marks
-static void _transform_ink_proof(const dt_iop_colorout_data_t *const d,
-                                 float *restrict out,
-                                 const float *restrict in,
-                                 const size_t npixels,
-                                 uint8_t *const marked)
-{
-  const int nch = d->proof_channels;
-  DT_OMP_FOR()
-  for(size_t start = 0; start < npixels; start += PROOF_BLOCK)
-  {
-    const size_t count = MIN(start + PROOF_BLOCK, npixels) - start;
-    float DT_ALIGNED_ARRAY proof[cmsMAXCHANNELS * PROOF_BLOCK];
-
-    cmsDoTransform(d->proof_xform, in + 4 * start, proof, count);
-    if(marked) _gamut_alarm(d, in + 4 * start, marked + start, count);
-    for(size_t j = 0; j < count * nch; j++) proof[j] = CLIP(proof[j]);
-    cmsDoTransform(d->xform, proof, out + 4 * start, count);
-  }
+  return fits;
 }
 
 // what an export writes after its transform: the HDR transfer function,
-// and the clip of an integer file. dt_hdr_encode() already clamps the
-// signal
+// which already clamps the signal. an integer file clips the rest when it
+// is written, after the modules that follow colorout
 static void _encode(const dt_iop_colorout_data_t *const d,
                     float *const restrict out,
                     const size_t npixels)
@@ -723,24 +678,17 @@ static void _encode(const dt_iop_colorout_data_t *const d,
     for(size_t k = 0; k < npixels; k++)
       dt_hdr_encode(out + 4*k, d->hdr_transfer);
   }
-  if(d->clip)
-  {
-    DT_OMP_FOR()
-    for(size_t k = 0; k < npixels; k++)
-      for(int c = 0; c < 3; c++) out[4 * k + c] = CLIP(out[4 * k + c]);
-  }
 }
 
-// Lab to the output's values, as an export writes them. marked, if not
-// NULL, takes the gamut check's marks, NULL without memory or for a Lab
-// output. FALSE without a transform
+// Lab to the output's values, as an export writes them, and with fits how
+// the colors fit it. FALSE without a transform
 static gboolean _to_output(const dt_iop_colorout_data_t *const d,
                            float *const restrict out,
                            const float *const restrict in,
                            const size_t npixels,
-                           uint8_t **const marked)
+                           int8_t **const fits)
 {
-  if(marked) *marked = NULL;
+  if(fits) *fits = NULL;
   if(d->type == DT_COLORSPACE_LAB)
   {
     dt_iop_image_copy(out, in, 4 * npixels);
@@ -748,18 +696,13 @@ static gboolean _to_output(const dt_iop_colorout_data_t *const d,
   else if(dt_is_valid_colormatrix(d->cmatrix[0][0]))
   {
     const gboolean linear = _transform_cmatrix(d, out, in, npixels);
-    if(marked) *marked = _gamut_marks(d, in, out, npixels);
+    if(fits) *fits = _fits(d, in, out, npixels);
     if(!linear) _process_fastpath_apply_tonecurves(d, out, npixels);
-  }
-  else if(d->proof_xform)
-  {
-    if(marked) *marked = dt_alloc_aligned(npixels);
-    _transform_ink_proof(d, out, in, npixels, marked ? *marked : NULL);
   }
   else if(d->xform)
   {
     _transform_lcms(d, out, in, npixels);
-    if(marked) *marked = _gamut_marks(d, in, out, npixels);
+    if(fits) *fits = _fits(d, in, out, npixels);
   }
   else
     return FALSE;
@@ -779,10 +722,9 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
   const size_t npixels = width * height;
   float *const restrict out = (float *)ovoid;
   const float *const restrict in = (const float *)ivoid;
-  const gboolean gamutcheck = d->mode == DT_PROFILE_GAMUTCHECK;
-  uint8_t *marked = NULL;
+  int8_t *fits = NULL;
 
-  if(!_to_output(d, out, in, npixels, gamutcheck ? &marked : NULL))
+  if(!_to_output(d, out, in, npixels, _warns(d, piece->pipe) ? &fits : NULL))
   {
     // an export without a transform (commit_params() leaves colorout out
     // of a presented pipe instead): stopping the pipe leaves it no output,
@@ -790,184 +732,100 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     dt_dev_pixelpipe_set_shutdown(piece->pipe, DT_DEV_PIXELPIPE_STOP_PIECE);
     return;
   }
-  if(marked)
+  if(fits)
   {
-    _paint_gamut_marks(d, out, marked, npixels);
-    dt_free_align(marked);
+    DT_OMP_FOR()
+    for(size_t k = 0; k < npixels; k++) out[4*k+3] = fits[k];
+    dt_free_align(fits);
   }
 }
 
-// littlecms takes Lab to an RGB matrix profile as the matrix path does,
-// for intent and black point compensation (cmscnvrt.c, 2.16). every
-// intent but absolute colorimetric reads the same curves and matrix
-// (_cmsReadOutputLUT(), with no table for the matrix path to ignore), and
-// the compensation, which littlecms forces for perceptual and saturation
-// into a v4 profile, changes nothing where the profile's black point as
-// littlecms detects it is the Lab profile's: 0, as an abstract profile's
-static gboolean _matrix_like_lcms(const cmsHPROFILE profile,
-                                  const dt_iop_color_intent_t intent,
-                                  const gboolean bpc)
-{
-  if(intent == DT_INTENT_ABSOLUTE_COLORIMETRIC) return FALSE;
-  const gboolean forced = cmsGetEncodedICCversion(profile) >= 0x4000000
-    && (intent == DT_INTENT_PERCEPTUAL || intent == DT_INTENT_SATURATION);
-  if(!bpc && !forced) return TRUE;
-  cmsCIEXYZ black;
-  cmsDetectDestinationBlackPoint(&black, profile, intent, 0);
-  return black.X == 0.0 && black.Y == 0.0 && black.Z == 0.0;
-}
-
-// the matrix path an export takes, unless "always use LittleCMS 2" asks
-// for littlecms; a soft proof takes it only where it reproduces littlecms
-// for the proof's intent and black point compensation
+// a matrix profile has one conversion, whatever the intent, unless "always
+// use LittleCMS 2" asks for littlecms
 static gboolean _matrix_path(dt_iop_colorout_data_t *d,
                              const cmsHPROFILE output,
-                             const gboolean proof,
-                             const dt_iop_color_intent_t intent,
-                             const gboolean bpc,
                              const gboolean force_lcms2)
 {
-  if(force_lcms2 || (proof && !_matrix_like_lcms(output, intent, bpc))) return FALSE;
-  return !dt_colorspaces_get_matrix_from_output_profile(output, d->cmatrix,
-                                                        d->lut[0], d->lut[1], d->lut[2], LUT_SAMPLES);
+  return !force_lcms2
+    && !dt_colorspaces_get_matrix_from_output_profile(output, d->cmatrix,
+                                                      d->lut[0], d->lut[1], d->lut[2], LUT_SAMPLES);
 }
 
-// 1 over the linear value at which channel c of the matrix path's encoding
-// exceeds 1: the curve's table up to 1, its extrapolation above
-static float _encoding_scale(const dt_iop_colorout_data_t *const d, const int c)
+// the linear value at which channel c of the matrix path's encoding exceeds
+// signal: the curve's table up to 1, its extrapolation above
+static float _signal_light(const dt_iop_colorout_data_t *const d,
+                           const int c,
+                           const float signal)
 {
   const float *const lut = d->lut[c];
-  if(lut[0] < 0.0f) return 1.0f;
-  if(lut[0] > 1.0f) return INFINITY;
-  if(lut[LUT_SAMPLES - 1] > 1.0f)
+  if(lut[0] < 0.0f) return signal;
+  if(lut[0] > signal) return 0.0f;
+  if(lut[LUT_SAMPLES - 1] > signal)
   {
     int lo = 0, hi = LUT_SAMPLES - 1;
     while(hi - lo > 1)
     {
       const int mid = (lo + hi) / 2;
-      if(lut[mid] > 1.0f)
+      if(lut[mid] > signal)
         hi = mid;
       else
         lo = mid;
     }
-    const float f = (1.0f - lut[lo]) / (lut[hi] - lut[lo]);
-    return (LUT_SAMPLES - 1) / (lo + f);
+    const float f = (signal - lut[lo]) / (lut[hi] - lut[lo]);
+    return (lo + f) / (LUT_SAMPLES - 1);
   }
   // dt_iop_eval_exp(): a[1] * (x * a[0])^a[2]
   const float *const a = d->unbounded_coeffs[c];
-  if(!(a[0] > 0.0f && a[1] > 0.0f && a[2] > 0.0f)) return 0.0f;
-  return 1.0f / MAX(1.0f, powf(1.0f / a[1], 1.0f / a[2]) / a[0]);
+  if(!(a[0] > 0.0f && a[1] > 0.0f && a[2] > 0.0f)) return INFINITY;
+  return MAX(1.0f, powf(signal / a[1], 1.0f / a[2]) / a[0]);
+}
+
+// the light an encoding holds, a margin of its signal inwards. profiles
+// store their primaries as s15Fixed16 numbers, rounded by up to half a
+// 2^-16 step: a primary the input and the output share comes out up to
+// 2^-16 times a row of |M^-1| off the range, relative to the color's
+// magnitude. black comes out of the float Lab conversions in and out
+// (dt_XYZ_to_Lab(), dt_Lab_to_XYZ()) up to a float step of 16 each off zero
+// in 116 f(Y) - 16, 2^-18 together, which is 2^-18 / kappa in XYZ, times a
+// row of |M^-1|: neither is outside
+static void _output_range(dt_iop_colorout_data_t *const d,
+                          const cmsHPROFILE output,
+                          const float margin)
+{
+  dt_color_range_t *const range = &d->range;
+  *range = (dt_color_range_t){ .transfer = d->hdr_transfer };
+  for(int c = 0; c < 3; c++)
+  {
+    const float signals[2] = { margin, 1.0f - margin };
+    float light[2];
+    for(int k = 0; k < 2; k++)
+      light[k] = d->hdr_transfer == DT_HDR_PQ ? dt_hdr_pq_decode(signals[k])
+                 : d->hdr_transfer            ? dt_hdr_hlg_decode(signals[k])
+                                              : _signal_light(d, c, signals[k]);
+    range->low[c] = light[0];
+    range->high[c] = light[1];
+  }
+
+  dt_colormatrix_t to_rgb;
+  if(dt_is_valid_colormatrix(d->cmatrix[0][0]))
+    memcpy(to_rgb, d->cmatrix, sizeof(to_rgb));
+  else if(dt_colorspaces_get_matrix_from_output_profile(output, to_rgb, NULL, NULL, NULL, 0))
+    return;
+  float rows = 0.0f;
+  for(int k = 0; k < 3; k++)
+    rows = MAX(rows, fabsf(to_rgb[k][0]) + fabsf(to_rgb[k][1]) + fabsf(to_rgb[k][2]));
+  range->tolerance = rows / 65536.0f;
+  range->black = rows * (27.0f / 24389.0f) / 262144.0f;
 }
 
 static void _delete_transforms(dt_iop_colorout_data_t *d)
 {
   if(d->xform) cmsDeleteTransform(d->xform);
-  if(d->proof_xform) cmsDeleteTransform(d->proof_xform);
-  if(d->gamut_xform) cmsDeleteTransform(d->gamut_xform);
-  if(d->gamut_context) cmsDeleteContext(d->gamut_context);
+  dt_color_gamut_free(d->gamut);
   dt_free_align(d->clut);
   d->xform = NULL;
-  d->proof_xform = NULL;
-  d->gamut_xform = NULL;
-  d->gamut_context = NULL;
+  d->gamut = NULL;
   d->clut = NULL;
-}
-
-// Lab to output, with the intent and black point compensation of the
-// export or the soft proof. an ink proof goes to its values first (see
-// _transform_ink_proof()), and from there to output relative colorimetric.
-// alarm adds littlecms' gamut check against the proof
-static void _create_transforms(dt_iop_colorout_data_t *d,
-                               const cmsHPROFILE Lab,
-                               const cmsHPROFILE output,
-                               const cmsUInt32Number output_format,
-                               const cmsHPROFILE ink,
-                               const dt_iop_color_intent_t intent,
-                               const gboolean bpc,
-                               const gboolean alarm)
-{
-  const uint32_t flags = bpc ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0;
-  if(ink)
-  {
-    // the ink's values in littlecms' own encoding (PT_ANY), where [0, 1]
-    // is what an integer encoding holds
-    const cmsUInt32Number proof_format =
-      FLOAT_SH(1) | CHANNELS_SH(cmsChannelsOfColorSpace(cmsGetColorSpace(ink))) | BYTES_SH(4);
-    d->proof_channels = T_CHANNELS(proof_format);
-    d->proof_xform = cmsCreateTransform(Lab, TYPE_LabA_FLT, ink, proof_format, intent,
-                                        cmsFLAGS_NOCACHE | flags);
-    d->xform = cmsCreateTransform(ink, proof_format, output, output_format,
-                                  INTENT_RELATIVE_COLORIMETRIC, cmsFLAGS_NOCACHE);
-  }
-  else
-    d->xform = cmsCreateTransform(Lab, TYPE_LabA_FLT, output, output_format, intent, flags);
-
-  // littlecms' own gamut check, from its proofing transform: it rates a
-  // LUT profile, a printer's, by a relative colorimetric round trip, which
-  // a round trip with the proof's intent does not reproduce under a
-  // perceptual table. it samples that rating on a grid, the only measure
-  // there. on 16 bits every littlecms version writes the context's alarm
-  // codes in place of such a color, where a float transform writes -1 in
-  // 2.16 and the codes in 2.19
-  if(alarm)
-  {
-    static const cmsUInt16Number codes[cmsMAXCHANNELS] = { 0 };
-    d->gamut_context = cmsCreateContext(NULL, NULL);
-    if(d->gamut_context)
-    {
-      cmsSetAlarmCodesTHR(d->gamut_context, codes);
-      d->gamut_xform = cmsCreateProofingTransformTHR
-        (d->gamut_context, Lab, TYPE_Lab_16, Lab, TYPE_Lab_16, ink ? ink : output, intent,
-         INTENT_RELATIVE_COLORIMETRIC, cmsFLAGS_NOCACHE | flags | cmsFLAGS_GAMUTCHECK);
-    }
-  }
-
-  if(!d->xform || (ink && !d->proof_xform) || (alarm && !d->gamut_xform))
-    _delete_transforms(d);
-}
-
-// the gamut check's mark is a UI tone, as gamma's views are: device
-// (0, 1, 1) of the window, rendered to the output as the pixels are, so a
-// proof narrower than the device clips it. an ink proof's frame holds the
-// window's output, so the mark goes there, not through the ink. output is
-// the profile xform converts to
-static void _gamut_mark(dt_iop_colorout_data_t *d,
-                        const dt_dev_pixelpipe_t *pipe,
-                        const cmsHPROFILE Lab,
-                        const cmsHPROFILE output,
-                        const cmsUInt32Number output_format)
-{
-  const dt_color_encoding_t *const device = &pipe->output.device;
-  if(!device->profile) return;
-  cmsHTRANSFORM to_lab = cmsCreateTransform(device->profile, TYPE_RGBA_FLT, Lab, TYPE_LabA_FLT,
-                                            device->intent, cmsFLAGS_NOCACHE);
-  if(!to_lab) return;
-  const dt_aligned_pixel_t cyan = { 0.0f, 1.0f, 1.0f, 0.0f };
-  dt_aligned_pixel_t lab = { 0.0f }, mark = { 0.0f };
-  cmsDoTransform(to_lab, cyan, lab, 1);
-  cmsDeleteTransform(to_lab);
-
-  if(d->proof_xform)
-  {
-    cmsHTRANSFORM to_output = cmsCreateTransform(Lab, TYPE_LabA_FLT, output, output_format,
-                                                 INTENT_RELATIVE_COLORIMETRIC, cmsFLAGS_NOCACHE);
-    if(!to_output) return;
-    cmsDoTransform(to_output, lab, mark, 1);
-    cmsDeleteTransform(to_output);
-    _encode(d, mark, 1);
-  }
-  else if(!_to_output(d, mark, lab, 1, NULL))
-    return;
-  for(int c = 0; c < 3; c++) d->gamut_mark[c] = mark[c];
-}
-
-// the headroom of an output in info's profile: a presented output may
-// report headroom beyond what its transfer function implies, e.g. linear
-// light on an HDR screen
-static float _output_headroom(const dt_dev_pixelpipe_t *const pipe,
-                              const dt_iop_order_iccprofile_info_t *const info)
-{
-  return dt_ioppr_pipe_output_headroom(pipe, info->type);
 }
 
 // colorout filtered out: the pixels stay in the working RGB, which the run
@@ -979,41 +837,23 @@ static void _leave_out(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece)
     dt_ioppr_get_pipe_work_profile_info(piece->pipe);
   if(work)
   {
-    const dt_iop_order_iccprofile_info_t *const info =
-      dt_ioppr_set_pipe_output_profile_info(self->dev, piece->pipe, work->type,
-                                            work->filename, work->profile, work->intent);
-    piece->pipe->output_headroom = _output_headroom(piece->pipe, info);
+    dt_ioppr_set_pipe_output_profile_info(self->dev, piece->pipe, work->type,
+                                          work->filename, work->profile, work->intent);
+    piece->pipe->output_clip = FALSE;
   }
 }
 
 // what a pipe asks colorout to render to (_request_output())
 typedef struct dt_iop_colorout_request_t
 {
-  dt_colorspaces_color_profile_type_t type;
-  // into p, proof_filename or the window's output; empty for the thumbnail
-  const char *filename;
-  // the window's profile, which its run took with its output
-  cmsHPROFILE profile;
-  // the intent the output's encoding records
-  dt_iop_color_intent_t intent;
-  // the intent and black point compensation the transform uses: a soft
-  // proof's own
-  dt_iop_color_intent_t transform_intent;
-  gboolean bpc;
+  dt_color_target_t target;
   // the preference to always use LittleCMS 2
   gboolean force_lcms2;
-  // an RGB proof clips where an integer export clips
+  // a file holds the output clipped to [0, 1]
   gboolean clip;
-  // the profile of a proof that is not RGB, which goes on to the window
-  cmsHPROFILE ink;
-  // a soft proof, with or without the gamut check, or none
-  dt_colorspaces_color_mode_t mode;
-  // the proof profile's type, which an ink proof does not render to
-  dt_colorspaces_color_profile_type_t proof_type;
   gboolean presented;
-  // the pipe renders to its window's output
-  gboolean window;
-  char proof_filename[DT_IOP_COLOR_ICC_LEN];
+  // of the gamut warning, negative without
+  float margin;
 } dt_iop_colorout_request_t;
 
 // what _build_transforms() built
@@ -1033,97 +873,40 @@ typedef struct dt_iop_colorout_built_t
   gboolean cl_ready;
 } dt_iop_colorout_built_t;
 
-// what the pipe asks for: an export its file's profile, the thumbnail
-// pipe the mipmap cache's, a presented pipe its window's output or an RGB
-// soft proof's profile. an export's override goes into p, which the pipe
-// hashes after this commit
 static void _request_output(dt_iop_colorout_request_t *const req,
-                            dt_iop_colorout_params_t *const p,
-                            const dt_dev_pixelpipe_t *const pipe)
+                            const dt_iop_colorout_params_t *const p,
+                            dt_develop_t *const dev,
+                            dt_dev_pixelpipe_t *const pipe)
 {
-  *req = (dt_iop_colorout_request_t){ .type = DT_COLORSPACE_SRGB,
-                                      .intent = DT_INTENT_PERCEPTUAL };
-
+  memset(req, 0, sizeof(*req));
   req->force_lcms2 = dt_conf_get_bool("plugins/lighttable/export/force_lcms2");
+  req->presented = !dt_pipe_is_export(pipe) && !dt_pipe_is_thumb(pipe);
 
-  // the proof settings, read once: the darkroom changes them from the GUI
-  // thread, and one commit builds from one set
-  const dt_colorspaces_t *const cp = darktable.color_profiles;
-  const dt_colorspaces_color_mode_t mode = cp->mode;
-  const dt_colorspaces_color_profile_type_t proof_type = cp->softproof_type;
-  g_strlcpy(req->proof_filename, cp->softproof_filename, sizeof(req->proof_filename));
-  const dt_iop_color_intent_t proof_intent = cp->softproof_intent;
-  const gboolean proof_bpc = cp->softproof_bpc;
+  const dt_color_target_t image = _target(p);
+  dt_color_delivery_t *const delivery = &pipe->delivery;
+  dt_color_delivery_resolve(delivery, &image, &pipe->icc);
+  const dt_color_target_t *const target = &delivery->target;
+  const dt_colorspaces_color_profile_t *const profile = delivery->profile;
+  pipe->resolved_proof = dt_color_proof_resolve(delivery, &pipe->proof);
 
-  // the full pipe shows the proof. the preview pipe's proof feeds the
-  // scopes, the color pickers and navigation, which read the proof's
-  // values, so it leaves out the gamut check's marks
-  req->mode = dt_pipe_is_full(pipe) ? mode
-            : dt_pipe_is_preview(pipe) && mode != DT_PROFILE_NORMAL ? DT_PROFILE_SOFTPROOF
-            : DT_PROFILE_NORMAL;
-  const gboolean proof = req->mode != DT_PROFILE_NORMAL;
-  req->proof_type = proof_type;
+  // what the tone mappers aim for: the peak and the primaries of the output
+  pipe->image_headroom = target->peak / DT_HDR_REFERENCE_WHITE_NITS;
+  // a press is reached from the wide intermediate
+  pipe->image_profile_info = delivery->separation.profile
+    ? dt_ioppr_add_profile_info_to_list(dev, DT_COLORSPACE_LIN_REC2020, "", DT_INTENT_RELATIVE_COLORIMETRIC)
+    : dt_ioppr_get_matrix_profile_info(dev, target->type, target->filename, profile ? profile->profile : NULL);
+  req->target = *target;
+  const cmsColorSpaceSignature space = profile ? cmsGetColorSpace(profile->profile) : cmsSigRgbData;
+  // a linear output is for another editor and holds any color. PQ and HLG
+  // clip in their transfer function
+  req->clip = space == cmsSigRgbData && !dt_color_profile_is_linear_rgb(profile);
+  req->margin = req->clip || delivery->separation.profile ? pipe->gamut_margin : -1.0f;
 
-  /* if we are exporting then check and set usage of override profile */
-  if(dt_pipe_is_export(pipe))
-  {
-    if(pipe->icc_type != DT_COLORSPACE_NONE)
-    {
-      p->type = pipe->icc_type;
-      dt_strlcpy_to_fixed(p->filename, pipe->icc_filename, sizeof(p->filename));
-    }
-    if((unsigned int)pipe->icc_intent < DT_INTENT_LAST) p->intent = pipe->icc_intent;
-
-    req->type = p->type;
-    req->filename = p->filename;
-    req->intent = p->intent;
-  }
-  else if(dt_pipe_is_thumb(pipe))
-  {
-    // with the intent of the main window's device encoding, which the
-    // registry's DISPLAY entry holds
-    dt_display_output_t main_window;
-    dt_colorspaces_get_display_output(DT_COLORSPACE_DISPLAY, &main_window);
-    req->type = dt_mipmap_cache_get_colorspace();
-    req->filename = "";
-    req->intent = main_window.device.intent;
-  }
-  else
-  {
-    /* we are not exporting, the pipe is presented */
-    req->presented = TRUE;
-    // a soft proof renders as an export to the proof profile, so its frame
-    // is in that profile, and the presenter shows it as any other. a frame
-    // holds RGB, so an ink proof goes on to the window's output
-    if(proof)
-    {
-      const dt_colorspaces_color_profile_t *prof = dt_colorspaces_get_profile
-        (proof_type, req->proof_filename,
-         DT_PROFILE_DIRECTION_OUT | DT_PROFILE_DIRECTION_DISPLAY | DT_PROFILE_DIRECTION_DISPLAY2);
-      if(prof && cmsGetColorSpace(prof->profile) != cmsSigRgbData) req->ink = prof->profile;
-    }
-    if(proof && !req->ink)
-    {
-      req->type = proof_type;
-      req->filename = req->proof_filename;
-      req->intent = proof_intent;
-      req->clip = TRUE;
-    }
-    else
-    {
-      req->type = pipe->output.image.type;
-      req->filename = pipe->output.image.filename;
-      req->profile = pipe->output.image.profile;
-      req->intent = pipe->output.image.intent;
-      req->window = TRUE;
-    }
-  }
-
-  // a soft proof has its own intent and black point compensation. an
-  // export asks for none, which littlecms still applies for perceptual and
-  // saturation into a v4 profile
-  req->transform_intent = proof ? proof_intent : req->intent;
-  req->bpc = proof && proof_bpc;
+  // borders and watermarks still operate on RGB. Separate after them,
+  // using the same wide linear intermediate for the file and the screen
+  if(delivery->separation.profile || (req->presented && space != cmsSigRgbData))
+    req->target = (dt_color_target_t){ .type = DT_COLORSPACE_LIN_REC2020,
+                                       .intent = DT_INTENT_RELATIVE_COLORIMETRIC };
 }
 
 // the transform to what req asks for, into d: sRGB where its profile is
@@ -1134,41 +917,27 @@ static void _build_transforms(dt_iop_colorout_data_t *const d,
                               const dt_iop_colorout_request_t *const req,
                               dt_iop_colorout_built_t *const b)
 {
-  const gboolean proof = req->mode != DT_PROFILE_NORMAL;
-  const gboolean gamutcheck = req->mode == DT_PROFILE_GAMUTCHECK;
-  const cmsHPROFILE ink = req->ink;
-  const dt_iop_color_intent_t intent = req->transform_intent;
-  const gboolean bpc = req->bpc;
+  const dt_iop_color_intent_t intent = req->target.intent;
+  const gboolean bpc = req->target.bpc;
   const gboolean force_lcms2 = req->force_lcms2;
 
-  d->mode = req->mode;
+  d->warn = req->margin >= 0.0f;
   _delete_transforms(d);
   dt_mark_colormatrix_invalid(&d->cmatrix[0][0]);
   d->lut[0][0] = -1.0f;
   d->lut[1][0] = -1.0f;
   d->lut[2][0] = -1.0f;
-  d->clip = req->clip;
-  for(int c = 0; c < 4; c++) d->gamut_scale[c] = 1.0f;
-  d->gamut_tolerance = 0.0f;
-  d->gamut_black = 0.0f;
-  // the output's own cyan where no conversion of the device's can be built
-  d->gamut_mark[0] = 0.0f;
-  d->gamut_mark[1] = d->gamut_mark[2] = 1.0f;
-  d->gamut_mark[3] = 0.0f;
-
-  *b = (dt_iop_colorout_built_t){ .type = req->type, .filename = req->filename,
+  *b = (dt_iop_colorout_built_t){ .type = req->target.type,
+                                  .filename = req->target.filename,
                                   .cl_ready = TRUE };
-
-  // colorout is left out
-  if(req->type == DT_COLORSPACE_NONE) return;
 
   const cmsHPROFILE Lab = dt_colorspaces_get_profile(DT_COLORSPACE_LAB, "", DT_PROFILE_DIRECTION_ANY)->profile;
 
   // when the output type is Lab then process is a nop, so we can avoid
   // creating a transform and the subsequent error messages
-  d->type = req->type;
-  d->hdr_transfer = dt_colorspaces_hdr_transfer(req->type);
-  if(req->type == DT_COLORSPACE_LAB)
+  d->type = req->target.type;
+  d->hdr_transfer = dt_colorspaces_hdr_transfer(req->target.type);
+  if(req->target.type == DT_COLORSPACE_LAB)
   {
     b->profile = b->requested = Lab;
     b->built = TRUE;
@@ -1179,24 +948,21 @@ static void _build_transforms(dt_iop_colorout_data_t *const d,
   cmsUInt32Number output_format = TYPE_RGBA_FLT;
 
   /* creating output profile */
-  // a presented pipe renders to the profile its run took with its output,
-  // which a new screen profile may have replaced in the registry since
-  const gboolean lookup_display = !req->window
-    && (req->type == DT_COLORSPACE_DISPLAY || req->type == DT_COLORSPACE_DISPLAY2);
+  const gboolean lookup_display =
+    req->target.type == DT_COLORSPACE_DISPLAY || req->target.type == DT_COLORSPACE_DISPLAY2;
   if(lookup_display)
     pthread_rwlock_rdlock(&darktable.color_profiles->xprofile_lock);
 
   const dt_colorspaces_color_profile_t *out_profile
-      = req->window ? NULL
-                    : dt_colorspaces_get_profile(req->type, req->filename,
-                                                 DT_PROFILE_DIRECTION_OUT
-                                                 | DT_PROFILE_DIRECTION_DISPLAY
-                                                 | DT_PROFILE_DIRECTION_DISPLAY2);
-  cmsHPROFILE output = req->window ? req->profile : out_profile ? out_profile->profile : NULL;
+      = dt_colorspaces_get_profile(req->target.type, req->target.filename,
+                                   DT_PROFILE_DIRECTION_OUT
+                                   | DT_PROFILE_DIRECTION_DISPLAY
+                                   | DT_PROFILE_DIRECTION_DISPLAY2);
+  cmsHPROFILE output = out_profile ? out_profile->profile : NULL;
   b->requested = output;
   if(output)
   {
-    if(req->type == DT_COLORSPACE_XYZ) output_format = TYPE_XYZA_FLT;
+    if(req->target.type == DT_COLORSPACE_XYZ) output_format = TYPE_XYZA_FLT;
   }
   else
   {
@@ -1207,18 +973,9 @@ static void _build_transforms(dt_iop_colorout_data_t *const d,
                  ->profile;
     b->type = DT_COLORSPACE_SRGB;
     b->filename = "";
-    if(req->clip)
-    {
-      dt_control_log(_("missing softproof profile has been replaced by sRGB!"));
-      dt_print(DT_DEBUG_ALWAYS, "missing softproof profile `%s' has been replaced by sRGB!",
-               dt_colorspaces_get_name(req->type, req->filename));
-    }
-    else
-    {
-      dt_control_log(_("missing output profile has been replaced by sRGB!"));
-      dt_print(DT_DEBUG_ALWAYS, "missing output profile `%s' has been replaced by sRGB!",
-               dt_colorspaces_get_name(req->type, req->filename));
-    }
+    dt_control_log(_("missing output profile has been replaced by sRGB!"));
+    dt_print(DT_DEBUG_ALWAYS, "missing output profile `%s' has been replaced by sRGB!",
+             dt_colorspaces_get_name(req->target.type, req->target.filename));
   }
 
   b->profile = output;
@@ -1231,15 +988,12 @@ static void _build_transforms(dt_iop_colorout_data_t *const d,
     output = hdr_linear;
   }
 
-  // the export of a PQ or HLG proof clips in dt_hdr_encode(), past what
-  // littlecms' gamut check sees: its linear values tell
-  const gboolean alarm = gamutcheck && (ink || !d->hdr_transfer);
-
-  if(ink || !_matrix_path(d, output, proof, intent, bpc, force_lcms2))
+  if(!_matrix_path(d, output, force_lcms2))
   {
     dt_mark_colormatrix_invalid(&d->cmatrix[0][0]);
     b->cl_ready = FALSE;
-    _create_transforms(d, Lab, output, output_format, ink, intent, bpc, alarm);
+    d->xform = cmsCreateTransform(Lab, TYPE_LabA_FLT, output, output_format, intent,
+                                  bpc ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0);
   }
 
   // user selected a non-supported output profile, check that:
@@ -1248,52 +1002,28 @@ static void _build_transforms(dt_iop_colorout_data_t *const d,
     dt_control_log(_("unsupported output profile has been replaced by sRGB!"));
     dt_print(DT_DEBUG_ALWAYS,
              "unsupported output profile `%s' has been replaced by sRGB!",
-             out_profile ? out_profile->name : dt_colorspaces_get_name(req->type, req->filename));
+             out_profile ? out_profile->name
+                         : dt_colorspaces_get_name(req->target.type, req->target.filename));
     output = dt_colorspaces_get_profile(DT_COLORSPACE_SRGB, "", DT_PROFILE_DIRECTION_OUT)->profile;
     b->type = DT_COLORSPACE_SRGB;
     b->filename = "";
     b->profile = output;
 
-    if(ink || !_matrix_path(d, output, proof, intent, bpc, force_lcms2))
+    if(!_matrix_path(d, output, force_lcms2))
     {
       dt_mark_colormatrix_invalid(&d->cmatrix[0][0]);
       b->cl_ready = FALSE;
 
-      _create_transforms(d, Lab, output, output_format, ink, intent, bpc, alarm);
+      d->xform = cmsCreateTransform(Lab, TYPE_LabA_FLT, output, output_format, intent,
+                                  bpc ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0);
     }
   }
 
-  // the GPU runs xform as a 3D LUT over Lab L 0..100 (_bake_clut()), only
-  // where that domain covers the input: not for a PQ or HLG output, which
-  // keeps light above reference white. "always use LittleCMS 2" asks for
-  // the exact transform, which only the CPU has, an ink proof clips between
-  // two transforms, and the gamut check off the matrix path runs on the CPU
-  if(d->xform && !d->proof_xform && !force_lcms2 && !gamutcheck && !d->hdr_transfer)
+  // _bake_clut() stops at L* 100. Extended highlights must reach the
+  // actual transform, even when the file eventually clips them
+  if(d->xform && !force_lcms2 && !d->warn && !d->hdr_transfer
+     && pipe->image_headroom == 1.f && !dt_color_profile_is_linear_rgb(out_profile))
     b->cl_ready = TRUE;
-
-  // the gamut check on linear values: a matrix path's, or littlecms' for
-  // PQ and HLG. profiles store their primaries as s15Fixed16 numbers,
-  // rounded by up to half a 2^-16 step: a primary the input and the proof
-  // share comes out up to 2^-16 times a row of |M^-1| off the range,
-  // relative to the color's magnitude. black comes out of the float Lab
-  // conversions in and out (dt_XYZ_to_Lab(), dt_Lab_to_XYZ()) up to a
-  // float step of 16 each off zero in 116 f(Y) - 16, 2^-18 together,
-  // which is 2^-18 / kappa in XYZ, times a row of |M^-1|: no gamut limit
-  // either
-  if(gamutcheck && !d->gamut_xform)
-  {
-    dt_colormatrix_t to_rgb;
-    const gboolean matrix = dt_is_valid_colormatrix(d->cmatrix[0][0]);
-    if(matrix) memcpy(to_rgb, d->cmatrix, sizeof(to_rgb));
-    if(matrix || !dt_colorspaces_get_matrix_from_output_profile(output, to_rgb, NULL, NULL, NULL, 0))
-    {
-      float rows = 0.0f;
-      for(int k = 0; k < 3; k++)
-        rows = MAX(rows, fabsf(to_rgb[k][0]) + fabsf(to_rgb[k][1]) + fabsf(to_rgb[k][2]));
-      d->gamut_tolerance = rows / 65536.0f;
-      d->gamut_black = rows * (27.0f / 24389.0f) / 262144.0f;
-    }
-  }
 
 done:
   if(lookup_display)
@@ -1319,23 +1049,28 @@ done:
       d->unbounded_coeffs[k][0] = -1.0f;
   }
 
-  if(gamutcheck && dt_is_valid_colormatrix(d->cmatrix[0][0]) && !d->hdr_transfer)
-    for(int c = 0; c < 3; c++) d->gamut_scale[c] = _encoding_scale(d, c);
-
-  if(gamutcheck && (d->xform || dt_is_valid_colormatrix(d->cmatrix[0][0])))
-    _gamut_mark(d, pipe, Lab, output, output_format);
+  b->built = d->xform || dt_is_valid_colormatrix(d->cmatrix[0][0]);
+  if(d->warn && b->built)
+  {
+    // an RGB range is known where the values are linear before a curve.
+    // the volume of a profile with tables is known only by a round trip
+    const cmsHPROFILE separation = pipe->delivery.separation.profile;
+    if(separation || (d->xform && !d->hdr_transfer))
+    {
+      d->gamut = dt_color_gamut_new(separation ? separation : b->profile, req->margin);
+      b->cl_ready = FALSE;
+      d->warn = d->gamut != NULL;
+    }
+    else
+      _output_range(d, output, req->margin);
+  }
 
   dt_colorspaces_cleanup_profile(hdr_linear);
-
-  b->built = d->xform || dt_is_valid_colormatrix(d->cmatrix[0][0]);
 }
 
-// the one place that tells the pipe what colorout renders: the profile
-// info and headroom the modules after it read, the encoding of its
-// output, and whether colorout runs, and on the GPU
+// publish the transform that was built, including any profile fallback
 static void _publish_output(dt_iop_module_t *self,
                             dt_dev_pixelpipe_iop_t *piece,
-                            const dt_iop_color_intent_t info_intent,
                             const dt_iop_colorout_request_t *const req,
                             const dt_iop_colorout_built_t *const b)
 {
@@ -1347,12 +1082,9 @@ static void _publish_output(dt_iop_module_t *self,
   encoding->type = DT_COLORSPACE_NONE;
   piece->process_cl_ready = b->cl_ready;
 
-  // a pipe without a display encoding is not presented: a dt_dev_image()
-  // sink of type DT_COLORSPACE_NONE filters colorout out and keeps the
-  // pixels in the working RGB. the run resolves its output from the final
-  // working profile; modules after colorout that read it in commit_params()
-  // get this one
-  if(req->type == DT_COLORSPACE_NONE)
+  // a sink without an encoding takes the working RGB. the overlay filters
+  // colorout out as well, but only where the history has it
+  if(req->presented && pipe->output.image.type == DT_COLORSPACE_NONE)
   {
     _leave_out(self, piece);
     return;
@@ -1364,7 +1096,7 @@ static void _publish_output(dt_iop_module_t *self,
   if(!b->built)
   {
     dt_print(DT_DEBUG_ALWAYS, "[colorout] no transform to `%s', %s",
-             dt_colorspaces_get_name(req->type, req->filename),
+             dt_colorspaces_get_name(req->target.type, req->target.filename),
              req->presented ? "output left in the working RGB" : "the export fails");
     if(req->presented)
     {
@@ -1374,61 +1106,57 @@ static void _publish_output(dt_iop_module_t *self,
     piece->process_cl_ready = FALSE;
   }
 
-  const dt_iop_order_iccprofile_info_t *const info =
-    dt_ioppr_set_pipe_output_profile_info(self->dev, pipe, req->type, req->filename,
-                                          b->requested, info_intent);
-  // render the proof for its export's headroom and let the screen clip, as
-  // Resolve's viewer shows the deliverable's transform (18.5 manual, ch. 9-10).
-  // a Lab output, which process() passes on, takes the default
-  pipe->output_headroom = req->mode != DT_PROFILE_NORMAL && req->type != DT_COLORSPACE_LAB
-    ? dt_ioppr_profile_headroom(req->ink ? req->proof_type : b->type)
-    : _output_headroom(pipe, info);
+  dt_ioppr_set_pipe_output_profile_info(self->dev, pipe, req->target.type, req->target.filename,
+                                        b->requested, req->target.intent);
+  pipe->output_clip = req->clip;
 
   // process() encodes for the requested type's HDR transfer function,
   // which no profile describes once sRGB has replaced its profile
-  if(b->built && !(dt_colorspaces_hdr_transfer(req->type) && b->type != req->type))
+  if(b->built && !(dt_colorspaces_hdr_transfer(req->target.type) && b->type != req->target.type))
   {
     encoding->type = b->type;
     g_strlcpy(encoding->filename, b->filename, sizeof(encoding->filename));
     encoding->profile = b->profile;
-    encoding->intent = req->intent;
-    encoding->headroom = pipe->output_headroom;
+    encoding->intent = req->target.intent;
+    encoding->headroom = pipe->image_headroom;
   }
 }
 
 void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_t *pipe,
                    dt_dev_pixelpipe_iop_t *piece)
 {
-  dt_iop_colorout_params_t *p = (dt_iop_colorout_params_t *)p1;
+  const dt_iop_colorout_params_t *p = (const dt_iop_colorout_params_t *)p1;
   dt_iop_colorout_data_t *d = piece->data;
 
-  // stored params need not terminate the file name
-  p->filename[sizeof(p->filename) - 1] = '\0';
-
-  d->type = p->type;
-
-  // to be used in pixel-pipe cache
-  dt_ioppr_set_pipe_export_profile_info(self->dev, piece->pipe, p->type, p->filename, p->intent);
-
   dt_iop_colorout_request_t req;
-  _request_output(&req, p, pipe);
+  _request_output(&req, p, self->dev, pipe);
+
+  // the request, and what the end of the pipe does with it. presented never
+  // changes for a pipe
+  dt_hash_t request = dt_color_target_hash(DT_INITHASH, &req.target);
+  request = dt_hash(request, &req.force_lcms2, sizeof(req.force_lcms2));
+  request = dt_hash(request, &req.clip, sizeof(req.clip));
+  request = dt_hash(request, &req.margin, sizeof(req.margin));
+  request = dt_color_target_hash(request, &pipe->delivery.target);
+  request = dt_color_target_hash(request, &pipe->proof.device);
+  request = dt_hash(request, &pipe->proof.paper, sizeof(pipe->proof.paper));
+  pipe->colorout_request = request;
   dt_iop_colorout_built_t built;
   _build_transforms(d, pipe, &req, &built);
-  _publish_output(self, piece, p->intent, &req, &built);
+  _publish_output(self, piece, &req, &built);
 }
 
 void init_pipe(dt_iop_module_t *self, dt_dev_pixelpipe_t *pipe, dt_dev_pixelpipe_iop_t *piece)
 {
-  piece->data = calloc(1, sizeof(dt_iop_colorout_data_t));
-  dt_iop_colorout_data_t *d = piece->data;
-  d->xform = NULL;
+  // the matrix is aligned, which malloc() does not promise
+  piece->data = dt_calloc1_align_type(dt_iop_colorout_data_t);
 }
 
 void cleanup_pipe(dt_iop_module_t *self, dt_dev_pixelpipe_t *pipe, dt_dev_pixelpipe_iop_t *piece)
 {
   _delete_transforms(piece->data);
 
-  free(piece->data);
+  dt_free_align(piece->data);
   piece->data = NULL;
 }
 
@@ -1441,6 +1169,10 @@ void gui_update(dt_iop_module_t *self)
   p->filename[sizeof(p->filename) - 1] = '\0';
 
   dt_bauhaus_combobox_set(g->output_intent, (int)p->intent);
+  dt_bauhaus_toggle_set(g->bpc, p->bpc);
+  _update_target_widgets(self);
+  dt_bauhaus_slider_set(g->peak, p->peak);
+  gui_changed(self, NULL, NULL);
 
   for(GList *iter = darktable.color_profiles->profiles; iter; iter = g_list_next(iter))
   {
@@ -1469,25 +1201,11 @@ void init(dt_iop_module_t *self)
 
 static void _preference_changed(gpointer instance, dt_iop_module_t *self)
 {
-  dt_iop_colorout_gui_data_t *g = self->gui_data;
-
-  const gboolean force_lcms2 = dt_conf_get_bool("plugins/lighttable/export/force_lcms2");
-  if(force_lcms2)
-  {
-    gtk_widget_set_no_show_all(g->output_intent, FALSE);
-    gtk_widget_set_visible(g->output_intent, TRUE);
-  }
-  else
-  {
-    gtk_widget_set_no_show_all(g->output_intent, TRUE);
-    gtk_widget_set_visible(g->output_intent, FALSE);
-  }
+  gui_changed(self, NULL, NULL);
 }
 
 void gui_init(dt_iop_module_t *self)
 {
-  const gboolean force_lcms2 = dt_conf_get_bool("plugins/lighttable/export/force_lcms2");
-
   dt_iop_colorout_gui_data_t *g = IOP_GUI_ALLOC(colorout);
 
   DT_BAUHAUS_COMBOBOX_NEW_FULL(g->output_intent, self, NULL, N_("output intent"),
@@ -1498,25 +1216,35 @@ void gui_init(dt_iop_module_t *self)
                                NC_("rendering intent", "saturation"),
                                N_("absolute colorimetric"));
 
-  if(!force_lcms2)
-  {
-    gtk_widget_set_no_show_all(g->output_intent, TRUE);
-    gtk_widget_set_visible(g->output_intent, FALSE);
-  }
+  gtk_widget_set_no_show_all(g->output_intent, TRUE);
 
   g->output_profile = dt_bauhaus_combobox_new(self);
-  dt_bauhaus_widget_set_label(g->output_profile, NULL, N_("export profile"));
+  dt_bauhaus_widget_set_label(g->output_profile, NULL, N_("output profile"));
   for(GList *l = darktable.color_profiles->profiles; l; l = g_list_next(l))
   {
     dt_colorspaces_color_profile_t *prof = l->data;
     if(prof->out_pos > -1) dt_bauhaus_combobox_add(g->output_profile, prof->name);
   }
 
-  char *tooltip = dt_ioppr_get_location_tooltip("out", _("export ICC profiles"));
+  g_autofree char *tooltip = dt_ioppr_get_location_tooltip("out", _("output ICC profiles"));
   gtk_widget_set_tooltip_markup(g->output_profile, tooltip);
-  g_free(tooltip);
 
-  self->widget = dt_gui_vbox(g->output_intent, g->output_profile);
+  self->widget = dt_gui_vbox(g->output_profile, g->output_intent);
+  g->bpc = dt_bauhaus_toggle_from_params(self, "bpc");
+  gtk_widget_set_tooltip_text(g->bpc, _("map black to the darkest tone of the output profile"));
+  gtk_widget_set_no_show_all(g->bpc, TRUE);
+  g->peak = dt_bauhaus_slider_from_params(self, "peak");
+  dt_bauhaus_slider_set_format(g->peak, _(" nits"));
+  dt_bauhaus_slider_set_digits(g->peak, 0);
+  dt_bauhaus_slider_set_log_curve(g->peak);
+  gtk_widget_set_tooltip_text(g->peak, _("peak brightness for tone mapping\n203 nits - SDR white"));
+  gtk_widget_set_no_show_all(g->peak, TRUE);
+
+  g->warning = dt_ui_label_new(_("output profile not found"));
+  gtk_label_set_ellipsize(GTK_LABEL(g->warning), PANGO_ELLIPSIZE_NONE);
+  gtk_label_set_line_wrap(GTK_LABEL(g->warning), TRUE);
+  gtk_widget_set_no_show_all(g->warning, TRUE);
+  dt_gui_box_add(self->widget, g->warning);
 
   g_signal_connect(G_OBJECT(g->output_profile), "value-changed",
                    G_CALLBACK(_output_profile_changed), (gpointer)self);

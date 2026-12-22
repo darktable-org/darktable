@@ -1659,9 +1659,9 @@ static void _init_8(uint8_t *buf,
     res = dt_imageio_export_with_flags(imgid, "unused", &format,
                                        (dt_imageio_module_data_t *)&dat,
                                        TRUE, FALSE, FALSE,
-                                       FALSE, FALSE, 1.0, TRUE, NULL,
+                                       FALSE, FALSE, 1.0, DT_IMAGEIO_FOR_THUMBNAIL, NULL,
                                        FALSE, FALSE,
-                                       DT_COLORSPACE_NONE, NULL, DT_INTENT_LAST, NULL,
+                                       &DT_COLOR_TARGET_NONE, NULL,
                                        NULL, 1, 1, NULL, -1);
     if(!res)
     {
