@@ -57,7 +57,11 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Various pixelpipe improvements for a more responsive user interface:
+
+  - Undo and redo in the darkroom are several times faster when they
+    change only module settings: the pipes keep their caches instead of
+    being rebuilt, and the history is no longer reloaded twice.
 
 ## Documentation updates
 
