@@ -24,6 +24,7 @@
 #include "common/darktable_ucs_22_helpers.h"
 #include "common/gamut_mapping.h"
 #include "common/opencl.h"
+#include "common/pixel_blocks.h"
 #include "develop/blend.h"
 #include "develop/imageop.h"
 #include "develop/imageop_math.h"
@@ -576,110 +577,38 @@ static inline void opacity_masks(const float x,
   }
 }
 
-// The pixels are processed in blocks, one step after the other, each step
-// in a loop over the pixels which the compiler can vectorize
-#define BLOCK 64
-// avoids divisions by zero. A condition would do too, but the compiler
-// does not vectorize a loop once it has split it on a repeated condition
-#define TINY 1e-9f
-#define FOR_BLOCK(i) DT_OMP_SIMD() for(size_t i = 0; i < BLOCK; i++)
-#define STEP static inline __attribute__((always_inline))
-typedef float DT_ALIGNED_ARRAY _block_t[BLOCK];
-typedef struct _color_t { _block_t c[3]; } _color_t;
+typedef struct _masks_t { dt_block_t shadows, midtones, highlights; } _masks_t;
 
-// 2^x, with the polynomial of dt_vector_exp2()
-STEP float _exp2(const float x)
-{
-  // two steps, see TINY: nested MIN() and MAX() repeat a condition
-  const float low = MAX(x, -126.999f);
-  const float v = MIN(low, 127.999f);
-  const int biased = (int)(v + 127.f); // never negative, so this rounds down
-  // subtract as integer: GCC turns (float)(int) into a truncation, which it
-  // does not vectorize behind the bounds above
-  const float f = v - (float)(biased - 127);
-  union float_int scale;
-  scale.k = biased << 23;
-  return scale.f * ((((1.3534167e-2f * f + 5.2011464e-2f) * f + 2.4144275e-1f)
-                     * f + 6.9300383e-1f) * f + 1.0000026f);
-}
-
-// x^y for x >= 0, with the polynomials of dt_vector_log2() and dt_vector_exp2()
-STEP float _pow(const float x, const float y)
-{
-  union float_int v, m;
-  v.f = x;
-  m.k = (v.k & 0x007FFFFF) | 0x3F800000;
-  const float exponent = (float)((v.k & 0x7F800000) >> 23) - 127.f;
-  const float p = ((((0.0596515482674574969533f * m.f - 0.465725644288844778798f) * m.f
-                     + 1.48116647521213171641f) * m.f - 2.52074962577807006663f) * m.f
-                   + 2.8882704548164776201f);
-  return _exp2(y * (p * (m.f - 1.f) + exponent));
-}
-
-// atan2(y, x) within 1e-5
-STEP float _atan2(const float y, const float x)
-{
-  const float ax = fabsf(x), ay = fabsf(y);
-  const float hi = MAX(ax, ay);
-  const float a = MIN(ax, ay) / (hi > 0.f ? hi : 1.f);
-  const float s = a * a;
-  const float r = a * (0.99997726f + s * (-0.33262347f + s * (0.19354346f
-                  + s * (-0.11643287f + s * (0.05265332f - s * 0.01172120f)))));
-  const float q = ay > ax ? M_PI_2f - r : r;
-  const float h = x < 0.f ? M_PI_F - q : q;
-  return y < 0.f ? -h : h;
-}
-
-STEP float _soft_clip(const float x, const float soft, const float hard)
-{
-  const float norm = hard - soft;
-  const float e = _exp2(-(x - soft) / (norm > 0.f ? norm : 1.f) * 1.44269504f);
-  return x > soft ? soft + (1.f - e) * norm : x;
-}
-
-// v = M . v
-STEP void _apply_matrix(_color_t *const restrict v, const dt_colormatrix_t M)
-{
-  FOR_BLOCK(i)
-  {
-    const float a = v->c[0][i], b = v->c[1][i], c = v->c[2][i];
-    v->c[0][i] = M[0][0] * a + M[0][1] * b + M[0][2] * c;
-    v->c[1][i] = M[1][0] * a + M[1][1] * b + M[1][2] * c;
-    v->c[2][i] = M[2][0] * a + M[2][1] * b + M[2][2] * c;
-  }
-}
-
-typedef struct _masks_t { _block_t shadows, midtones, highlights; } _masks_t;
-
-STEP float _mix(const _masks_t *const restrict m, const size_t i, const float *const restrict v)
+DT_BLOCK_STEP float _mix(const _masks_t *const restrict m, const size_t i, const float *const restrict v)
 {
   return m->shadows[i] * v[0] + m->midtones[i] * v[1] + m->highlights[i] * v[2];
 }
 
 // opacities for luma masks
-STEP void _luma_masks(const _block_t Y, _masks_t *const restrict m,
-                      const dt_iop_colorbalancergb_data_t *const d)
+DT_BLOCK_STEP void _luma_masks(const dt_block_t Y, _masks_t *const restrict m,
+                               const dt_iop_colorbalancergb_data_t *const d)
 {
   const float grey = d->mask_grey_fulcrum;
   const float log2e = 1.44269504f; // exp(x) = 2^(x * log2(e))
   const float shadows = d->shadows_weight / grey * log2e;
   const float highlights = d->highlights_weight / grey * log2e;
   const float midtones = d->midtones_weight / 4.f * log2e;
-  FOR_BLOCK(i)
+  DT_FOR_BLOCK(i)
   {
-    const float x = _pow(Y[i], 0.4101205819200422f) - grey; // center middle grey in 50 %
-    const float alpha = 1.f / (1.f + _exp2(x * shadows));
-    const float beta = 1.f / (1.f + _exp2(-x * highlights));
+    const float x = dt_block_pow(Y[i], 0.4101205819200422f) - grey; // center middle grey in 50 %
+    const float alpha = 1.f / (1.f + dt_block_exp2(x * shadows));
+    const float beta = 1.f / (1.f + dt_block_exp2(-x * highlights));
     m->shadows[i] = alpha;
     m->highlights[i] = beta;
-    m->midtones[i] = _exp2(-x * x * midtones) * sqf(1.f - alpha) * sqf(1.f - beta) * 8.f;
+    m->midtones[i] = dt_block_exp2(-x * x * midtones) * sqf(1.f - alpha) * sqf(1.f - beta) * 8.f;
   }
 }
 
 // go from LMS to Filmlight Ych : luminance, chroma and hue as cosine and sine
-STEP void _LMS_to_Ych(const _color_t *const restrict LMS, _block_t Y, _block_t C, _block_t cos_h, _block_t sin_h)
+DT_BLOCK_STEP void _LMS_to_Ych(const dt_block_color_t *const restrict LMS,
+                               dt_block_t Y, dt_block_t C, dt_block_t cos_h, dt_block_t sin_h)
 {
-  FOR_BLOCK(i)
+  DT_FOR_BLOCK(i)
   {
     const float l = LMS->c[0][i], m = LMS->c[1][i], s = LMS->c[2][i];
     const float sum = l + m + s;
@@ -688,7 +617,7 @@ STEP void _LMS_to_Ych(const _color_t *const restrict LMS, _block_t Y, _block_t C
     const float r = norm * ((*M)[0][0] * l + (*M)[1][0] * m + (*M)[2][0] * s) - 0.21902143f;
     const float g = norm * ((*M)[0][1] * l + (*M)[1][1] * m + (*M)[2][1] * s) - 0.54371398f;
     const float c = sqrtf(r * r + g * g);
-    const float inv = 1.f / MAX(c, TINY);
+    const float inv = 1.f / MAX(c, DT_BLOCK_TINY);
     const float lum = 0.68990272f * l + 0.34832189f * m;
     Y[i] = MAX(lum, 0.f); // no negative luminance
     C[i] = c;
@@ -698,28 +627,29 @@ STEP void _LMS_to_Ych(const _color_t *const restrict LMS, _block_t Y, _block_t C
 }
 
 // hue shift, linear chroma and vibrance, then go to Filmlight RGB
-STEP void _adjust_chroma(const _block_t Y, const _block_t C, const _block_t cos_h, const _block_t sin_h,
-                         const _masks_t *const restrict m, _color_t *const restrict RGB,
-                         const float rotation[2][2], const dt_iop_colorbalancergb_data_t *const d)
+DT_BLOCK_STEP void _adjust_chroma(const dt_block_t Y, const dt_block_t C,
+                                  const dt_block_t cos_h, const dt_block_t sin_h,
+                                  const _masks_t *const restrict m, dt_block_color_t *const restrict RGB,
+                                  const float rotation[2][2], const dt_iop_colorbalancergb_data_t *const d)
 {
   const float vibrance = d->vibrance;
   const float vibrance_power = fabsf(vibrance);
   const float chroma_global = 1.f + d->chroma_global;
   const float white_r = 0.21902143f, white_g = 0.54371398f;
   const float chroma[3] = { d->chroma[0], d->chroma[1], d->chroma[2] };
-  FOR_BLOCK(i)
+  DT_FOR_BLOCK(i)
   {
     const float cs = rotation[0][0] * cos_h[i] + rotation[0][1] * sin_h[i];
     const float sn = rotation[1][0] * cos_h[i] + rotation[1][1] * sin_h[i];
     const float boost = chroma_global + _mix(m, i, chroma)
-                        + vibrance * (1.f - _pow(C[i], vibrance_power));
+                        + vibrance * (1.f - dt_block_pow(C[i], vibrance_power));
     const float c = C[i] * MAX(boost, 0.f);
 
     // clip chroma at constant hue and Y if needed, see gamut_check_Yrg()
-    const float max_r = white_r / MAX(-cs, TINY);
-    const float max_g = white_g / MAX(-sn, TINY);
+    const float max_r = white_r / MAX(-cs, DT_BLOCK_TINY);
+    const float max_g = white_g / MAX(-sn, DT_BLOCK_TINY);
     const float cs_sn = cs + sn;
-    const float max_b = (1.f - white_r - white_g) / MAX(cs_sn, TINY);
+    const float max_b = (1.f - white_r - white_g) / MAX(cs_sn, DT_BLOCK_TINY);
     const float c1 = MIN(c, max_r);
     const float c2 = MIN(c1, max_g);
     const float clipped = MIN(c2, max_b);
@@ -739,89 +669,65 @@ STEP void _adjust_chroma(const _block_t Y, const _block_t C, const _block_t cos_
 }
 
 // offset, 2 slopes with masking for shadows and highlights, power
-STEP void _grade_channel(_block_t v, const _masks_t *const restrict m, const float global,
-                         const float shadows, const float highlights, const float midtones,
-                         const float white)
+DT_BLOCK_STEP void _grade_channel(dt_block_t v, const _masks_t *const restrict m, const float global,
+                                  const float shadows, const float highlights, const float midtones,
+                                  const float white)
 {
   const float inv_white = 1.f / white;
-  FOR_BLOCK(i)
+  DT_FOR_BLOCK(i)
   {
     const float x = (v[i] + global)
       * ((1.f - m->highlights[i]) * (1.f - m->shadows[i] + m->shadows[i] * shadows)
          + m->highlights[i] * highlights);
-    const float y = _pow(fabsf(x) * inv_white, midtones) * white;
+    const float y = dt_block_pow(fabsf(x) * inv_white, midtones) * white;
     v[i] = copysignf(y, x);
   }
 }
 
 // power and contrast of the luminance, at constant chromaticity
-STEP void _adjust_luminance(_color_t *const restrict LMS, const float scale, const float power, const float white)
+DT_BLOCK_STEP void _adjust_luminance(dt_block_color_t *const restrict LMS,
+                                     const float scale, const float power, const float white)
 {
-  FOR_BLOCK(i)
+  DT_FOR_BLOCK(i)
   {
     const float lum = 0.68990272f * LMS->c[0][i] + 0.34832189f * LMS->c[1][i];
-    const float gain = lum > TINY ? scale * _pow(lum / white, power) / lum : 0.f;
+    const float gain = lum > DT_BLOCK_TINY ? scale * dt_block_pow(lum / white, power) / lum : 0.f;
     for(size_t c = 0; c < 3; c++) LMS->c[c][i] *= gain;
   }
 }
 
-// exponents of darktable UCS, see dt_UCS_LUV_to_JCH(), dt_UCS_JCH_to_HCB()
-#define UCS_L_POWER 0.6523997524738018f
-#define UCS_M2_POWER 0.6007557017508491f
-#define UCS_C_POWER 1.33654221029386f
-
 /* change the saturation and the brilliance in darktable UCS and map to the
- * gamut, with the equations of dt_D65_XYZ_to_xyY(), xyY_to_dt_UCS_JCH(),
- * dt_UCS_JCH_to_HCB() and their inverses. The hue does not change, so its
- * cosine and sine are taken from the input */
-STEP void _adjust_dt_UCS(_color_t *const restrict XYZ,
-                         const _block_t saturation, const _block_t brilliance,
-                         const float *const restrict gamut_LUT, const float L_white)
+ * gamut. The hue does not change, so its cosine and sine are taken from the
+ * input */
+DT_BLOCK_STEP void _adjust_dt_UCS(dt_block_color_t *const restrict XYZ,
+                                  const dt_block_t saturation, const dt_block_t brilliance,
+                                  const float *const restrict gamut_LUT, const float L_white)
 {
-  _block_t U, V, M2, L, max_M2;
-  FOR_BLOCK(i)
+  const float C_scale = DT_UCS_C_SCALE / L_white;
+  dt_block_t L, U, V, C, B, cos_h, sin_h, hue, max_M2;
+  dt_block_XYZ_to_dt_UCS_LUV(XYZ, L, U, V);
+  DT_FOR_BLOCK(i)
   {
-    const float X0 = XYZ->c[0][i], Y0 = XYZ->c[1][i], Z0 = XYZ->c[2][i];
-    const float X = MAX(X0, 0.f), Y = MAX(Y0, 0.f), Z = MAX(Z0, 0.f);
-    const float sum = X + Y + Z;
-    const float inv = 1.f / MAX(sum, TINY);
-    const float x = X * inv, y = Y * inv; // the chromaticity of black does not matter
-    const float D = 0.318707282433486f * x + 2.16743692732158f * y + 0.291320554395942f;
-    const float u = (-0.783941002840055f * x + 0.277512987809202f * y + 0.153836578598858f) / D;
-    const float v = (0.745273540913283f * x - 0.205375866083878f * y - 0.165478376301988f) / D;
-    const float us = 1.39656225667f * u / (fabsf(u) + 1.49217352929f);
-    const float vs = 1.4513954287f * v / (fabsf(v) + 1.52488637914f);
-    U[i] = -1.124983854323892f * us - 0.980483721769325f * vs;
-    V[i] = 1.86323315098672f * us + 1.971853092390862f * vs;
-    M2[i] = U[i] * U[i] + V[i] * V[i];
-    const float Y_hat = _pow(Y, 0.631651345306265f);
-    L[i] = DT_UCS_L_STAR_RANGE * Y_hat / (Y_hat + 1.12426773749357f);
-    max_M2[i] = (float)LUT_ELEM * (_atan2(V[i], U[i]) + M_PI_F) / DT_2PI_F; // position in the LUT
-  }
-  // see lookup_gamut()
-  for(size_t i = 0; i < BLOCK; i++)
-  {
-    const int k = (int)max_M2[i];
-    max_M2[i] = mixf(gamut_LUT[k & (LUT_ELEM - 1)], gamut_LUT[(k + 1) & (LUT_ELEM - 1)], max_M2[i] - (float)k);
-  }
+    const float M2 = U[i] * U[i] + V[i] * V[i];
+    const float M = sqrtf(M2);
+    const float inv_M = 1.f / MAX(M, DT_BLOCK_TINY);
+    cos_h[i] = U[i] * inv_M;
+    sin_h[i] = V[i] * inv_M;
+    hue[i] = dt_block_atan2(V[i], U[i]);
 
-  const float C_scale = 15.932993652962535f / L_white;
-  _block_t C, B;
-  FOR_BLOCK(i)
-  {
     // chroma and brightness
-    const float c = C_scale * _pow(L[i], UCS_L_POWER) * _pow(M2[i], UCS_M2_POWER);
-    const float b = L[i] / L_white * (_pow(c, UCS_C_POWER) + 1.f);
+    const float c = C_scale * dt_block_pow(L[i], DT_UCS_L_POWER) * dt_block_pow(M2, DT_UCS_M2_POWER);
+    const float b = L[i] / L_white * (dt_block_pow(c, DT_UCS_C_POWER) + 1.f);
 
     // rotate to have the saturation and the brilliance as axes
     const float radius = sqrtf(c * c + b * b);
-    const float inv = 1.f / MAX(radius, TINY);
+    const float inv = 1.f / MAX(radius, DT_BLOCK_TINY);
     const float sin_T = c * inv, cos_T = b * inv;
-    const float P = MAX(c, TINY); // not smaller, or max_a becomes infinite
+    const float P = MAX(c, DT_BLOCK_TINY); // not smaller, or max_a becomes infinite
     const float W = sin_T * c + cos_T * b;
     const float max_a = sqrtf(P * P + W * W) / P;
     const float sat = 1.f + saturation[i];
-    const float a = _soft_clip(MAX(sat, 0.f), 0.5f * max_a, max_a);
+    const float a = dt_block_soft_clip(MAX(sat, 0.f), 0.5f * max_a, max_a);
     const float P_prime = (a - 1.f) * P;
     const float W2 = P * P * (1.f - a * a) + W * W;
     const float W_prime = sqrtf(MAX(W2, 0.f)) * MAX(brilliance[i], 0.f);
@@ -830,38 +736,9 @@ STEP void _adjust_dt_UCS(_color_t *const restrict XYZ,
     C[i] = MAX(new_c, 0.f);
     B[i] = MAX(new_b, 0.f);
   }
-  FOR_BLOCK(i)
-  {
-    // gamut mapping : clip the saturation at constant brightness
-    const float J = B[i] / (_pow(C[i], UCS_C_POWER) + 1.f);
-    const float max_C = C_scale * _pow(J * L_white, UCS_L_POWER) * _pow(max_M2[i], UCS_M2_POWER);
-    const float max_B = J * (_pow(max_C, UCS_C_POWER) + 1.f);
-    const float max_S = max_C / MAX(max_B, TINY);
-    const float S = C[i] / MAX(B[i], TINY);
-    C[i] = B[i] * _soft_clip(S, 0.8f * max_S, max_S);
-    const float new_L = B[i] / (_pow(C[i], UCS_C_POWER) + 1.f) * L_white;
-    L[i] = MIN(new_L, DT_UCS_L_STAR_UPPER_LIMIT);
-  }
-  FOR_BLOCK(i)
-  {
-    const float old_M = sqrtf(M2[i]);
-    const float M = _pow(C[i] / (C_scale * _pow(MAX(L[i], TINY), UCS_L_POWER)), 0.8322850678616855f);
-    const float gain = M / MAX(old_M, TINY);
-    const float up = gain * U[i], vp = gain * V[i];
-    const float us = -5.037522385190711f * up - 2.504856328185843f * vp;
-    const float vs = 4.760029407436461f * up + 2.874012963239247f * vp;
-    const float u = -1.49217352929f * us / (fabsf(us) - 1.39656225667f);
-    const float v = -1.52488637914f * vs / (fabsf(vs) - 1.4513954287f);
-    // the denominator of x and y cancels out when going to XYZ
-    const float x = 0.167171472114775f * u + 0.141299802443708f * v - 0.00801531300850582f;
-    const float y = -0.150959086409163f * u - 0.155185060382272f * v - 0.00843312433578007f;
-    const float D = 0.940254742367256f * u + v - 0.0256325967652889f;
-    const float Y = _pow(1.12426773749357f * L[i] / (DT_UCS_L_STAR_RANGE - L[i]), 1.5831518565279648f);
-    const float scale = y != 0.f ? Y / y : 0.f;
-    XYZ->c[0][i] = x * scale;
-    XYZ->c[1][i] = y * scale;
-    XYZ->c[2][i] = (D - x - y) * scale;
-  }
+  dt_block_lookup_hue(gamut_LUT, hue, max_M2);
+  dt_block_dt_UCS_gamut_map(C, B, max_M2, L_white, L);
+  dt_block_dt_UCS_LCH_to_XYZ(L, C, cos_h, sin_h, L_white, XYZ);
 }
 
 static inline void _adjust_JzAzBz(dt_aligned_pixel_t XYZ_D65, const float saturation, const float brilliance,
@@ -965,26 +842,26 @@ static void _process(const float *const restrict in, float *const restrict out, 
   dt_colormatrix_transpose(LMS_to_XYZ_D65, LMS_2006_D65_to_XYZ_D65_trans);
 
   DT_OMP_FOR()
-  for(size_t k = 0; k < npixels; k += BLOCK)
+  for(size_t k = 0; k < npixels; k += DT_BLOCK)
   {
-    const size_t n = MIN(BLOCK, npixels - k);
+    const size_t n = MIN(DT_BLOCK, npixels - k);
     const float *restrict src = in + 4 * k;
-    float DT_ALIGNED_ARRAY tmp[4 * BLOCK];
-    if(n < BLOCK)
+    float DT_ALIGNED_ARRAY tmp[4 * DT_BLOCK];
+    if(n < DT_BLOCK)
     {
       memset(tmp, 0, sizeof(tmp));
       memcpy(tmp, src, 4 * n * sizeof(float));
       src = tmp;
     }
-    _color_t v;
-    FOR_BLOCK(i)
+    dt_block_color_t v;
+    DT_FOR_BLOCK(i)
     {
       v.c[0][i] = MAX(src[4 * i], 0.f);
       v.c[1][i] = MAX(src[4 * i + 1], 0.f);
       v.c[2][i] = MAX(src[4 * i + 2], 0.f);
     }
-    _apply_matrix(&v, input_matrix);
-    _block_t Y, C, cos_h, sin_h;
+    dt_block_apply_matrix(&v, input_matrix);
+    dt_block_t Y, C, cos_h, sin_h;
     _LMS_to_Ych(&v, Y, C, cos_h, sin_h);
     _masks_t masks;
     _luma_masks(Y, &masks, d);
@@ -992,12 +869,12 @@ static void _process(const float *const restrict in, float *const restrict out, 
     for(size_t c = 0; c < 3; c++)
       _grade_channel(v.c[c], &masks, d->global[c], d->shadows[c], d->highlights[c], d->midtones[c],
                      d->white_fulcrum);
-    _apply_matrix(&v, grading_to_LMS);
+    dt_block_apply_matrix(&v, grading_to_LMS);
     _adjust_luminance(&v, Y_scale, Y_power, d->white_fulcrum);
-    _apply_matrix(&v, LMS_to_XYZ_D65);
+    dt_block_apply_matrix(&v, LMS_to_XYZ_D65);
 
-    _block_t saturation, brilliance;
-    FOR_BLOCK(i)
+    dt_block_t saturation, brilliance;
+    DT_FOR_BLOCK(i)
     {
       saturation[i] = d->saturation_global + _mix(&masks, i, d->saturation);
       brilliance[i] = 1.f + d->brilliance_global + _mix(&masks, i, d->brilliance);
@@ -1011,10 +888,10 @@ static void _process(const float *const restrict in, float *const restrict out, 
         _adjust_JzAzBz(XYZ, saturation[i], brilliance[i], gamut_LUT);
         for(size_t c = 0; c < 3; c++) v.c[c][i] = XYZ[c];
       }
-    _apply_matrix(&v, output_matrix);
+    dt_block_apply_matrix(&v, output_matrix);
 
-    float *const restrict dst = n < BLOCK ? tmp : out + 4 * k;
-    FOR_BLOCK(i)
+    float *const restrict dst = n < DT_BLOCK ? tmp : out + 4 * k;
+    DT_FOR_BLOCK(i)
     {
       dst[4 * i] = MAX(v.c[0][i], 0.f);
       dst[4 * i + 1] = MAX(v.c[1][i], 0.f);
@@ -1026,9 +903,9 @@ static void _process(const float *const restrict in, float *const restrict out, 
     {
       const float *const mask = mask_type == MASK_SHADOWS ? masks.shadows
                                 : mask_type == MASK_MIDTONES ? masks.midtones : masks.highlights;
-      for(size_t i = 0; i < BLOCK; i++) dst[4 * i + 3] = mask[i];
+      for(size_t i = 0; i < DT_BLOCK; i++) dst[4 * i + 3] = mask[i];
     }
-    if(n < BLOCK) memcpy(out + 4 * k, tmp, 4 * n * sizeof(float));
+    if(n < DT_BLOCK) memcpy(out + 4 * k, tmp, 4 * n * sizeof(float));
   }
 }
 
