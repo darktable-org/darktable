@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-22 03:33-0600\n"
+"PO-Revision-Date: 2026-12-22 11:40-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -29176,7 +29176,7 @@ msgstr ""
 # dt•v5.4
 #: ../src/iop/demosaic.c:2172
 msgid "capture sharpen controls"
-msgstr "controles de nitidez de captura"
+msgstr "nitidez de captura"
 
 # dt•v5.4
 #: ../src/iop/demosaic.c:2175
@@ -29193,7 +29193,7 @@ msgstr ""
 # dt•v5.4
 #: ../src/iop/demosaic.c:2180
 msgid "set effect strength by iterations"
-msgstr "incrementar fuerza del efecto por iteraciones"
+msgstr "Incrementar fuerza del efecto mediante iteraciones"
 
 # dt•v5.8
 #: ../src/iop/demosaic.c:2185
@@ -36822,8 +36822,8 @@ msgid ""
 "HLG exports always peak at 1000 nits."
 msgstr ""
 "El punto de luz más brillante en nits de una exportación PQ (HDR). \n"
-"Los mapeadores de tonales que dan salida a esta, asignan su blanco a este "
-"valor.\n"
+"Los compresores de rango dinámico que producen la salida, asignan el blanco a "
+"este valor.\n"
 "Las exportaciones HLG siempre tienen un pico de 1000 nits."
 
 #: ../src/libs/export.c:1698
@@ -37130,7 +37130,7 @@ msgstr "capturado: últimos 30 días"
 
 #: ../src/libs/filtering.c:739
 msgid "click or click&#38;drag to select one or multiple values"
-msgstr "Pulse o Pulse&#38;Arrastre para elegir varios elementos"
+msgstr "Pulse o Pulse y Arrastre para elegir varios elementos"
 
 #: ../src/libs/filtering.c:740
 msgid "right-click opens a menu to select the available values"
