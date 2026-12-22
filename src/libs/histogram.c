@@ -19,6 +19,7 @@
 
 #include "common/darktable.h"
 #include "common/color_picker.h"
+#include "common/hdr-transfer.h"
 #include "gui/accelerators.h"
 #include "scopes.h"
 #include "scopes/vectorscope.h"
@@ -84,7 +85,8 @@ static void _scope_process
    int width,
    int height,
    const dt_iop_order_iccprofile_info_t *const profile_info_from,
-   const dt_iop_order_iccprofile_info_t *const profile_info_to)
+   const dt_iop_order_iccprofile_info_t *const profile_info_to,
+   const float peak)
 {
   dt_times_t start;
   dt_get_perf_times(&start);
@@ -98,6 +100,8 @@ static void _scope_process
     // FIXME: is better to do this or just advance update_counter by one?
     for(dt_scopes_mode_type_t i = 0; i < DT_SCOPES_MODE_N; i++)
       dt_scopes_call_if_exists(&s->modes[i], clear);
+    s->hdr_active = DT_HDR_NONE;
+    s->scale_name = NULL;
     dt_pthread_mutex_unlock(&s->lock);
     return;
   }
@@ -158,38 +162,25 @@ static void _scope_process
     }
   }
 
-  // Convert pixelpipe output in display RGB to histogram profile. If
-  // in tether view, then the image is already converted by the
-  // caller.
-
-  float *img_display = dt_alloc_align_float((size_t)4 * width * height);
-  if(!img_display) return;
-
-  // FIXME: we might get called with profile_info_to == NULL due to caller errors
-  if(!profile_info_to)
+  // matrix profiles already arrive in the encoding used for measurements
+  float *img_display = NULL;
+  if(profile_info_from != profile_info_to)
   {
-    dt_print(DT_DEBUG_ALWAYS,
-       "[histogram] no histogram profile, replaced with linear Rec2020");
-    dt_control_log(_("unsupported profile selected for histogram,"
-                     " it will be replaced with linear Rec2020"));
-  }
-
-  const dt_iop_order_iccprofile_info_t *fallback =
-    dt_ioppr_add_profile_info_to_list(darktable.develop,
-      DT_COLORSPACE_LIN_REC2020, "", DT_INTENT_RELATIVE_COLORIMETRIC);
-
-  const dt_iop_order_iccprofile_info_t *profile_info_out = !profile_info_to ? fallback : profile_info_to;
-
-  dt_ioppr_transform_image_colorspace_rgb(input, img_display, width, height,
-                                            profile_info_from, profile_info_out,
+    img_display = dt_alloc_align_float((size_t)4 * width * height);
+    if(!img_display) return;
+    dt_ioppr_transform_image_colorspace_rgb(input, img_display, width, height,
+                                            profile_info_from, profile_info_to,
                                             "final histogram");
+  }
   dt_pthread_mutex_lock(&s->lock);
+  s->hdr_active = dt_colorspaces_hdr_transfer(profile_info_to->type);
+  s->peak = peak;
+  const dt_colorspaces_color_profile_t *scale =
+    dt_colorspaces_get_profile(profile_info_to->type, profile_info_to->filename, DT_PROFILE_DIRECTION_ANY);
+  s->scale_name = scale ? scale->name : NULL;
 
   s->update_counter++;
-  // if using a non-rgb profile_info_out as in cmyk softproofing we pass
-  // DT_COLORSPACE_LIN_REC2020 for calculating the vertex_rgb data.
-  dt_scopes_call(s->cur_mode, process, img_display, &roi,
-                 profile_info_out->type ? profile_info_out : fallback);
+  dt_scopes_call(s->cur_mode, process, img_display ? img_display : input, &roi, profile_info_to);
 
   dt_pthread_mutex_unlock(&s->lock);
   dt_free_align(img_display);
@@ -198,6 +189,103 @@ static void _scope_process
                   dt_scopes_call(s->cur_mode, name));
 }
 
+
+static PangoLayout *_create_label(cairo_t *cr)
+{
+  PangoFontDescription *desc = dt_gui_get_font();
+  pango_font_description_set_absolute_size(desc, DT_PIXEL_APPLY_DPI(9) * PANGO_SCALE);
+  PangoLayout *layout = pango_cairo_create_layout(cr);
+  pango_layout_set_font_description(layout, desc);
+  pango_font_description_free(desc);
+  return layout;
+}
+
+void lib_histogram_draw_hdr_grid(cairo_t *cr,
+                                 const int width,
+                                 const int height,
+                                 const gboolean values_on_y,
+                                 const dt_scopes_t *const s)
+{
+  // PQ is labeled in nits, as on HDR grading scopes. HLG is relative to
+  // the display peak, so it is labeled in percent of signal; BT.2408 puts
+  // reference white at 203 nits in PQ and at 75% signal in HLG
+  static const float pq_nits[] = { 1.f, 10.f, 100.f, DT_HDR_REFERENCE_WHITE_NITS,
+                                   1000.f, 4000.f };
+  static const float hlg_signal[] = { 0.25f, 0.5f, 0.75f };
+  const gboolean pq = s->hdr_active == DT_HDR_PQ;
+  const int num = pq ? G_N_ELEMENTS(pq_nits) : G_N_ELEMENTS(hlg_signal);
+  const double dashes = 4.0;
+
+  const float gray = s->peak / DT_HDR_REFERENCE_WHITE_NITS;
+  dt_aligned_pixel_t peak = { gray, gray, gray, 0.0f };
+  dt_hdr_encode(peak, s->hdr_active);
+
+  PangoLayout *layout = _create_label(cr);
+
+  cairo_save(cr);
+  const double wd = cairo_get_line_width(cr);
+  // the last line is the target peak. the top of the scale needs none
+  for(int k = 0; k <= num; k++)
+  {
+    const gboolean is_peak = k == num;
+    const float pos = is_peak ? peak[0]
+                      : pq    ? dt_hdr_pq_encode(pq_nits[k] / DT_HDR_REFERENCE_WHITE_NITS)
+                              : hlg_signal[k];
+    // the label of the peak takes the place of one it would cover
+    if(is_peak ? pos > 0.999f : fabsf(pos - peak[0]) < 0.03f) continue;
+
+    const gboolean white = !is_peak && (pq ? pq_nits[k] == DT_HDR_REFERENCE_WHITE_NITS
+                                           : hlg_signal[k] == 0.75f);
+    cairo_set_dash(cr, &dashes, white, 0);
+    cairo_set_line_width(cr, white || is_peak ? wd * 3 : wd);
+    if(values_on_y)
+      dt_draw_line(cr, 0, (1.f - pos) * height, width, (1.f - pos) * height);
+    else
+      dt_draw_line(cr, pos * width, 0, pos * width, height);
+    cairo_stroke(cr);
+
+    char text[64];
+    if(is_peak)
+      snprintf(text, sizeof(text), _("peak %.0f"), s->peak);
+    else if(pq)
+    {
+      if(white) snprintf(text, sizeof(text), _("%.0f nits"), pq_nits[k]);
+      else snprintf(text, sizeof(text), "%.0f", pq_nits[k]);
+    }
+    else
+      snprintf(text, sizeof(text), "%.0f%%", 100.f * hlg_signal[k]);
+    PangoRectangle ink;
+    pango_layout_set_text(layout, text, -1);
+    pango_layout_get_pixel_extents(layout, &ink, NULL);
+    const int pad = DT_PIXEL_APPLY_DPI(2);
+    cairo_save(cr);
+    set_color(cr, darktable.bauhaus->graph_fg);
+    if(values_on_y)
+      cairo_move_to(cr, pad - ink.x, (1.f - pos) * height - ink.height - ink.y - pad);
+    else
+      cairo_move_to(cr, pos * width + pad - ink.x, pad - ink.y);
+    pango_cairo_show_layout(cr, layout);
+    cairo_restore(cr);
+  }
+  cairo_restore(cr);
+  g_object_unref(layout);
+}
+
+static void _draw_scale_name(cairo_t *cr,
+                             const int width,
+                             const int height,
+                             const char *const name)
+{
+  PangoLayout *layout = _create_label(cr);
+  PangoRectangle ink;
+  pango_layout_set_text(layout, name, -1);
+  pango_layout_get_pixel_extents(layout, &ink, NULL);
+  const int pad = DT_PIXEL_APPLY_DPI(3);
+  cairo_move_to(cr, width - ink.width - ink.x - pad, height - ink.height - ink.y - pad);
+  set_color(cr, darktable.bauhaus->graph_fg);
+  pango_cairo_show_layout(cr, layout);
+  g_object_unref(layout);
+}
 
 // FIXME: make this default in _drawable_draw_callback() and only if there is a
 // draw_bkgd method do somethign else?
@@ -250,14 +338,15 @@ static gboolean _drawable_draw_callback(GtkWidget *widget,
   dt_scopes_call_if_exists(cur_mode, draw_highlight,
                            cr, s->highlight, width, height);
 
-  // draw grid
+  // FIXME: should set histogram buffer to black if have just entered
+  // tether view and nothing is displayed
+  dt_pthread_mutex_lock(&s->lock);
+
+  // draw grid, under the lock: an HDR grid belongs to the data drawn on it
   // FIXME: set this in individual draw code
   set_color(cr, darktable.bauhaus->graph_grid);
   dt_scopes_call_if_exists(cur_mode, draw_grid, cr, width, height);
 
-  // FIXME: should set histogram buffer to black if have just entered
-  // tether view and nothing is displayed
-  dt_pthread_mutex_lock(&s->lock);
   // darkroom view: draw scope so long as preview pipe is finished
   // tether view: draw whatever has come in from tether
   if((dt_view_get_current() == DT_VIEW_TETHERING
@@ -269,6 +358,7 @@ static gboolean _drawable_draw_callback(GtkWidget *widget,
                      cr, width, height, s->channels);
     else
       dt_scopes_call(cur_mode, draw_scope, cr, width, height);
+    if(s->scale_name) _draw_scale_name(cr, width, height, s->scale_name);
   }
   dt_pthread_mutex_unlock(&s->lock);
 

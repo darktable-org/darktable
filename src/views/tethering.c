@@ -335,7 +335,8 @@ static void _expose_tethered_mode(dt_view_t *self,
           // FIXME: if liveview image is tagged and we can read its colorspace, use that
           const dt_iop_order_iccprofile_info_t *const srgb_profile =
             dt_ioppr_add_profile_info_to_list(dev, DT_COLORSPACE_SRGB, "", DT_INTENT_RELATIVE_COLORIMETRIC);
-          darktable.lib->proxy.histogram.process(darktable.lib->proxy.histogram.module, tmp_f, pw, ph, srgb_profile, srgb_profile);
+          darktable.lib->proxy.histogram.process(darktable.lib->proxy.histogram.module, tmp_f, pw, ph, srgb_profile, srgb_profile,
+                                                 DT_HDR_REFERENCE_WHITE_NITS);
           dt_control_queue_redraw_widget(darktable.lib->proxy.histogram.module->widget);
           dt_free_align(tmp_f);
         }
@@ -406,7 +407,7 @@ static void _expose_tethered_mode(dt_view_t *self,
          dt_ioppr_add_profile_info_for_content(darktable.develop, dat.encoding.type,
                                                dat.encoding.filename, dat.encoding.profile,
                                                DT_INTENT_RELATIVE_COLORIMETRIC),
-         dt_ioppr_get_scope_profile_info(darktable.develop, &dat.delivery));
+         dt_ioppr_get_scope_profile_info(darktable.develop, &dat.delivery), dat.delivery.target.peak);
       dt_control_queue_redraw_widget(darktable.lib->proxy.histogram.module->widget);
       free(dat.buf);
     }
@@ -415,7 +416,7 @@ static void _expose_tethered_mode(dt_view_t *self,
   {
     // if we just left live view, blank out its histogram
     darktable.lib->proxy.histogram.process(darktable.lib->proxy.histogram.module,
-                                           NULL, 0, 0, NULL, NULL);
+                                           NULL, 0, 0, NULL, NULL, 0.0f);
     dt_control_queue_redraw_widget(darktable.lib->proxy.histogram.module->widget);
   }
 }

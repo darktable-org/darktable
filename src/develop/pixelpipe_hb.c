@@ -2419,7 +2419,7 @@ static gboolean _show_output(dt_dev_pixelpipe_t *pipe,
       (darktable.lib->proxy.histogram.module, measured, roi->width, roi->height,
        dt_ioppr_add_profile_info_for_content(dev, encoding->type, encoding->filename,
                                              encoding->profile, DT_INTENT_RELATIVE_COLORIMETRIC),
-       dt_ioppr_get_scope_profile_info(dev, &pipe->delivery));
+       dt_ioppr_get_scope_profile_info(dev, &pipe->delivery), pipe->delivery.target.peak);
   }
   if(warn)
   {
