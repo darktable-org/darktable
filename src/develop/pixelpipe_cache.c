@@ -208,8 +208,9 @@ gboolean dt_dev_pixelpipe_cache_available(dt_dev_pixelpipe_t *pipe,
 static int _get_oldest_cacheline(dt_dev_pixelpipe_cache_t *cache,
                                  const dt_dev_pixelpipe_cache_test_t mode)
 {
-  // we never want the latest used cacheline! It was <= 0 and the weight has increased just now
-  int age = 1;
+  // we never want the latest used cacheline! It was <= 0 and the weight has increased just now.
+  // important lines have a negative weight and are only taken to respect the memory limit
+  int age = mode == DT_CACHETEST_USED ? INT_MIN : 1;
   int id = 0;
   for(int k = DT_PIPECACHE_MIN; k < cache->entries; k++)
   {
