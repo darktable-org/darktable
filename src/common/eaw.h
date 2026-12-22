@@ -25,10 +25,6 @@
 typedef void((*eaw_decompose_t)(float *const restrict out, const float *const restrict in, float *const restrict detail,
                                 const int scale, const float sharpen, const int32_t width, const int32_t height));
 
-typedef void((*eaw_synthesize_t)(float *const out, const float *const in, const float *const restrict detail,
-                                 const float *const restrict thrsf, const float *const restrict boostf,
-                                 const int32_t width, const int32_t height));
-
 void eaw_decompose_and_synthesize(float *const restrict out,
                                   const float *const restrict in,
                                   float *const restrict accum,
@@ -38,21 +34,24 @@ void eaw_decompose_and_synthesize(float *const restrict out,
                                   const dt_aligned_pixel_t boost,
                                   const ssize_t width,
                                   const ssize_t height) ;
-void eaw_synthesize(float *const restrict out,
-                    const float *const restrict in,
-                    const float *const restrict detail,
-                    const float *const restrict thrsf,
-                    const float *const restrict boostf,
-                    const int32_t width,
-                    const int32_t height);
 
-typedef void((*eaw_dn_decompose_t)(float *const restrict out, const float *const restrict in, float *const restrict detail,
-                                   dt_aligned_pixel_t sum_squared, const int scale, const float inv_sigma2,
-                                   const int32_t width, const int32_t height));
+// wavelets of denoiseprofile.c. All buffers are planar: a row holds
+// `width' values of the first channel, then of the second and the third
+void eaw_dn_decompose(float *const restrict out,
+                      const float *const restrict in,
+                      dt_aligned_pixel_t sum_squared,
+                      const int scale,
+                      const float inv_sigma2,
+                      const int32_t width,
+                      const int32_t height);
 
-void eaw_dn_decompose(float *const restrict out, const float *const restrict in, float *const restrict detail,
-                      dt_aligned_pixel_t sum_squared, const int scale, const float inv_sigma2,
-                      const int32_t width, const int32_t height);
+// add the thresholded detail (fine - coarse) to accum
+void eaw_dn_synthesize(float *const restrict accum,
+                       const float *const restrict fine,
+                       const float *const restrict coarse,
+                       const dt_aligned_pixel_t threshold,
+                       const int32_t width,
+                       const int32_t height);
 
 // clang-format off
 // modelines: These editor modelines have been set for all relevant files by tools/update_modelines.py
