@@ -241,76 +241,91 @@ void eaw_decompose_and_synthesize(float *const restrict out,
   }
 }
 
-void eaw_synthesize(float *const out, const float *const in, const float *const restrict detail,
-                    const float *const restrict threshold, const float *const restrict boost,
-                    const int32_t width, const int32_t height)
-{
-  const dt_aligned_pixel_t thresh = { threshold[0], threshold[1], threshold[2], threshold[3] };
-  const dt_aligned_pixel_t boostval = { boost[0], boost[1], boost[2], boost[3] };
-  const size_t npixels = (size_t)width * height;
-
-  DT_OMP_FOR()
-  for(size_t k = 0; k < npixels; k++)
-  {
-    accumulate(out + 4*k, detail + 4*k, thresh, boostval);
-  }
-  dt_omploop_sfence();
-}
-
 // =====================================================================================
 // begin wavelet code from denoiseprofile.c
 // =====================================================================================
 
-static inline float dn_weight(const float *c1, const float *c2, const float inv_sigma2)
+// the wavelets work on planar rows: a row holds its `width' values of the
+// first channel, then those of the second and of the third. This way
+// neighboring pixels are filtered together without shuffling the channels,
+// and there is no unused fourth channel to move
+#define DN_BLOCK 16
+
+// filter the n <= DN_BLOCK pixels at px. taps[] points to the first tap of
+// each of the 5 rows, `step' apart from the next one; pw and tw are the
+// distances between the channels of px and of the taps
+static inline __attribute__((always_inline)) void _dn_filter_block(const float *const restrict px,
+                                                                   const size_t pw,
+                                                                   const float *const taps[5],
+                                                                   const size_t step,
+                                                                   const size_t tw,
+                                                                   const float filter[25],
+                                                                   const float inv_sigma2,
+                                                                   float *const restrict coarse,
+                                                                   double sum_sq[3],
+                                                                   const size_t n)
 {
-  // 3d distance based on color
-  dt_aligned_pixel_t sqr;
-  for_each_channel(c)
-  {
-    const float diff = c1[c] - c2[c];
-    sqr[c] = diff * diff;
-  }
-  const float dot = sum3f(sqr) * inv_sigma2;
   const float var
       = 0.02f; // FIXME: this should ideally depend on the image before noise stabilizing transforms!
   const float off2 = 9.0f; // (3 sigma)^2
-  return fast_mexp2f(MAX(0, dot * var - off2));
+
+  float DT_ALIGNED_ARRAY sum0[DN_BLOCK] = { 0.0f };
+  float DT_ALIGNED_ARRAY sum1[DN_BLOCK] = { 0.0f };
+  float DT_ALIGNED_ARRAY sum2[DN_BLOCK] = { 0.0f };
+  float DT_ALIGNED_ARRAY wgt[DN_BLOCK] = { 0.0f };
+
+  // two nested loops with a fixed step between the taps: with a single
+  // loop over an array of 25 pointers, GCC merges pairs of taps
+  // (-floop-unroll-and-jam) and then no longer vectorizes across the pixels
+  for(size_t jj = 0; jj < 5; jj++) for(size_t ii = 0; ii < 5; ii++)
+  {
+    const float *const restrict px2 = taps[jj] + ii * step;
+    const float f = filter[5 * jj + ii];
+    DT_OMP_SIMD(aligned(sum0, sum1, sum2, wgt : 64))
+    for(size_t k = 0; k < n; k++)
+    {
+      const float d0 = px[k] - px2[k];
+      const float d1 = px[pw + k] - px2[tw + k];
+      const float d2 = px[2 * pw + k] - px2[2 * tw + k];
+      // 3d distance based on color
+      const float dot = (d0 * d0 + d1 * d1 + d2 * d2) * inv_sigma2;
+      const float w = f * fast_mexp2f(MAX(0.0f, dot * var - off2));
+      wgt[k] += w;
+      sum0[k] += w * px2[k];
+      sum1[k] += w * px2[tw + k];
+      sum2[k] += w * px2[2 * tw + k];
+    }
+  }
+
+  float sq0 = 0.0f, sq1 = 0.0f, sq2 = 0.0f;
+  DT_OMP_SIMD(aligned(sum0, sum1, sum2, wgt : 64) reduction(+: sq0, sq1, sq2))
+  for(size_t k = 0; k < n; k++)
+  {
+    const float c0 = sum0[k] / wgt[k];
+    const float c1 = sum1[k] / wgt[k];
+    const float c2 = sum2[k] / wgt[k];
+    coarse[k] = c0;
+    coarse[pw + k] = c1;
+    coarse[2 * pw + k] = c2;
+    sq0 += (px[k] - c0) * (px[k] - c0);
+    sq1 += (px[pw + k] - c1) * (px[pw + k] - c1);
+    sq2 += (px[2 * pw + k] - c2) * (px[2 * pw + k] - c2);
+  }
+  sum_sq[0] += sq0;
+  sum_sq[1] += sq1;
+  sum_sq[2] += sq2;
 }
 
-#undef SUM_PIXEL_CONTRIBUTION
-#define SUM_PIXEL_CONTRIBUTION	 		                                                             \
-  do                                                                                                         \
-  {                                                                                                          \
-    const float f = filter[filter_idx++];                                                                    \
-    const float wp = dn_weight(px, px2, inv_sigma2);                                                         \
-    const float w = f * wp;                                                                                  \
-    for_each_channel(c,aligned(px2))                                                                         \
-    {                                                                                                        \
-      wgt[c] += w;                                                                                           \
-      sum[c] += w * px2[c];                                                                                  \
-    }                                                                                                        \
-  } while(0)
-
-#undef SUM_PIXEL_EPILOGUE
-#define SUM_PIXEL_EPILOGUE                                                                                   \
-  dt_aligned_pixel_t det;									             \
-  for_each_channel(c)      										     \
-  {													     \
-    sum[c] /= wgt[c];                                                   				     \
-    pcoarse[c] = sum[c];                                                                                     \
-    det[c] = (px[c] - sum[c]);									             \
-    sum_sq[c] += (det[c]*det[c]);					                                     \
-  }                                                                       				     \
-  copy_pixel_nontemporal(pdetail, det);                                                                      \
-  px += 4;                                                                                                   \
-  pdetail += 4;                                                                                              \
-  pcoarse += 4;
-
-void eaw_dn_decompose(float *const restrict out, const float *const restrict in, float *const restrict detail,
-                      dt_aligned_pixel_t sum_squared, const int scale, const float inv_sigma2,
-                      const int32_t width, const int32_t height)
+__DT_CLONE_TARGETS__
+void eaw_dn_decompose(float *const restrict out,
+                      const float *const restrict in,
+                      dt_aligned_pixel_t sum_squared,
+                      const int scale,
+                      const float inv_sigma2,
+                      const int32_t width,
+                      const int32_t height)
 {
-  const int mult = 1u << scale;
+  const ssize_t mult = (ssize_t)1 << scale;
   static const float filter[25] =
     {
       1.0f / 256.0f,  4.0f / 256.0f,  6.0f / 256.0f,  4.0f / 256.0f, 1.0f / 256.0f,
@@ -319,93 +334,78 @@ void eaw_dn_decompose(float *const restrict out, const float *const restrict in,
       4.0f / 256.0f, 16.0f / 256.0f, 24.0f / 256.0f, 16.0f / 256.0f, 4.0f / 256.0f,
       1.0f / 256.0f,  4.0f / 256.0f,  6.0f / 256.0f,  4.0f / 256.0f, 1.0f / 256.0f
     };
-  const int boundary = 2 * mult;
+  const ssize_t boundary = 2 * mult;
+  const size_t stride = (size_t)3 * width;
 
   // accumulated in double: the reduction adds the threads' partial sums
   // in the order they finish, and in float that order changed the
   // denoising thresholds, and so the output, from run to run
-  double sum_sq[4] = { 0.0, 0.0, 0.0, 0.0 };
+  double sum_sq[3] = { 0.0, 0.0, 0.0 };
 
 #if !(defined(__apple_build_version__) && __apple_build_version__ < 11030000) //makes Xcode 11.3.1 compiler crash
-  DT_OMP_FOR(reduction(+: sum_sq[0:4]))
+  DT_OMP_FOR(reduction(+: sum_sq[0:3]))
 #endif
   for(int rowid = 0; rowid < height; rowid++)
   {
-    const size_t j = dwt_interleave_rows(rowid, height, mult);
-    const float *px = ((float *)in) + (size_t)4 * j * width;
-    const float *px2;
-    float *pdetail = detail + (size_t)4 * j * width;
-    float *pcoarse = out + (size_t)4 * j * width;
+    const ssize_t j = dwt_interleave_rows(rowid, height, mult);
+    const float *row[5];
+    for(ssize_t jj = 0; jj < 5; jj++)
+      row[jj] = in + stride * CLAMP(j + mult * (jj - 2), 0, height - 1);
 
-    // for the first and last 'boundary' rows, we have to perform boundary tests for the entire row;
-    //   for the central bulk, we only need to use those slower versions on the leftmost and rightmost pixels
-    const int lbound = (j < boundary || j >= height - boundary) ? width-boundary : boundary;
-
-    /* The first "2*mult" pixels need a boundary check because we might try to access past the left edge,
-     * which requires nearest pixel interpolation */
-    int i;
-    for(i = 0; i < lbound; i++)
+    for(ssize_t i = 0; i < width; i += DN_BLOCK)
     {
-      SUM_PIXEL_PROLOGUE;
-      for(int jj = 0; jj < 5; jj++)
+      const float *const px = in + stride * j + i;
+      float *const coarse = out + stride * j + i;
+      const size_t n = MIN(DN_BLOCK, width - i);
+      const gboolean inside = i >= boundary && i + DN_BLOCK + boundary <= width;
+      float DT_ALIGNED_ARRAY edge[5][3 * 5 * DN_BLOCK];
+      const float *taps[5];
+      for(size_t jj = 0; jj < 5; jj++)
       {
-        const int y = j + mult * (jj-2);
-        const int clamp_y = CLAMP(y,0,height-1);
-        for(int ii = 0; ii < 5; ii++)
-        {
-          int x = i + mult * ((ii)-2);
-          if(x < 0) x = 0;			// we might be looking past the left edge
-          px2 = ((float *)in) + 4 * x + (size_t)4 * clamp_y * width;
-          SUM_PIXEL_CONTRIBUTION;
-        }
+        taps[jj] = inside ? row[jj] + i - boundary : edge[jj];
+        if(inside) continue;
+        // some taps are past the left or right edge: collect the nearest pixels instead
+        for(ssize_t ii = 0; ii < 5; ii++)
+          for(size_t k = 0; k < n; k++)
+          {
+            const size_t x = CLAMP(i + (ssize_t)k + mult * (ii - 2), 0, width - 1);
+            for(size_t c = 0; c < 3; c++)
+              edge[jj][(5 * c + ii) * DN_BLOCK + k] = row[jj][c * width + x];
+          }
       }
-      SUM_PIXEL_EPILOGUE;
-    }
-
-    /* For pixels [2*mult, width-2*mult], we don't need to do any boundary checks */
-    for( ; i < width - boundary; i++)
-    {
-      SUM_PIXEL_PROLOGUE;
-      px2 = ((float *)in) + (size_t)4 * (i - 2 * mult + (size_t)(j - 2 * mult) * width);
-      for(int jj = 0; jj < 5; jj++)
-      {
-        for(int ii = 0; ii < 5; ii++)
-        {
-          SUM_PIXEL_CONTRIBUTION;
-          px2 += (size_t)4 * mult;
-        }
-        px2 += (size_t)4 * (width - 5) * mult;
-      }
-      SUM_PIXEL_EPILOGUE;
-    }
-
-    /* Last 2*mult pixels in the row require the boundary check again */
-    for( ; i < width; i++)
-    {
-      SUM_PIXEL_PROLOGUE;
-      for(int jj = 0; jj < 5; jj++)
-      {
-        const int y = j + mult * (jj-2);
-        const int clamp_y = CLAMP(y,0,height-1);
-        for(int ii = 0; ii < 5; ii++)
-        {
-          const int x = i + mult * ((ii)-2);
-          // ensure that we don't look past either edge (left edge is possible at higher scales on small images)
-          const int clamp_x = CLAMP(x, 0, width-1);
-          px2 = ((float *)in) + 4 * clamp_x + (size_t)4 * clamp_y * width;
-          SUM_PIXEL_CONTRIBUTION;
-        }
-      }
-      SUM_PIXEL_EPILOGUE;
+      if(inside)
+        _dn_filter_block(px, width, taps, mult, width, filter, inv_sigma2, coarse, sum_sq, DN_BLOCK);
+      else
+        _dn_filter_block(px, width, taps, DN_BLOCK, 5 * DN_BLOCK, filter, inv_sigma2, coarse, sum_sq, n);
     }
   }
-  for_each_channel(c)
+  for(size_t c = 0; c < 3; c++)
     sum_squared[c] = sum_sq[c];
+  sum_squared[3] = 0.0f;
 }
 
-#undef SUM_PIXEL_CONTRIBUTION
-#undef SUM_PIXEL_PROLOGUE
-#undef SUM_PIXEL_EPILOGUE
+__DT_CLONE_TARGETS__
+void eaw_dn_synthesize(float *const restrict accum,
+                       const float *const restrict fine,
+                       const float *const restrict coarse,
+                       const dt_aligned_pixel_t threshold,
+                       const int32_t width,
+                       const int32_t height)
+{
+  DT_OMP_FOR()
+  for(size_t row = 0; row < (size_t)3 * height; row++)
+  {
+    const float thrs = threshold[row % 3];
+    const size_t start = row * width;
+    DT_OMP_SIMD()
+    for(size_t k = start; k < start + width; k++)
+    {
+      // shrink the detail towards zero, see accumulate()
+      const float detail = fine[k] - coarse[k];
+      accum[k] += MAX(detail - thrs, 0.0f) + MIN(detail + thrs, 0.0f);
+    }
+  }
+}
 
 // clang-format off
 // modelines: These editor modelines have been set for all relevant files by tools/update_modelines.py

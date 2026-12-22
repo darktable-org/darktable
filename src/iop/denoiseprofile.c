@@ -237,6 +237,31 @@ static void debug_dump_PFM(const dt_dev_pixelpipe_iop_t *const piece,
   dt_dump_pfm(name, buf, width, height,  4 * sizeof(float), "denoiseprofile");
 }
 
+// dump buf - sub, or buf alone without a sub, from the planar wavelet buffers
+static void _debug_dump_planar(const dt_dev_pixelpipe_iop_t *const piece,
+                               const char *const namespec,
+                               const float *const restrict buf,
+                               const float *const restrict sub,
+                               const int width,
+                               const int height,
+                               const int scale)
+{
+  if(!darktable.dump_pfm_module || !dt_pipe_is_full(piece->pipe)) return;
+
+  float *const restrict tmp = dt_calloc_align_float((size_t)4 * width * height);
+  if(!tmp) return;
+
+  for(size_t row = 0; row < height; row++)
+    for(size_t c = 0; c < 3; c++)
+      for(size_t k = 0; k < width; k++)
+      {
+        const size_t idx = (3 * row + c) * width + k;
+        tmp[4 * (row * width + k) + c] = buf[idx] - (sub ? sub[idx] : 0.0f);
+      }
+  debug_dump_PFM(piece, namespec, tmp, width, height, scale);
+  dt_free_align(tmp);
+}
+
 /* old legacy_params routine used up to v11
    this is now called into the legacy_params supporting incremental
    updates. It was too risky to rewrite the old legacy params support
@@ -1421,14 +1446,57 @@ static void variance_stabilizing_xform(dt_aligned_pixel_t thrs,
     thrs[c] = adjt[c] * sb2 / std_x[c];
 }
 
+__DT_CLONE_TARGETS__
+static void _interleaved_to_planar(float *const restrict out,
+                                   const float *const restrict in,
+                                   const size_t width,
+                                   const size_t height)
+{
+  DT_OMP_FOR()
+  for(size_t row = 0; row < height; row++)
+  {
+    const float *const restrict src = in + 4 * row * width;
+    float *const restrict dst = out + 3 * row * width;
+    DT_OMP_SIMD()
+    for(size_t k = 0; k < width; k++)
+    {
+      dst[k] = src[4 * k];
+      dst[width + k] = src[4 * k + 1];
+      dst[2 * width + k] = src[4 * k + 2];
+    }
+  }
+}
+
+__DT_CLONE_TARGETS__
+static void _planar_sum_to_interleaved(float *const restrict out,
+                                       const float *const restrict in1,
+                                       const float *const restrict in2,
+                                       const size_t width,
+                                       const size_t height)
+{
+  DT_OMP_FOR()
+  for(size_t row = 0; row < height; row++)
+  {
+    const float *const restrict src1 = in1 + 3 * row * width;
+    const float *const restrict src2 = in2 + 3 * row * width;
+    float *const restrict dst = out + 4 * row * width;
+    DT_OMP_SIMD()
+    for(size_t k = 0; k < width; k++)
+    {
+      dst[4 * k] = src1[k] + src2[k];
+      dst[4 * k + 1] = src1[width + k] + src2[width + k];
+      dst[4 * k + 2] = src1[2 * width + k] + src2[2 * width + k];
+      dst[4 * k + 3] = 0.0f;
+    }
+  }
+}
+
 static void process_wavelets(dt_iop_module_t *self,
                              dt_dev_pixelpipe_iop_t *piece,
                              const void *const ivoid,
                              void *const ovoid,
                              const dt_iop_roi_t *const roi_in,
-                             const dt_iop_roi_t *const roi_out,
-                             const eaw_dn_decompose_t decompose,
-                             const eaw_synthesize_t synthesize)
+                             const dt_iop_roi_t *const roi_out)
 {
   // this is called for preview and full pipe separately, each with
   // its own pixelpipe piece.  get our data struct:
@@ -1470,11 +1538,11 @@ static void process_wavelets(dt_iop_module_t *self,
     return;
   }
 
-  float *buf = NULL;
+  float *restrict accum = NULL;
   float *restrict precond = NULL;
   float *restrict tmp = NULL;
 
-  if(!dt_iop_alloc_image_buffers(self, roi_in, roi_out, 4, &precond, 4, &tmp, 4, &buf, 0, NULL))
+  if(!dt_iop_alloc_image_buffers(self, roi_in, roi_out, 3, &precond, 3, &tmp, 3, &accum, 0, NULL))
   {
     dt_iop_copy_image_roi(out, in, piece->colors, roi_in, roi_out);
     return;
@@ -1534,27 +1602,28 @@ static void process_wavelets(dt_iop_module_t *self,
 
   if(!d->use_new_vst)
   {
-    precondition(in, precond, width, height, aa, bb);
+    precondition(in, out, width, height, aa, bb);
   }
   else if(d->wavelet_color_mode == MODE_RGB)
   {
-    precondition_v2(in, precond, width, height, d->a[1] * compensate_p, p, d->b[1], wb);
+    precondition_v2(in, out, width, height, d->a[1] * compensate_p, p, d->b[1], wb);
   }
   else
   {
-    precondition_Y0U0V0(in, precond, width, height,
+    precondition_Y0U0V0(in, out, width, height,
                         d->a[1] * compensate_p,
                         p, d->b[1],
                         toY0U0V0_trans);
   }
 
-  debug_dump_PFM(piece, "transformed", precond, width, height, 0);
+  debug_dump_PFM(piece, "transformed", out, width, height, 0);
 
-  float *restrict buf1 = precond;
-  float *restrict buf2 = tmp;
+  float *restrict fine = precond;
+  float *restrict coarse = tmp;
 
-  // clear the output buffer, which will be accumulating all of the detail scales
-  dt_iop_image_fill(out, 0.0f, width, height, 4);
+  _interleaved_to_planar(fine, out, width, height);
+  // accum collects all of the detail scales
+  dt_iop_image_fill(accum, 0.0f, width, height, 3);
 
   for(int scale = 0; scale < max_scale; scale++)
   {
@@ -1562,25 +1631,22 @@ static void process_wavelets(dt_iop_module_t *self,
     const float varf = sqrtf(2.0f + 2.0f * 4.0f * 4.0f + 6.0f * 6.0f) / 16.0f; // about 0.5
     const float sigma_band = powf(varf, scale) * sigma;
     dt_aligned_pixel_t sum_y2;
-    decompose(buf2, buf1, buf, sum_y2,
-              scale, 1.0f / (sigma_band * sigma_band), width, height);
-    debug_dump_PFM(piece, "coarse_%d", buf2, width, height, scale);
-    debug_dump_PFM(piece, "detail_%d", buf, width, height, scale);
+    eaw_dn_decompose(coarse, fine, sum_y2,
+                     scale, 1.0f / (sigma_band * sigma_band), width, height);
+    _debug_dump_planar(piece, "coarse_%d", coarse, NULL, width, height, scale);
+    _debug_dump_planar(piece, "detail_%d", fine, coarse, width, height, scale);
 
-    const dt_aligned_pixel_t boost = { 1.0f, 1.0f, 1.0f, 1.0f };
     dt_aligned_pixel_t thrs;
     variance_stabilizing_xform(thrs, scale, max_scale, npixels, sum_y2, d);
-    synthesize(out, out, buf, thrs, boost, width, height);
+    eaw_dn_synthesize(accum, fine, coarse, thrs, width, height);
 
-    float *buf3 = buf2;
-    buf2 = buf1;
-    buf1 = buf3;
+    float *swap = fine;
+    fine = coarse;
+    coarse = swap;
   }
 
   // add in the final residue
-  DT_OMP_SIMD(aligned(buf1, out : 64))
-  for(size_t k = 0; k < 4U * npixels; k++)
-    out[k] += buf1[k];
+  _planar_sum_to_interleaved(out, accum, fine, width, height);
 
   if(!d->use_new_vst)
   {
@@ -1597,7 +1663,7 @@ static void process_wavelets(dt_iop_module_t *self,
                          p, d->b[1], d->bias - 0.5 * logf(in_scale), wb, toRGB_trans);
   }
 
-  dt_free_align(buf);
+  dt_free_align(accum);
   dt_free_align(tmp);
   dt_free_align(precond);
 
@@ -2626,8 +2692,7 @@ void process(dt_iop_module_t *self,
     process_nlmeans(self, piece, ivoid, ovoid, roi_in, roi_out);
   else if(d->mode == MODE_WAVELETS
           || d->mode == MODE_WAVELETS_AUTO)
-    process_wavelets(self, piece, ivoid, ovoid, roi_in, roi_out,
-                     eaw_dn_decompose, eaw_synthesize);
+    process_wavelets(self, piece, ivoid, ovoid, roi_in, roi_out);
   else
     process_variance(self, piece, ivoid, ovoid, roi_in, roi_out);
 }
