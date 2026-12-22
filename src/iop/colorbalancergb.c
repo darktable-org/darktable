@@ -576,6 +576,462 @@ static inline void opacity_masks(const float x,
   }
 }
 
+// The pixels are processed in blocks, one step after the other, each step
+// in a loop over the pixels which the compiler can vectorize
+#define BLOCK 64
+// avoids divisions by zero. A condition would do too, but the compiler
+// does not vectorize a loop once it has split it on a repeated condition
+#define TINY 1e-9f
+#define FOR_BLOCK(i) DT_OMP_SIMD() for(size_t i = 0; i < BLOCK; i++)
+#define STEP static inline __attribute__((always_inline))
+typedef float DT_ALIGNED_ARRAY _block_t[BLOCK];
+typedef struct _color_t { _block_t c[3]; } _color_t;
+
+// 2^x, with the polynomial of dt_vector_exp2()
+STEP float _exp2(const float x)
+{
+  // two steps, see TINY: nested MIN() and MAX() repeat a condition
+  const float low = MAX(x, -126.999f);
+  const float v = MIN(low, 127.999f);
+  const int biased = (int)(v + 127.f); // never negative, so this rounds down
+  // subtract as integer: GCC turns (float)(int) into a truncation, which it
+  // does not vectorize behind the bounds above
+  const float f = v - (float)(biased - 127);
+  union float_int scale;
+  scale.k = biased << 23;
+  return scale.f * ((((1.3534167e-2f * f + 5.2011464e-2f) * f + 2.4144275e-1f)
+                     * f + 6.9300383e-1f) * f + 1.0000026f);
+}
+
+// x^y for x >= 0, with the polynomials of dt_vector_log2() and dt_vector_exp2()
+STEP float _pow(const float x, const float y)
+{
+  union float_int v, m;
+  v.f = x;
+  m.k = (v.k & 0x007FFFFF) | 0x3F800000;
+  const float exponent = (float)((v.k & 0x7F800000) >> 23) - 127.f;
+  const float p = ((((0.0596515482674574969533f * m.f - 0.465725644288844778798f) * m.f
+                     + 1.48116647521213171641f) * m.f - 2.52074962577807006663f) * m.f
+                   + 2.8882704548164776201f);
+  return _exp2(y * (p * (m.f - 1.f) + exponent));
+}
+
+// atan2(y, x) within 1e-5
+STEP float _atan2(const float y, const float x)
+{
+  const float ax = fabsf(x), ay = fabsf(y);
+  const float hi = MAX(ax, ay);
+  const float a = MIN(ax, ay) / (hi > 0.f ? hi : 1.f);
+  const float s = a * a;
+  const float r = a * (0.99997726f + s * (-0.33262347f + s * (0.19354346f
+                  + s * (-0.11643287f + s * (0.05265332f - s * 0.01172120f)))));
+  const float q = ay > ax ? M_PI_2f - r : r;
+  const float h = x < 0.f ? M_PI_F - q : q;
+  return y < 0.f ? -h : h;
+}
+
+STEP float _soft_clip(const float x, const float soft, const float hard)
+{
+  const float norm = hard - soft;
+  const float e = _exp2(-(x - soft) / (norm > 0.f ? norm : 1.f) * 1.44269504f);
+  return x > soft ? soft + (1.f - e) * norm : x;
+}
+
+// v = M . v
+STEP void _apply_matrix(_color_t *const restrict v, const dt_colormatrix_t M)
+{
+  FOR_BLOCK(i)
+  {
+    const float a = v->c[0][i], b = v->c[1][i], c = v->c[2][i];
+    v->c[0][i] = M[0][0] * a + M[0][1] * b + M[0][2] * c;
+    v->c[1][i] = M[1][0] * a + M[1][1] * b + M[1][2] * c;
+    v->c[2][i] = M[2][0] * a + M[2][1] * b + M[2][2] * c;
+  }
+}
+
+typedef struct _masks_t { _block_t shadows, midtones, highlights; } _masks_t;
+
+STEP float _mix(const _masks_t *const restrict m, const size_t i, const float *const restrict v)
+{
+  return m->shadows[i] * v[0] + m->midtones[i] * v[1] + m->highlights[i] * v[2];
+}
+
+// opacities for luma masks
+STEP void _luma_masks(const _block_t Y, _masks_t *const restrict m,
+                      const dt_iop_colorbalancergb_data_t *const d)
+{
+  const float grey = d->mask_grey_fulcrum;
+  const float log2e = 1.44269504f; // exp(x) = 2^(x * log2(e))
+  const float shadows = d->shadows_weight / grey * log2e;
+  const float highlights = d->highlights_weight / grey * log2e;
+  const float midtones = d->midtones_weight / 4.f * log2e;
+  FOR_BLOCK(i)
+  {
+    const float x = _pow(Y[i], 0.4101205819200422f) - grey; // center middle grey in 50 %
+    const float alpha = 1.f / (1.f + _exp2(x * shadows));
+    const float beta = 1.f / (1.f + _exp2(-x * highlights));
+    m->shadows[i] = alpha;
+    m->highlights[i] = beta;
+    m->midtones[i] = _exp2(-x * x * midtones) * sqf(1.f - alpha) * sqf(1.f - beta) * 8.f;
+  }
+}
+
+// go from LMS to Filmlight Ych : luminance, chroma and hue as cosine and sine
+STEP void _LMS_to_Ych(const _color_t *const restrict LMS, _block_t Y, _block_t C, _block_t cos_h, _block_t sin_h)
+{
+  FOR_BLOCK(i)
+  {
+    const float l = LMS->c[0][i], m = LMS->c[1][i], s = LMS->c[2][i];
+    const float sum = l + m + s;
+    const float norm = 1.f / (sum != 0.f ? sum : 1.f);
+    const dt_colormatrix_t *const M = &LMS_D65_to_filmlightRGB_D65_trans;
+    const float r = norm * ((*M)[0][0] * l + (*M)[1][0] * m + (*M)[2][0] * s) - 0.21902143f;
+    const float g = norm * ((*M)[0][1] * l + (*M)[1][1] * m + (*M)[2][1] * s) - 0.54371398f;
+    const float c = sqrtf(r * r + g * g);
+    const float inv = 1.f / MAX(c, TINY);
+    const float lum = 0.68990272f * l + 0.34832189f * m;
+    Y[i] = MAX(lum, 0.f); // no negative luminance
+    C[i] = c;
+    cos_h[i] = r * inv;
+    sin_h[i] = g * inv;
+  }
+}
+
+// hue shift, linear chroma and vibrance, then go to Filmlight RGB
+STEP void _adjust_chroma(const _block_t Y, const _block_t C, const _block_t cos_h, const _block_t sin_h,
+                         const _masks_t *const restrict m, _color_t *const restrict RGB,
+                         const float rotation[2][2], const dt_iop_colorbalancergb_data_t *const d)
+{
+  const float vibrance = d->vibrance;
+  const float vibrance_power = fabsf(vibrance);
+  const float chroma_global = 1.f + d->chroma_global;
+  const float white_r = 0.21902143f, white_g = 0.54371398f;
+  const float chroma[3] = { d->chroma[0], d->chroma[1], d->chroma[2] };
+  FOR_BLOCK(i)
+  {
+    const float cs = rotation[0][0] * cos_h[i] + rotation[0][1] * sin_h[i];
+    const float sn = rotation[1][0] * cos_h[i] + rotation[1][1] * sin_h[i];
+    const float boost = chroma_global + _mix(m, i, chroma)
+                        + vibrance * (1.f - _pow(C[i], vibrance_power));
+    const float c = C[i] * MAX(boost, 0.f);
+
+    // clip chroma at constant hue and Y if needed, see gamut_check_Yrg()
+    const float max_r = white_r / MAX(-cs, TINY);
+    const float max_g = white_g / MAX(-sn, TINY);
+    const float cs_sn = cs + sn;
+    const float max_b = (1.f - white_r - white_g) / MAX(cs_sn, TINY);
+    const float c1 = MIN(c, max_r);
+    const float c2 = MIN(c1, max_g);
+    const float clipped = MIN(c2, max_b);
+
+    // Filmlight rgb, scaled to the luminance
+    const float r = clipped * cs + white_r;
+    const float g = clipped * sn + white_g;
+    const float b = 1.f - r - g;
+    const dt_colormatrix_t *const M = &filmlightRGB_D65_to_LMS_D65_trans;
+    const float denom = 0.68990272f * ((*M)[0][0] * r + (*M)[1][0] * g + (*M)[2][0] * b)
+                      + 0.34832189f * ((*M)[0][1] * r + (*M)[1][1] * g + (*M)[2][1] * b);
+    const float scale = Y[i] / denom; // in gamut, so denom is positive
+    RGB->c[0][i] = r * scale;
+    RGB->c[1][i] = g * scale;
+    RGB->c[2][i] = b * scale;
+  }
+}
+
+// offset, 2 slopes with masking for shadows and highlights, power
+STEP void _grade_channel(_block_t v, const _masks_t *const restrict m, const float global,
+                         const float shadows, const float highlights, const float midtones,
+                         const float white)
+{
+  const float inv_white = 1.f / white;
+  FOR_BLOCK(i)
+  {
+    const float x = (v[i] + global)
+      * ((1.f - m->highlights[i]) * (1.f - m->shadows[i] + m->shadows[i] * shadows)
+         + m->highlights[i] * highlights);
+    const float y = _pow(fabsf(x) * inv_white, midtones) * white;
+    v[i] = copysignf(y, x);
+  }
+}
+
+// power and contrast of the luminance, at constant chromaticity
+STEP void _adjust_luminance(_color_t *const restrict LMS, const float scale, const float power, const float white)
+{
+  FOR_BLOCK(i)
+  {
+    const float lum = 0.68990272f * LMS->c[0][i] + 0.34832189f * LMS->c[1][i];
+    const float gain = lum > TINY ? scale * _pow(lum / white, power) / lum : 0.f;
+    for(size_t c = 0; c < 3; c++) LMS->c[c][i] *= gain;
+  }
+}
+
+// exponents of darktable UCS, see dt_UCS_LUV_to_JCH(), dt_UCS_JCH_to_HCB()
+#define UCS_L_POWER 0.6523997524738018f
+#define UCS_M2_POWER 0.6007557017508491f
+#define UCS_C_POWER 1.33654221029386f
+
+/* change the saturation and the brilliance in darktable UCS and map to the
+ * gamut, with the equations of dt_D65_XYZ_to_xyY(), xyY_to_dt_UCS_JCH(),
+ * dt_UCS_JCH_to_HCB() and their inverses. The hue does not change, so its
+ * cosine and sine are taken from the input */
+STEP void _adjust_dt_UCS(_color_t *const restrict XYZ,
+                         const _block_t saturation, const _block_t brilliance,
+                         const float *const restrict gamut_LUT, const float L_white)
+{
+  _block_t U, V, M2, L, max_M2;
+  FOR_BLOCK(i)
+  {
+    const float X0 = XYZ->c[0][i], Y0 = XYZ->c[1][i], Z0 = XYZ->c[2][i];
+    const float X = MAX(X0, 0.f), Y = MAX(Y0, 0.f), Z = MAX(Z0, 0.f);
+    const float sum = X + Y + Z;
+    const float inv = 1.f / MAX(sum, TINY);
+    const float x = X * inv, y = Y * inv; // the chromaticity of black does not matter
+    const float D = 0.318707282433486f * x + 2.16743692732158f * y + 0.291320554395942f;
+    const float u = (-0.783941002840055f * x + 0.277512987809202f * y + 0.153836578598858f) / D;
+    const float v = (0.745273540913283f * x - 0.205375866083878f * y - 0.165478376301988f) / D;
+    const float us = 1.39656225667f * u / (fabsf(u) + 1.49217352929f);
+    const float vs = 1.4513954287f * v / (fabsf(v) + 1.52488637914f);
+    U[i] = -1.124983854323892f * us - 0.980483721769325f * vs;
+    V[i] = 1.86323315098672f * us + 1.971853092390862f * vs;
+    M2[i] = U[i] * U[i] + V[i] * V[i];
+    const float Y_hat = _pow(Y, 0.631651345306265f);
+    L[i] = DT_UCS_L_STAR_RANGE * Y_hat / (Y_hat + 1.12426773749357f);
+    max_M2[i] = (float)LUT_ELEM * (_atan2(V[i], U[i]) + M_PI_F) / DT_2PI_F; // position in the LUT
+  }
+  // see lookup_gamut()
+  for(size_t i = 0; i < BLOCK; i++)
+  {
+    const int k = (int)max_M2[i];
+    max_M2[i] = mixf(gamut_LUT[k & (LUT_ELEM - 1)], gamut_LUT[(k + 1) & (LUT_ELEM - 1)], max_M2[i] - (float)k);
+  }
+
+  const float C_scale = 15.932993652962535f / L_white;
+  _block_t C, B;
+  FOR_BLOCK(i)
+  {
+    // chroma and brightness
+    const float c = C_scale * _pow(L[i], UCS_L_POWER) * _pow(M2[i], UCS_M2_POWER);
+    const float b = L[i] / L_white * (_pow(c, UCS_C_POWER) + 1.f);
+
+    // rotate to have the saturation and the brilliance as axes
+    const float radius = sqrtf(c * c + b * b);
+    const float inv = 1.f / MAX(radius, TINY);
+    const float sin_T = c * inv, cos_T = b * inv;
+    const float P = MAX(c, TINY); // not smaller, or max_a becomes infinite
+    const float W = sin_T * c + cos_T * b;
+    const float max_a = sqrtf(P * P + W * W) / P;
+    const float sat = 1.f + saturation[i];
+    const float a = _soft_clip(MAX(sat, 0.f), 0.5f * max_a, max_a);
+    const float P_prime = (a - 1.f) * P;
+    const float W2 = P * P * (1.f - a * a) + W * W;
+    const float W_prime = sqrtf(MAX(W2, 0.f)) * MAX(brilliance[i], 0.f);
+    const float new_c = cos_T * P_prime + sin_T * W_prime;
+    const float new_b = cos_T * W_prime - sin_T * P_prime;
+    C[i] = MAX(new_c, 0.f);
+    B[i] = MAX(new_b, 0.f);
+  }
+  FOR_BLOCK(i)
+  {
+    // gamut mapping : clip the saturation at constant brightness
+    const float J = B[i] / (_pow(C[i], UCS_C_POWER) + 1.f);
+    const float max_C = C_scale * _pow(J * L_white, UCS_L_POWER) * _pow(max_M2[i], UCS_M2_POWER);
+    const float max_B = J * (_pow(max_C, UCS_C_POWER) + 1.f);
+    const float max_S = max_C / MAX(max_B, TINY);
+    const float S = C[i] / MAX(B[i], TINY);
+    C[i] = B[i] * _soft_clip(S, 0.8f * max_S, max_S);
+    const float new_L = B[i] / (_pow(C[i], UCS_C_POWER) + 1.f) * L_white;
+    L[i] = MIN(new_L, DT_UCS_L_STAR_UPPER_LIMIT);
+  }
+  FOR_BLOCK(i)
+  {
+    const float old_M = sqrtf(M2[i]);
+    const float M = _pow(C[i] / (C_scale * _pow(MAX(L[i], TINY), UCS_L_POWER)), 0.8322850678616855f);
+    const float gain = M / MAX(old_M, TINY);
+    const float up = gain * U[i], vp = gain * V[i];
+    const float us = -5.037522385190711f * up - 2.504856328185843f * vp;
+    const float vs = 4.760029407436461f * up + 2.874012963239247f * vp;
+    const float u = -1.49217352929f * us / (fabsf(us) - 1.39656225667f);
+    const float v = -1.52488637914f * vs / (fabsf(vs) - 1.4513954287f);
+    // the denominator of x and y cancels out when going to XYZ
+    const float x = 0.167171472114775f * u + 0.141299802443708f * v - 0.00801531300850582f;
+    const float y = -0.150959086409163f * u - 0.155185060382272f * v - 0.00843312433578007f;
+    const float D = 0.940254742367256f * u + v - 0.0256325967652889f;
+    const float Y = _pow(1.12426773749357f * L[i] / (DT_UCS_L_STAR_RANGE - L[i]), 1.5831518565279648f);
+    const float scale = y != 0.f ? Y / y : 0.f;
+    XYZ->c[0][i] = x * scale;
+    XYZ->c[1][i] = y * scale;
+    XYZ->c[2][i] = (D - x - y) * scale;
+  }
+}
+
+static inline void _adjust_JzAzBz(dt_aligned_pixel_t XYZ_D65, const float saturation, const float brilliance,
+                                  const float *const restrict gamut_LUT)
+{
+  dt_aligned_pixel_t Jab = { 0.f };
+  dt_XYZ_2_JzAzBz(XYZ_D65, Jab);
+
+  // Convert to JCh
+  float JC[2] = { Jab[0], dt_fast_hypotf(Jab[1], Jab[2]) };   // brightness/chroma vector
+  const float h = atan2f(Jab[2], Jab[1]);  // hue : (a, b) angle
+
+  // Project JC onto S, the saturation eigenvector, with orthogonal vector O.
+  // Note : O should be = (C * cosf(T) - J * sinf(T)) = 0 since S is the eigenvector,
+  // so we add the chroma projected along the orthogonal axis to get some control value
+  const float T = atan2f(JC[1], JC[0]); // angle of the eigenvector over the hue plane
+  const float sin_T = sinf(T);
+  const float cos_T = cosf(T);
+  const float DT_ALIGNED_PIXEL M_rot_dir[2][2] = { {  cos_T,  sin_T },
+                                                  { -sin_T,  cos_T } };
+  const float DT_ALIGNED_PIXEL M_rot_inv[2][2] = { {  cos_T, -sin_T },
+                                                  {  sin_T,  cos_T } };
+  float SO[2];
+
+  // brilliance & Saturation : mix of chroma and luminance
+  const float boosts[2] = { brilliance,   // move in S direction
+                            saturation }; // move in O direction
+
+  SO[0] = JC[0] * M_rot_dir[0][0] + JC[1] * M_rot_dir[0][1];
+  SO[1] = SO[0] * MIN(MAX(T * boosts[1], -T), M_PI_2f - T);
+  SO[0] = MAX(SO[0] * boosts[0], 0.f);
+
+  // Project back to JCh, that is rotate back of -T angle
+  JC[0] = MAX(SO[0] * M_rot_inv[0][0] + SO[1] * M_rot_inv[0][1], 0.f);
+  JC[1] = MAX(SO[0] * M_rot_inv[1][0] + SO[1] * M_rot_inv[1][1], 0.f);
+
+  // Gamut mapping
+  const float out_max_sat_h = lookup_gamut(gamut_LUT, h);
+  // if JC[0] == 0.f, the saturation / luminance ratio is infinite - assign the largest practical value we have
+  const float sat = (JC[0] > 0.f) ? soft_clip(JC[1] / JC[0], 0.8f * out_max_sat_h, out_max_sat_h)
+                                  : out_max_sat_h;
+  const float max_C_at_sat = JC[0] * sat;
+  // if sat == 0.f, the chroma is zero - assign the original luminance because there's no need to gamut map
+  const float max_J_at_sat = (sat > 0.f) ? JC[1] / sat : JC[0];
+  JC[0] = (JC[0] + max_J_at_sat) / 2.f;
+  JC[1] = (JC[1] + max_C_at_sat) / 2.f;
+
+  // Gamut-clip in Jch at constant hue and lightness,
+  // e.g. find the max chroma available at current hue that doesn't
+  // yield negative L'M'S' values, which will need to be clipped during conversion
+  const float cos_H = cosf(h);
+  const float sin_H = sinf(h);
+
+  const float d0 = 1.6295499532821566e-11f;
+  const float dd = -0.56f;
+  float Iz = JC[0] + d0;
+  Iz /= (1.f + dd - dd * Iz);
+  Iz = MAX(Iz, 0.f);
+
+  static const dt_colormatrix_t AI_trans
+      = { {  1.0f,                 1.0f,                                1.0f, 0.0f },
+          {  0.1386050432715393f, -0.1386050432715393f, -0.0960192420263190f, 0.0f },
+          {  0.0580473161561189f, -0.0580473161561189f, -0.8118918960560390f, 0.0f } };
+
+  // Do a test conversion to L'M'S'
+  const dt_aligned_pixel_t IzAzBz = { Iz, JC[1] * cos_H, JC[1] * sin_H, 0.f };
+  dt_aligned_pixel_t LMS;
+  dt_apply_transposed_color_matrix(IzAzBz, AI_trans, LMS);
+
+  // Clip chroma
+  float max_C = JC[1];
+  if(LMS[0] < 0.f)
+    max_C = MIN(-Iz / (AI_trans[1][0] * cos_H + AI_trans[2][0] * sin_H), max_C);
+
+  if(LMS[1] < 0.f)
+    max_C = MIN(-Iz / (AI_trans[1][1] * cos_H + AI_trans[2][1] * sin_H), max_C);
+
+  if(LMS[2] < 0.f)
+    max_C = MIN(-Iz / (AI_trans[1][2] * cos_H + AI_trans[2][2] * sin_H), max_C);
+
+  // Project back to JzAzBz for real
+  Jab[0] = JC[0];
+  Jab[1] = max_C * cos_H;
+  Jab[2] = max_C * sin_H;
+
+  dt_JzAzBz_2_XYZ(Jab, XYZ_D65);
+}
+
+__DT_CLONE_TARGETS__
+static void _process(const float *const restrict in, float *const restrict out, const size_t npixels,
+                     const dt_colormatrix_t input_matrix, const dt_colormatrix_t output_matrix,
+                     const float rotation[2][2], const float L_white,
+                     const float *const restrict gamut_LUT,
+                     const dt_iop_colorbalancergb_mask_data_t mask_type,
+                     const dt_iop_colorbalancergb_data_t *const d)
+{
+  const float Y_power = d->midtones_Y * d->contrast;
+  const float Y_scale = d->grey_fulcrum * powf(d->white_fulcrum / d->grey_fulcrum, d->contrast);
+  dt_colormatrix_t grading_to_LMS, LMS_to_XYZ_D65;
+  dt_colormatrix_transpose(grading_to_LMS, filmlightRGB_D65_to_LMS_D65_trans);
+  dt_colormatrix_transpose(LMS_to_XYZ_D65, LMS_2006_D65_to_XYZ_D65_trans);
+
+  DT_OMP_FOR()
+  for(size_t k = 0; k < npixels; k += BLOCK)
+  {
+    const size_t n = MIN(BLOCK, npixels - k);
+    const float *restrict src = in + 4 * k;
+    float DT_ALIGNED_ARRAY tmp[4 * BLOCK];
+    if(n < BLOCK)
+    {
+      memset(tmp, 0, sizeof(tmp));
+      memcpy(tmp, src, 4 * n * sizeof(float));
+      src = tmp;
+    }
+    _color_t v;
+    FOR_BLOCK(i)
+    {
+      v.c[0][i] = MAX(src[4 * i], 0.f);
+      v.c[1][i] = MAX(src[4 * i + 1], 0.f);
+      v.c[2][i] = MAX(src[4 * i + 2], 0.f);
+    }
+    _apply_matrix(&v, input_matrix);
+    _block_t Y, C, cos_h, sin_h;
+    _LMS_to_Ych(&v, Y, C, cos_h, sin_h);
+    _masks_t masks;
+    _luma_masks(Y, &masks, d);
+    _adjust_chroma(Y, C, cos_h, sin_h, &masks, &v, rotation, d);
+    for(size_t c = 0; c < 3; c++)
+      _grade_channel(v.c[c], &masks, d->global[c], d->shadows[c], d->highlights[c], d->midtones[c],
+                     d->white_fulcrum);
+    _apply_matrix(&v, grading_to_LMS);
+    _adjust_luminance(&v, Y_scale, Y_power, d->white_fulcrum);
+    _apply_matrix(&v, LMS_to_XYZ_D65);
+
+    _block_t saturation, brilliance;
+    FOR_BLOCK(i)
+    {
+      saturation[i] = d->saturation_global + _mix(&masks, i, d->saturation);
+      brilliance[i] = 1.f + d->brilliance_global + _mix(&masks, i, d->brilliance);
+    }
+    if(d->saturation_formula == DT_COLORBALANCE_SATURATION_DTUCS)
+      _adjust_dt_UCS(&v, saturation, brilliance, gamut_LUT, L_white);
+    else
+      for(size_t i = 0; i < n; i++)
+      {
+        dt_aligned_pixel_t XYZ = { v.c[0][i], v.c[1][i], v.c[2][i], 0.f };
+        _adjust_JzAzBz(XYZ, saturation[i], brilliance[i], gamut_LUT);
+        for(size_t c = 0; c < 3; c++) v.c[c][i] = XYZ[c];
+      }
+    _apply_matrix(&v, output_matrix);
+
+    float *const restrict dst = n < BLOCK ? tmp : out + 4 * k;
+    FOR_BLOCK(i)
+    {
+      dst[4 * i] = MAX(v.c[0][i], 0.f);
+      dst[4 * i + 1] = MAX(v.c[1][i], 0.f);
+      dst[4 * i + 2] = MAX(v.c[2][i], 0.f);
+      dst[4 * i + 3] = 0.f;
+    }
+    // process() needs the mask to display it
+    if(mask_type != MASK_NONE)
+    {
+      const float *const mask = mask_type == MASK_SHADOWS ? masks.shadows
+                                : mask_type == MASK_MIDTONES ? masks.midtones : masks.highlights;
+      for(size_t i = 0; i < BLOCK; i++) dst[4 * i + 3] = mask[i];
+    }
+    if(n < BLOCK) memcpy(out + 4 * k, tmp, 4 * n * sizeof(float));
+  }
+}
+
 void process(dt_iop_module_t *self,
              dt_dev_pixelpipe_iop_t *piece,
              const void *const ivoid,
@@ -614,8 +1070,6 @@ void process(dt_iop_module_t *self,
 
   dt_colormatrix_mul(output_matrix, XYZ_D50_to_D65_CAT16, work_profile->matrix_in); // output_matrix used as temp buffer
   dt_colormatrix_mul(input_matrix, XYZ_D65_to_LMS_2006_D65, output_matrix);
-  dt_colormatrix_t input_matrix_trans;
-  dt_colormatrix_transpose(input_matrix_trans, input_matrix);
 
   // Premultiply the output matrix
 
@@ -625,21 +1079,10 @@ void process(dt_iop_module_t *self,
   */
 
   dt_colormatrix_mul(output_matrix, work_profile->matrix_out, XYZ_D65_to_D50_CAT16);
-  dt_colormatrix_t output_matrix_trans;
-  dt_colormatrix_transpose(output_matrix_trans, output_matrix);
 
   const float *const restrict in = DT_IS_ALIGNED(((const float *const restrict)ivoid));
   float *const restrict out = DT_IS_ALIGNED(((float *const restrict)ovoid));
   const float *const restrict gamut_LUT = DT_IS_ALIGNED(((const float *const restrict)d->gamut_LUT));
-
-  const float *const restrict global = DT_IS_ALIGNED_PIXEL((const float *const restrict)d->global);
-  const float *const restrict highlights = DT_IS_ALIGNED_PIXEL((const float *const restrict)d->highlights);
-  const float *const restrict shadows = DT_IS_ALIGNED_PIXEL((const float *const restrict)d->shadows);
-  const float *const restrict midtones = DT_IS_ALIGNED_PIXEL((const float *const restrict)d->midtones);
-
-  const float *const restrict chroma = DT_IS_ALIGNED_PIXEL((const float *const restrict)d->chroma);
-  const float *const restrict saturation = DT_IS_ALIGNED_PIXEL((const float *const restrict)d->saturation);
-  const float *const restrict brilliance = DT_IS_ALIGNED_PIXEL((const float *const restrict)d->brilliance);
 
   gboolean mask_display = FALSE;
   dt_iop_colorbalancergb_mask_data_t mask_type = MASK_NONE;
@@ -665,288 +1108,25 @@ void process(dt_iop_module_t *self,
   const size_t npixels = (size_t)roi_out->height * roi_out->width;
   const size_t out_width = roi_out->width;
 
+  _process(in, out, npixels, input_matrix, output_matrix, hue_rotation_matrix, L_white, gamut_LUT,
+           mask_display ? mask_type : MASK_NONE, d);
+
+  if(!mask_display || mask_type == MASK_NONE) return;
+
+  // show the pixels through the mask, on a checkerboard
   DT_OMP_FOR()
-  for(size_t k  = 0; k < 4 * npixels; k += 4)
+  for(size_t k = 0; k < npixels; k++)
   {
-    // clip pipeline RGB
-    dt_aligned_pixel_t RGB;
-    copy_pixel(RGB, in + k);
-    dt_vector_clipneg(RGB);
-
-    // go to CIE 2006 LMS D65
-    dt_aligned_pixel_t LMS;
-    dt_apply_transposed_color_matrix(RGB, input_matrix_trans, LMS);
-
-    /* The previous line is equivalent to :
-      // go to CIE 1931 XYZ 2° D50
-      dot_product(RGB, RGB_to_XYZ, XYZ_D50); // matrice product
-
-      // chroma adapt D50 to D65
-      XYZ_D50_to_65(XYZ_D50, XYZ_D65); // matrice product
-
-      // go to CIE 2006 LMS
-      XYZ_to_LMS(XYZ_D65, LMS); // matrice product
-    */
-
-    // go to Filmlight Yrg
-    dt_aligned_pixel_t Yrg = { 0.f };
-    LMS_to_Yrg(LMS, Yrg);
-
-    // go to Ych
-    dt_aligned_pixel_t Ych = { 0.f };
-    Yrg_to_Ych(Yrg, Ych);
-
-    // Sanitize input : no negative luminance
-    Ych[0] = MAX(Ych[0], 0.f);
-
-    // Opacities for luma masks
-    dt_aligned_pixel_t opacities;
-    dt_aligned_pixel_t opacities_comp;
-    opacity_masks(powf(Ych[0], 0.4101205819200422f), // center middle grey in 50 %
-                  d->shadows_weight, d->highlights_weight, d->midtones_weight,
-                  d->mask_grey_fulcrum, opacities, opacities_comp);
-
-    // Hue shift - do it now because we need the gamut limit at output hue right after
-    // The hue rotation is implemented as a matrix multiplication.
-    const float cos_h = Ych[2];
-    const float sin_h = Ych[3];
-    Ych[2] = fmaf(hue_rotation_matrix[0][0], cos_h, hue_rotation_matrix[0][1] * sin_h);
-    Ych[3] = fmaf(hue_rotation_matrix[1][0], cos_h, hue_rotation_matrix[1][1] * sin_h);
-
-    // Linear chroma : distance to achromatic at constant luminance in scene-referred
-    const float chroma_boost = d->chroma_global + scalar_product(opacities, chroma);
-    const float vibrance = d->vibrance * (1.0f - powf(Ych[1], fabsf(d->vibrance)));
-    const float chroma_factor = MAX(1.f + chroma_boost + vibrance, 0.f);
-    Ych[1] *= chroma_factor;
-
-    // clip chroma at constant hue and Y if needed
-    gamut_check_Yrg(Ych);
-
-    // go to Yrg for real
-    Ych_to_Yrg(Ych, Yrg);
-
-    // Go to LMS
-    Yrg_to_LMS(Yrg, LMS);
-
-    // Go to Filmlight RGB
-    LMS_to_gradingRGB(LMS, RGB);
-
-    // Color balance
-    for_four_channels(c, aligned(RGB, global))
-    {
-      // global : offset
-      RGB[c] += global[c];
-    }
-    for_four_channels(c, aligned(RGB, opacities, opacities_comp, shadows, midtones, highlights:16))
-    {
-      //  highlights, shadows : 2 slopes with masking
-      RGB[c] *= opacities_comp[2] * (opacities_comp[0] + opacities[0] * shadows[c]) + opacities[2] * highlights[c];
-      // factorization of : (RGB[c] * (1.f - alpha) + RGB[c] * d->shadows[c] * alpha) * (1.f - beta)  + RGB[c] * d->highlights[c] * beta;
-    }
-    dt_aligned_pixel_t sign;
+    float *const restrict pix_out = out + 4 * k;
+    const size_t i = k / out_width;
+    const size_t j = k % out_width;
+    const gboolean odd = (i % checker_1 < i % checker_2) != (j % checker_1 < j % checker_2);
+    const float *const color = odd ? d->checker_color_1 : d->checker_color_2;
+    const float opacity = pix_out[3];
     for_each_channel(c)
-      sign[c] = (RGB[c] < 0.f) ? -1.f : 1.f;
-    dt_aligned_pixel_t abs_RGB;
-    for_each_channel(c)
-      abs_RGB[c] = fabsf(RGB[c]);
-    dt_aligned_pixel_t scaled_RGB;
-    for_each_channel(c)
-      scaled_RGB[c] = abs_RGB[c] /d->white_fulcrum;
-    dt_vector_powf(scaled_RGB, midtones, RGB);
-    for_each_channel(c)
-      RGB[c] = RGB[c] * sign[c] * d->white_fulcrum;
-
-    // for the non-linear ops we need to go in Yrg again because RGB doesn't preserve color
-    gradingRGB_to_LMS(RGB, LMS);
-    LMS_to_Yrg(LMS, Yrg);
-
-    // Y midtones power (gamma)
-    Yrg[0] = powf(MAX(Yrg[0] / d->white_fulcrum, 0.f), d->midtones_Y) * d->white_fulcrum;
-
-    // Y fulcrumed contrast
-    Yrg[0] = d->grey_fulcrum * powf(Yrg[0] / d->grey_fulcrum, d->contrast);
-
-    Yrg_to_LMS(Yrg, LMS);
-    dt_aligned_pixel_t XYZ_D65 = { 0.f };
-    LMS_to_XYZ(LMS, XYZ_D65);
-
-    // Perceptual color adjustments
-    if(d->saturation_formula == DT_COLORBALANCE_SATURATION_JZAZBZ)
-    {
-      dt_aligned_pixel_t Jab = { 0.f };
-      dt_XYZ_2_JzAzBz(XYZ_D65, Jab);
-
-      // Convert to JCh
-      float JC[2] = { Jab[0], dt_fast_hypotf(Jab[1], Jab[2]) };   // brightness/chroma vector
-      const float h = atan2f(Jab[2], Jab[1]);  // hue : (a, b) angle
-
-      // Project JC onto S, the saturation eigenvector, with orthogonal vector O.
-      // Note : O should be = (C * cosf(T) - J * sinf(T)) = 0 since S is the eigenvector,
-      // so we add the chroma projected along the orthogonal axis to get some control value
-      const float T = atan2f(JC[1], JC[0]); // angle of the eigenvector over the hue plane
-      const float sin_T = sinf(T);
-      const float cos_T = cosf(T);
-      const float DT_ALIGNED_PIXEL M_rot_dir[2][2] = { {  cos_T,  sin_T },
-                                                      { -sin_T,  cos_T } };
-      const float DT_ALIGNED_PIXEL M_rot_inv[2][2] = { {  cos_T, -sin_T },
-                                                      {  sin_T,  cos_T } };
-      float SO[2];
-
-      // brilliance & Saturation : mix of chroma and luminance
-      const float boosts[2] = { 1.f + d->brilliance_global + scalar_product(opacities, brilliance),     // move in S direction
-                                d->saturation_global + scalar_product(opacities, saturation) }; // move in O direction
-
-      SO[0] = JC[0] * M_rot_dir[0][0] + JC[1] * M_rot_dir[0][1];
-      SO[1] = SO[0] * MIN(MAX(T * boosts[1], -T), M_PI_2f - T);
-      SO[0] = MAX(SO[0] * boosts[0], 0.f);
-
-      // Project back to JCh, that is rotate back of -T angle
-      JC[0] = MAX(SO[0] * M_rot_inv[0][0] + SO[1] * M_rot_inv[0][1], 0.f);
-      JC[1] = MAX(SO[0] * M_rot_inv[1][0] + SO[1] * M_rot_inv[1][1], 0.f);
-
-      // Gamut mapping
-      const float out_max_sat_h = lookup_gamut(gamut_LUT, h);
-      // if JC[0] == 0.f, the saturation / luminance ratio is infinite - assign the largest practical value we have
-      const float sat = (JC[0] > 0.f) ? soft_clip(JC[1] / JC[0], 0.8f * out_max_sat_h, out_max_sat_h)
-                                      : out_max_sat_h;
-      const float max_C_at_sat = JC[0] * sat;
-      // if sat == 0.f, the chroma is zero - assign the original luminance because there's no need to gamut map
-      const float max_J_at_sat = (sat > 0.f) ? JC[1] / sat : JC[0];
-      JC[0] = (JC[0] + max_J_at_sat) / 2.f;
-      JC[1] = (JC[1] + max_C_at_sat) / 2.f;
-
-      // Gamut-clip in Jch at constant hue and lightness,
-      // e.g. find the max chroma available at current hue that doesn't
-      // yield negative L'M'S' values, which will need to be clipped during conversion
-      const float cos_H = cosf(h);
-      const float sin_H = sinf(h);
-
-      const float d0 = 1.6295499532821566e-11f;
-      const float dd = -0.56f;
-      float Iz = JC[0] + d0;
-      Iz /= (1.f + dd - dd * Iz);
-      Iz = MAX(Iz, 0.f);
-
-      static const dt_colormatrix_t AI_trans
-          = { {  1.0f,                 1.0f,                                1.0f, 0.0f },
-              {  0.1386050432715393f, -0.1386050432715393f, -0.0960192420263190f, 0.0f },
-              {  0.0580473161561189f, -0.0580473161561189f, -0.8118918960560390f, 0.0f } };
-
-      // Do a test conversion to L'M'S'
-      const dt_aligned_pixel_t IzAzBz = { Iz, JC[1] * cos_H, JC[1] * sin_H, 0.f };
-      dt_apply_transposed_color_matrix(IzAzBz, AI_trans, LMS);
-
-      // Clip chroma
-      float max_C = JC[1];
-      if(LMS[0] < 0.f)
-        max_C = MIN(-Iz / (AI_trans[1][0] * cos_H + AI_trans[2][0] * sin_H), max_C);
-
-      if(LMS[1] < 0.f)
-        max_C = MIN(-Iz / (AI_trans[1][1] * cos_H + AI_trans[2][1] * sin_H), max_C);
-
-      if(LMS[2] < 0.f)
-        max_C = MIN(-Iz / (AI_trans[1][2] * cos_H + AI_trans[2][2] * sin_H), max_C);
-
-      // Project back to JzAzBz for real
-      Jab[0] = JC[0];
-      Jab[1] = max_C * cos_H;
-      Jab[2] = max_C * sin_H;
-
-      dt_JzAzBz_2_XYZ(Jab, XYZ_D65);
-    }
-    else
-    {
-      dt_aligned_pixel_t xyY, JCH, HCB;
-      dt_D65_XYZ_to_xyY(XYZ_D65, xyY);
-      xyY_to_dt_UCS_JCH(xyY, L_white, JCH);
-      dt_UCS_JCH_to_HCB(JCH, HCB);
-
-      const float radius = dt_fast_hypotf(HCB[1], HCB[2]);
-      const float sin_T = (radius > 0.f) ? HCB[1] / radius : 0.f;
-      const float cos_T = (radius > 0.f) ? HCB[2] / radius : 0.f;
-      const float DT_ALIGNED_PIXEL M_rot_inv[2][2] = { { cos_T,  sin_T }, { -sin_T, cos_T } };
-      // This would be the full matrice of direct rotation if we didn't need only its last row
-      //const float DT_ALIGNED_PIXEL M_rot_dir[2][2] = { { cos_T, -sin_T }, {  sin_T, cos_T } };
-
-      const float P = MAX(FLT_MIN, HCB[1]); // as HCB[1] is at least zero we don't fiddle with sign
-      const float W = sin_T * HCB[1] + cos_T * HCB[2];
-
-      float a = MAX(1.f + d->saturation_global + scalar_product(opacities, saturation), 0.f);
-      const float b = MAX(1.f + d->brilliance_global + scalar_product(opacities, brilliance), 0.f);
-
-      const float max_a = dt_fast_hypotf(P, W) / P;
-      a = soft_clip(a, 0.5f * max_a, max_a);
-
-      const float P_prime = (a - 1.f) * P;
-      const float W_prime = sqrtf(sqf(P) * (1.f - sqf(a)) + sqf(W)) * b;
-
-      HCB[1] = MAX(M_rot_inv[0][0] * P_prime + M_rot_inv[0][1] * W_prime, 0.f);
-      HCB[2] = MAX(M_rot_inv[1][0] * P_prime + M_rot_inv[1][1] * W_prime, 0.f);
-
-      dt_UCS_HCB_to_JCH(HCB, JCH);
-
-      // Gamut mapping
-      const float max_colorfulness = lookup_gamut(gamut_LUT, JCH[2]); // WARNING : this is M²
-      const float max_chroma = (15.932993652962535f * powf(JCH[0] * L_white, 0.6523997524738018f)
-                                * powf(max_colorfulness, 0.6007557017508491f) / L_white);
-      const dt_aligned_pixel_t JCH_gamut_boundary = { JCH[0], max_chroma, JCH[2], 0.f };
-      dt_aligned_pixel_t HSB_gamut_boundary;
-      dt_UCS_JCH_to_HSB(JCH_gamut_boundary, HSB_gamut_boundary);
-
-      // Clip saturation at constant brightness
-      dt_aligned_pixel_t HSB = { HCB[0], (HCB[2] > 0.f) ? HCB[1] / HCB[2] : 0.f, HCB[2], 0.f };
-      HSB[1] = soft_clip(HSB[1], 0.8f * HSB_gamut_boundary[1], HSB_gamut_boundary[1]);
-
-      dt_UCS_HSB_to_JCH(HSB, JCH);
-      dt_UCS_JCH_to_xyY(JCH, L_white, xyY);
-      dt_xyY_to_XYZ(xyY, XYZ_D65);
-    }
-
-    // Project back to D50 pipeline RGB
-    dt_aligned_pixel_t pix_out;
-    dt_apply_transposed_color_matrix(XYZ_D65, output_matrix_trans, pix_out);
-
-    /* The previous line is equivalent to :
-      XYZ_D65_to_50(XYZ_D65, XYZ_D50);           // matrix product
-      dot_product(XYZ_D50, XYZ_to_RGB, pix_out); // matrix product
-    */
-
-    if(mask_display)
-    {
-      // draw checkerboard
-      dt_aligned_pixel_t color;
-      const size_t i = (k / 4) / out_width;
-      const size_t j = (k / 4) % out_width;
-      if(i % checker_1 < i % checker_2)
-      {
-        if(j % checker_1 < j % checker_2)
-          copy_pixel(color, d->checker_color_2);
-        else
-          copy_pixel(color, d->checker_color_1);
-      }
-      else
-      {
-        if(j % checker_1 < j % checker_2)
-          copy_pixel(color, d->checker_color_1);
-        else
-          copy_pixel(color, d->checker_color_2);
-      }
-
-      float opacity = opacities[mask_type];
-      const float opacity_comp = 1.0f - opacity;
-
-      dt_vector_clipneg(pix_out);
-      for_four_channels(c, aligned(pix_out, color:16))
-        pix_out[c] = opacity_comp * color[c] + opacity * pix_out[c];
-      pix_out[3] = 1.0f; // alpha is opaque, we need to preview it
-    }
-    else
-    {
-      dt_vector_clipneg(pix_out);
-    }
-    copy_pixel_nontemporal(out + k, pix_out);
+      pix_out[c] = (1.0f - opacity) * color[c] + opacity * pix_out[c];
+    pix_out[3] = 1.0f; // alpha is opaque, we need to preview it
   }
-  dt_omploop_sfence();	// ensure all nontemporal writes complete before we use them
 }
 
 
