@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-20 22:06-0600\n"
+"PO-Revision-Date: 2026-12-22 01:59-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -11641,7 +11641,7 @@ msgstr "Comportamiento del panel de máscaras de fusión"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3028
 msgid "show preset help notes (beginners)"
-msgstr "mostrar mensajes de ayuda para los preajustes (para principiantes)"
+msgstr "mostrar mensajes de ayuda de los preajustes (para principiantes)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3029
@@ -12896,8 +12896,8 @@ msgstr "No hay nada que simplificar"
 msgid ""
 "this shape has not been added yet -- finish drawing it on canvas to add it"
 msgstr ""
-"esta forma aún no ha sido agregada -- termine de dibujarla en el lienzo para "
-"agregarla"
+"Esta figura aún no se ha añadido. Termine de trazarla en el lienzo para tal "
+"efecto."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13544
@@ -12917,8 +12917,8 @@ msgid ""
 "radius of the next circle, before it is placed --\n"
 "same as scrolling on canvas"
 msgstr ""
-"radio del siguiente círculo, antes de ser colocado --\n"
-"lo mismo que desplazamiento en lienzo"
+"Radio del siguiente círculo antes de colocarlo.\n"
+"Igual que desplazarse con la rueda del ratón en el lienzo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13567
@@ -12926,8 +12926,8 @@ msgid ""
 "fade-out border of the next circle, before it is placed --\n"
 "same as shift+scrolling on canvas"
 msgstr ""
-"borde de desvanecimiento del siguiente círculo, antes de ser colocado --\n"
-"lo mismo que shift+desplazamiento en lienzo"
+"Área de difuminado del siguiente círculo antes de colocarlo.\n"
+"Igual que Mayús+Rueda del Ratón en el lienzo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13578
@@ -12935,8 +12935,8 @@ msgid ""
 "size of the next ellipse, before it is placed --\n"
 "same as scrolling on canvas"
 msgstr ""
-"tamaño del siguiente elipsa, antes de ser colocado --\n"
-"lo mismo que desplazamiento en lienzo"
+"Tamaño de la siguiente elipse antes de colocarla.\n"
+"Igual que desplazarse con la rueda del ratón en el lienzo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13583
@@ -12944,8 +12944,8 @@ msgid ""
 "fade-out border of the next ellipse, before it is placed --\n"
 "same as shift+scrolling on canvas"
 msgstr ""
-"borde de desvanecimiento del siguiente elipsa, antes de ser colocado --\n"
-"lo mismo que shift+desplazamiento en lienzo"
+"Área de difuminado de la siguiente elipse antes de colocarla.\n"
+"Igual que Mayús+Rueda del Ratón en el lienzo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13588
@@ -12953,8 +12953,8 @@ msgid ""
 "rotation of the next ellipse, before it is placed --\n"
 "same as ctrl+shift+scrolling on canvas"
 msgstr ""
-"rotación del siguiente elipsa, antes de ser colocado --\n"
-"lo mismo que ctrl+shift+desplazamiento en lienzo"
+"Rotación de la siguiente elipse antes de colocarla.\n"
+"Igual que Ctrl+Mayús+Rueda del Ratón en el lienzo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13601
@@ -12962,8 +12962,8 @@ msgid ""
 "curvature of the next gradient, before it is placed --\n"
 "same as scrolling on canvas"
 msgstr ""
-"curvatura del siguiente gradiente, antes de ser colocado --\n"
-"lo mismo que desplazamiento en lienzo"
+"Curvatura del siguiente gradiente antes de colocarlo.\n"
+"Igual que desplazarse con la rueda del ratón en el lienzo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13610
@@ -12971,8 +12971,8 @@ msgid ""
 "compression of the next gradient, before it is placed --\n"
 "same as shift+scrolling on canvas"
 msgstr ""
-"compresión del siguiente gradiente, antes de ser colocado --\n"
-"lo mismo que shift+desplazamiento en lienzo"
+"Compresión del siguiente gradiente antes de colocarlo.\n"
+"Igual que Mayús+Rueda del Ratón en el lienzo."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13619
@@ -13511,8 +13511,8 @@ msgid ""
 "remove the groups inside this one that change nothing;\n"
 "groups with a name of their own are kept"
 msgstr ""
-"remove the groups inside this one that change nothing;\n"
-"groups with a name of their own are kept"
+"Elimina los grupos dentro de este que no influyen en nada;\n"
+"se conservan los grupos que tienen nombre propio."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18578
@@ -13586,22 +13586,23 @@ msgid ""
 "group layout presets: apply one within this group, replacing what it holds or "
 "added to it, or save the mask's layout as one"
 msgstr ""
-"preajustes de disposición de grupos: aplica uno dentro de este grupo, "
-"reemplazando lo que contiene o lo que se añade a él, o guarda la disposición "
-"de la máscara como uno"
+"Preajustes de disposición de grupo: aplica uno dentro de este grupo "
+"reemplazando su contenido o añadiéndolo a él o guarda la disposición de la "
+"máscara como uno"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18759
 msgid "group layout presets do not apply to a raster mask"
 msgstr ""
-"los preajustes de disposición de grupos no se aplican a una máscara raster"
+"Los preajustes de disposición de grupo no se aplican a una máscara de imagen "
+"matricial"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18760
 msgid "group layout presets apply within a group: select one, or the whole mask"
 msgstr ""
-"los preajustes de disposición de grupos se aplican dentro de un grupo: "
-"selecciona uno, o toda la máscara"
+"Los preajustes de disposición de grupo se aplican dentro de un grupo: "
+"selecciona uno o la máscara completa"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18833
@@ -13612,8 +13613,7 @@ msgstr "El canal '%s' no es compatible con este módulo"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:18926
 msgid "nothing selected in the mask panel has this control"
-msgstr ""
-"ningún elemento seleccionado en la pestaña de máscara tiene este control"
+msgstr "Nada de lo seleccionado en el panel de máscaras tiene este control"
 
 # dt•v5.8
 #. the controls of the selected member, in a collapsible like the
@@ -14082,12 +14082,12 @@ msgid ""
 "\"show preset help notes (beginners)\"\n"
 "click to expand or collapse"
 msgstr ""
-"cómo usar el grupo seleccionado, desde el preajuste de disposición del grupo "
-"del que se originó\n"
-"las notas de ayuda pueden ser desactivadas en las opciones del panel de "
-"máscara, con\n"
-"\"mostrar notas de ayuda de preajuste ( principiantes )\"\n"
-"clic para expandir o contraer"
+"Manera en el que se usa el grupo seleccionado, según el preajuste de "
+"disposición de grupo a partir del cual se creó.\n"
+"Los mensajes de ayuda se pueden desactivar en las opciones del panel de "
+"máscaras, mediante\n"
+"\"mostrar mensajes de ayuda de los preajustes (para principiantes)\"\n"
+"Pulse para plegar o desplegar."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:20286
@@ -15279,8 +15279,8 @@ msgid ""
 "this replaces the group layout and removes every element currently in this "
 "mask. continue?"
 msgstr ""
-"esto reemplaza el diseño de grupo y elimina todos los elementos actualmente "
-"en esta máscara. ¿Continuar?"
+"Se reemplazará la disposición del grupo y eliminará todos los elementos que "
+"hay actualmente en esta máscara. ¿Desea continuar?"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:233
@@ -15288,13 +15288,13 @@ msgid ""
 "this replaces the group's layout and removes every element currently in it. "
 "continue?"
 msgstr ""
-"esto reemplaza el diseño del grupo y elimina todos los elementos actualmente "
-"en él. ¿Continuar?"
+"Se reemplazará la disposición del grupo y eliminará todos los elementos que "
+"hay actualmente. ¿Desea continuar?"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:263
 msgid "this group is nested too deep to add a group to it"
-msgstr "este grupo está demasiado anidado para poder añadir un grupo a él"
+msgstr "Este grupo ya tiene el nivel máximo de anidamiento"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:269
@@ -15318,8 +15318,8 @@ msgstr ""
 #: ../src/develop/masks_gui_presets.c:433
 msgid "the mask starts over as the preset, every member in it removed"
 msgstr ""
-"la máscara vuelve a empezar como el preajuste, eliminando cada miembro que "
-"contiene"
+"La máscara comienza nuevamente como el preajuste. Eliminará todos sus "
+"elementos."
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:436
@@ -15344,8 +15344,8 @@ msgstr ""
 msgid ""
 "the preset goes into the group whole, as a new group next to what it holds"
 msgstr ""
-"el preajuste entra en el grupo completo, como un nuevo grupo a su lado de lo "
-"que contiene"
+"El ajuste preestablecido se incorpora a la máscara total, como un grupo nuevo "
+"junto a lo que ya se contiene"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:443
@@ -15409,7 +15409,7 @@ msgstr "Asigne un nombre al preajuste"
 #: ../src/develop/masks_gui_presets.c:910
 #, c-format
 msgid "`%s' is a reserved preset name, please pick another one"
-msgstr "`%s' es un nombre de preajuste reservado, por favor elija otro."
+msgstr "«%s» es el nombre reservado de un preajuste. Elija otro."
 
 #: ../src/develop/masks_gui_presets.c:967 ../src/gui/presets.c:189
 #: ../src/gui/presets.c:414 ../src/libs/lib.c:254
@@ -15421,7 +15421,8 @@ msgstr "¿Borrar este ajuste predefinido?"
 #: ../src/develop/masks_gui_presets.c:968
 #, c-format
 msgid "do you really want to delete the mask layout preset `%s'?"
-msgstr "¿Realmente desea eliminar el preajuste de disposición de máscara `%s'?"
+msgstr ""
+"¿Realmente desea borrar el ajuste predefinido de disposición de máscara «%s»?"
 
 #: ../src/develop/masks_gui_presets.c:1057 ../src/gui/presets.c:1566
 msgid "delete this preset"
@@ -15446,12 +15447,12 @@ msgstr "preajustes definidos por el usuario"
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1170
 msgid "save this group's layout as preset..."
-msgstr "guardar esta disposición del grupo como preajuste..."
+msgstr "Guardar disposición de grupo como preajuste"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1171
 msgid "save the whole mask's layout as preset..."
-msgstr "guardar la disposición completa de la máscara como preajuste..."
+msgstr "Guardar disposición de máscara total como preajuste"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1174
@@ -24327,8 +24328,8 @@ msgid ""
 "for HDR output, how much of the extra saturation and hue shift\n"
 "from extending the highlights to the peak is kept"
 msgstr ""
-"para la salida HDR, cuánto de la saturación adicional y el cambio de tono\n"
-"se mantiene al estirar los detalles brillantes al pico"
+"Muestra cuánto de la saturación adicional y el desplazamiento de tono\n"
+"se conserva al extender las luces hasta el límite máximo para la salida HDR."
 
 # dt•v5.4
 #: ../src/iop/agx.c:2183
@@ -34248,9 +34249,8 @@ msgid ""
 "development time. snaps to the nearest time the stock was\n"
 "characterized at; 0 uses the stock's own default."
 msgstr ""
-"tiempo de desarrollo. se ajusta al tiempo de desarrollo más cercano en el que "
-"el material\n"
-"fotográfico fue caracterizado; 0 utiliza el valor predeterminado del material."
+"Tiempo de revelado del positivado. Se ajusta al tiempo más cercano al que se\n"
+"caracterizó la emulsión. El 0 utiliza el valor predeterminado de la emulsión."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6340
@@ -34562,13 +34562,15 @@ msgstr ""
 #: ../src/iop/spektrafilm.c:6600
 msgid "magenta filtration for the preflash only, Kodak CC units from neutral"
 msgstr ""
-"filtración magenta solo para el preflash, unidades Kodak CC desde neutro"
+"Filtrado magenta solo para el prevelado. Unidades CC de Kodak respecto al "
+"neutro."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6606
 msgid "yellow filtration for the preflash only, Kodak CC units from neutral"
 msgstr ""
-"filtración amarilla solo para el preflash, unidades Kodak CC desde neutro"
+"Filtrado amarillo solo para el prevelado. Unidades CC de Kodak respecto al "
+"neutro."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6620
@@ -34591,7 +34593,8 @@ msgstr ""
 #: ../src/iop/spektrafilm.c:6633
 msgid "radius of the print diffusion halo. the amount of light is unchanged."
 msgstr ""
-"radio del halo de difusión de la impresión. la cantidad de luz no cambia."
+"Radio del halo de difusión del positivado. La cantidad de luz se mantiene "
+"constante."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6638
@@ -36695,14 +36698,15 @@ msgid ""
 "unless the user selects <b>all</b> of the metadata checkboxes in\n"
 "the export module preferences"
 msgstr ""
-"las imágenes se exportarán según el formato especificado aquí\n"
+"Las imágenes se exportarán de acuerdo con el formato aquí especificado\n"
 "\n"
-"al exportar a AVIF, EXR, HEIF, JPEG XL o XCF, seleccionar\n"
-"metadatos específicos no es posible en este momento\n"
+" al exportar a AVIF, EXR, JPEG XL o XCF. Elegir metadatos específicos no es "
+"posible actualmente\n"
 "\n"
-"para estos formatos, no se incluirán campos de metadatos a menos que el "
-"usuario seleccione <b>todos</b> los cuadros de verificación de metadatos en "
-"las preferencias del módulo de exportación"
+" para estos formatos. Los campos de metadatos no se incluirán\n"
+" a menos que el usuario seleccione <b>todas</b> las casillas de verificación "
+"de metadatos en\n"
+" las preferencias del módulo de exportación."
 
 #: ../src/libs/export.c:1553
 msgid "set size"
