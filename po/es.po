@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-22 13:46-0600\n"
+"PO-Revision-Date: 2026-12-22 16:23-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -456,7 +456,7 @@ msgstr "% del tamaño del trazo"
 #: ../build/bin/conf_gen.h:2156
 msgctxt "preferences"
 msgid "sharp"
-msgstr "nitidez"
+msgstr "Angulado"
 
 #: ../build/bin/conf_gen.h:2157 ../build/bin/conf_gen.h:5521
 msgctxt "preferences"
@@ -4357,7 +4357,7 @@ msgstr "personalizado"
 
 #: ../build/lib/darktable/plugins/introspection_channelmixerrgb.c:555
 msgid "as shot in camera"
-msgstr "según la toma original"
+msgstr "Según la toma original"
 
 # dt•v5.8
 #: ../build/lib/darktable/plugins/introspection_channelmixerrgb.c:556
@@ -7087,7 +7087,7 @@ msgstr "CineBloom"
 #: ../build/lib/darktable/plugins/introspection_temperature.c:87
 #: ../build/lib/darktable/plugins/introspection_temperature.c:150
 msgid "prepare data for color calibration"
-msgstr "adecuar datos para la calibración de color"
+msgstr "adecuar datos para calibración de color"
 
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:135
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:232
@@ -11616,17 +11616,17 @@ msgid_plural ""
 "\n"
 "change the blend colorspace and remove them?"
 msgstr[0] ""
-"esta máscara tiene %d elemento paramétrico. almacena los canales del espacio "
-"de colores en el que se creó, y esos canales no existen en otro espacio de "
-"colores, por lo que no se pueden transferir.\n"
+"Esta máscara tiene %d elemento paramétrico. Almacena los canales del espacio "
+"de color en el que se creó, y esos canales no existen en otro espacio de "
+"color, por lo que no se puede transferir.\n"
 "\n"
-"cambiar el espacio de colores de mezcla y quitarlo?"
+"¿Desea eliminar el espacio de color de fusión para cambiarlo?"
 msgstr[1] ""
-"esta máscara tiene %d elementos paramétricos. almacenan los canales del "
-"espacio de colores en el que se crearon, y esos canales no existen en otro "
-"espacio de colores, por lo que no se pueden transferir.\n"
+"Esta máscara tiene %d elementos paramétricos. Almacena los canales del "
+"espacio de color en el que se creó, y esos canales no existen en otro espacio "
+"de color, por lo que no se puede transferir.\n"
 "\n"
-"cambiar el espacio de colores de mezcla y quitarlos?"
+"¿Desea eliminar el espacio de color de fusión para cambiarlo?"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3019
@@ -12305,14 +12305,14 @@ msgid ""
 "'smooth' follows the resized outline with few nodes and round curves.\n"
 "'sharp' traces it as a polygon, which takes many more nodes."
 msgstr ""
-"'suave' sigue la línea del camino redimensionada con pocos nodos y curvas "
+"'Fluído' sigue el contorno redimensionado con pocos nodos y curvas "
 "redondeadas.\n"
-"'suave' lo traza como un polígono, lo que requiere muchos más nodos."
+"'Angulado' lo traza como un polígono, lo que requiere muchos más nodos."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:6147
 msgid "sharp"
-msgstr "nitidez"
+msgstr "angulado"
 
 #: ../src/develop/blend_gui.c:6305 ../src/develop/blend_gui.c:6340
 #: ../src/develop/blend_gui.c:12671 ../src/develop/blend_gui.c:13442
@@ -12996,11 +12996,11 @@ msgid ""
 "higher: a looser fit with smoother, more rounded corners.\n"
 "same as scrolling on the canvas while drawing"
 msgstr ""
-"cómo de cerca sigue la línea trazada la selección AI original.\n"
-"menor: un ajuste más ajustado, más angular a la selección.\n"
-"mayor: un ajuste más suelto con bordes más suaves y esquinas más "
-"redondeadas.\n"
-"lo mismo que desplazamiento en lienzo mientras se dibuja"
+"Precisión con la que sigue el contorno trazado el borde sin procesar de la "
+"selección de IA.\n"
+"Valor más bajo: un ajuste más ceñido y angular a la selección.\n"
+"Valor más alto: un ajuste más holgado con esquinas más suaves y redondeadas.\n"
+"Igual que desplazarse con la rueda del ratón en el lienzo mientras se traza."
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:13678
@@ -15140,8 +15140,8 @@ msgid ""
 "mask: %s\n"
 "%s"
 msgstr ""
-"%s el panel de máscara de fusión del módulo en configuración\n"
-"máscara: %s\n"
+"%s el panel de máscara de fusión del módulo en uso\n"
+"Máscara: %s\n"
 "%s"
 
 #: ../src/develop/masks_gui_panel_host.c:331 ../src/libs/tagging.c:3639
@@ -22549,7 +22549,7 @@ msgstr ""
 "\n"
 " %s\n"
 "\n"
-"No se pueden aplicar a otras imágenes y quedarán fuera del estilo.\n"
+"No se pueden aplicar a otras imágenes y quedarán descartadas del estilo.\n"
 "\n"
 "Para conservar un objeto de IA en preajustes y estilos, hay que tener\n"
 "«establecer como rutas» habilitado.\n"
@@ -22572,13 +22572,14 @@ msgid ""
 "\n"
 "do you want to save the preset without them?"
 msgstr ""
-"la máscara contiene objetos de IA almacenados como píxeles de esta imagen,\n"
-"que no pueden aplicarse a otras imágenes: serán omitidos en el preajuste.\n"
+"La máscara contiene objetos de IA almacenados como pixeles en esta imagen\n"
+"que no se pueden aplicar a otras imágenes por lo que quedarán descartadas del "
+"preajuste.\n"
 "\n"
-"debes crear un objeto de IA con 'aplicar como rutas' seleccionado para "
-"mantenerlo en preajustes y estilos.\n"
+"Para conservar un objeto de IA en preajustes y estilos, hay que tener\n"
+"«establecer como rutas» habilitado.\n"
 "\n"
-"¿quieres guardar el preajuste sin ellos?"
+"¿Desea continuar guardando el estilo sin los objetos IA?"
 
 #: ../src/gui/presets.c:183
 #, c-format
@@ -26265,14 +26266,14 @@ msgid ""
 "replace the camera reference, select another illuminant\n"
 "in color calibration"
 msgstr ""
-"el iluminante de la calibración de color 'desde el módulo de equilibrio de "
-"blancos'\n"
-"solo sigue este módulo si 'preparar datos para la calibración de color'\n"
-"está marcado. En caso contrario, da el mismo resultado que su\n"
-"iluminante 'como se tomó en la cámara'.\n"
+"El iluminante «Desde el módulo balance de blancos» de calibración de color\n"
+"solamente sigue a este módulo con la opción marcada «adecuar datos para "
+"calibración de color».\n"
+"De lo contrario, dará el mismo resultado que el\n"
+"iluminante «Según la toma original».\n"
 "Si estos coeficientes se midieron en una pantalla D65 para\n"
-"reemplazar la referencia de la cámara, seleccione otro iluminante\n"
-"en la calibración de color"
+"reemplazar la referencia de la cámara, seleccionar otro iluminante\n"
+"en calibración de color."
 
 # dt•v5.8
 #: ../src/iop/channelmixerrgb.c:2224
@@ -26329,11 +26330,13 @@ msgid ""
 "ignore this if the coefficients were measured on a D65 screen\n"
 "to replace the camera reference"
 msgstr ""
-"El módulo de calibración de color está activado\n"
-"y realizando la adaptación cromática.\n"
-"Ajuste el balance de blancos al punto de referencia de la cámara (D65) en "
-"este módulo\n"
-"o desactive la adaptación cromática en «calibración de color»."
+"El módulo calibración de color está activado y ya proporciona\n"
+"la adaptación cromática.\n"
+"Marcar aquí «adecuar datos para calibración de color»,\n"
+"ajusta el balance de blancos a «referencia a la cámara» (D65)\n"
+"o desactiva la adaptación cromática en calibración de color.\n"
+"Ignorar si los coeficientes se midieron en una pantalla D65\n"
+"para reemplazar la referencia de la cámara."
 
 # dt•v5.6
 #: ../src/iop/channelmixerrgb.c:2310
@@ -26351,10 +26354,13 @@ msgid ""
 "ignore this if its coefficients were measured on a D65\n"
 "screen to replace the camera reference"
 msgstr ""
-"El módulo de balance de blancos no está usando el iluminante\n"
-"de referencia a la cámara, lo que podría causar conflicto\n"
-"con la adaptación cromática. Para evitar conflictos, configure el iluminante\n"
-"o desactive la adaptación cromática en este módulo."
+"El módulo balance de blancos no está usando el iluminante\n"
+"de referencia a la cámara, lo que causará problemas \n"
+"con la adaptación cromática. Marca allí «adecuar datos para\n"
+"calibración de color», ajustar a «referencia a la cámara»\n"
+"o desactivar la adaptación cromática aquí.\n"
+"Ignorar si los coeficientes se midieron en una pantalla\n"
+"D65 para reemplazar la referencia de la cámara."
 
 # dt•v5.6
 #: ../src/iop/channelmixerrgb.c:2325 ../src/iop/channelmixerrgb.c:2333
@@ -31444,13 +31450,11 @@ msgid ""
 "leave vignetting out of the corrections, or turn shading\n"
 "compensation off in the camera for future shots"
 msgstr ""
-"la corrección de compensación de sombreado de la cámara ya ha corregido el "
-"desvío angular\n"
-"en los datos RAW, y Lensfun corrige de nuevo sobre eso,\n"
-"posiblemente iluminando las esquinas\n"
-"deje el desvío angular fuera de las correcciones, o apague la compensación de "
-"sombreado\n"
-"en la cámara para futuros disparos"
+"La compensación de sombreado de la cámara ya corrigió el viñeteo\n"
+"en los datos RAW, y Lensfun vuelve a corregirlo sobre el mismo,\n"
+"lo que puede aclarar demás las esquinas.\n"
+"Excluir el viñeteo de las correcciones, o desactivar la compensación\n"
+"de sombreado en la cámara para futuras imágenes."
 
 #: ../src/iop/lens.cc:4728
 msgid "camera/lens not found"
@@ -31465,13 +31469,13 @@ msgid ""
 "you might also want to check if your Lensfun database is up-to-date\n"
 "by running lensfun-update-data"
 msgstr ""
-"seleccione una cámara o lente de los botones abajo --\n"
-"botón de lente lista toda la base de datos cuando el cuerpo es desconocido\n"
-"la escala, la geometría de destino y el sobresaliente de TCA funcionan sin un "
-"perfil\n"
-"también puede querer verificar si su base de datos de Lensfun está "
-"actualizada\n"
-"ejecutando lensfun-update-data"
+"Elija una cámara o un objetivo en los parámetros debajo.\n"
+"El botón de objetivo muestra toda la base de datos cuando se desconoce el "
+"cuerpo.\n"
+"La escala, la geometría de destino y la anulación de TCA funcionan sin "
+"perfil.\n"
+"También es posible comprobar si la base de datos de Lensfun está actualizada\n"
+"ejecutando 'lensfun-update-data'."
 
 #. Lensfun widget
 #. camera selector
@@ -32828,8 +32832,8 @@ msgid ""
 "the white point is not above the black level.\n"
 "the maximum value is used instead, set a correct white point."
 msgstr ""
-"el punto blanco no está por encima del nivel negro.\n"
-"se utiliza el valor máximo en su lugar, establece un punto blanco correcto."
+"El punto blanco no está por encima del nivel de negro.\n"
+"Se empleará el valor máximo en su lugar. Establezca un punto blanco correcto."
 
 #: ../src/iop/rawprepare.c:1044
 msgid "black level 0"
@@ -33346,8 +33350,8 @@ msgid ""
 "spatially modulate the strength of the curves with an edge-aware guided "
 "filter, based on local saturation, to reduce halos"
 msgstr ""
-"modula espacialmente la fuerza de las curvas con un filtro guiado consciente "
-"de bordes, basado en la saturación local, para reducir los halos"
+"Modula espacialmente la intensidad de las curvas con un filtro guiado que "
+"respeta los bordes para reducir los halos; basado en la saturación local."
 
 #: ../src/iop/satcurvergb.c:2201 ../src/libs/export.c:1615
 #: ../src/libs/tools/global_toolbox.c:220
@@ -33991,9 +33995,9 @@ msgid ""
 "fetch the newer pack. it installs beside the one you have;\n"
 "existing edits keep rendering on the pack they were made with."
 msgstr ""
-"descargar el paquete más reciente. Se instalará junto al que tiene;\n"
-"las ediciones existentes seguirán renderizándose en el paquete con el que se "
-"realizaron."
+"Descarga el paquete más reciente. Se instala junto al que ya se tiene.\n"
+"Las ediciones existentes siguen procesándose con el paquete con el que se "
+"crearon."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:5006
@@ -34195,9 +34199,9 @@ msgid ""
 "long edge of the film frame. a smaller format shows grain,\n"
 "halation and diffusion larger at the same print size."
 msgstr ""
-"borde largo del marco de la película. Un formato más pequeño muestra la "
+"Lado largo del fotograma de la película. Un formato más pequeño muestra el "
 "grano,\n"
-"halación y difuminación más grandes en el mismo tamaño de impresión."
+"el efecto halo y la difusión más grandes del mismo tamaño de positivado."
 
 # dt•v5.8
 #. ---- tab 1: film (exposure + development) ----
@@ -34217,10 +34221,10 @@ msgid ""
 "film exposure compensation. with auto print exposure on, the print\n"
 "compensates, so brightness only changes when there is no print stage."
 msgstr ""
-"compensación de exposición de la película. Con la exposición de impresión "
-"automática activada, la impresión\n"
-"compensa, por lo que el brillo solo cambia cuando no hay estación de "
-"impresión."
+"Compensación de exposición de la película. Con la exposición de positivado "
+"automática habilitada, el positivado\n"
+"compensa el cambio, por lo que el brillo solo varía cuando no hay etapa de "
+"positivado."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6320
@@ -34265,7 +34269,8 @@ msgstr "Contraste general del revelado (1.0 = revelado normal)"
 #: ../src/iop/spektrafilm.c:6346
 msgid "contrast of the fastest (most light-sensitive) emulsion sub-layer only"
 msgstr ""
-"contraste de la subcapa de emulsión más rápida (más sensible a la luz) solo"
+"Contraste solamente de la subcapa de emulsión más rápida (más sensible a la "
+"luz)"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6352
@@ -34278,9 +34283,8 @@ msgid ""
 "developer depletion in dense areas: rolls off the highlight\n"
 "shoulder without shifting mid-gray (0 = off)."
 msgstr ""
-"debilitamiento del desarrollador en áreas densas: se suaviza la parte "
-"superior de los\n"
-"altos sin desplazar el gris medio (0 = desactivado)."
+"Agotamiento del revelador en zonas densas: suaviza el tramo superior\n"
+"de luces sin desplazar el gris medio (0 = desactivado)."
 
 # dt•v5.8
 #. One mechanism, six controls, and the two spread values read as sharpening
@@ -34297,9 +34301,9 @@ msgid ""
 "overall coupler strength: inter-layer inhibition drives saturation\n"
 "and edge effects (1.0 = film-accurate, 0 = off)."
 msgstr ""
-"fortaleza general del couplante: la inhibición intercapa controla la "
+"Intensidad general de los acopladores: la inhibición entre capas impulsa la "
 "saturación\n"
-"y los efectos de borde (1.0 = film-accurate, 0 = desactivado)."
+"y los efectos de borde (1.0 = fiel a la película, 0 = desactivado)."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6373
@@ -34307,8 +34311,8 @@ msgid ""
 "how strongly a layer inhibits its own development. raising it\n"
 "flattens contrast within each channel."
 msgstr ""
-"cómo intensamente una capa inhibe su propio desarrollo. Al elevarlo\n"
-"planifica el contraste dentro de cada canal."
+"Intensidad con la que una capa inhibe su propio revelado. Incrementarlo\n"
+"aplana el contraste dentro de cada canal."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6380
@@ -34316,8 +34320,8 @@ msgid ""
 "how strongly each layer inhibits the other two. this is what\n"
 "produces the saturation couplers are known for."
 msgstr ""
-"cómo inhibe cada capa las otras dos. Esto es lo que produce la saturación "
-"característica de los couplers."
+"Intensidad con la que una capa inhibe a las otras dos. Es lo que\n"
+"produce la saturación por la que se conocen los acopladores."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6384 ../src/iop/spektrafilm.c:6392
@@ -34331,9 +34335,10 @@ msgid ""
 "effect that reads as clarity; a short one keeps the response tonal.\n"
 "resets to the film stock's own value."
 msgstr ""
-"cómo se extiende el inhibidor liberado. Un extenso extiende añade un efecto "
-"borde que se lee como claridad; un corto mantiene la respuesta tonal. Se "
-"resetea al valor de la hoja de película."
+"Extensión del inhibidor liberado. Una extensión amplia añade un efecto.\n"
+"de borde que se percibe como claridad; una corta mantiene la respuesta "
+"tonal.\n"
+"Se restablece al valor propio de la emulsión."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6395
@@ -34341,16 +34346,14 @@ msgid ""
 "length of the long, faint tail of the inhibitor spread, which gives\n"
 "large bright areas a broad, gentle falloff."
 msgstr ""
-"longitud de la larga y tenue cola del extiendo del inhibidor, que da a las "
-"grandes áreas brillantes un desvanecimiento amplio y suave."
+"Longitud de la cola larga y tenue de la extensión del inhibidor, que otorga\n"
+"a las zonas grandes brillantes una atenuación amplia y gradual."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6400
 msgid ""
 "the share of the inhibitor that travels in the long tail. 0 removes the tail."
-msgstr ""
-"la proporción del inhibidor que se desplaza en la larga cola. 0 elimina la "
-"cola."
+msgstr "Proporción del inhibidor que viaja en la cola larga. 0 elimina la cola."
 
 # dt•v5.8
 #. The diffusion filter sits in front of the taking lens, so it belongs with
@@ -34417,9 +34420,9 @@ msgid ""
 "how a pixel's color is turned into the spectrum the film is exposed to.\n"
 "lists the methods of the installed data packs."
 msgstr ""
-"cómo se convierte el color de un píxel en el espectro al que está expuesta la "
-"película.\n"
-"lista los métodos de los paquetes de datos instalados."
+"Forma en la que se convierte el color de un pixel en el espectro al que se "
+"expone la película.\n"
+"Muestra los métodos de los paquetes de datos instalados."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6467
@@ -34427,9 +34430,8 @@ msgid ""
 "rolls off the UV and IR ends of the film's sensitivities, as the\n"
 "stock is characterized. best left on."
 msgstr ""
-"desvanecimiento de los extremos UV e IR de las sensibilidades de la película, "
-"según\n"
-"se caracteriza la película. Mejor dejarlo encendido."
+"Atenúa los extremos UV e IR de las sensibilidades de la película, tal como\n"
+"se caracterizó la emulsión. Se sugiere dejarlo activado."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6474
@@ -34437,9 +34439,9 @@ msgid ""
 "per-color exposure correction, growing with distance from the film's\n"
 "white point. shifts saturated colors substantially."
 msgstr ""
-"corrección de exposición por color, creciendo con la distancia desde el punto "
-"blanco de la\n"
-"película. Mueve significativamente los colores saturados."
+"Corrección de exposición por color, que aumenta con la distancia respecto al "
+"punto\n"
+"blanco de la película. Desplaza los colores saturados de forma considerable."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6480
@@ -34448,10 +34450,10 @@ msgid ""
 "switch off to see where the film exceeds the profile; those colors\n"
 "are then clipped later in the pipeline."
 msgstr ""
-"compresión de colores y resaltado de la perfilada de salida que no puede "
-"contener.\n"
-"desactivar para ver dónde la película supera el perfil; esos colores\n"
-"son luego cortados más adelante en la secuencia."
+"Comprime los colores y las luces que el perfil de salida no puede abarcar.\n"
+"Desactívar para visualizar qué partes de la película exceden el perfil; esos "
+"colores\n"
+"se recortarán más adelante en el flujo de trabajo."
 
 # dt•v5.8
 #. ---- tab 2: print ----
@@ -34465,8 +34467,8 @@ msgid ""
 "enlarger exposure; positive values darken the print.\n"
 "offsets the automatic exposure when that is on."
 msgstr ""
-"exposición del proyector; valores positivos oscurecen la impresión.\n"
-"ajusta la exposición automática cuando está activa."
+"Exposición de la ampliadora. Los valores positivos obscurecen el positivado.\n"
+"Compensa la exposición automática cuando está activada."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6532
@@ -34558,9 +34560,9 @@ msgid ""
 "brief, uniform pre-exposure of the paper before the main print\n"
 "exposure. tones the highlights and reduces contrast (0 = off)."
 msgstr ""
-"exposición previa breve y uniforme al papel antes de la exposición "
-"principal.\n"
-"Tonifica los detalles de luz y reduce el contraste (0 = apagado)."
+"Preexposición breve y uniforme del papel antes de la exposición\n"
+"principal de positivado. Tiñe las luces y reduce el contraste (0 = "
+"desactivado)."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6600
@@ -34606,9 +34608,9 @@ msgid ""
 "print diffusion halo warmth: >0 adds red to the halo, which prints\n"
 "as cyan, <0 adds blue, which prints as yellow."
 msgstr ""
-"calor del halo de difusión de la impresión: >0 añade rojo al halo, que se "
-"imprime\n"
-"como cian, <0 añade azul, que se imprime como amarillo."
+"Calidez del halo de difusión del positivado: >0 añade rojo al halo, que se "
+"positiva\n"
+"como cian; <0 añade azul, que se positiva como amarillo."
 
 # dt•v5.8
 #. Split as the reference groups these, "pixel statistics" and "texture": the
@@ -34625,9 +34627,10 @@ msgid ""
 "crystal size, relative to the stock's measured granularity (1.0).\n"
 "higher gives coarser and stronger grain, like a faster film."
 msgstr ""
-"tamaño de cristal, relativo a la granulometría medida del stock (1.0).\n"
-"un valor mayor proporciona una granulometría más gruesa y fuerte, similar a "
-"una película más rápida."
+"Tamaño de los cristales, relativo a la granularidad medida de la emulsión "
+"(1.0).\n"
+"Valores más altos producen un grano más grueso e intenso, como el de una "
+"película más rápida."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6663
@@ -34635,9 +34638,9 @@ msgid ""
 "grain strength (1.0 = film-accurate, 0 = off). scales the drawn\n"
 "grain only; use granularity for coarser grain."
 msgstr ""
-"intensidad de la granulometría (1.0 = acorde a la película, 0 = desactivado). "
-"escala solo la granulometría dibujada; use granulometría para una "
-"granulometría más gruesa."
+"Intensidad del grano (1.0 = fiel a la película, 0 = desactivado). Escala "
+"solo\n"
+"el grano generado; utilice la granularidad para un grano más grueso."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6670
@@ -34645,9 +34648,10 @@ msgid ""
 "how evenly the crystals are distributed. higher lets grain peak in the\n"
 "midtones; lower lets it keep growing into the densest areas."
 msgstr ""
-"cómo se distribuyen los cristales de manera uniforme. un valor mayor permite "
-"que la granulometría se aguante en los tonos medios; un valor menor permite "
-"que siga creciendo hacia las áreas más densas."
+"Uniformidad en la distribución de los cristales. Valores más altos hacen que "
+"el grano alcance su punto máximo en los\n"
+"tonos medios; valores más bajos permiten que siga aumentando en las zonas más "
+"densas."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6676
@@ -34655,9 +34659,9 @@ msgid ""
 "scales the finer crystal sub-layers against the coarsest. lower lets\n"
 "the coarse layer dominate. no effect on single-layer stocks."
 msgstr ""
-"escala las subcapas más finas de cristales contra la más gruesa. un valor "
-"menor permite que la capa más gruesa domine. no tiene efecto en los stocks de "
-"una sola capa."
+"Escala las subcapas de cristales más finos frente a la más gruesa. Valores "
+"más bajos hacen\n"
+"que predomine la capa gruesa. No tiene efecto en emulsiones de una sola capa."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6685
@@ -34665,8 +34669,8 @@ msgid ""
 "density of the crystals where the film received no light, which keeps\n"
 "grain visible in clear areas. 1.0 is the stock's own value."
 msgstr ""
-"densidad de los cristales donde la película no recibió luz, lo que mantiene "
-"la granulometría visible en áreas claras. 1.0 es el valor propio del stock."
+"Densidad de los cristales donde la película no recibió luz, lo que mantiene\n"
+"el grano visible en las zonas claras. 1.0 es el valor propio de la emulsión."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6688
@@ -34680,9 +34684,9 @@ msgid ""
 "blur of the grained density (1.0 = 0.89 pixels). softens grain and\n"
 "detail alike. raise at high magnification, lower for small output."
 msgstr ""
-"deshacerse de la densidad de la granulometría (1.0 = 0.89 píxeles). suaviza "
-"la granulometría y los detalles a la vez. aumente a alta magnificación, "
-"disminuya para una salida pequeña."
+"Desenfoque de la densidad granulada (1.0 = 0.89 píxeles). Suaviza el grano y\n"
+"el detalle por igual. Aumentar para gran ampliación, reducir para salidas "
+"pequeñas."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6700
@@ -34690,8 +34694,8 @@ msgid ""
 "spread of the dye cloud around each developed crystal.\n"
 "only visible at high magnification."
 msgstr ""
-"difusión de la nube de color alrededor de cada cristal desarrollado. solo "
-"visible a alta magnificación."
+"Dispersión de la nube de colorante alrededor de cada cristal revelado.\n"
+"Solo visible a gran ampliación."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6707
@@ -34739,8 +34743,9 @@ msgid ""
 "fraction of light scattered inside the emulsion (1.0 = film-accurate\n"
 "and the maximum). softens the whole frame; lower for a sharper result."
 msgstr ""
-"fracción de luz difundida dentro de la emulsión (1.0 = film-preciso\n"
-"y el máximo). suaviza todo el marco; menor para un resultado más nítido."
+"Fracción de luz dispersada dentro de la emulsión (1.0 = fiel a la película\n"
+"y el máximo). Suaviza todo el fotograma. Decrementar para un resultado más "
+"nítido."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6746
@@ -34748,8 +34753,8 @@ msgid ""
 "scales the in-emulsion scatter radius (1.0 = film-accurate).\n"
 "higher values soften the whole frame quickly."
 msgstr ""
-"escala del radio de difusión en la emulsión (1.0 = film-preciso).\n"
-"valores más altos suavizan todo el marco rápidamente."
+"Escala el radio de dispersión en la emulsión (1.0 = fiel a la película).\n"
+"Valores más altos suavizan todo el fotograma rápidamente."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6749
@@ -34791,9 +34796,8 @@ msgid ""
 "brightens the highlights above the protect threshold so they bloom\n"
 "into halation and diffusion (0 = off)."
 msgstr ""
-"ilumina los destellos por encima del umbral de protección para que se "
-"difuminen\n"
-"hacia la halación y la difusión (0 = apagado)."
+"Ilumina las luces por encima del umbral de protección para que desborden\n"
+"en halo y difusión (0 = desactivado)."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6778
@@ -34801,13 +34805,16 @@ msgid ""
 "how sharply the boost rises above the protect threshold.\n"
 "lower confines it to the brightest highlights."
 msgstr ""
-"cómo agudamente el boost sube por encima del umbral de protección.\n"
-"menor lo confinado a los destellos más brillantes."
+"Brusquedad con la que aumenta el refuerzo por encima del umbral de "
+"protección.\n"
+"Valores más bajos lo limitan a las luces más brillantes."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6784
 msgid "protect tones below this many stops over mid-grey from the boost"
-msgstr "protege tonos por debajo de tantos paradas sobre gris medio del boost"
+msgstr ""
+"Protege del refuerzo los tonos sobre el gris medio que estén por debajo de "
+"esta cantidad de pasos"
 
 # dt•v5.8
 #. ---- tab 5: scanner ----
@@ -34841,9 +34848,9 @@ msgid ""
 "pick brightest tone in the selected area and set the boost so it\n"
 "lands high in the compressor's rolloff, just short of white."
 msgstr ""
-"selecciona el tono más brillante en el área seleccionada y ajusta el acento "
-"para que\n"
-"caiga alto en la zona de suavizado del comprimidor, justo antes del blanco."
+"Toma el tono más brillante del área seleccionada y ajusta el refuerzo para "
+"que\n"
+"quede en la parte alta de la atenuación del compresor, justo antes del blanco."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6811
@@ -34851,16 +34858,15 @@ msgid ""
 "scales the image after the gamut compressor, like moving a tone\n"
 "curve's white point. can push values past white."
 msgstr ""
-"escalona la imagen después del comprimidor de gamut, como si se moviera el "
-"punto blanco\n"
-"de una curva de tono. Puede empujar los valores más allá del blanco."
+"Escala la imagen después del compresor de gama, como al mover el punto\n"
+"blanco de una curva tonal. Puede llevar los valores más allá del blanco."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6815
 msgid ""
 "pick brightest tone in the selected area and scale it to just below white."
 msgstr ""
-"selecciona el tono más brillante en el área seleccionada y escalónalo hasta "
+"Toma el tono más brillante del área seleccionada y lo escala hasta quedar "
 "justo por debajo del blanco."
 
 # dt•v5.8
@@ -34885,9 +34891,10 @@ msgid ""
 "scanner sharpening strength (0 = off). 0.7 is what a scan of the\n"
 "film normally gets; leave at 0 if you prefer to sharpen downstream."
 msgstr ""
-"fortaleza de agudeza del escáner (0 = desactivado). 0.7 es lo que normalmente "
-"obtiene un escaneo\n"
-"de la película; deje en 0 si prefiere agudizar en otro momento."
+"Intensidad de nitidez del escáner (0 = desactivado). Lo que suele recibir es "
+"0.7\n"
+"un escaneo de la película. Valor en 0 si se prefiere aplicar nitidez más "
+"adelante."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6835
@@ -34917,8 +34924,9 @@ msgid ""
 "set the darkest tone with black level below. off, the shadows\n"
 "stay where the film puts them, often short of black."
 msgstr ""
-"establecer el tono más oscuro con el nivel de negro debajo. Desactivado, las "
-"sombras permanecen donde las pone la película, a menudo lejos del negro."
+"Establece el tono más oscuro con el nivel de negro debajo. Desactivado, las "
+"sombras\n"
+"permanecen donde la película las sitúa, a menudo sin llegar al negro."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6857
@@ -35226,8 +35234,9 @@ msgid ""
 "in color calibration,\n"
 "or turn chromatic adaptation off there"
 msgstr ""
-"para usar estos controles, selecciona el iluminante 'del módulo de equilibrio "
-"de blancos' en calibración de color, o apaga la adaptación cromática allí"
+"Para usar estos controles, selecciona el iluminante «desde el módulo balance "
+"de blancos» en calibración de color,\n"
+"o desactiva desde allí la adaptación cromática."
 
 #: ../src/iop/temperature.c:2318
 msgid "channel coefficients"
@@ -37963,8 +37972,8 @@ msgid ""
 "keep the current state as a history item: the next change\n"
 "starts a new item instead of adding to this one"
 msgstr ""
-"mantener el estado actual como un elemento de historial: el siguiente cambio\n"
-"inicia un nuevo elemento en lugar de agregarlo a este"
+"Conserva el estado actual como un item del historial: el siguiente cambio\n"
+"inicia un nuevo item en lugar de añadirse a este."
 
 # dt•v5.8
 #: ../src/libs/history.c:191
@@ -37977,8 +37986,8 @@ msgid ""
 "switch the shown snapshot between side by side\n"
 "and an overlay with a split line"
 msgstr ""
-"cambiar la instantánea mostrada entre vista en paralelo\n"
-"y una superposición con una línea dividida"
+"Cambia la instantánea mostrada entre los modos lado a lado\n"
+"y la superposición con línea divisoria."
 
 # dt•v5.8
 #: ../src/libs/history.c:205 ../src/libs/snapshots.c:1158
