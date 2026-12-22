@@ -57,7 +57,7 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Diffuse or sharpen is now 2 to 4 times as fast on the CPU.
 
 ## Documentation updates
 
