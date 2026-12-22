@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: darktable 5.8\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-22 12:58-0600\n"
+"PO-Revision-Date: 2026-12-22 13:46-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -10248,7 +10248,7 @@ msgstr "Comprobación de archivos asociados actualizados (%d%%)"
 msgid "%u updated XMP sidecar file found"
 msgid_plural "%u updated XMP sidecar files found"
 msgstr[0] "Se encontró %u archivo asociado XMP actualizado"
-msgstr[1] "Se encontró %u archivos asociados XMP actualizados"
+msgstr[1] "Se encontraron %u archivos asociados XMP actualizados"
 
 # dt•v5.8
 #: ../src/control/crawler.c:781
@@ -11641,7 +11641,7 @@ msgstr "Comportamiento del panel de máscaras de fusión"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3028
 msgid "show preset help notes (beginners)"
-msgstr "mostrar mensajes de ayuda de los preajustes (para principiantes)"
+msgstr "Mostrar mensajes de ayuda de los preajustes (para principiantes)"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3029
@@ -11659,7 +11659,7 @@ msgstr ""
 
 #: ../src/develop/blend_gui.c:3036
 msgid "show mask indicator in module headers"
-msgstr "mostrar el indicador de máscara en el módulo plegado"
+msgstr "Mostrar el indicador de máscara en el módulo plegado"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3037
@@ -11674,7 +11674,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3043
 msgid "auto-fold runs"
-msgstr "secuencias de autopliegue"
+msgstr "Secuencias de autopliegue"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3044
@@ -11718,7 +11718,7 @@ msgstr "Aspectos con las que comienzan las nuevas figuras"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3068
 msgid "remember last shape's opacity"
-msgstr "recordar la opacidad de la última figura"
+msgstr "Recordar la opacidad de la última figura"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3070
@@ -11747,7 +11747,7 @@ msgstr "Manera en que se eligen y se visualizan los elementos paramétricos"
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3081
 msgid "reuse the last picked area"
-msgstr "reutilizar la última área seleccionada"
+msgstr "Reutilizar la última área seleccionada"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3082
@@ -11776,7 +11776,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3093 ../src/develop/blend_gui.c:19022
 msgid "preview channel under cursor"
-msgstr "previsualizar el canal debajo del cursor"
+msgstr "Previsualizar el canal debajo del cursor"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3094
@@ -11804,8 +11804,8 @@ msgstr "opciones de edición"
 #: ../src/develop/blend_gui.c:3106
 msgid "scroll down to increase mask parameters"
 msgstr ""
-"Incrementar los parámetros de la máscara con dirección inversa "
-"(desplazamiento hacia abajo)"
+"Utilizar desplazamiento hacia abajo (dirección inversa) para incrementar los "
+"parámetros de la máscara"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3107
@@ -11831,7 +11831,7 @@ msgstr "configuración del módulo"
 #: ../src/develop/blend_gui.c:3179
 #: ../src/external/lua-scripts/official/enfuse.lua:166
 msgid "blend colorspace"
-msgstr "espacio de color de fusión"
+msgstr "Espacio de color de fusión"
 
 # dt•v5.8
 #: ../src/develop/blend_gui.c:3180
@@ -15201,7 +15201,7 @@ msgstr "Panel individual, al lado del lienzo"
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1604
 msgid "panel position"
-msgstr "posición del panel"
+msgstr "Posición del panel"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1605
@@ -15257,7 +15257,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1643
 msgid "show focused module under header"
-msgstr "mostrar el nombre del módulo en edición bajo el encabezado"
+msgstr "Mostrar bajo la cabecera el nombre del módulo en edición"
 
 # dt•v5.8
 #: ../src/develop/masks_gui_panel_host.c:1644
@@ -15477,7 +15477,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/develop/masks_gui_presets.c:1341
 msgid "default layout for new masks"
-msgstr "disposición predeterminada para nuevas máscaras"
+msgstr "Esquema predeterminado para máscaras nuevas"
 
 #: ../src/develop/pixelpipe_hb.c:646
 msgid "enabled as required"
@@ -34179,10 +34179,10 @@ msgid ""
 "film format preset; sets the frame long edge slider below.\n"
 "presets name the film gauge (35mm), the slider the frame's long edge (36mm)."
 msgstr ""
-"preajuste de formato de película; establece el deslizador del borde largo del "
-"marco.\n"
-"Los preajustes nombran el grosor de la película (35mm), el deslizador el "
-"borde largo del marco (36mm)."
+"Preajuste de formato de película. Ajusta el control deslizante del lado largo "
+"del fotograma.\n"
+"Los preajustes indican el paso de película (35 mm) y el control deslizante "
+"del lado largo del fotograma (36 mm)."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6285
