@@ -47,6 +47,7 @@
 #include "common/colorspaces_inline_conversions.h"
 #include "common/colorchecker.h"
 #include "common/opencl.h"
+#include "common/pixel_blocks.h"
 #include "common/illuminants.h"
 #include "common/imagebuf.h"
 #include "common/iop_profile.h"
@@ -719,128 +720,175 @@ static void _get_corrected_illuminant_xy(const dt_iop_module_t *self,
 }
 
 
-DT_OMP_DECLARE_SIMD(aligned(input, output:16) uniform(compression, clip))
-static inline void _gamut_mapping(const dt_aligned_pixel_t input,
-                                  const float compression,
-                                  const gboolean clip,
-                                  dt_aligned_pixel_t output)
+// negative values to zero, if clip is set
+DT_BLOCK_STEP void _clip_negative(dt_block_color_t *const restrict v, const gboolean clip)
 {
-  // Get the sum XYZ
-  const float sum = sum3f(input);
-  const float Y = input[1];
-
-  // use chromaticity coordinates of reference white for sum == 0
-  dt_aligned_pixel_t xyY = {  sum > 0.0f ? input[0] / sum : D50xyY.x,
-                              sum > 0.0f ? input[1] / sum : D50xyY.y,
-                              Y,
-                              0.0f };
-
-  // Convert to uvY
-  dt_aligned_pixel_t uvY;
-  dt_xyY_to_uvY(xyY, uvY);
-
-  // Get the chromaticity difference with white point uv
-  const float D50[2] DT_ALIGNED_PIXEL = { 0.20915914598542354f, 0.488075320769787f };
-  const float delta[2] DT_ALIGNED_PIXEL = { D50[0] - uvY[0], D50[1] - uvY[1] };
-  const float Delta = Y * (sqf(delta[0]) + sqf(delta[1]));
-
-  // Compress chromaticity (move toward white point)
-  // compression 1 is the default and must not go through the device's pow()
-  const float correction = (compression == 0.0f) ? 0.f
-                         : (compression == 1.0f) ? Delta
-                         : powf(Delta, compression);
-  for(size_t c = 0; c < 2; c++)
-  {
-    // Ensure the correction does not bring our uyY vector the other side of D50
-    // that would switch to the opposite color, so we clip at D50
-    // correction * delta[c] + uvY[c]
-    const float tmp = fmaf(correction, delta[c], uvY[c]);
-    uvY[c] = (uvY[c] > D50[c])  ? fmaxf(tmp, D50[c])
-                                : fminf(tmp, D50[c]);
-  }
-
-  // Convert back to xyY
-  dt_uvY_to_xyY(uvY, xyY);
-
-  // Clip upon request
-  if(clip) for(size_t c = 0; c < 2; c++) xyY[c] = fmaxf(xyY[c], 0.0f);
-
-  // Check sanity of y
-  // since we later divide by y, it can't be zero
-  xyY[1] = fmaxf(xyY[1], NORM_MIN);
-
-  // Check sanity of x and y :
-  // since Z = Y (1 - x - y) / y, if x + y >= 1, Z will be negative
-  const float scale = xyY[0] + xyY[1];
-  const int sanitize = (scale >= 1.f);
-  for(size_t c = 0; c < 2; c++) xyY[c] = (sanitize) ? xyY[c] / scale : xyY[c];
-
-  // Convert back to XYZ
-  dt_xyY_to_XYZ(xyY, output);
+  if(!clip) return;
+  for(size_t c = 0; c < 3; c++)
+    DT_FOR_BLOCK(i) v->c[c][i] = MAX(v->c[c][i], 0.f);
 }
 
+// white balance; keep the order of the operations of bradford_adapt_D50(),
+// CAT16_adapt_D50() and XYZ_adapt_D50()
+DT_BLOCK_STEP void _adapt_to_D50(dt_block_color_t *const restrict v,
+                                 const dt_aligned_pixel_t illuminant,
+                                 const dt_aligned_pixel_t D50,
+                                 const float p, const dt_adaptation_t kind)
+{
+  if(kind == DT_ADAPTATION_CAT16 || kind == DT_ADAPTATION_XYZ)
+  {
+    for(size_t c = 0; c < 3; c++)
+      DT_FOR_BLOCK(i) v->c[c][i] = v->c[c][i] * D50[c] / illuminant[c];
+    return;
+  }
 
-DT_OMP_DECLARE_SIMD(aligned(input, output, saturation, lightness:16) uniform(saturation, lightness))
-static inline void _luma_chroma(const dt_aligned_pixel_t input,
+  for(size_t c = 0; c < 3; c++)
+    DT_FOR_BLOCK(i) v->c[c][i] /= illuminant[c];
+
+  // use linear Bradford if B is negative
+  if(kind == DT_ADAPTATION_FULL_BRADFORD)
+    for(size_t i = 0; i < DT_BLOCK; i++)
+      if(v->c[2][i] > 0.f) v->c[2][i] = powf(v->c[2][i], p);
+
+  for(size_t c = 0; c < 3; c++)
+    DT_FOR_BLOCK(i) v->c[c][i] *= D50[c];
+}
+
+DT_BLOCK_STEP void _gamut_mapping(dt_block_color_t *const restrict XYZ,
+                                  const float compression, const gboolean clip)
+{
+  const float white_x = D50xyY.x, white_y = D50xyY.y;
+  const float D50[2] = { 0.20915914598542354f, 0.488075320769787f };
+  const float *const restrict Y = XYZ->c[1];
+  dt_block_t uv[2], delta[2], correction;
+
+  DT_FOR_BLOCK(i)
+  {
+    // use chromaticity coordinates of reference white for sum == 0
+    const float sum = XYZ->c[0][i] + Y[i] + XYZ->c[2][i];
+    const float x0 = XYZ->c[0][i] / sum, y0 = Y[i] / sum;
+    const float x = sum > 0.f ? x0 : white_x;
+    const float y = sum > 0.f ? y0 : white_y;
+
+    // convert to uvY, see dt_xyY_to_uvY()
+    const float denominator = -2.f * x + 12.f * y + 3.f;
+    uv[0][i] = 4.f * x / denominator;
+    uv[1][i] = 9.f * y / denominator;
+
+    // the chromaticity difference with white point uv
+    delta[0][i] = D50[0] - uv[0][i];
+    delta[1][i] = D50[1] - uv[1][i];
+    correction[i] = Y[i] * (sqf(delta[0][i]) + sqf(delta[1][i]));
+  }
+
+  // compress chromaticity (move toward white point)
+  // compression 1 is the default and must not go through the device's pow()
+  if(compression == 0.f)
+    DT_FOR_BLOCK(i) correction[i] = 0.f;
+  else if(compression != 1.f)
+    for(size_t i = 0; i < DT_BLOCK; i++) correction[i] = powf(correction[i], compression);
+
+  for(size_t c = 0; c < 2; c++)
+    DT_FOR_BLOCK(i)
+    {
+      // ensure the correction does not bring our uvY vector the other side of D50
+      // that would switch to the opposite color, so we clip at D50
+      const float moved = fmaf(correction[i], delta[c][i], uv[c][i]);
+      const float above = MAX(moved, D50[c]);
+      const float below = MIN(moved, D50[c]);
+      uv[c][i] = uv[c][i] > D50[c] ? above : below;
+    }
+
+  const float min_x = clip ? 0.f : -FLT_MAX;
+  DT_FOR_BLOCK(i)
+  {
+    // convert back to xyY, see dt_uvY_to_xyY()
+    const float denominator = 6.0f * uv[0][i] - 16.f * uv[1][i] + 12.0f;
+    const float x0 = 9.f * uv[0][i] / denominator;
+    const float y0 = 4.f * uv[1][i] / denominator;
+
+    // clip upon request; since we later divide by y, it can't be zero
+    const float x1 = MAX(x0, min_x);
+    const float y1 = MAX(y0, NORM_MIN);
+
+    // since Z = Y (1 - x - y) / y, if x + y >= 1, Z will be negative
+    const float sum = x1 + y1;
+    const float scale = MAX(sum, 1.f);
+    const float x = x1 / scale;
+    const float y = y1 / scale;
+
+    XYZ->c[0][i] = Y[i] * x / y;
+    XYZ->c[2][i] = Y[i] * (1.f - x - y) / y;
+  }
+}
+
+DT_BLOCK_STEP void _luma_chroma(dt_block_color_t *const restrict v,
                                 const dt_aligned_pixel_t saturation,
                                 const dt_aligned_pixel_t lightness,
-                                dt_aligned_pixel_t output,
                                 const dt_iop_channelmixer_rgb_version_t version)
 {
-  // Compute euclidean norm
-  float norm = euclidean_norm(input);
-  const float avg = fmaxf(mean3f(input), NORM_MIN);
+  dt_block_t norm, light, coeff;
 
-  if(norm > 0.f && avg > 0.f)
+  DT_FOR_BLOCK(i)
   {
-    // Compute flat lightness adjustment
-    const float mix = scalar_product(input, lightness);
+    const float a = v->c[0][i], b = v->c[1][i], c = v->c[2][i];
+    // see euclidean_norm()
+    const float length = sqrtf(a * a + b * b + c * c);
+    norm[i] = MAX(length, NORM_MIN);
 
-    // Compensate the norm to get color ratios (R, G, B) = (1, 1, 1)
-    // for grey (colorless) pixels.
-    if(version == CHANNELMIXERRGB_V_3) norm *= INVERSE_SQRT_3;
+    // flat lightness adjustment
+    const float mean = (a + b + c) * DT_ONE_THIRD;
+    const float avg = MAX(mean, NORM_MIN);
+    const float mix = a * lightness[0] + b * lightness[1] + c * lightness[2];
+    const float adjustment = 1.f + mix / avg;
+    light[i] = MAX(adjustment, 0.f);
+  }
 
-    // Ratios
-    for_three_channels(c)
-      output[c] = input[c] / norm;
+  // compensate the norm to get color ratios (R, G, B) = (1, 1, 1)
+  // for grey (colorless) pixels.
+  if(version == CHANNELMIXERRGB_V_3)
+    DT_FOR_BLOCK(i) norm[i] *= INVERSE_SQRT_3;
 
-    // Compute ratios and a flat colorfulness adjustment for the whole pixel
-    float coeff_ratio = 0.f;
+  // ratios
+  for(size_t c = 0; c < 3; c++)
+    DT_FOR_BLOCK(i) v->c[c][i] /= norm[i];
 
-    if(version == CHANNELMIXERRGB_V_1)
-    {
-      for_three_channels(c)
-        coeff_ratio += sqf(1.0f - output[c]) * saturation[c];
-    }
-    else
-      coeff_ratio = scalar_product(output, saturation) * DT_ONE_THIRD;
+  // flat colorfulness adjustment for the whole pixel
+  if(version == CHANNELMIXERRGB_V_1)
+    DT_FOR_BLOCK(i) coeff[i] = sqf(1.f - v->c[0][i]) * saturation[0]
+                               + sqf(1.f - v->c[1][i]) * saturation[1]
+                               + sqf(1.f - v->c[2][i]) * saturation[2];
+  else
+    DT_FOR_BLOCK(i) coeff[i] = (v->c[0][i] * saturation[0]
+                                + v->c[1][i] * saturation[1]
+                                + v->c[2][i] * saturation[2]) * DT_ONE_THIRD;
 
-    // Adjust the RGB ratios with the pixel correction
-    for_three_channels(c)
+  // adjust the RGB ratios with the pixel correction
+  for(size_t c = 0; c < 3; c++)
+    DT_FOR_BLOCK(i)
     {
       // if the ratio was already invalid (negative), we accept the
       // result to be invalid too otherwise bright saturated blues end
       // up solid black
-      const float min_ratio = (output[c] < 0.0f) ? output[c] : 0.0f;
-      output[c] = fmaxf(mixf(output[c], 1.0f, coeff_ratio), min_ratio);
+      const float ratio = v->c[c][i];
+      const float min_ratio = MIN(ratio, 0.f);
+      const float mixed = mixf(ratio, 1.f, coeff[i]);
+      v->c[c][i] = MAX(mixed, min_ratio);
     }
 
-    // The above interpolation between original pixel ratios and
-    // (1, 1, 1) might change the norm of the ratios. Compensate for that.
-    if(version == CHANNELMIXERRGB_V_3) norm /= euclidean_norm(output) * INVERSE_SQRT_3;
+  // the above interpolation between original pixel ratios and
+  // (1, 1, 1) might change the norm of the ratios. Compensate for that.
+  if(version == CHANNELMIXERRGB_V_3)
+    DT_FOR_BLOCK(i)
+    {
+      const float length = sqrtf(sqf(v->c[0][i]) + sqf(v->c[1][i]) + sqf(v->c[2][i]));
+      norm[i] /= MAX(length, NORM_MIN) * INVERSE_SQRT_3;
+    }
 
-    // Apply colorfulness adjustment channel-wise and repack with
-    // lightness to get LMS back
-    norm *= fmaxf(1.f + mix / avg, 0.f);
-    for_three_channels(c)
-      output[c] *= norm;
-  }
-  else
-  {
-    // we have black, 0 stays 0, no luminance = no color
-    for_three_channels(c)
-      output[c] = input[c];
-  }
+  // apply colorfulness adjustment channel-wise and repack with
+  // lightness to get LMS back
+  for(size_t c = 0; c < 3; c++)
+    DT_FOR_BLOCK(i) v->c[c][i] *= norm[i] * light[i];
 }
 
 /* The pipeline RGB to LMS matrix of the adaptation `kind` and the matrix from
@@ -875,198 +923,110 @@ static void _adaptation_matrices(const dt_adaptation_t kind,
   }
 }
 
-DT_OMP_DECLARE_SIMD(aligned(in, out, XYZ_to_RGB, RGB_to_XYZ, MIX : 64) aligned(illuminant, saturation, lightness, grey:16))
-static inline void _loop_switch(const float *const restrict in,
-                                float *const restrict out,
-                                const size_t width,
-                                const size_t height,
-                                const size_t ch,
-                                const dt_colormatrix_t XYZ_to_RGB,
-                                const dt_colormatrix_t RGB_to_XYZ,
-                                const dt_colormatrix_t MIX,
-                                const dt_aligned_pixel_t illuminant,
-                                const dt_aligned_pixel_t saturation,
-                                const dt_aligned_pixel_t lightness,
-                                const dt_aligned_pixel_t grey,
-                                const float p,
-                                const float gamut,
-                                const gboolean clip,
-                                const gboolean apply_grey,
-                                const dt_adaptation_t kind,
-                                const dt_iop_channelmixer_rgb_version_t version)
+__DT_CLONE_TARGETS__
+static void _process(const float *const restrict in,
+                     float *const restrict out,
+                     const size_t npixels,
+                     const dt_colormatrix_t XYZ_to_RGB,
+                     const dt_colormatrix_t RGB_to_XYZ,
+                     const dt_aligned_pixel_t illuminant,
+                     const dt_iop_channelmixer_rbg_data_t *const d)
 {
-  dt_colormatrix_t RGB_to_LMS = { { 0.0f, 0.0f, 0.0f, 0.0f } };
-  dt_colormatrix_t MIX_to_XYZ = { { 0.0f, 0.0f, 0.0f, 0.0f } };
-  _adaptation_matrices(kind, RGB_to_XYZ, MIX, RGB_to_LMS, MIX_to_XYZ);
+  const dt_adaptation_t kind = d->adaptation;
+  const gboolean clip = d->clip;
   const float minval = clip ? 0.0f : -FLT_MAX;
-  const dt_aligned_pixel_t min_value = { minval, minval, minval, minval };
 
-  dt_colormatrix_t RGB_to_XYZ_trans;
-  dt_colormatrix_transpose(RGB_to_XYZ_trans, RGB_to_XYZ);
-  dt_colormatrix_t RGB_to_LMS_trans;
-  dt_colormatrix_transpose(RGB_to_LMS_trans, RGB_to_LMS);
-  dt_colormatrix_t MIX_to_XYZ_trans;
-  dt_colormatrix_transpose(MIX_to_XYZ_trans, MIX_to_XYZ);
-  dt_colormatrix_t XYZ_to_RGB_trans;
-  dt_colormatrix_transpose(XYZ_to_RGB_trans, XYZ_to_RGB);
+  dt_colormatrix_t RGB_to_LMS = { { 0.0f } };
+  dt_colormatrix_t MIX_to_XYZ = { { 0.0f } };
+  _adaptation_matrices(kind, RGB_to_XYZ, d->MIX, RGB_to_LMS, MIX_to_XYZ);
+
+  // the lightness and saturation are adjusted in LMS, XYZ or pipeline RGB
+  // depending on user param
+  dt_colormatrix_t XYZ_to_LMS;
+  dt_colormatrix_t LMS_to_XYZ;
+  const gboolean is_rgb = kind == DT_ADAPTATION_RGB;
+  const gboolean is_cat16 = kind == DT_ADAPTATION_CAT16;
+  dt_colormatrix_copy(XYZ_to_LMS, is_rgb ? XYZ_to_RGB : is_cat16 ? XYZ_to_CAT16_LMS : XYZ_to_Bradford_LMS);
+  dt_colormatrix_copy(LMS_to_XYZ, is_rgb ? RGB_to_XYZ : is_cat16 ? CAT16_LMS_to_XYZ : Bradford_LMS_to_XYZ);
+
+  // the D50 primaries in the color space of the adaptation
+  const dt_aligned_pixel_t one = { 1.f, 1.f, 1.f, 1.f };
+  dt_aligned_pixel_t D50 = { 0.f };
+  if(is_cat16)
+    CAT16_adapt_D50(one, one, 1.f, TRUE, D50);
+  else if(kind == DT_ADAPTATION_XYZ)
+    XYZ_adapt_D50(one, one, D50);
+  else
+    bradford_adapt_D50(one, one, 1.f, FALSE, D50);
 
   DT_OMP_FOR()
-  for(size_t k = 0; k < height * width * 4; k += 4)
+  for(size_t k = 0; k < npixels; k += DT_BLOCK)
   {
-    // intermediate temp buffers
-    dt_aligned_pixel_t temp_one;
-    dt_aligned_pixel_t temp_two;
+    const size_t n = MIN(DT_BLOCK, npixels - k);
+    dt_block_color_t v = { 0 };
+    for(size_t i = 0; i < n; i++)
+      for(size_t c = 0; c < 3; c++)
+      {
+        const float val = in[4 * (k + i) + c];
+        v.c[c][i] = val > minval ? val : minval; // also replaces NaN
+      }
 
-    dt_vector_max_nan(temp_two, &in[k], min_value);
-
-    /* WE START IN PIPELINE RGB */
-
-    switch(kind)
+    // White balance
+    if(kind == DT_ADAPTATION_FULL_BRADFORD)
     {
-      case DT_ADAPTATION_FULL_BRADFORD:
-      {
-        // Convert from RGB to XYZ
-        dt_apply_transposed_color_matrix(temp_two, RGB_to_XYZ_trans, temp_one);
-        const float Y = temp_one[1];
-
-        // Convert to LMS
-        convert_XYZ_to_bradford_LMS(temp_one, temp_two);
-        // Do white balance
-        downscale_vector(temp_two, Y);
-        bradford_adapt_D50(temp_two, illuminant, p, TRUE, temp_one);
-        upscale_vector(temp_one, Y);
-        copy_pixel(temp_two, temp_one);
-        break;
-      }
-      case DT_ADAPTATION_LINEAR_BRADFORD:
-      {
-        // Convert from RGB to XYZ to LMS
-        dt_apply_transposed_color_matrix(temp_two, RGB_to_LMS_trans, temp_one);
-
-        // Do white balance
-        bradford_adapt_D50(temp_one, illuminant, p, FALSE, temp_two);
-        break;
-      }
-      case DT_ADAPTATION_CAT16:
-      {
-        // Convert from RGB to XYZ
-        dt_apply_transposed_color_matrix(temp_two, RGB_to_LMS_trans, temp_one);
-
-        // Do white balance
-        // force full-adaptation
-        CAT16_adapt_D50(temp_one, illuminant, 1.0f, TRUE, temp_two);
-        break;
-      }
-      case DT_ADAPTATION_XYZ:
-      {
-        // Convert from RGB to XYZ
-        dt_apply_transposed_color_matrix(temp_two, RGB_to_XYZ_trans, temp_one);
-
-        // Do white balance in XYZ
-        XYZ_adapt_D50(temp_one, illuminant, temp_two);
-        break;
-      }
-      case DT_ADAPTATION_RGB:
-      case DT_ADAPTATION_LAST:
-      default:
-      {
-        // No white balance.
-        for_four_channels(c)
-          temp_one[c] = 0.0f; //keep compiler happy by ensuring that always initialized
-      }
+      dt_block_apply_matrix(&v, RGB_to_XYZ);
+      // the exponent needs LMS normalized by Y
+      dt_block_t scale;
+      DT_FOR_BLOCK(i) scale[i] = (v.c[1][i] > NORM_MIN ? v.c[1][i] : 0.f) + NORM_MIN; // see downscale_vector()
+      dt_block_apply_matrix(&v, XYZ_to_LMS);
+      for(size_t c = 0; c < 3; c++)
+        DT_FOR_BLOCK(i) v.c[c][i] /= scale[i];
+      _adapt_to_D50(&v, illuminant, D50, d->p, kind);
+      for(size_t c = 0; c < 3; c++)
+        DT_FOR_BLOCK(i) v.c[c][i] *= scale[i];
+    }
+    else if(kind != DT_ADAPTATION_RGB)
+    {
+      dt_block_apply_matrix(&v, RGB_to_LMS);
+      _adapt_to_D50(&v, illuminant, D50, d->p, kind);
     }
 
     // Compute the 3D mix - this is a rotation + homothety of the vector base
-    dt_apply_transposed_color_matrix(temp_two, MIX_to_XYZ_trans, temp_one);
-
-    /* FROM HERE WE ARE MANDATORILY IN XYZ - DATA IS IN temp_one */
+    dt_block_apply_matrix(&v, MIX_to_XYZ);
 
     // Gamut mapping happens in XYZ space no matter what, only 0->1 values are defined
     // for this
-    if(clip)
-      dt_vector_clipneg_nan(temp_one);
-    _gamut_mapping(temp_one, gamut, clip, temp_two);
-
-    // convert to LMS, XYZ or pipeline RGB
-    switch(kind)
-    {
-      case DT_ADAPTATION_FULL_BRADFORD:
-      case DT_ADAPTATION_LINEAR_BRADFORD:
-      case DT_ADAPTATION_CAT16:
-      case DT_ADAPTATION_XYZ:
-      {
-        convert_any_XYZ_to_LMS(temp_two, temp_one, kind);
-        break;
-      }
-      case DT_ADAPTATION_RGB:
-      case DT_ADAPTATION_LAST:
-      default:
-      {
-        // Convert from XYZ to RGB
-        dt_apply_transposed_color_matrix(temp_two, XYZ_to_RGB_trans, temp_one);
-        break;
-      }
-    }
-
-    /* FROM HERE WE ARE IN LMS, XYZ OR PIPELINE RGB depending on user
-       param - DATA IS IN temp_one */
-
-    // Clip in LMS
-    if(clip)
-      dt_vector_clipneg_nan(temp_one);
+    _clip_negative(&v, clip);
+    _gamut_mapping(&v, d->gamut, clip);
 
     // Apply lightness / saturation adjustment
-    _luma_chroma(temp_one, saturation, lightness, temp_two, version);
+    if(kind != DT_ADAPTATION_XYZ) dt_block_apply_matrix(&v, XYZ_to_LMS);
+    _clip_negative(&v, clip);
+    _luma_chroma(&v, d->saturation, d->lightness, d->version);
+    _clip_negative(&v, clip);
 
-    // Clip in LMS
-    if(clip)
-      dt_vector_clipneg_nan(temp_two);
-
-    // Save
-    if(apply_grey)
+    if(d->apply_grey)
     {
       // Turn LMS, XYZ or pipeline RGB into monochrome
-      const float grey_mix = fmaxf(scalar_product(temp_two, grey), 0.0f);
-      temp_two[0] = temp_two[1] = temp_two[2] = grey_mix;
+      DT_FOR_BLOCK(i)
+      {
+        const float grey = v.c[0][i] * d->grey[0] + v.c[1][i] * d->grey[1] + v.c[2][i] * d->grey[2];
+        v.c[0][i] = v.c[1][i] = v.c[2][i] = MAX(grey, 0.f);
+      }
     }
     else
     {
-      // Convert back to XYZ
-      switch(kind)
-      {
-        case DT_ADAPTATION_FULL_BRADFORD:
-        case DT_ADAPTATION_LINEAR_BRADFORD:
-        case DT_ADAPTATION_CAT16:
-        case DT_ADAPTATION_XYZ:
-        {
-          convert_any_LMS_to_XYZ(temp_two, temp_one, kind);
-          break;
-        }
-        case DT_ADAPTATION_RGB:
-        case DT_ADAPTATION_LAST:
-        default:
-        {
-          // Convert from RBG to XYZ
-          dt_apply_transposed_color_matrix(temp_two, RGB_to_XYZ_trans, temp_one);
-          break;
-        }
-      }
-
-      /* FROM HERE WE ARE MANDATORILY IN XYZ - DATA IS IN temp_one */
-
-      // Clip in XYZ
-      if(clip)
-        dt_vector_clipneg_nan(temp_one);
-
-      // Convert back to RGB
-      dt_apply_transposed_color_matrix(temp_one, XYZ_to_RGB_trans, temp_two);
-
-      if(clip)
-        dt_vector_clipneg_nan(temp_two);
+      if(kind != DT_ADAPTATION_XYZ) dt_block_apply_matrix(&v, LMS_to_XYZ);
+      _clip_negative(&v, clip);
+      dt_block_apply_matrix(&v, XYZ_to_RGB);
+      _clip_negative(&v, clip);
     }
 
-    temp_two[3] = in[k + 3]; // alpha mask
-    copy_pixel_nontemporal(&out[k], temp_two);
+    for(size_t i = 0; i < n; i++)
+    {
+      for(size_t c = 0; c < 3; c++) out[4 * (k + i) + c] = v.c[c][i];
+      out[4 * (k + i) + 3] = in[4 * (k + i) + 3]; // alpha mask
+    }
   }
 }
 
@@ -1895,7 +1855,7 @@ static void _extract_color_checker(const float *const restrict in,
   /* White-balance the patches */
   for(size_t k = 0; k < g->checker->patches; k++)
   {
-    // keep in synch with _loop_switch() from process()
+    // keep in synch with _process()
     float *const sample = patches + k * 4;
     const float Y = sample[1];
     downscale_vector(sample, Y);
@@ -2433,7 +2393,6 @@ void process(dt_iop_module_t *self,
   }
 
   assert(piece->colors == 4);
-  const size_t ch = 4;
 
   const float *const restrict in = (const float *const restrict)ivoid;
   float *const restrict out = (float *const restrict)ovoid;
@@ -2442,6 +2401,7 @@ void process(dt_iop_module_t *self,
   if(self->dev->gui_attached && g)
   {
 #ifdef AI_ACTIVATED
+    const size_t ch = 4;
     gboolean exit = FALSE;
 #endif
     if(g->run_profile && dt_pipe_is_preview(pipe))
@@ -2485,60 +2445,8 @@ void process(dt_iop_module_t *self,
   dt_aligned_pixel_t illuminant;
   _get_pipe_illuminant(self, pipe, data, illuminant);
 
-  // force loop unswitching in a controlled way
-  switch(data->adaptation)
-  {
-    case DT_ADAPTATION_FULL_BRADFORD:
-    {
-      _loop_switch(in, out, roi_out->width, roi_out->height, ch,
-                   XYZ_to_RGB, RGB_to_XYZ, data->MIX,
-                   illuminant, data->saturation, data->lightness, data->grey,
-                   data->p, data->gamut, data->clip, data->apply_grey,
-                   DT_ADAPTATION_FULL_BRADFORD, data->version);
-      break;
-    }
-    case DT_ADAPTATION_LINEAR_BRADFORD:
-    {
-      _loop_switch(in, out, roi_out->width, roi_out->height, ch,
-                   XYZ_to_RGB, RGB_to_XYZ, data->MIX,
-                   illuminant, data->saturation, data->lightness, data->grey,
-                   data->p, data->gamut, data->clip, data->apply_grey,
-                   DT_ADAPTATION_LINEAR_BRADFORD, data->version);
-      break;
-    }
-    case DT_ADAPTATION_CAT16:
-    {
-      _loop_switch(in, out, roi_out->width, roi_out->height, ch,
-                   XYZ_to_RGB, RGB_to_XYZ, data->MIX,
-                   illuminant, data->saturation, data->lightness, data->grey,
-                   data->p, data->gamut, data->clip, data->apply_grey,
-                   DT_ADAPTATION_CAT16, data->version);
-      break;
-    }
-    case DT_ADAPTATION_XYZ:
-    {
-      _loop_switch(in, out, roi_out->width, roi_out->height, ch,
-                   XYZ_to_RGB, RGB_to_XYZ, data->MIX,
-                   illuminant, data->saturation, data->lightness, data->grey,
-                   data->p, data->gamut, data->clip, data->apply_grey,
-                   DT_ADAPTATION_XYZ, data->version);
-      break;
-    }
-    case DT_ADAPTATION_RGB:
-    {
-      _loop_switch(in, out, roi_out->width, roi_out->height, ch,
-                   XYZ_to_RGB, RGB_to_XYZ, data->MIX,
-                   illuminant, data->saturation, data->lightness, data->grey,
-                   data->p, data->gamut, data->clip, data->apply_grey,
-                   DT_ADAPTATION_RGB, data->version);
-      break;
-    }
-    case DT_ADAPTATION_LAST:
-    default:
-    {
-      break;
-    }
-  }
+  if(data->adaptation < DT_ADAPTATION_LAST)
+    _process(in, out, (size_t)roi_out->width * roi_out->height, XYZ_to_RGB, RGB_to_XYZ, illuminant, data);
 
   // run dE validation at output
   if(self->dev->gui_attached && g)
