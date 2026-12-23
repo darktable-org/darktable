@@ -328,10 +328,8 @@ static gboolean _flexi_mask_of(const char *operation,
 {
   const gboolean current = version == dt_develop_blend_version() && bytes == sizeof(*bp);
   const gboolean v15 = version == 15 && bytes == DEVELOP_BLEND_PARAMS_V15_SIZE;
-  if(!blob || !(current || v15)) return FALSE;
+  if(!(current || v15) || !dt_develop_blend_params_decode(blob, bytes, bp)) return FALSE;
   const dt_iop_module_so_t *so = dt_iop_get_module_so(operation);
-  memset(bp, 0, sizeof(*bp));
-  memcpy(bp, blob, bytes);
   return so && !(so->flags() & IOP_FLAGS_NO_MASKS)
     && (bp->mask_mode & DEVELOP_MASK_FLEXI) && dt_is_valid_maskid(bp->mask_id);
 }
