@@ -63,6 +63,8 @@ changes (where available).
 - Color equalizer is now 1.7 to 3 times as fast on the CPU without its
   guided filter, and about 1.2 to 1.4 times with it.
 
+- Color calibration is now 3 to 6 times as fast on the CPU.
+
 ## Documentation updates
 
 - The stable documentation for 5.8 can be found [here](https://docs.darktable.org/usermanual/5.8/en/)
