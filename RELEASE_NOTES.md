@@ -73,7 +73,9 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- The welcome screen and the preferences now name the right keys on
+  macOS, Ctrl+Option instead of Ctrl+Alt, for scrolling the modules
+  panel or adjusting a control with the mouse wheel.
 
 ## Lua
 
