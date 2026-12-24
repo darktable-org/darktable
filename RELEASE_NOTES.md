@@ -75,6 +75,11 @@ changes (where available).
 
 - N/A
 
+- Fixed export embedding the source file's XMP (including GPS data in
+  vendor namespaces such as DJI's) when Exif data export is disabled,
+  and its IPTC plus the rating and original file name from the
+  sidecar when metadata export is disabled.
+
 ## Lua
 
 ### API Version
