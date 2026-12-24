@@ -269,21 +269,10 @@ static float _action_process_toggle(gpointer target,
       g_signal_emit_by_name(gesture, "pressed", 1, 0.0, 0.0);
       g_object_set_data(G_OBJECT(gesture), DT_ACTION_GESTURE_SYNTH_KEY, NULL);
     }
-    else
+    else if(gtk_widget_is_sensitive(GTK_WIDGET(target)))
     {
-      /* no stored gesture: a plain GTK toggle button.  Its internal press
-       * gesture is primary-button-only and the "clicked"/"toggled" wiring
-       * lives in the button itself, so gtk_widget_activate() is the
-       * GTK4-compatible equivalent of the synthetic press+release GTK3
-       * used.  DT_ACTION_TOGGLE_NEEDED above already restricts the ON/OFF
-       * effects to the state change they demand, so a single flip via
-       * activate() is right for every effect: the toggle variants flip,
-       * the ON/OFF variants flip only when the button is in the wrong
-       * state, and the right variants have no distinct right-click handler
-       * on a plain button and flip like the primary (the old synthetic
-       * secondary press fell back to gtk_button_clicked() the same way;
-       * a widget whose right-click behavior lives in a gesture uses the
-       * stored-gesture branch above). */
+      /* plain toggles need a synchronous click: activation schedules one
+       * later, after we have read the button state for the shortcut toast */
       switch(effect)
       {
         case DT_ACTION_EFFECT_TOGGLE:
@@ -293,13 +282,7 @@ static float _action_process_toggle(gpointer target,
         case DT_ACTION_EFFECT_ON_CTRL:
         case DT_ACTION_EFFECT_TOGGLE_RIGHT:
         case DT_ACTION_EFFECT_ON_RIGHT:
-          /* gtk_widget_activate() only acts on a realized widget, so a
-           * toggle in a module that has never been expanded (never realized)
-           * would be a silent no-op.  Realize it first, as the pre-gtk4-prep
-           * code did before the synthetic press+release was dropped. */
-          if(!gtk_widget_get_realized(GTK_WIDGET(target)))
-            gtk_widget_realize(GTK_WIDGET(target));
-          gtk_widget_activate(GTK_WIDGET(target));
+          g_signal_emit_by_name(target, "clicked");
           break;
         default:
           break;
