@@ -1467,15 +1467,6 @@ static float4 _lookup_hsm(const float4 hsv,
   return correction;
 }
 
-static float _srgb_to_linear(const float x)
-{
-  return x <= 0.04045f ? fp32_div(x, 12.92f) : dtcl_pow(fp32_div(x + 0.055f, 1.055f), 2.4f);
-}
-static float _linear_to_srgb(const float x)
-{
-  return x <= 0.0031308f ? 12.92f * x : 1.055f * dtcl_pow(x, 1.0f / 2.4f) - 0.055f;
-}
-
 /* kernel for the plugin colorin: unbound processing */
 kernel void
 colorin_unbound (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
@@ -1543,7 +1534,7 @@ colorin_unbound (read_only image2d_t in, write_only image2d_t out, const int wid
     // Encode valueV for table lookup if needed
     float v_encoded = hsv.z;
     if(encoding == 1) // sRGB
-      v_encoded = _linear_to_srgb(clipf(v_encoded));
+      v_encoded = linear_to_srgb(clipf(v_encoded));
 
     // Use encoded value for table lookup (need to temporarily set hsv[2])
     float4 hsv_for_lookup = hsv;
@@ -1556,7 +1547,7 @@ colorin_unbound (read_only image2d_t in, write_only image2d_t out, const int wid
 
     float v_corrected = v_encoded * correction.z;
     if(encoding == 1)  // sRGB
-      v_corrected = _srgb_to_linear(v_corrected);
+      v_corrected = srgb_to_linear(v_corrected);
     hsv.z = clipf(v_corrected);
     prophoto_rgb = HSV_2_RGB(hsv) * (float4)scale;
     pixel = prophotorgb_to_Lab(prophoto_rgb);
@@ -1661,7 +1652,7 @@ colorin_clipping (read_only image2d_t in, write_only image2d_t out, const int wi
     // Encode valueV for table lookup if needed
     float v_encoded = hsv.z;
     if(encoding == 1)  // sRGB
-      v_encoded = _linear_to_srgb(clipf(v_encoded));
+      v_encoded = linear_to_srgb(clipf(v_encoded));
 
     // Use encoded value for table lookup (need to temporarily set hsv[2])
     float4 hsv_for_lookup = hsv;
@@ -1674,7 +1665,7 @@ colorin_clipping (read_only image2d_t in, write_only image2d_t out, const int wi
 
     float v_corrected = v_encoded * correction.z;
     if(encoding == 1)  // sRGB
-      v_corrected = _srgb_to_linear(v_corrected);
+      v_corrected = srgb_to_linear(v_corrected);
     hsv.z = clipf(v_corrected);
     prophoto_rgb = HSV_2_RGB(hsv) * (float4)scale;
 
@@ -1768,7 +1759,7 @@ colorin_rgb (read_only image2d_t in, write_only image2d_t out, const int width, 
     // encode value for table lookup if needed
     float v_encoded = hsv.z;
     if(encoding == 1) // sRGB
-      v_encoded = _linear_to_srgb(clipf(v_encoded));
+      v_encoded = linear_to_srgb(clipf(v_encoded));
 
     // use the encoded value for table lookup
     float4 hsv_for_lookup = hsv;
@@ -1781,7 +1772,7 @@ colorin_rgb (read_only image2d_t in, write_only image2d_t out, const int width, 
 
     float v_corrected = v_encoded * correction.z;
     if(encoding == 1)  // sRGB
-      v_corrected = _srgb_to_linear(v_corrected);
+      v_corrected = srgb_to_linear(v_corrected);
     hsv.z = clipf(v_corrected);
     prophoto_rgb = HSV_2_RGB(hsv) * (float4)scale;
     pixel = matrix_product(prophotorgb_to_XYZ(prophoto_rgb), work->matrix_out);
