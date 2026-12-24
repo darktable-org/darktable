@@ -25,6 +25,8 @@
 #include "common/imagebuf.h"
 
 #define BLOCKSIZE (1 << 6)
+// how many values dt_gaussian_blur() blurs side by side
+#define LANES 16
 
 static void _compute_gauss_params(const float sigma,
                                   dt_gaussian_order_t order,
@@ -171,6 +173,7 @@ dt_gaussian_t *dt_gaussian_init(const int width,    // width of input image
   g->sigma = sigma;
   g->order = order;
   g->buf = NULL;
+  g->lines = NULL;
   g->max = calloc(channels, sizeof(float));
   g->min = calloc(channels, sizeof(float));
 
@@ -183,12 +186,14 @@ dt_gaussian_t *dt_gaussian_init(const int width,    // width of input image
   }
 
   g->buf = dt_alloc_align_float((size_t)channels * width * height);
-  if(!g->buf) goto error;
+  g->lines = dt_alloc_perthread_float((size_t)2 * LANES * width, &g->lines_size);
+  if(!g->buf || !g->lines) goto error;
 
   return g;
 
 error:
   dt_free_align(g->buf);
+  dt_free_align(g->lines);
   free(g->max);
   free(g->min);
   free(g);
@@ -196,158 +201,142 @@ error:
 }
 
 
+typedef struct _gauss_params_t
+{
+  float a0, a1, a2, a3, b1, b2, coefp, coefn;
+  float DT_ALIGNED_ARRAY min[LANES];
+  float DT_ALIGNED_ARRAY max[LANES];
+} _gauss_params_t;
+
+// The filter is recursive, so the compiler can't vectorize it along a line.
+// Blur several lines side by side instead: `in` and `out` hold `length` rows
+// of `lanes` values, and each lane is blurred on its own.
+static inline __attribute__((always_inline))
+void _blur_lanes(const float *const restrict in, const size_t in_stride,
+                 float *const restrict out, const size_t out_stride,
+                 const size_t length, const size_t lanes,
+                 const _gauss_params_t *const restrict p)
+{
+  const float a0 = p->a0, a1 = p->a1, a2 = p->a2, a3 = p->a3, b1 = p->b1, b2 = p->b2;
+  float DT_ALIGNED_ARRAY x1[LANES], x2[LANES], y1[LANES], y2[LANES];
+
+  // forward filter
+  DT_OMP_SIMD()
+  for(size_t k = 0; k < lanes; k++)
+  {
+    x1[k] = CLAMPF(in[k], p->min[k], p->max[k]);
+    y1[k] = y2[k] = x1[k] * p->coefp;
+  }
+
+  for(size_t j = 0; j < length; j++)
+  {
+    const float *const restrict src = in + j * in_stride;
+    float *const restrict dst = out + j * out_stride;
+    DT_OMP_SIMD()
+    for(size_t k = 0; k < lanes; k++)
+    {
+      const float x = CLAMPF(src[k], p->min[k], p->max[k]);
+      const float y = (a0 * x) + (a1 * x1[k]) - (b1 * y1[k]) - (b2 * y2[k]);
+      dst[k] = y;
+      x1[k] = x;
+      y2[k] = y1[k];
+      y1[k] = y;
+    }
+  }
+
+  // backward filter
+  const float *const restrict last = in + (length - 1) * in_stride;
+  DT_OMP_SIMD()
+  for(size_t k = 0; k < lanes; k++)
+  {
+    x1[k] = x2[k] = CLAMPF(last[k], p->min[k], p->max[k]);
+    y1[k] = y2[k] = x1[k] * p->coefn;
+  }
+
+  for(size_t j = length; j > 0; j--)
+  {
+    const float *const restrict src = in + (j - 1) * in_stride;
+    float *const restrict dst = out + (j - 1) * out_stride;
+    DT_OMP_SIMD()
+    for(size_t k = 0; k < lanes; k++)
+    {
+      const float x = CLAMPF(src[k], p->min[k], p->max[k]);
+      const float y = (a2 * x1[k]) + (a3 * x2[k]) - (b1 * y1[k]) - (b2 * y2[k]);
+      dst[k] += y;
+      x2[k] = x1[k];
+      x1[k] = x;
+      y2[k] = y1[k];
+      y1[k] = y;
+    }
+  }
+}
+
+__DT_CLONE_TARGETS__
+static void _blur_columns(const float *const restrict in, float *const restrict out,
+                          const size_t stride, const size_t height, const size_t lanes,
+                          const _gauss_params_t *const restrict p)
+{
+  // a constant number of lanes gives faster code
+  if(lanes == LANES)
+    _blur_lanes(in, stride, out, stride, height, LANES, p);
+  else
+    _blur_lanes(in, stride, out, stride, height, lanes, p);
+}
+
+__DT_CLONE_TARGETS__
+static void _blur_lines(const float *const restrict in, float *const restrict out,
+                        float *const restrict buf,
+                        const size_t width, const size_t lines, const size_t ch,
+                        const _gauss_params_t *const restrict p)
+{
+  const size_t lanes = lines * ch;
+  float *const restrict blurred = buf + LANES * width;
+
+  // put the lines side by side
+  for(size_t i = 0; i < width; i++)
+    for(size_t l = 0; l < lines; l++)
+      for(size_t c = 0; c < ch; c++)
+        buf[i * lanes + l * ch + c] = in[(l * width + i) * ch + c];
+
+  if(lanes == LANES)
+    _blur_lanes(buf, LANES, blurred, LANES, width, LANES, p);
+  else
+    _blur_lanes(buf, lanes, blurred, lanes, width, lanes, p);
+
+  for(size_t l = 0; l < lines; l++)
+    for(size_t i = 0; i < width; i++)
+      for(size_t c = 0; c < ch; c++)
+        out[(l * width + i) * ch + c] = blurred[i * lanes + l * ch + c];
+}
+
 void dt_gaussian_blur(dt_gaussian_t *g, const float *const in, float *const out)
 {
+  const size_t width = g->width;
+  const size_t height = g->height;
+  const size_t ch = g->channels;
 
-  const int width = g->width;
-  const int height = g->height;
-  const int ch = MIN(4, g->channels); // just to appease zealous compiler warnings about stack usage
-
-  float a0, a1, a2, a3, b1, b2, coefp, coefn;
-
-  _compute_gauss_params(g->sigma, g->order, &a0, &a1, &a2, &a3, &b1, &b2, &coefp, &coefn);
-
-  float *temp = g->buf;
-
-  float *Labmax = g->max;
-  float *Labmin = g->min;
-
-// vertical blur column by column
-  DT_OMP_FOR()
-  for(int i = 0; i < width; i++)
+  _gauss_params_t p;
+  _compute_gauss_params(g->sigma, g->order, &p.a0, &p.a1, &p.a2, &p.a3, &p.b1, &p.b2, &p.coefp, &p.coefn);
+  for(size_t k = 0; k < LANES; k++)
   {
-    dt_aligned_pixel_t xp = {0.0f};
-    dt_aligned_pixel_t yb = {0.0f};
-    dt_aligned_pixel_t yp = {0.0f};
-
-    // forward filter
-    for(int k = 0; k < ch; k++)
-    {
-      xp[k] = CLAMPF(in[(size_t)i * ch + k], Labmin[k], Labmax[k]);
-      yb[k] = xp[k] * coefp;
-      yp[k] = yb[k];
-    }
-
-    dt_aligned_pixel_t xc = {0.0f};
-    dt_aligned_pixel_t yc = {0.0f};
-    dt_aligned_pixel_t xn = {0.0f};
-    dt_aligned_pixel_t xa = {0.0f};
-    dt_aligned_pixel_t yn = {0.0f};
-    dt_aligned_pixel_t ya = {0.0f};
-    for(int j = 0; j < height; j++)
-    {
-      size_t offset = ((size_t)j * width + i) * ch;
-
-      for(int k = 0; k < ch; k++)
-      {
-        xc[k] = CLAMPF(in[offset + k], Labmin[k], Labmax[k]);
-        yc[k] = (a0 * xc[k]) + (a1 * xp[k]) - (b1 * yp[k]) - (b2 * yb[k]);
-
-        temp[offset + k] = yc[k];
-
-        xp[k] = xc[k];
-        yb[k] = yp[k];
-        yp[k] = yc[k];
-      }
-    }
-
-    // backward filter
-    for(int k = 0; k < ch; k++)
-    {
-      xn[k] = CLAMPF(in[((size_t)(height - 1) * width + i) * ch + k], Labmin[k], Labmax[k]);
-      xa[k] = xn[k];
-      yn[k] = xn[k] * coefn;
-      ya[k] = yn[k];
-    }
-
-    for(int j = height - 1; j > -1; j--)
-    {
-      size_t offset = ((size_t)j * width + i) * ch;
-
-      for(int k = 0; k < ch; k++)
-      {
-        xc[k] = CLAMPF(in[offset + k], Labmin[k], Labmax[k]);
-
-        yc[k] = (a2 * xn[k]) + (a3 * xa[k]) - (b1 * yn[k]) - (b2 * ya[k]);
-
-        xa[k] = xn[k];
-        xn[k] = xc[k];
-        ya[k] = yn[k];
-        yn[k] = yc[k];
-
-        temp[offset + k] += yc[k];
-      }
-    }
+    p.min[k] = g->min[k % ch];
+    p.max[k] = g->max[k % ch];
   }
 
-// horizontal blur line by line
+  float *const temp = g->buf;
+
+// vertical blur, some columns at a time
+  const size_t columns = LANES / ch;
   DT_OMP_FOR()
-  for(int j = 0; j < height; j++)
-  {
-    dt_aligned_pixel_t xp = {0.0f};
-    dt_aligned_pixel_t yb = {0.0f};
-    dt_aligned_pixel_t yp = {0.0f};
+  for(size_t i = 0; i < width; i += columns)
+    _blur_columns(in + i * ch, temp + i * ch, width * ch, height, MIN(columns, width - i) * ch, &p);
 
-    // forward filter
-    for(int k = 0; k < ch; k++)
-    {
-      xp[k] = CLAMPF(temp[(size_t)j * width * ch + k], Labmin[k], Labmax[k]);
-      yb[k] = xp[k] * coefp;
-      yp[k] = yb[k];
-    }
-
-    dt_aligned_pixel_t xc = {0.0f};
-    dt_aligned_pixel_t yc = {0.0f};
-    dt_aligned_pixel_t xn = {0.0f};
-    dt_aligned_pixel_t xa = {0.0f};
-    dt_aligned_pixel_t yn = {0.0f};
-    dt_aligned_pixel_t ya = {0.0f};
-
-    for(int i = 0; i < width; i++)
-    {
-      size_t offset = ((size_t)j * width + i) * ch;
-
-      for(int k = 0; k < ch; k++)
-      {
-        xc[k] = CLAMPF(temp[offset + k], Labmin[k], Labmax[k]);
-        yc[k] = (a0 * xc[k]) + (a1 * xp[k]) - (b1 * yp[k]) - (b2 * yb[k]);
-
-        out[offset + k] = yc[k];
-
-        xp[k] = xc[k];
-        yb[k] = yp[k];
-        yp[k] = yc[k];
-      }
-    }
-
-    // backward filter
-    for(int k = 0; k < ch; k++)
-    {
-      xn[k] = CLAMPF(temp[((size_t)(j + 1) * width - 1) * ch + k], Labmin[k], Labmax[k]);
-      xa[k] = xn[k];
-      yn[k] = xn[k] * coefn;
-      ya[k] = yn[k];
-    }
-
-    for(int i = width - 1; i > -1; i--)
-    {
-      size_t offset = ((size_t)j * width + i) * ch;
-
-      for(int k = 0; k < ch; k++)
-      {
-        xc[k] = CLAMPF(temp[offset + k], Labmin[k], Labmax[k]);
-
-        yc[k] = (a2 * xn[k]) + (a3 * xa[k]) - (b1 * yn[k]) - (b2 * ya[k]);
-
-        xa[k] = xn[k];
-        xn[k] = xc[k];
-        ya[k] = yn[k];
-        yn[k] = yc[k];
-
-        out[offset + k] += yc[k];
-      }
-    }
-  }
+// horizontal blur, some lines at a time
+  const size_t lines = LANES / ch;
+  DT_OMP_FOR()
+  for(size_t j = 0; j < height; j += lines)
+    _blur_lines(temp + j * width * ch, out + j * width * ch, dt_get_perthread(g->lines, g->lines_size),
+                width, MIN(lines, height - j), ch, &p);
 }
 
 void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const out)
@@ -542,6 +531,7 @@ void dt_gaussian_free(dt_gaussian_t *g)
 {
   if(!g) return;
   dt_free_align(g->buf);
+  dt_free_align(g->lines);
   free(g->min);
   free(g->max);
   free(g);

@@ -57,7 +57,8 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Contrast and texture is now up to twice as fast on the CPU. Blurred
+  masks and tone equalizer also gain a little.
 
 ## Documentation updates
 
