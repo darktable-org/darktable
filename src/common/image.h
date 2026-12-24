@@ -390,6 +390,9 @@ typedef struct dt_image_t
   /* GainMaps from DNG OpcodeList3 exif tag */
   GList *dng_gain_maps_opcode3;
 
+  /* DNG ProfileGainTableMap or ProfileGainTableMap2, NULL when absent */
+  struct dt_dng_gain_table_map_t *dng_gain_table_map;
+
   /* convenience pointer back into the image cache, so we can return
    * dt_image_t* there directly. */
   struct dt_cache_entry_t *cache_entry;

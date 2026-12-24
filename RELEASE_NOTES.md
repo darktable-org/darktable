@@ -69,7 +69,10 @@ changes (where available).
 
 ## Other Changes
 
-- N/A
+- DNG files that carry a ProfileGainTableMap, as written by recent
+  Samsung phones, now get the local tone mapping it describes by default,
+  through the new "profile gain table map" module. Without it they
+  rendered much darker than the camera's own preview.
 
 ## Bug Fixes
 

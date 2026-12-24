@@ -50,6 +50,7 @@ build/lib/darktable/plugins/introspection_filmic.c
 build/lib/darktable/plugins/introspection_filmicrgb.c
 build/lib/darktable/plugins/introspection_finalscale.c
 build/lib/darktable/plugins/introspection_flip.c
+build/lib/darktable/plugins/introspection_gaintablemap.c
 build/lib/darktable/plugins/introspection_gamma.c
 build/lib/darktable/plugins/introspection_globaltonemap.c
 build/lib/darktable/plugins/introspection_graduatednd.c
@@ -331,6 +332,7 @@ src/iop/filmic.c
 src/iop/filmicrgb.c
 src/iop/finalscale.c
 src/iop/flip.c
+src/iop/gaintablemap.c
 src/iop/gamma.c
 src/iop/globaltonemap.c
 src/iop/graduatednd.c

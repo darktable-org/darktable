@@ -325,6 +325,205 @@ void dt_dng_opcode_process_opcode_list_3(uint8_t *buf, uint32_t buf_size, dt_ima
   }
 }
 
+/* ProfileGainTableMap. The header is MapPointsV/H (uint32), MapSpacingV/H and
+   MapOriginV/H (double), MapPointsN (uint32) and five float MapInputWeights;
+   ProfileGainTableMap2 adds DataType (uint32), Gamma, GainMin and GainMax
+   (float). The limits are the DNG SDK's (dng_sdk_limits.h). */
+#define GAIN_TABLE_MAP_HEADER_SIZE (64)
+#define GAIN_TABLE_MAP2_HEADER_SIZE (80)
+#define GAIN_TABLE_MAP_MIN_GAMMA (0.125f)
+#define GAIN_TABLE_MAP_MAX_GAMMA (8.0f)
+#define GAIN_TABLE_MAP_MIN_GAIN (1.0f / 4096.0f)
+#define GAIN_TABLE_MAP_MAX_GAIN (4096.0f)
+
+static uint32_t _get_u32_order(const uint8_t *ptr, const gboolean big_endian)
+{
+  uint32_t in;
+  memcpy(&in, ptr, sizeof(in));
+  return big_endian ? GUINT32_FROM_BE(in) : GUINT32_FROM_LE(in);
+}
+
+static uint16_t _get_u16_order(const uint8_t *ptr, const gboolean big_endian)
+{
+  uint16_t in;
+  memcpy(&in, ptr, sizeof(in));
+  return big_endian ? GUINT16_FROM_BE(in) : GUINT16_FROM_LE(in);
+}
+
+static float _get_float_order(const uint8_t *ptr, const gboolean big_endian)
+{
+  union {
+    uint32_t i;
+    float f;
+  } u;
+  u.i = _get_u32_order(ptr, big_endian);
+  return u.f;
+}
+
+static double _get_double_order(const uint8_t *ptr, const gboolean big_endian)
+{
+  guint64 in;
+  union {
+    guint64 i;
+    double d;
+  } u;
+  memcpy(&in, ptr, sizeof(in));
+  u.i = big_endian ? GUINT64_FROM_BE(in) : GUINT64_FROM_LE(in);
+  return u.d;
+}
+
+static float _half_to_float(const uint16_t h)
+{
+  const int sign = h >> 15;
+  const int exponent = (h >> 10) & 0x1f;
+  const int mantissa = h & 0x3ff;
+  float v;
+  if(exponent == 0)
+    v = ldexpf((float)mantissa, -24);
+  else if(exponent == 31)
+    v = mantissa ? NAN : INFINITY;
+  else
+    v = ldexpf((float)(mantissa | 0x400), exponent - 25);
+  return sign ? -v : v;
+}
+
+dt_dng_gain_table_map_t *dt_dng_gain_table_map_parse(const uint8_t *buf,
+                                                      const size_t size,
+                                                      const gboolean big_endian,
+                                                      const gboolean version2)
+{
+  const char *tag = version2 ? "ProfileGainTableMap2" : "ProfileGainTableMap";
+  const size_t header_size = version2 ? GAIN_TABLE_MAP2_HEADER_SIZE : GAIN_TABLE_MAP_HEADER_SIZE;
+  if(size < header_size)
+  {
+    dt_print(DT_DEBUG_IMAGEIO, "[dng_opcode] %s is truncated", tag);
+    return NULL;
+  }
+
+  const uint32_t points_v = _get_u32_order(&buf[0], big_endian);
+  const uint32_t points_h = _get_u32_order(&buf[4], big_endian);
+  double spacing_v = _get_double_order(&buf[8], big_endian);
+  double spacing_h = _get_double_order(&buf[16], big_endian);
+  double origin_v = _get_double_order(&buf[24], big_endian);
+  double origin_h = _get_double_order(&buf[32], big_endian);
+  const uint32_t num_table_points = _get_u32_order(&buf[40], big_endian);
+  float weights[5];
+  for(int i = 0; i < 5; i++)
+    weights[i] = _get_float_order(&buf[44 + 4 * i], big_endian);
+
+  uint32_t data_type = 3; // 32-bit float, the only type version 1 has
+  float gamma = 1.0f;
+  float gain_min = 1.0f;
+  float gain_max = 1.0f;
+  if(version2)
+  {
+    data_type = _get_u32_order(&buf[64], big_endian);
+    gamma = _get_float_order(&buf[68], big_endian);
+    gain_min = _get_float_order(&buf[72], big_endian);
+    gain_max = _get_float_order(&buf[76], big_endian);
+  }
+
+  // a single row or column ignores its spacing and origin, as in the DNG SDK
+  if(points_v == 1)
+  {
+    spacing_v = 1.0;
+    origin_v = 0.0;
+  }
+  if(points_h == 1)
+  {
+    spacing_h = 1.0;
+    origin_h = 0.0;
+  }
+
+  /* written as !(x >= lo && x <= hi) so that a NaN from a malformed file is
+     rejected too; spacings are checked after narrowing to float because that
+     is how they are used */
+  gboolean valid = points_v >= 1 && points_h >= 1 && num_table_points >= 1
+    && data_type <= 3
+    && (float)spacing_v > 0.0f && (float)spacing_h > 0.0f
+    && dt_isfinite((float)spacing_v) && dt_isfinite((float)spacing_h)
+    && dt_isfinite((float)origin_v) && dt_isfinite((float)origin_h)
+    && gamma >= GAIN_TABLE_MAP_MIN_GAMMA && gamma <= GAIN_TABLE_MAP_MAX_GAMMA
+    && gain_min >= GAIN_TABLE_MAP_MIN_GAIN && gain_max <= GAIN_TABLE_MAP_MAX_GAIN;
+  for(int i = 0; i < 5; i++)
+    valid = valid && dt_isfinite(weights[i]);
+  if(!valid)
+  {
+    dt_print(DT_DEBUG_IMAGEIO, "[dng_opcode] %s has invalid parameters", tag);
+    return NULL;
+  }
+
+  const size_t entry_size = data_type == 0 ? 1 : (data_type == 3 ? 4 : 2);
+  const uint64_t map_points = (uint64_t)points_v * points_h;
+  // the first test keeps the product below from overflowing
+  const uint64_t count = map_points <= size ? map_points * num_table_points : UINT64_MAX;
+  if(count > (size - header_size) / entry_size
+     || count > (SIZE_MAX - sizeof(dt_dng_gain_table_map_t)) / sizeof(float))
+  {
+    dt_print(DT_DEBUG_IMAGEIO, "[dng_opcode] %s table data is truncated", tag);
+    return NULL;
+  }
+
+  dt_dng_gain_table_map_t *map =
+    g_try_malloc0(sizeof(dt_dng_gain_table_map_t) + count * sizeof(float));
+  if(!map)
+  {
+    dt_print(DT_DEBUG_IMAGEIO, "[dng_opcode] failed to allocate %s", tag);
+    return NULL;
+  }
+
+  map->points_v = points_v;
+  map->points_h = points_h;
+  map->spacing_v = spacing_v;
+  map->spacing_h = spacing_h;
+  map->origin_v = origin_v;
+  map->origin_h = origin_h;
+  map->num_table_points = num_table_points;
+  memcpy(map->weights, weights, sizeof(weights));
+  map->gamma = gamma;
+
+  const uint8_t *data = &buf[header_size];
+  for(uint64_t i = 0; i < count; i++)
+  {
+    float g;
+    switch(data_type)
+    {
+      case 0:
+        g = gain_min + (data[i] / 255.0f) * (gain_max - gain_min);
+        break;
+      case 1:
+        g = gain_min + (_get_u16_order(&data[2 * i], big_endian) / 65535.0f) * (gain_max - gain_min);
+        break;
+      case 2:
+        g = _half_to_float(_get_u16_order(&data[2 * i], big_endian));
+        break;
+      default:
+        g = _get_float_order(&data[4 * i], big_endian);
+        break;
+    }
+    if(!dt_isfinite(g) || g < 0.0f)
+    {
+      dt_print(DT_DEBUG_IMAGEIO, "[dng_opcode] %s has an invalid gain", tag);
+      g_free(map);
+      return NULL;
+    }
+    map->gains[i] = g;
+  }
+
+  dt_print(DT_DEBUG_IMAGEIO,
+           "[dng_opcode] %s: %ux%u points, %u table entries, weights %.3f %.3f %.3f %.3f %.3f, gamma %.3f",
+           tag, map->points_h, map->points_v, map->num_table_points,
+           map->weights[0], map->weights[1], map->weights[2], map->weights[3], map->weights[4],
+           map->gamma);
+  return map;
+}
+
+size_t dt_dng_gain_table_map_size(const dt_dng_gain_table_map_t *map)
+{
+  return sizeof(dt_dng_gain_table_map_t)
+    + sizeof(float) * (size_t)map->points_v * map->points_h * map->num_table_points;
+}
+
 /* GainMap application, shared by demosaic (CFA raws) and rawprepare (linear DNGs).
    Both see the data as three colour planes, which is the stage OpcodeList3 is
    defined for, so neither needs any CFA logic. */

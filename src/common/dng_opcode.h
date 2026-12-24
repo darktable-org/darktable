@@ -84,6 +84,40 @@ void dt_dng_gain_map_apply(const dt_dng_gain_map_t *gm,
                            const float y0,
                            const float step);
 
+/* DNG ProfileGainTableMap (tag 52525, DNG 1.6) or ProfileGainTableMap2 (tag
+   52544, DNG 1.7.1), with the gains already decoded to float. The area_* fields
+   are the raw IFD's ActiveArea, which the map's normalized coordinates refer
+   to; all zero when the file has none, meaning the whole raw buffer. */
+typedef struct dt_dng_gain_table_map_t
+{
+  uint32_t points_v;
+  uint32_t points_h;
+  double spacing_v;
+  double spacing_h;
+  double origin_v;
+  double origin_h;
+  uint32_t num_table_points;
+  float weights[5];
+  float gamma;
+  uint32_t area_top;
+  uint32_t area_left;
+  uint32_t area_bottom;
+  uint32_t area_right;
+  float gains[];
+} dt_dng_gain_table_map_t;
+
+/* Parse the payload of a ProfileGainTableMap (version2 FALSE) or
+   ProfileGainTableMap2 (version2 TRUE) tag. Unlike opcode lists, which are
+   always big-endian, these tags use the byte order of the TIFF file. Returns a
+   g_malloc()ed map, or NULL if the payload is malformed. */
+dt_dng_gain_table_map_t *dt_dng_gain_table_map_parse(const uint8_t *buf,
+                                                      const size_t size,
+                                                      const gboolean big_endian,
+                                                      const gboolean version2);
+
+/* Size in bytes of a parsed map, for copying it. */
+size_t dt_dng_gain_table_map_size(const dt_dng_gain_table_map_t *map);
+
 #ifdef HAVE_OPENCL
 typedef struct dt_dng_gain_map_cl_global_t
 {
