@@ -75,6 +75,11 @@ changes (where available).
 
 - N/A
 
+- Fixed darktable becoming unresponsive while the "copy & import from
+  camera" dialog read the list of files from the camera. The list and
+  the thumbnails are now read in the background, and the import button
+  is enabled once the list is complete.
+
 ## Lua
 
 ### API Version
