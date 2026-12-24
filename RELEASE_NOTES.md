@@ -75,6 +75,10 @@ changes (where available).
 
 - N/A
 
+- Fixed typing in the styles module list opening a second search box
+  that grabbed the keyboard focus, so shortcuts stopped working until
+  you clicked elsewhere.
+
 ## Lua
 
 ### API Version
