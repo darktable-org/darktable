@@ -73,52 +73,7 @@ changes (where available).
 
 ## Bug Fixes
 
-- On Windows, darktable now frees its image buffers earlier when less
-  than 6 GB of memory is available to it, as on other systems. Until
-  now it did so below 2 GB only.
-
-- Fixed rare crash inside calculation of tiling requirements.
-
-- Fixed missing `darktable-mcp` executable in the macOS bundle.
-
-- Fixed a possible crash and wrong pixels at the bottom of the image
-  with the AMaZE demosaic on the CPU when little memory is available.
-
-- Fixed crash when opening presets from Quick Access Panel.
-
-- Fixed memory leaks when loading JPEG XL images: each image opened,
-  exported or thumbnailed kept a copy of the whole file in memory, and
-  a file that failed to decode could leave its Exif data behind.
-
-- Fixed capture sharpen automatic calculation of radius for styles
-
-- Fixed a small memory leak each time an image with an embedded color
-  profile was loaded again or failed to load.
-
-- Fixed the first shortcut that turns on a module's color picker after
-  launch turning it straight back off, when the module had not been
-  focused yet.
-
-- Fixed a crash when opening and selecting the shortcut menu, performing
-  a reloading of input devices, and re-opening the shortcut menu again
-
-- Fixed modules like _contrast equalizer_ running out of GPU memory and
-  being processed on the CPU instead when exporting large images.
-
-- Fixed OpenStreetMap tiles not loading in the Map view on macOS,
-  where HTTPS requests failed because the bundled GnuTLS could not
-  find any trusted certificates on machines without Homebrew.
-
-- Fixed the collection switching to the wrong filmroll after importing
-  images with "recursive directory" enabled. It now opens the filmroll
-  containing the imported image.
-
-- Fixed applying a collections preset for a folder collapsing the
-  folder tree to just the selected folder, instead of showing the
-  full tree expanded to it as before.
-
-- Fixed OpenCL tiling using more GPU memory than allowed by the
-  resources setting when exporting large images.
+- N/A
 
 ## Lua
 
@@ -224,21 +179,4 @@ Support for the following cameras is suspended because no samples are available 
 
 ## Translations
 
-- Afrikaans
-- Brazilian Portuguese
-- Chinese (Simplified)
-- Chinese (Traditional)
-- Dutch
-- European Spanish
-- Finnish
-- French
-- German
-- Hungarian
-- Japanese
-- Norwegian Bokmål
-- Polish
-- Russian
-- Slovak
-- Slovenian
-- Swedish
-- Ukrainian
+- ???
