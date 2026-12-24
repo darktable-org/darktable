@@ -14,12 +14,12 @@ See also:
 
 ## The Rules, in Short
 
-- [A screen pipe renders to its output description](#output-description).
+- [A screen pipe presents its frame using its output description](#output-description).
   The pipe copies the description from its window when a run starts.
   Workers read `pipe->output` and never the preferences or GUI state.
 - [A screen pipe publishes frames](#frames). A frame is an immutable,
-  refcounted copy of the pipe's output, in the format its window asks for.
-  Each other format or encoding of a frame is a rendition of it.
+  refcounted float copy of the pipe's output. Each other format or
+  encoding of a frame is a rendition of it.
 - [A presenting widget submits its frames with
   `dt_presenter_image()`](#presenter-api). It draws everything else with
   cairo.
@@ -36,7 +36,7 @@ See also:
 | window | the main window (`DISPLAY`) or the second darkroom window (`DISPLAY2`) |
 | system display profile | the profile the platform publishes for the monitor of a window, or the display profile file |
 | output | the output description of a window, a `dt_display_output_t` |
-| image encoding | what the screen pipes of a window render to |
+| image encoding | the encoding a window requests for its rendition |
 | device encoding | what untagged 8-bit values mean in a window: everything GTK draws |
 | screen pipe | a pipe that has an output: the darkroom's full, preview and second window pipes, and the pipes of `dt_dev_image()` |
 | frame | the image a screen pipe publishes |
@@ -46,7 +46,10 @@ See also:
 | cairo window, native window | a window with the cairo backend, with the layered backend |
 | platform, transport | the platform-specific parts of a native window: the platform watches the window, the transport shows the layers |
 | producer | code that requests the frames for a window |
-| soft proof, proof profile | the darkroom's soft proof and its profile; an ink proof is a soft proof to a profile that is not RGB, such as CMYK |
+| target peak, image peak | the peak of the image output, stored in the edit in nits. Tone mappers get it relative to 203 nits, reference white |
+| delivery | the output a pipe works for: the image output, or what an export replaces it with, and its registry profile |
+| image output | the setting of the output color profile module, which the darkroom shows and an export writes |
+| soft proof | the image output as it would look on another display or a print |
 
 ## Output Description
 
@@ -57,7 +60,7 @@ wants.
 |---|---|
 | `image` | the image encoding: display-referred RGB in a profile, with 1.0 at reference white and values up to `headroom` above it |
 | `device` | the device encoding |
-| `format` | the format of the frames: RGB24 where cairo paints them, float where a native backend composes them |
+| `format` | the rendition of a frame the window shows: RGB24 where cairo paints it, float where a native backend composes it |
 | `serial` | a counter that changes when one of the other fields changes |
 
 An encoding (`dt_color_encoding_t`) has a profile type, a file name, the
@@ -123,8 +126,7 @@ preview.
 
 No menu offers the two entries. Where the platform converts, darktable
 cannot tell what reaches the screen, so no result can claim to be in the
-display's profile. At startup, `_drop_unoffered_choices()` replaces a
-stored histogram or soft proof profile that no menu offers by sRGB.
+display's profile.
 
 A replaced profile stays valid for the session (`system_display_profiles`
 in `dt_colorspaces_t`). Pixels made for the old screen then still convert
@@ -143,7 +145,7 @@ the presenter and for a new system display profile.
 | Change | Effect |
 |---|---|
 | any field | the serial moves, and a redraw of the window is queued |
-| image encoding or format only | nothing more: the producers of the window render again |
+| image encoding or format only | nothing more: the producers of the window deliver again, the darkroom pipes from their cache |
 | device encoding (profile, intent or headroom) | the registry entry follows; the thumbnail transforms are rebuilt (main window); `DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED` with `DISPLAY` or `DISPLAY2` |
 | device profile | also `DT_SIGNAL_CONTROL_PROFILE_CHANGED` |
 | new system display profile on a native window | none: the output and the entry do not change |
@@ -172,23 +174,26 @@ for an earlier serial.
   and preview pipes have the main window. The second window's pipe and
   every pipe of the pinned image have the second window.
 - At the start of every run, `dt_dev_process_image_job()` copies the output
-  of the window to `pipe->output`. A new serial also synchronizes the pipe
-  again.
-- colorout renders to `pipe->output.image`. It uses the profile the
-  encoding names and does not look the type up again.
-- `pipe->output_headroom` is the peak that sigmoid and agx tone map to. It
-  follows `output.image.headroom`, but at most the headroom of the image's
-  output profile in colorout (`dt_ioppr_pipe_output_headroom()`). A
-  screen's headroom is no target for the edit: it grows as the brightness
-  goes down, up to 16 on an XDR display. With "follow output peak" on, the
-  darkroom on a native window therefore renders as an export in the
-  image's output profile would: SDR for sRGB, and for a PQ or HLG output
-  up to its peak, unless the screen shows less.
+  of the window to `pipe->output`. A new device encoding also synchronizes
+  the pipe again, for its UI tones ([GTK-side colors](#gtk-side-colors)).
+  Otherwise nothing in the pipe depends on the window: the run finds its
+  output in the cache and publishes it again, with the rendition for the
+  new output.
+- colorout renders a presented pipe as an export to the image output
+  ([Image Output](#image-output)). A soft proof comes after it. The image
+  encoding of the window reaches only the presenter, which converts each
+  frame to it.
+- `pipe->image_headroom` is the target peak of the image output. Sigmoid and
+  AgX follow it. Filmic RGB and AgX's **output profile** option
+  take their RGB primaries from `pipe->image_profile_info`. For CMYK it is
+  linear Rec.2020. It is NULL for other profiles without RGB matrices, where
+  filmic RGB uses sRGB and AgX linear Rec.2020, as old edits expect. An
+  export's override replaces both, a soft proof neither.
 - `pipe->output_encoding` says what the output values of the pipe are. See
   below.
 - `dt_dev_image()` takes the output of its sink and returns the frame its
   pipe published. An image encoding of type `DT_COLORSPACE_NONE` asks for
-  no display encoding: the overlay filters colorout out, and its frame
+  no display encoding: colorout is left out, and the frame of the overlay
   stays in the working RGB profile.
 - Export, thumbnail and AI pipes have no output (`type` is
   `DT_COLORSPACE_NONE`).
@@ -204,11 +209,12 @@ for an earlier serial.
 
 The pipe resolves the encoding at the start of every run, after
 synchronization, because a history replay can commit colorin after
-colorout (`_resolve_output_encoding()` in `pixelpipe_hb.c`). The scopes and
-the global color picker interpret the pixels of the preview pipe with it,
-and each frame carries it. `output_profile_info` is only the matrix
-stand-in for code that needs matrices: it is sRGB for a profile without
-matrices.
+colorout (`_resolve_output_encoding()` in `pixelpipe_hb.c`). The scopes
+and picker consume `view_encoding`, which normally equals
+`output_encoding`. A device proof, or an output for paper, changes the view
+to linear Rec.2020.
+The native device values remain separate, so K is never read as alpha.
+`output_profile_info` is the matrix stand-in for code that needs matrices.
 
 ### GTK-side colors
 
@@ -222,61 +228,167 @@ Everything GTK draws converts to the device encoding:
   device encoding of its window.
 
 On a cairo window, image and device are the same encoding, so these
-conversions are the identity. The exception is a frame tagged with an RGB
-proof profile.
+conversions are the identity. A frame is the exception: it is in the
+encoding of its target.
 
-The mask and channel views, the clipping indicators and the gamut check
-mark are UI tones. They are authored as device values and converted to the
-`output_encoding` of the pipe (`dt_ioppr_device_to_output()`). colorout
-renders the gamut check mark, device (0, 1, 1), once per commit in the
-same way as a pixel. A proof narrower than the device therefore clips it.
+The mask and channel views, the raw clipping indicator and the gamut
+warning's marks are UI tones. They are authored as device values and
+converted to the encoding of the pixels they go into, `output_encoding`
+(`dt_ioppr_device_to_output()`) or, for the marks, `view_encoding`
+(`dt_ioppr_device_to_view()`).
+
+## Image Output
+
+`src/common/color_output.h` holds the model, without any GUI. White, 1.0, is
+203 nits.
+
+| Term | Type | Meaning |
+|---|---|---|
+| image output | `dt_color_target_t` | profile, intent, black point compensation and target peak of the output color profile module; saved with the edit |
+| delivery | `dt_color_delivery_t` | the image output, or the target an export replaces it with, and its registry profile |
+| device | `dt_proof_settings_t` | a display with a peak, or a printer with a conversion |
+| proof | `dt_color_proof_t` | the device resolved against a delivery |
+
+```
+picture  = the modules, aiming at the image output
+exported = picture clipped and encoded as the file holds it
+seen     = exported on the device, or exported without one
+screen   = seen converted for the window, with the paper's white if asked
+```
+
+The rules that follow from it, each with a test in `test_color_output.c`,
+`test_colorout.c` or `test-color-output-cli.py`:
+
+- The picture depends on the edit and the image output only: not on the
+  window, the proof or the file format.
+- Without a proof, the darkroom shows what the file holds.
+- The profile decides the range (`dt_color_accepted_peaks()`). PQ is always
+  HDR, and HLG always peaks at 1000 nits. A linear profile is SDR or HDR by its
+  peak. All others end at white. Every peak goes through
+  `dt_color_accept_peak()`.
+- An export's override replaces the image output as a whole.
+- A device that can show the whole image changes nothing on the screen.
+- Scopes and pickers read `seen`, never the screen.
+- A proof adds to the gamut warning and never removes a mark.
+
+The target peak is not a limit: a later module may exceed it, up to what the
+encoding holds.
+
+`dt_color_delivery_resolve()` runs when colorout commits, and the result
+lives on the pipe (`pipe->delivery`). A format writer must not infer it from
+the last history row: that may be a redo step, and it cannot account for an
+export style.
+
+`dt_imageio_output_problem()` refuses a file that cannot hold the output,
+after the history and any style are replayed and before pixels are rendered.
+PQ and HLG need a format that labels them (`FORMAT_FLAGS_HDR_SIGNAL`) and at
+least 10 bits. A linear output with a peak above white needs floating point.
+CMYK needs an integer TIFF.
+
+For CMYK, colorout renders a wide linear Rec.2020 intermediate, so that later
+RGB modules can compose borders and watermarks. The CPU separates the result
+after those modules. The fourth ink is never an alpha channel. TIFF stores
+the ink values and the original ICC bytes. Ink limits and black generation
+belong to the profile.
 
 ## Soft Proof
 
-A soft proof is an export to the proof profile. In proof mode colorout
-renders the full and the preview pipe as an export to that profile. It does
-not change the second window, the thumbnail pipe or exports.
+A soft proof simulates another device on the screen, from the image output
+and not from an override in the export panel. Only the darkroom windows and
+snapshots use it. Every other caller of `dt_dev_image()` passes no proof.
 
-- The proof has its own intent and black point compensation
-  (`softproof_intent`, `softproof_bpc`), set next to the proof profile in
-  the darkroom.
-- The output encoding is the proof profile, and the frame is tagged with
-  it. The presenter converts the frame in the same way as each other frame
-  and clips what the screen cannot show.
-- `output_headroom` is the headroom of the proof profile, as in an export
-  to that profile. It can be above or below the headroom of the screen.
-- The proof clips where an integer export clips. A float export does not
-  clip. The gamut check marks what that clip changes.
-- The proof of the preview pipe has no gamut marks, because the scopes, the
-  color pickers, navigation and the filmstrip thumbnail read it.
-- In proof mode the scopes and pickers show values in the output encoding
-  of the preview, whatever the histogram setting
-  (`dt_ioppr_get_scope_profile_info()`).
+`_show_output()` in `pixelpipe_hb.c` is the last stage of a screen pipe. It
+reproduces the output on the device (`dt_color_reproduction_t`), measures it,
+and paints the gamut warning. An image for the interface, such as a
+thumbnail, takes the same way to its profile (`_show_exported()` in
+`imageio.c`).
 
-A proof equals a darktable export with the same settings where the export
-honors them. An export differs in two points:
+An output-class or CMYK profile is a printer
+(`dt_color_profile_is_print()`). Any other is a display.
 
-- An export asks for no compensation. littlecms still applies compensation
-  for the perceptual and saturation intents into a v4 profile.
-- The matrix path of an export ignores the intent, unless "always use
-  LittleCMS 2" is on. The matrix path cannot serve a proof with the
-  absolute colorimetric intent, or with compensation and a black that is
-  not zero. Such a proof matches the export made with that preference on.
+- **A display** shows linear light in its primaries and clips each channel to
+  the range from zero to its peak. The user sets the peak, because no profile
+  states it. A profile with tables is known only up to white: it converts
+  through them with relative colorimetry and has no peak to set
+  (`dt_color_device_has_peak()`).
+- **A printer** converts with its profile, intent and black point
+  compensation, then returns with relative colorimetry.
+  `dt_color_device_conversion()` serves the print path too, so the print
+  matches its proof. It converts nothing when the image is already in the
+  printer's profile.
+- **Simulate paper** returns with absolute colorimetry instead.
+  This changes only the screen.
 
-An ink proof converts in two steps, on the CPU. First colorout converts to
-ink values with the intent and compensation of the proof, and clips them.
-Then it converts the ink values to the output of the window, relative
-colorimetric. A frame holds RGB, so the output encoding has the profile of
-the window. The scopes then show the values in that profile.
+Each step to the screen compensates the black point, unless paper is
+simulated or the printer's settings say otherwise. A device then looks
+different only for what it cannot show. The readouts keep the real black of
+the last device.
+
+While the way to the screen converts, `view_encoding` is linear Rec.2020.
+
+The settings of each device are remembered in the configuration
+(`dt_color_proof_select()`, `dt_color_proof_recall()`). Whether the proof is
+on is not kept across sessions.
+
+## Scopes and Pickers
+
+| Tool | Reads | Against |
+|---|---|---|
+| histogram, waveform, parade | `seen` | the image output's profile |
+| picker, RGB and Hex | `seen` | the image output's profile |
+| picker, Lab and RGB% | `seen` | Lab; light relative to white |
+| picker, device values | the samples of the printer or the CMYK output | its own channels |
+| vectorscope | `seen` | a fixed plane, with the hue ring of the image output |
+
+The scale does not change with a proof. It is named in the corner of the
+scope. A profile without matrices has no RGB scale to plot, so sRGB replaces
+it (`dt_ioppr_get_scope_profile_info()`), and values may leave 0 to 100%.
+
+For PQ and HLG, the histogram, waveform and parade take a grid in nits or
+percent of signal, with a line at the target peak.
+
+Area statistics reduce encoded RGB, light, Lab and device values separately.
+Locked samples keep their source profile. Mask and channel views replace the
+image on the screen, not in the readouts.
+
+### The gamut warning
+
+The warning marks colors as too bright, too dark or too saturated. It tests
+the picture against the range of the export, before the values are clipped,
+and `exported` against the range of the device.
+
+- colorout tests an RGB matrix profile on linear light, in C and in OpenCL
+  (`dt_color_range_fit()`), and passes the result in the alpha channel. The
+  marks have to go through the cache and the geometry of later modules with
+  the colors. No module needs to know them: `_carries_marks()` in
+  `pixelpipe_hb.c` puts them back after each one, on the CPU. With an older
+  module order, scaling at high quality comes after colorout and can change
+  the kind of a mark on the edge of an area.
+- A profile with tables is tested by a round trip (`dt_color_gamut_new()`).
+- A linear output holds any color, so only a device can add marks.
+- The threshold moves both ends of the range inwards, as a part of the
+  signal.
+
+### Checks
+
+```sh
+python3 src/tests/test-color-output-cli.py --cli build/bin/darktable-cli --workdir build
+python3 src/tests/test-cmyk-cli.py --cli build/bin/darktable-cli --workdir build --profile /path/to/press.icc
+```
+
+Repeat both with `--opencl`. The CMYK check compares the TIFF's ink values
+with a separate LittleCMS conversion. For a profile without a relative
+colorimetric table add `--perceptual-only`.
 
 ## Headroom Target
 
 The image headroom of a native window follows a target that the presenter
 core settles. It does not follow the raw value from the platform. Each
-published change of the image headroom reruns the pipes of the window from
-the start, because `output_headroom` is in the hash of every cache line.
-Platforms send many values during one brightness change: KWin sends one
-description per frame of its animation.
+published change of the image headroom makes the producers of the window
+deliver again: the darkroom pipes publish their frames from the cache, with
+a rendition for the new headroom, and the snapshots and the slideshow
+render again. Platforms send many values during one brightness change:
+KWin sends one description per frame of its animation.
 
 The platform reports with `dt_presenter_window_report_headroom()`
 (`dt_presenter_headroom_t` in `gui/presenter_target.h`):
@@ -298,7 +410,7 @@ clock that the caller passes in (`gui/presenter_target.c`, tested by
 |---|---|
 | level | log2 of the value, clipped to the ceiling, rounded down to 1/8 EV, at least 0 EV |
 | a higher level counts | when the value is half a step above it |
-| a lower level counts | always, because the screen then shows less than the pipes render for |
+| a lower level counts | always, because the screen then shows less than the renditions ask of it |
 | quiet time | 1 s since the reported value last changed |
 | maximum latency | 3 s after the first report outside the band of the target |
 
@@ -315,9 +427,9 @@ show frames rendered for the new target. Then it publishes the output of
 the window with the headroom it can show, through
 `dt_presenter_window_set_output()`. On Wayland, see [Wayland](#wayland).
 
-- Until the producers of the window deliver, its frames keep the tone
-  mapping they were rendered with. The transport clips them to the range
-  of the image description in use.
+- Until the producers of the window deliver, its frames keep the rendition
+  made for the earlier target. The transport clips them to the range of the
+  image description in use.
 - A cairo window has headroom 1 and publishes no target. The target
   continues to settle from the reports, so a window that becomes native
   again starts at the headroom of the screen.
@@ -332,27 +444,27 @@ The noise of a screen that nobody touches gives the hysteresis.
 
 ## Frames
 
-`src/develop/frame.h`. gamma is the last module of every pipe and writes
-float RGBA: the pixel as colorout encoded it, with alpha 1, or the mask and
-channel views as display values. A screen pipe publishes that buffer as a
-frame, `pipe->frame`, written under `backbuf_mutex`. Take a reference with
-`dt_dev_pixelpipe_frame()`.
+Gamma writes float RGBA in the screen pipe. The final host stage
+(`_show_output()`) reproduces the composed image on the device of a soft
+proof before publishing the frame. Mask and channel views retain their own UI
+colors. The pipe publishes `pipe->frame` under `backbuf_mutex`.
+Take a reference with `dt_dev_pixelpipe_frame()`.
 
 A frame is a copy, because the cache line it comes from is not pinned. It
 never changes after it is made. It holds:
 
-- the pixels, in the format of the pipe's output: float RGBA, or RGB24
-  packed on the worker with `dt_display_to_8bit()` into cairo's BGRX;
-- its encoding, the `output_encoding` of the pipe: what colorout produced,
-  not what the pipe was asked for (`dt_frame_encoding()`);
+- the pixels, float RGBA;
+- the encoding of the published pixels (`dt_frame_encoding()`);
+- the peak of the image and the device of the proof (`dt_frame_output()`), so
+  that the canvas text describes the frame on screen;
 - the serial of the output it was made for (`dt_frame_made_for()`), and an
   id, a 32-bit count of the frames made;
 - its geometry (`dt_frame_geometry()`): size, scale and zoom position.
 
-The format belongs to the frame, not to the pipe cache. gamma and every
-cache line stay float, no hash includes the format, and only the publish
-step packs. A new format is a new image (`dt_display_output_diff()`), so
-the producers of the window render again.
+Frames are float whatever the window, as gamma and every cache line are.
+A window that paints 8 bits shows the RGB24 rendition in its own encoding,
+so the pixels are quantized once, after the conversion to the window,
+and never packed in the profile of the image or a proof first.
 
 Exports, thumbnails, AI restore and pixel masks do not run screen pipes.
 Their pipes keep `pipe->backbuf`, the output of the last module.
@@ -364,8 +476,9 @@ Their pipes keep `pipe->backbuf`, the output of the last module.
 - A rendition is made from the frame's own pixels when it is first asked
   for, never from another rendition. It is kept with the frame.
 - Any thread can ask.
-- In the frame's own format and profile, the rendition is the frame's
-  pixels, whatever the headroom.
+- In the frame's own profile, the float rendition is the frame's pixels,
+  and the RGB24 rendition packs them unconverted, whatever the headroom
+  and intent.
 - A conversion is built from the profiles that the two encodings name.
   Those profiles live for the session, so a frame can outlive the develop
   that made it.
@@ -378,14 +491,16 @@ GTK-side drawing takes a reference on the frame and draws
 the window. Its users are navigation, the filmstrip thumbnail of the edited
 image, the correction cursor and focus peaking.
 
-The worker makes the device rendition when it publishes a frame, so that
-the GUI thread does not convert:
+The worker makes renditions when it publishes a frame, so that the GUI
+thread does not convert:
 
-- always for the preview pipe;
-- for every darkroom screen pipe while focus peaking is on.
+- the one the output shows (`format`, in the image encoding), always;
+- the device rendition for the preview pipe;
+- the device rendition for every darkroom screen pipe while focus peaking
+  is on.
 
-On a cairo window the device rendition is the frame's own pixels, unless
-the frame is in another profile, such as an RGB proof.
+On a cairo window, whose image and device encodings are the same, the
+first two are one.
 
 A draw converts on the GUI thread where the worker did not. Examples are
 snapshot frames under focus peaking, and frames whose window changed its
@@ -508,10 +623,10 @@ prepares for a new headroom target with `target()`.
 ### cairo
 
 `gui/presenter_cairo.c`. The widget draws on GTK's own context, and the
-backend paints the RGB24 pixels of each frame there. Frames for a cairo
-window are made in RGB24. A frame in the encoding of the window is
-therefore not converted and not copied on the GUI thread. A frame made for
-an earlier output is converted there once.
+backend paints the RGB24 rendition of each frame there in the window's
+encoding, which the worker made when it published the frame: the GUI
+thread neither converts nor packs it. A frame made for an earlier output
+is converted there once.
 
 The kept presentation is what GTK's target holds at the end of the retained
 draw. On X11 the backend holds a reference on that target. On the other
@@ -817,9 +932,6 @@ backend replays them.
   conversion to sway, so its image is limited to sRGB. A cairo window on
   that output converts a second time when a tool such as xiccd also
   publishes the profile.
-- **Second window in proof mode.** While the second window pans or zooms,
-  it can show the frame of the main preview as a fallback. That frame is
-  proofed and the second window's own frame is not.
 - **Hidden toplevel.** A presenting toplevel on Wayland cannot be shown
   again after it is hidden, because GDK destroys its `wl_surface`.
   darktable has no such path: the main window is hidden only at quit, and

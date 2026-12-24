@@ -37,6 +37,7 @@
 #include "dtgtk/stylemenu.h"
 #include "gui/accelerators.h"
 #include "gui/drag_and_drop.h"
+#include "gui/color_target.h"
 #include "gui/gtk.h"
 #include "libs/lib.h"
 #include "libs/lib_api.h"
@@ -100,6 +101,7 @@ typedef struct dt_lib_print_settings_t
   GtkWidget *profile, *intent, *style, *style_mode, *papers, *media;
   GtkWidget *printers, *orientation, *pprofile, *pintent;
   GtkWidget *width, *height, *black_point_compensation;
+  GtkWidget *proof, *color_status;
   GtkWidget *info;
   GtkWidget *b_x, *b_y;
   GtkWidget *b_width, *b_height;
@@ -116,7 +118,7 @@ typedef struct dt_lib_print_settings_t
   dt_print_info_t prt;
   dt_images_box imgs;
   _unit_t unit;
-  int v_intent, v_pintent;
+  int v_pintent;
   int v_icctype, v_picctype;
   char *v_iccprofile, *v_piccprofile, *v_style;
   gboolean v_style_append, v_black_point_compensation;
@@ -298,6 +300,7 @@ typedef struct dt_print_format_t
   dt_imageio_module_data_t head;
   int bpp;
   dt_lib_print_job_t *params;
+  const dt_colorspaces_color_profile_t *profile;
 } dt_print_format_t;
 
 static int bpp(dt_imageio_module_data_t *data)
@@ -331,6 +334,14 @@ static int write_image(dt_imageio_module_data_t *data,
 {
   dt_print_format_t *d = (dt_print_format_t *)data;
 
+  if(!dt_print_accepts_profile(pipe->delivery.profile)
+     || dt_color_target_is_hdr(&pipe->delivery.target)
+     || pipe->output_encoding.profile != pipe->delivery.profile->profile)
+  {
+    dt_control_log(_("cannot print until an SDR RGB profile is selected"));
+    return 1;
+  }
+  d->profile = pipe->delivery.profile;
   d->params->buf =
     (uint16_t *)g_try_malloc((size_t)3 * (d->bpp == 8?1:2) * d->head.width * d->head.height);
   if(!d->params->buf)
@@ -368,18 +379,18 @@ static int _export_image(dt_job_t *job, dt_image_box *img)
 {
   dt_lib_print_job_t *params = dt_control_job_get_params(job);
 
-  dt_imageio_module_format_t buf;
+  dt_imageio_module_format_t buf = { 0 };
   buf.mime = mime;
   buf.levels = levels;
   buf.bpp = bpp;
   buf.write_image = write_image;
 
-  dt_print_format_t dat;
+  dt_print_format_t dat = { 0 };
   dat.head.max_width = img->max_width;
   dat.head.max_height = img->max_height;
   dat.head.style[0] = '\0';
   dat.head.style_append = params->style_append;
-  dat.bpp = *params->p_icc_profile ? 16 : 8; // set to 16bit when a profile is to be applied
+  dat.bpp = dt_print_buffer_bits(params->p_icc_profile);
   dat.params = params;
 
   if(params->style) g_strlcpy(dat.head.style, params->style, sizeof(dat.head.style));
@@ -394,22 +405,20 @@ static int _export_image(dt_job_t *job, dt_image_box *img)
   const gboolean export_masks = FALSE;
   const gboolean is_scaling = FALSE;
   const double scale_factor = 1.0;
+  dt_color_target_t icc = { .type = params->buf_icc_type, .intent = params->buf_icc_intent,
+                            .peak = DT_HDR_REFERENCE_WHITE_NITS };
+  g_strlcpy(icc.filename, params->buf_icc_profile, sizeof(icc.filename));
 
-  dt_imageio_export_with_flags
+  if(dt_imageio_export_with_flags
     (img->imgid, "unused", &buf, (dt_imageio_module_data_t *)&dat, TRUE, FALSE,
-     high_quality, upscale, is_scaling, scale_factor, FALSE, NULL,
-     FALSE, export_masks, params->buf_icc_type,
-     params->buf_icc_profile, params->buf_icc_intent,  NULL, NULL, 1, 1, NULL, -1);
+     high_quality, upscale, is_scaling, scale_factor, DT_IMAGEIO_FOR_MEMORY, NULL,
+     FALSE, export_masks, &icc, NULL, NULL, 1, 1, NULL, -1)) return 1;
 
   img->exp_width = dat.head.width;
   img->exp_height = dat.head.height;
 
   // we have the exported buffer, let's apply the printer profile
 
-  const dt_colorspaces_color_profile_t *buf_profile =
-    dt_colorspaces_get_output_profile(img->imgid,
-                                      params->buf_icc_type,
-                                      params->buf_icc_profile);
   if(*params->p_icc_profile)
   {
     const dt_colorspaces_color_profile_t *pprof =
@@ -426,19 +435,11 @@ static int _export_image(dt_job_t *job, dt_image_box *img)
     }
     else
     {
-      if(!buf_profile || !buf_profile->profile)
-      {
-        dt_control_log(_("error getting output profile for image %d"), img->imgid);
-        dt_print(DT_DEBUG_ALWAYS,
-                 "error getting output profile for image %d",
-                 img->imgid);
-        dt_control_queue_redraw();
-        return 1;
-      }
       if(dt_apply_printer_profile
          ((void **)&(params->buf), dat.head.width, dat.head.height,
-          dat.bpp, buf_profile->profile,
-          pprof->profile, params->p_icc_intent, params->black_point_compensation))
+          dat.bpp, dat.profile, pprof,
+          &(dt_color_target_t){ .intent = params->p_icc_intent,
+                                .bpc = params->black_point_compensation }))
       {
         dt_control_log(_("cannot apply printer profile `%s'"),
                        params->p_icc_profile);
@@ -1069,7 +1070,7 @@ static void _print_button_clicked(GtkWidget *widget, dt_lib_module_t *self)
   // FIXME: getting these from conf as w/prior code, but switch to getting them from ps
   params->buf_icc_type = dt_conf_get_int(PRINT_CONFIG_PREFIX "icctype");
   params->buf_icc_profile = dt_conf_get_string(PRINT_CONFIG_PREFIX "iccprofile");
-  params->buf_icc_intent = dt_conf_get_int(PRINT_CONFIG_PREFIX "iccintent");
+  params->buf_icc_intent = MAX(dt_conf_get_int(PRINT_CONFIG_PREFIX "iccintent"), DT_INTENT_PERCEPTUAL);
 
   params->p_icc_type = ps->v_picctype;
   params->p_icc_profile = g_strdup(ps->v_piccprofile);
@@ -1669,6 +1670,51 @@ _style_mode_changed(GtkWidget *widget, dt_lib_module_t *self)
   dt_conf_set_bool(PRINT_CONFIG_PREFIX "style_append", ps->v_style_append);
 }
 
+static const dt_colorspaces_color_profile_t *_printer_profile(const dt_lib_print_settings_t *ps)
+{
+  return ps->v_picctype == DT_COLORSPACE_NONE ? NULL
+    : dt_colorspaces_get_profile(ps->v_picctype, ps->v_piccprofile, DT_PROFILE_DIRECTION_OUT);
+}
+
+static void _update_color_status(dt_lib_print_settings_t *ps)
+{
+  // not there while the panel is built
+  if(!ps->color_status) return;
+  const dt_colorspaces_color_profile_t *const printer = _printer_profile(ps);
+  const dt_colorspaces_color_profile_t *const override = ps->v_icctype == DT_COLORSPACE_NONE ? NULL
+    : dt_colorspaces_get_profile(ps->v_icctype, ps->v_iccprofile, DT_PROFILE_DIRECTION_OUT);
+  dt_gui_color_target_update(&(dt_gui_color_target_t){ .intent = ps->intent }, override,
+                             dt_bauhaus_combobox_get(ps->intent));
+  gtk_widget_set_sensitive(ps->proof, printer != NULL);
+  gtk_widget_set_sensitive(ps->black_point_compensation,
+                           printer && ps->v_pintent == DT_INTENT_RELATIVE_COLORIMETRIC);
+
+  const dt_colorspaces_color_profile_t *image = override;
+  if(!image && ps->imgs.count > 0 && dt_is_valid_imgid(ps->imgs.box[0].imgid))
+    image = dt_colorspaces_get_output_profile(ps->imgs.box[0].imgid, DT_COLORSPACE_NONE, "");
+  const char *status = image && !dt_print_accepts_profile(image) ? _("cannot print until an SDR RGB profile is selected")
+    : printer && image && dt_color_printer_exceeds(printer, image) ? _("profile gamut is smaller than the printer gamut")
+    : NULL;
+  gtk_label_set_text(GTK_LABEL(ps->color_status), status ? status : "");
+  gtk_widget_set_visible(ps->color_status, status != NULL);
+}
+
+static void _proof_this_print(GtkWidget *widget, dt_lib_module_t *self)
+{
+  const dt_lib_print_settings_t *ps = self->data;
+  const dt_colorspaces_color_profile_t *const printer = _printer_profile(ps);
+  if(!printer) return;
+  dt_proof_settings_t proof = dt_color_proof_selected(darktable.color_profiles);
+  proof.device = dt_color_proof_recall(printer);
+  proof.device.intent = ps->v_pintent;
+  proof.device.bpc = ps->v_black_point_compensation;
+  dt_color_proof_select(darktable.color_profiles, &proof, TRUE);
+  // the darkroom shows the edit, not what replaces its output here
+  if(ps->v_icctype != DT_COLORSPACE_NONE)
+    dt_control_log(_("softproof uses the image settings, not the print profile"));
+  dt_ctl_switch_mode_to("darkroom");
+}
+
 static void
 _profile_changed(GtkWidget *widget, dt_lib_module_t *self)
 {
@@ -1684,6 +1730,7 @@ _profile_changed(GtkWidget *widget, dt_lib_module_t *self)
       g_free(ps->v_iccprofile);
       ps->v_icctype = pp->type;
       ps->v_iccprofile = g_strdup(pp->filename);
+      _update_color_status(ps);
       return;
     }
   }
@@ -1692,6 +1739,7 @@ _profile_changed(GtkWidget *widget, dt_lib_module_t *self)
   g_free(ps->v_iccprofile);
   ps->v_icctype = DT_COLORSPACE_NONE;
   ps->v_iccprofile = g_strdup("");
+  _update_color_status(ps);
 }
 
 #ifdef _WIN32
@@ -1815,8 +1863,7 @@ _printer_profile_changed(GtkWidget *widget, dt_lib_module_t *self)
       ps->v_picctype = pp->type;
       ps->v_piccprofile = g_strdup(pp->filename);
 
-      // activate the black compensation and printer intent
-      gtk_widget_set_sensitive(GTK_WIDGET(ps->black_point_compensation), TRUE);
+      _update_color_status(ps);
       return;
     }
   }
@@ -1825,7 +1872,7 @@ _printer_profile_changed(GtkWidget *widget, dt_lib_module_t *self)
   g_free(ps->v_piccprofile);
   ps->v_picctype = DT_COLORSPACE_NONE;
   ps->v_piccprofile = g_strdup("");
-  gtk_widget_set_sensitive(GTK_WIDGET(ps->black_point_compensation), FALSE);
+  _update_color_status(ps);
 }
 
 static void
@@ -1836,6 +1883,7 @@ _printer_intent_callback (GtkWidget *widget, dt_lib_module_t *self)
   dt_conf_set_int("plugins/print/printer/iccintent", pos);
   ps->v_pintent = pos;
   ps->prt.printer.intent = pos;
+  _update_color_status(ps);
 }
 
 static void
@@ -1853,9 +1901,8 @@ _intent_callback(GtkWidget *widget, dt_lib_module_t *self)
 {
   dt_lib_print_settings_t *ps = self->data;
   const int pos = dt_bauhaus_combobox_get(widget);
-  // record the intent that will override the out rendering module on export
-  dt_conf_set_int(PRINT_CONFIG_PREFIX "iccintent", pos - 1);
-  ps->v_intent = pos - 1;
+  dt_conf_set_int(PRINT_CONFIG_PREFIX "iccintent", pos);
+  _update_color_status(ps);
 }
 
 static void _set_orientation(dt_lib_print_settings_t *ps, dt_imgid_t imgid)
@@ -1940,6 +1987,7 @@ static void _print_settings_activate_callback(gpointer instance,
       _load_image_full_page(ps, imgid);
     }
   }
+  _update_color_status(ps);
 }
 
 static GList* _get_profiles()
@@ -1965,7 +2013,7 @@ static GList* _get_profiles()
   for(GList *iter = darktable.color_profiles->profiles; iter; iter = g_list_next(iter))
   {
     dt_colorspaces_color_profile_t *p = iter->data;
-    if(p->type == DT_COLORSPACE_FILE)
+    if(p->type == DT_COLORSPACE_FILE && p->out_pos >= 0 && cmsGetColorSpace(p->profile) == cmsSigRgbData)
     {
       prof = g_malloc0(sizeof(dt_lib_export_profile_t));
       g_strlcpy(prof->name, p->name, sizeof(prof->name));
@@ -2041,6 +2089,7 @@ void view_enter(struct dt_lib_module_t *self,
 
   // NOTE: it would be proper to set image_id here to -1, but this
   // seems to make no difference
+  _update_color_status(self->data);
 }
 
 void view_leave(struct dt_lib_module_t *self,
@@ -2919,7 +2968,7 @@ static void _y_changed(GtkWidget *widget,
 
 void gui_init(dt_lib_module_t *self)
 {
-  dt_lib_print_settings_t *d = malloc(sizeof(dt_lib_print_settings_t));
+  dt_lib_print_settings_t *d = calloc(1, sizeof(dt_lib_print_settings_t));
   self->data = d;
   self->widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
   dt_gui_add_help_link(self->widget, "print_overview");
@@ -3095,9 +3144,8 @@ void gui_init(dt_lib_module_t *self)
   }
   dt_bauhaus_combobox_set(d->pprofile, combo_idx);
 
-  char *tooltip = dt_ioppr_get_location_tooltip("out", _("printer ICC profiles"));
-  gtk_widget_set_tooltip_markup(d->pprofile, tooltip);
-  g_free(tooltip);
+  g_autofree char *printer_tip = dt_ioppr_get_location_tooltip("out", _("printer ICC profiles"));
+  gtk_widget_set_tooltip_markup(d->pprofile, printer_tip);
 
   g_signal_connect(G_OBJECT(d->pprofile), "value-changed",
                    G_CALLBACK(_printer_profile_changed), (gpointer)self);
@@ -3131,8 +3179,9 @@ void gui_init(dt_lib_module_t *self)
     (d->black_point_compensation,
      _("activate black point compensation when applying the printer profile"));
 
-  gtk_widget_set_sensitive(GTK_WIDGET(d->black_point_compensation),
-                           combo_idx == 0 ? FALSE : TRUE);
+  d->proof = dt_action_button_new(self, N_("softproof"), _proof_this_print, self,
+                                  _("softproof in darkroom with these printer settings"), 0, 0);
+  dt_gui_box_add(self->widget, d->proof);
 
   ////////////////////////// PAGE SETTINGS
 
@@ -3445,9 +3494,8 @@ void gui_init(dt_lib_module_t *self)
   dt_bauhaus_combobox_set(d->profile, combo_idx);
 #endif
 
-  tooltip = dt_ioppr_get_location_tooltip("out", _("output ICC profiles"));
+  g_autofree char *tooltip = dt_ioppr_get_location_tooltip("out", _("output ICC profiles"));
   gtk_widget_set_tooltip_markup(d->profile, tooltip);
-  g_free(tooltip);
 
   g_signal_connect(G_OBJECT(d->profile), "value-changed",
                    G_CALLBACK(_profile_changed), (gpointer)self);
@@ -3455,14 +3503,21 @@ void gui_init(dt_lib_module_t *self)
   //  Add export intent combo
 
   DT_BAUHAUS_COMBOBOX_NEW_FULL(d->intent, self, NULL, N_("intent"), NULL,
-                               dt_conf_get_int(PRINT_CONFIG_PREFIX "iccintent") + 1,
+                               MAX(dt_conf_get_int(PRINT_CONFIG_PREFIX "iccintent"), DT_INTENT_PERCEPTUAL),
                                _intent_callback, self,
-                               N_("image settings"),
                                N_("perceptual"),
                                N_("relative colorimetric"),
                                NC_("rendering intent", "saturation"),
                                N_("absolute colorimetric"));
   gtk_box_pack_start(GTK_BOX(self->widget), GTK_WIDGET(d->intent), TRUE, TRUE, 0);
+
+  gtk_widget_set_no_show_all(d->intent, TRUE);
+  d->color_status = dt_ui_label_new(NULL);
+  gtk_label_set_ellipsize(GTK_LABEL(d->color_status), PANGO_ELLIPSIZE_NONE);
+  gtk_label_set_line_wrap(GTK_LABEL(d->color_status), TRUE);
+  gtk_widget_set_no_show_all(d->color_status, TRUE);
+  dt_gui_box_add(self->widget, d->color_status);
+  _update_color_status(d);
 
   //  Add export style combo
 
@@ -3855,7 +3910,7 @@ int set_params(dt_lib_module_t *self,
     }
   }
 
-  dt_bauhaus_combobox_set (ps->intent, intent);
+  dt_bauhaus_combobox_set(ps->intent, MAX(intent - 1, DT_INTENT_PERCEPTUAL));
 
   dt_bauhaus_combobox_set(ps->pprofile, 0);
   for(GList *iter = ps->profiles; iter; iter = g_list_next(iter))
@@ -3897,7 +3952,8 @@ void *get_params(dt_lib_module_t *self, int *size)
   const char *paper = dt_bauhaus_combobox_get_text(ps->papers);
   const char *media = dt_bauhaus_combobox_get_text(ps->media);
   const int32_t profile_pos = dt_bauhaus_combobox_get(ps->profile);
-  const int32_t intent =  dt_bauhaus_combobox_get(ps->intent);
+  // the first position was once the intent of the image
+  const int32_t intent =  dt_bauhaus_combobox_get(ps->intent) + 1;
   const char *style = gtk_label_get_text(GTK_LABEL(ps->style));
   const int32_t style_mode = dt_bauhaus_combobox_get(ps->style_mode);
   const int32_t pprofile_pos = dt_bauhaus_combobox_get(ps->pprofile);
@@ -4070,7 +4126,6 @@ void gui_reset(dt_lib_module_t *self)
   dt_bauhaus_combobox_set(ps->intent, 0);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(ps->black_point_compensation), TRUE);
   gtk_widget_set_sensitive(GTK_WIDGET(ps->pintent), TRUE);
-  gtk_widget_set_sensitive(GTK_WIDGET(ps->black_point_compensation), FALSE);
   gtk_widget_set_sensitive(GTK_WIDGET(ps->style_mode), FALSE);
 
   // reset page orientation to fit the picture if a single one is displayed

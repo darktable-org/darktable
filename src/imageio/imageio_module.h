@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include "common/color_output.h"
 #include "common/colorspaces.h"
 #include "common/darktable.h"
 #include "common/metadata_export.h"
@@ -42,7 +43,9 @@ typedef enum dt_imageio_format_flags_t
 {
   FORMAT_FLAGS_SUPPORT_XMP = 1,
   FORMAT_FLAGS_NO_TMPFILE = 2,
-  FORMAT_FLAGS_SUPPORT_LAYERS = 4
+  FORMAT_FLAGS_SUPPORT_LAYERS = 4,
+  FORMAT_FLAGS_CMYK = 8,
+  FORMAT_FLAGS_HDR_SIGNAL = 16 // says that the values are PQ or HLG
 } dt_imageio_format_flags_t;
 
 /**

@@ -1745,7 +1745,6 @@ void init_presets(dt_lib_module_t *self)
   AM("flip");
   AM("highlights");
   AM("negadoctor");
-  AM("overexposed");
   AM("rawoverexposed");
   AM("rawprepare");
   AM("shadhi");

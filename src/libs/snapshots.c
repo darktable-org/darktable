@@ -57,6 +57,8 @@ typedef struct dt_lib_snapshot_t
   dt_imgid_t imgid;
   uint32_t history_end;
   uint32_t id;
+  // as shown when the snapshot was taken
+  dt_proof_settings_t proof;
   dt_frame_t *frame;
 } dt_lib_snapshot_t;
 
@@ -309,7 +311,8 @@ void gui_post_expose(dt_lib_module_t *self,
                                  NULL,
                                  DT_DEVICE_NONE,
                                  FALSE,
-                                 &output);
+                                 &output,
+                                 &snap->proof);
       d->snap_requested = FALSE;
       d->expose_again_timeout_id = 0;
     }
@@ -1235,6 +1238,7 @@ static void _take_snapshot(dt_lib_module_t *self,
     s->module = g_strdup(_("original"));
 
   s->history_end = history_end;
+  s->proof = dt_color_proof_snapshot(darktable.color_profiles);
   s->imgid = darktable.develop->image_storage.id;
 
   dt_history_snapshot_create(s->imgid, s->id, s->history_end);

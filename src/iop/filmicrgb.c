@@ -354,7 +354,8 @@ int default_group()
 
 int flags()
 {
-  return IOP_FLAGS_INCLUDE_IN_STYLES | IOP_FLAGS_SUPPORTS_BLENDING | IOP_FLAGS_ALLOW_TILING;
+  return IOP_FLAGS_INCLUDE_IN_STYLES | IOP_FLAGS_SUPPORTS_BLENDING | IOP_FLAGS_ALLOW_TILING
+         | IOP_FLAGS_AIMS_AT_OUTPUT;
 }
 
 dt_iop_colorspace_type_t default_colorspace(dt_iop_module_t *self,
@@ -1757,7 +1758,7 @@ static int filmic_v4_prepare_matrices(dt_colormatrix_t input_matrix_trans,
                                       dt_colormatrix_t export_output_matrix,
                                       dt_colormatrix_t export_output_matrix_trans,
                                       const dt_iop_order_iccprofile_info_t *const work_profile,
-                                      const dt_iop_order_iccprofile_info_t *const export_profile)
+                                      const dt_iop_order_iccprofile_info_t *const image_profile)
 
 {
   dt_colormatrix_t input_temp = { { 0.0f } };
@@ -1765,11 +1766,11 @@ static int filmic_v4_prepare_matrices(dt_colormatrix_t input_matrix_trans,
   dt_colormatrix_transpose(input_matrix_trans, input_temp);
   dt_colormatrix_transpose(output_matrix_trans, output_matrix);
 
-  // If the pipeline output profile is supported (matrix profile), we gamut map against it
-  const int use_output_profile = (export_profile != NULL);
+  // gamut mapping belongs to the edit and uses the image's own output primaries
+  const int use_output_profile = (image_profile != NULL);
   if(use_output_profile)
   {
-    prepare_RGB_Yrg_matrices(export_profile, input_temp, export_output_matrix);
+    prepare_RGB_Yrg_matrices(image_profile, input_temp, export_output_matrix);
     dt_colormatrix_transpose(export_input_matrix_trans, input_temp);
     dt_colormatrix_transpose(export_output_matrix_trans, export_output_matrix);
   }
@@ -1845,7 +1846,7 @@ static inline void RGB_tone_mapping_v4(const dt_aligned_pixel_t pix_in,
 static inline void filmic_chroma_v4(const float *const restrict in,
                                     float *const restrict out,
                                     const dt_iop_order_iccprofile_info_t *const work_profile,
-                                    const dt_iop_order_iccprofile_info_t *const export_profile,
+                                    const dt_iop_order_iccprofile_info_t *const image_profile,
                                     const dt_iop_filmicrgb_data_t *const data,
                                     const dt_iop_filmic_rgb_spline_t spline,
                                     const int variant,
@@ -1866,7 +1867,7 @@ static inline void filmic_chroma_v4(const float *const restrict in,
   const int use_output_profile
     = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
                                  export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
+                                 work_profile, image_profile);
 
   const float norm_min = exp_tonemapping_v2(0.f, data->grey_source, data->black_source, data->dynamic_range);
   const float norm_max = exp_tonemapping_v2(1.f, data->grey_source, data->black_source, data->dynamic_range);
@@ -1898,7 +1899,7 @@ static inline void filmic_chroma_v4(const float *const restrict in,
 static inline void filmic_split_v4(const float *const restrict in,
                                    float *const restrict out,
                                    const dt_iop_order_iccprofile_info_t *const work_profile,
-                                   const dt_iop_order_iccprofile_info_t *const export_profile,
+                                   const dt_iop_order_iccprofile_info_t *const image_profile,
                                    const dt_iop_filmicrgb_data_t *const data,
                                    const dt_iop_filmic_rgb_spline_t spline,
                                    const int variant,
@@ -1920,7 +1921,7 @@ static inline void filmic_split_v4(const float *const restrict in,
   const int use_output_profile
     = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
                                  export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
+                                 work_profile, image_profile);
 
   DT_OMP_FOR()
   for(size_t k = 0; k < 4 * height * width; k += 4)
@@ -1951,7 +1952,7 @@ static inline void filmic_split_v4(const float *const restrict in,
 
 static inline void filmic_v5(const float *const restrict in, float *const restrict out,
                                     const dt_iop_order_iccprofile_info_t *const work_profile,
-                                    const dt_iop_order_iccprofile_info_t *const export_profile,
+                                    const dt_iop_order_iccprofile_info_t *const image_profile,
                                     const dt_iop_filmicrgb_data_t *const data,
                                     const dt_iop_filmic_rgb_spline_t spline,
                                     const size_t width, const size_t height,
@@ -1969,7 +1970,7 @@ static inline void filmic_v5(const float *const restrict in, float *const restri
   const int use_output_profile
     = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
                                  export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
+                                 work_profile, image_profile);
 
   const float norm_min = exp_tonemapping_v2(0.f, data->grey_source, data->black_source, data->dynamic_range);
   const float norm_max = exp_tonemapping_v2(1.f, data->grey_source, data->black_source, data->dynamic_range);
@@ -2086,6 +2087,15 @@ void tiling_callback(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece,
   return;
 }
 
+// old edits rely on sRGB for an output that is known by tables only
+static const dt_iop_order_iccprofile_info_t *_image_profile(dt_develop_t *dev,
+                                                            const dt_dev_pixelpipe_t *pipe)
+{
+  return pipe->image_profile_info
+    ? pipe->image_profile_info
+    : dt_ioppr_add_profile_info_to_list(dev, DT_COLORSPACE_SRGB, "", DT_INTENT_RELATIVE_COLORIMETRIC);
+}
+
 void process(dt_iop_module_t *self,
              dt_dev_pixelpipe_iop_t *piece,
              const void *const restrict ivoid,
@@ -2099,7 +2109,7 @@ void process(dt_iop_module_t *self,
 
   const dt_iop_filmicrgb_data_t *const data = piece->data;
   const dt_iop_order_iccprofile_info_t *const work_profile = dt_ioppr_get_pipe_work_profile_info(piece->pipe);
-  const dt_iop_order_iccprofile_info_t *const export_profile = dt_ioppr_get_pipe_output_profile_info(piece->pipe);
+  const dt_iop_order_iccprofile_info_t *const image_profile = _image_profile(self->dev, piece->pipe);
 
   /** The log2(x) -> -INF when x -> 0
    * thus very low values (noise) will get even lower, resulting in noise negative amplification,
@@ -2194,7 +2204,7 @@ void process(dt_iop_module_t *self,
 
   if(data->version == DT_FILMIC_COLORSCIENCE_V5)
   {
-    filmic_v5(in, out, work_profile, export_profile, data, data->spline, roi_out->width,
+    filmic_v5(in, out, work_profile, image_profile, data, data->spline, roi_out->width,
               roi_out->height, black_display, white_display);
   }
   else
@@ -2207,7 +2217,7 @@ void process(dt_iop_module_t *self,
       else if(data->version == DT_FILMIC_COLORSCIENCE_V2 || data->version == DT_FILMIC_COLORSCIENCE_V3)
         filmic_split_v2_v3(in, out, work_profile, data, data->spline, roi_out->width, roi_in->height);
       else if(data->version == DT_FILMIC_COLORSCIENCE_V4)
-        filmic_split_v4(in, out, work_profile, export_profile, data, data->spline,
+        filmic_split_v4(in, out, work_profile, image_profile, data, data->spline,
                         data->preserve_color, roi_out->width, roi_out->height,
                         data->version, black_display, white_display);
     }
@@ -2221,7 +2231,7 @@ void process(dt_iop_module_t *self,
         filmic_chroma_v2_v3(in, out, work_profile, data, data->spline, data->preserve_color, roi_out->width,
                             roi_out->height, data->version);
       else if(data->version == DT_FILMIC_COLORSCIENCE_V4)
-        filmic_chroma_v4(in, out, work_profile, export_profile, data, data->spline,
+        filmic_chroma_v4(in, out, work_profile, image_profile, data, data->spline,
                          data->preserve_color, roi_out->width, roi_out->height,
                          data->version, black_display, white_display);
     }
@@ -2402,7 +2412,7 @@ int process_cl(dt_iop_module_t *self,
 
   // fetch working color profile
   const dt_iop_order_iccprofile_info_t *const work_profile = dt_ioppr_get_pipe_work_profile_info(piece->pipe);
-  const dt_iop_order_iccprofile_info_t *const export_profile = dt_ioppr_get_pipe_output_profile_info(piece->pipe);
+  const dt_iop_order_iccprofile_info_t *const image_profile = _image_profile(self->dev, piece->pipe);
   const int use_work_profile = (work_profile == NULL) ? 0 : 1;
 
   // See colorbalancergb.c for details
@@ -2416,7 +2426,7 @@ int process_cl(dt_iop_module_t *self,
   const int use_output_profile
     = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
                                  export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
+                                 work_profile, image_profile);
   dt_colormatrix_t input_matrix;
   dt_colormatrix_transpose(input_matrix, input_matrix_trans);
 

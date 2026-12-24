@@ -156,11 +156,9 @@ void dt_dev_init(dt_develop_t *dev,
   dev->rawoverexposed.threshold =
     dt_conf_get_float("darkroom/ui/rawoverexposed/threshold");
 
-  dev->overexposed.enabled = FALSE;
-  dev->overexposed.mode = dt_conf_get_int("darkroom/ui/overexposed/mode");
-  dev->overexposed.colorscheme = dt_conf_get_int("darkroom/ui/overexposed/colorscheme");
-  dev->overexposed.lower = dt_conf_get_float("darkroom/ui/overexposed/lower");
-  dev->overexposed.upper = dt_conf_get_float("darkroom/ui/overexposed/upper");
+  dev->gamut_warning.enabled = FALSE;
+  dev->gamut_warning.colorscheme = CLAMP(dt_conf_get_int("darkroom/ui/overexposed/colorscheme"), 0, 2);
+  dev->gamut_warning.margin = dt_conf_get_float("darkroom/ui/overexposed/margin");
 
   dev->full.color_assessment = dt_conf_get_bool("full_window/color_assessment");
   dev->preview2.color_assessment = dt_conf_get_bool("second_window/color_assessment");
@@ -277,10 +275,8 @@ void dt_dev_cleanup(dt_develop_t *dev)
   dt_conf_set_float("darkroom/ui/rawoverexposed/threshold",
                     dev->rawoverexposed.threshold);
 
-  dt_conf_set_int("darkroom/ui/overexposed/mode", dev->overexposed.mode);
-  dt_conf_set_int("darkroom/ui/overexposed/colorscheme", dev->overexposed.colorscheme);
-  dt_conf_set_float("darkroom/ui/overexposed/lower", dev->overexposed.lower);
-  dt_conf_set_float("darkroom/ui/overexposed/upper", dev->overexposed.upper);
+  dt_conf_set_int("darkroom/ui/overexposed/colorscheme", dev->gamut_warning.colorscheme);
+  dt_conf_set_float("darkroom/ui/overexposed/margin", dev->gamut_warning.margin);
 
   g_list_free(dev->module_filter_out);
 }
@@ -820,8 +816,11 @@ restart:
     dt_colorspaces_get_display_output(pipe->window, &output);
     if(output.serial != pipe->output.serial)
     {
+      // of the window's output only the device encoding, in the UI tones,
+      // reaches the pixels; otherwise the cached output gets a new rendition
+      if(dt_display_output_diff(&output, &pipe->output) & DT_DISPLAY_OUTPUT_DEVICE)
+        pipe->changed |= DT_DEV_PIPE_SYNCH;
       pipe->output = output;
-      pipe->changed |= DT_DEV_PIPE_SYNCH;
     }
   }
 
@@ -3054,6 +3053,19 @@ void dt_dev_reprocess_preview(dt_develop_t *dev, const int32_t iop_order)
   dt_control_queue_redraw_center();
 }
 
+void dt_dev_reprocess_proof(dt_develop_t *dev)
+{
+  const dt_iop_module_t *cout = dt_iop_get_module("colorout");
+  dt_dev_reprocess_center(dev, cout->iop_order);
+  dt_dev_reprocess_preview(dev, cout->iop_order);
+  dt_develop_t *const second = dev->preview2_pinned_dev ? dev->preview2_pinned_dev : dev;
+  if(second->preview2.pipe)
+  {
+    second->preview2.pipe->changed |= DT_DEV_PIPE_SYNCH;
+    second->preview2.pipe->cache_obsolete_order = cout->iop_order;
+  }
+}
+
 gboolean dt_dev_get_zoom_bounds(dt_dev_viewport_t *port,
                                 float *zoom_x,
                                 float *zoom_y,
@@ -4447,7 +4459,8 @@ dt_frame_t *dt_dev_image(const dt_imgid_t imgid,
                          GList *module_filter_out,
                          const int devid,
                          const gboolean finalscale,
-                         const dt_display_output_t *output)
+                         const dt_display_output_t *output,
+                         const dt_proof_settings_t *proof)
 {
   dt_develop_t dev;
   dt_dev_init(&dev, TRUE);
@@ -4456,6 +4469,7 @@ dt_frame_t *dt_dev_image(const dt_imgid_t imgid,
 
   pipe->type |= DT_DEV_PIXELPIPE_IMAGE | (finalscale ? DT_DEV_PIXELPIPE_IMAGE_FINAL : DT_DEV_PIXELPIPE_NONE);
   pipe->output = *output;
+  if(proof) pipe->proof = *proof;
   // load image and set history_end
 
   dev.snapshot_id = snapshot_id;

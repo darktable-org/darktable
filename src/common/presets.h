@@ -270,7 +270,7 @@ char *dt_presets_find_lib_autoapply(const char *operation,
                                     const int op_version,
                                     const dt_image_t *image);
 
-/** every stored preset of the module, all versions, with rowid, name,
+/** every stored preset of the module, newest version first, with rowid, name,
     op_version, op_params, blendop_version and blendop_params.
     Free with g_list_free_full(list, dt_presets_params_free) */
 GList *dt_presets_list_stored(const char *operation);

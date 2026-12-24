@@ -27,6 +27,8 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/signal.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -338,7 +340,7 @@ int write_image(struct dt_imageio_module_data_t *data,
            d->quality);
 
   /* Determine the actual (export vs colorout) color profile used */
-  const dt_colorspaces_color_profile_t *cp = dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+  const dt_colorspaces_color_profile_t *cp = pipe->delivery.profile;
 
   /*
    * Set these in advance so any upcoming RGB -> YUV use the proper
@@ -901,7 +903,7 @@ int flags(struct dt_imageio_module_data_t *data)
    * direct XMP embedding workaround using avifImageSetMetadataXMP() above
    * can be removed.
    */
-  return 0; /* FORMAT_FLAGS_SUPPORT_XMP; */
+  return FORMAT_FLAGS_HDR_SIGNAL;
 }
 
 static void bit_depth_changed(GtkWidget *widget, gpointer user_data)
@@ -909,6 +911,7 @@ static void bit_depth_changed(GtkWidget *widget, gpointer user_data)
   const uint32_t idx = dt_bauhaus_combobox_get(widget);
 
   dt_conf_set_int("plugins/imageio/format/avif/bpp", avif_bit_depth[idx].bit_depth);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_IMAGEIO_FORMAT_CHANGE);
 }
 
 static void color_mode_changed(GtkWidget *widget, gpointer user_data)

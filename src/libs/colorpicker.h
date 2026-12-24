@@ -56,8 +56,15 @@ typedef struct dt_colorpicker_sample_t
   /** The actual picked colors */
   // picked color in display profile, as picked from preview pixelpipe
   lib_colorpicker_stats display;
-  // picked color converted display profile -> histogram profile
+  // picked color converted to the profile the scopes show
   lib_colorpicker_stats scope;
+  // that profile when it was picked, which a locked sample keeps
+  const struct dt_iop_order_iccprofile_info_t *scope_profile;
+  // the light of scope, relative to reference white
+  lib_colorpicker_stats light;
+  // what a printer or a press gets for it
+  lib_colorpicker_stats device;
+  int device_channels; // zero without either
   // picked color converted display profile -> Lab
   lib_colorpicker_stats lab;
   // in scope profile with current statistic

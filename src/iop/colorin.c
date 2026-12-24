@@ -741,55 +741,17 @@ static void _workicc_changed(GtkWidget *widget, dt_iop_module_t *self)
 
   dt_iop_request_focus(self);
 
-  dt_colorspaces_color_profile_type_t type_work = DT_COLORSPACE_NONE;
-  char filename_work[DT_IOP_COLOR_ICC_LEN];
-
-  const int pos = dt_bauhaus_combobox_get(widget);
-  for(const GList *prof = darktable.color_profiles->profiles;
-      prof;
-      prof = g_list_next(prof))
+  const int index = GPOINTER_TO_INT(dt_bauhaus_combobox_get_data(widget)) - 1;
+  for(const GList *l = darktable.color_profiles->profiles; l; l = l->next)
   {
-    dt_colorspaces_color_profile_t *pp = prof->data;
-    if(pp->work_pos == pos)
-    {
-      type_work = pp->type;
-      dt_strlcpy_to_fixed(filename_work, pp->filename, sizeof(filename_work));
-      break;
-    }
-  }
-
-  if(type_work != DT_COLORSPACE_NONE)
-  {
-    p->type_work = type_work;
-    dt_strlcpy_to_fixed(p->filename_work, filename_work, sizeof(p->filename_work));
-
-    const dt_iop_order_iccprofile_info_t *const work_profile =
-      dt_ioppr_add_profile_info_to_list(self->dev, p->type_work,
-                                        p->filename_work, DT_INTENT_PERCEPTUAL);
-    if(work_profile == NULL
-       || !dt_is_valid_colormatrix(work_profile->matrix_in[0][0])
-       || !dt_is_valid_colormatrix(work_profile->matrix_out[0][0]))
-    {
-      dt_print(DT_DEBUG_ALWAYS,
-               "[colorin] can't extract matrix from colorspace `%s',"
-               " it will be replaced by Rec2020 RGB!", p->filename_work);
-      dt_control_log(_("can't extract matrix from colorspace `%s'"
-                       ", it will be replaced by Rec2020 RGB!"), p->filename_work);
-
-    }
+    const dt_colorspaces_color_profile_t *profile = l->data;
+    if(profile->work_pos != index) continue;
+    p->type_work = profile->type;
+    dt_strlcpy_to_fixed(p->filename_work, profile->filename, sizeof(p->filename_work));
     dt_dev_add_history_item(darktable.develop, self, TRUE);
-
-    DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED,
-                            DT_COLORSPACES_PROFILE_TYPE_WORK);
-
+    DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_CONTROL_PROFILE_USER_CHANGED, DT_COLORSPACES_PROFILE_TYPE_WORK);
     dt_dev_pixelpipe_rebuild(self->dev);
-  }
-  else
-  {
-    // should really never happen.
-    dt_print(DT_DEBUG_ALWAYS,
-             "[colorin] color profile %s seems to have disappeared!",
-             dt_colorspaces_get_name(p->type_work, p->filename_work));
+    return;
   }
 }
 
@@ -2098,31 +2060,28 @@ void gui_update(dt_iop_module_t *self)
 
   dt_bauhaus_combobox_set(g->clipping_combobox, p->normalize);
 
-  // working profile
-  int idx = -1;
-  for(const GList *prof = darktable.color_profiles->profiles;
-      prof;
-      prof = g_list_next(prof))
+  // scene-referred RGB modules require linear light. Retain encoded
+  // working profiles for history replay, including undo and old styles
+  const dt_colorspaces_color_profile_t *active =
+    dt_colorspaces_get_profile(p->type_work, p->filename_work, DT_PROFILE_DIRECTION_WORK);
+  dt_bauhaus_combobox_clear(g->work_combobox);
+  for(const GList *l = darktable.color_profiles->profiles; l; l = l->next)
   {
-    dt_colorspaces_color_profile_t *pp = prof->data;
-    if(pp->work_pos > -1
-       && pp->type == p->type_work
-       && (pp->type != DT_COLORSPACE_FILE
-           || dt_colorspaces_is_profile_equal(pp->filename, p->filename_work)))
-    {
-      idx = pp->work_pos;
-      break;
-    }
+    const dt_colorspaces_color_profile_t *profile = l->data;
+    if(profile->work_pos < 0) continue;
+    const gboolean linear = dt_color_profile_is_linear_rgb(profile);
+    if(!linear && profile != active) continue;
+    g_autofree char *legacy = linear ? NULL : g_strdup_printf(_("%s (legacy)"), profile->name);
+    dt_bauhaus_combobox_add_full(g->work_combobox, linear ? profile->name : legacy,
+                                 DT_BAUHAUS_COMBOBOX_ALIGN_RIGHT, GINT_TO_POINTER(profile->work_pos + 1),
+                                 NULL, linear);
+    if(profile->type == DT_COLORSPACE_LIN_REC2020)
+      dt_bauhaus_combobox_set_default(g->work_combobox, profile->work_pos + 1);
   }
-
-  if(idx < 0)
-  {
-    idx = 0;
-    dt_print(DT_DEBUG_ALWAYS,
-             "[gui colorin] could not find requested working profile `%s'!",
-             dt_colorspaces_get_name(p->type_work, p->filename_work));
-  }
-  dt_bauhaus_combobox_set(g->work_combobox, idx);
+  if(active)
+    dt_bauhaus_combobox_set_from_value(g->work_combobox, active->work_pos + 1);
+  else
+    dt_bauhaus_widget_reset(g->work_combobox);
 
   for(const GList *prof = g->image_profiles;
       prof;
@@ -2545,15 +2504,6 @@ static void update_profile_list(dt_iop_module_t *self)
     dt_colorspaces_color_profile_t *prof = l->data;
     if(prof->in_pos > -1) dt_bauhaus_combobox_add(g->profile_combobox, prof->name);
   }
-
-  // working profile
-  dt_bauhaus_combobox_clear(g->work_combobox);
-
-  for(GList *l = darktable.color_profiles->profiles; l; l = g_list_next(l))
-  {
-    dt_colorspaces_color_profile_t *prof = l->data;
-    if(prof->work_pos > -1) dt_bauhaus_combobox_add(g->work_combobox, prof->name);
-  }
 }
 
 static void _preview_pipe_finished_callback(gpointer instance, dt_iop_module_t *self)
@@ -2590,7 +2540,7 @@ void gui_init(dt_iop_module_t *self)
 
   dt_bauhaus_combobox_set(g->work_combobox, 0);
   {
-    char *tooltip = dt_ioppr_get_location_tooltip("out", _("working ICC profiles"));
+    char *tooltip = dt_ioppr_get_location_tooltip("out", _("linear RGB working profiles"));
     gtk_widget_set_tooltip_markup(g->work_combobox, tooltip);
     g_free(tooltip);
   }

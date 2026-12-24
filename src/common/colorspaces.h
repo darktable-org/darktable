@@ -78,7 +78,6 @@ typedef enum dt_colorspaces_profile_type_t
   DT_COLORSPACES_PROFILE_TYPE_EXPORT = 3,
   DT_COLORSPACES_PROFILE_TYPE_DISPLAY = 4,
   DT_COLORSPACES_PROFILE_TYPE_SOFTPROOF = 5,
-  DT_COLORSPACES_PROFILE_TYPE_HISTOGRAM = 6,
   DT_COLORSPACES_PROFILE_TYPE_DISPLAY2 = 7
 } dt_colorspaces_profile_type_t;
 
@@ -101,9 +100,6 @@ typedef enum dt_colorspaces_color_profile_type_t
   DT_COLORSPACE_VENDOR_MATRIX = 13,
   DT_COLORSPACE_ALTERNATE_MATRIX = 14,
   DT_COLORSPACE_BRG = 15,
-  DT_COLORSPACE_EXPORT = 16, // export and softproof are categories and will return NULL with dt_colorspaces_get_profile()
-  DT_COLORSPACE_SOFTPROOF = 17,
-  DT_COLORSPACE_WORK = 18,
   DT_COLORSPACE_DISPLAY2 = 19,
   DT_COLORSPACE_REC709 = 20,
   DT_COLORSPACE_PROPHOTO_RGB = 21,
@@ -114,7 +110,8 @@ typedef enum dt_colorspaces_color_profile_type_t
   DT_COLORSPACE_DISPLAY_P3 = 26,
   DT_COLORSPACE_FORWARD_MATRIX = 27,
   DT_COLORSPACE_DNG_LOOK = 28,
-  DT_COLORSPACE_LAST = 29
+  DT_COLORSPACE_SRGB_TRC_REC2020 = 29,
+  DT_COLORSPACE_LAST = 30
 } dt_colorspaces_color_profile_type_t;
 
 /* Built-in CICP HDR profiles use RGB transfer functions, not ICC shapers. */
@@ -136,13 +133,6 @@ static inline int dt_colorspaces_hdr_transfer(const dt_colorspaces_color_profile
 
 /* Owned copy of a matrix profile with linear shapers, for HDR RGB math. */
 cmsHPROFILE dt_colorspaces_linearize_profile(cmsHPROFILE profile);
-
-typedef enum dt_colorspaces_color_mode_t
-{
-  DT_PROFILE_NORMAL = 0,
-  DT_PROFILE_SOFTPROOF,
-  DT_PROFILE_GAMUTCHECK
-} dt_colorspaces_color_mode_t;
 
 typedef enum dt_colorspaces_profile_direction_t
 {
@@ -247,8 +237,9 @@ typedef enum dt_frame_format_t
  * RGB, 1.0 at reference white and up to image.headroom above it. device is
  * what untagged 8-bit values mean in the window, everything GTK draws
  * there. both are resolved: profile names the registry's profile, NULL if
- * there is none. format is what its frames are made in: RGB24 where cairo
- * paints them, float where a native backend composes them */
+ * there is none. format is the rendition of a frame it shows: RGB24 where
+ * cairo paints it, float where a native backend composes it. frames
+ * themselves are float */
 typedef struct dt_display_output_t
 {
   dt_color_encoding_t image;
@@ -306,6 +297,10 @@ void dt_display_to_8bit_pixels(const float *const __restrict__ in,
 
 typedef struct dt_colorspaces_t
 {
+  // the darkroom's soft proof, see common/color_output.h
+  GMutex proof_mutex;
+  struct dt_proof_settings_t *proof;
+  gboolean proofing;
   GList *profiles;
 
   // xatom color profile:
@@ -329,18 +324,6 @@ typedef struct dt_colorspaces_t
   uint32_t system_display_query[2];
   // whether the log has said that a window got no profile, once a session
   gboolean system_display_hinted[2];
-
-  // the current set of selected profiles
-  dt_colorspaces_color_profile_type_t softproof_type;
-  dt_colorspaces_color_profile_type_t histogram_type;
-  char softproof_filename[512];
-  char histogram_filename[512];
-  // from the image to the soft proof profile, where the proof goes on to
-  // the display relative colorimetric
-  dt_iop_color_intent_t softproof_intent;
-  gboolean softproof_bpc;
-
-  dt_colorspaces_color_mode_t mode;
 
   // the main window's: from what the thumbnails are in to its device
   // encoding, 8-bit RGBA to BGRA
@@ -374,7 +357,7 @@ typedef struct dt_colorspaces_color_profile_t
   int out_pos;                              // position in output combo box, -1 if not applicable
   gboolean display;                         // found by DT_PROFILE_DIRECTION_DISPLAY lookups
   gboolean display2;                        // found by DT_PROFILE_DIRECTION_DISPLAY2 lookups
-  int category_pos;                         // position in category combo box, -1 if not applicable
+  GBytes *icc_bytes;                        // a CMYK file as it was read, to embed in an export
   int work_pos;                             // position in working combo box, -1 if not applicable
 } dt_colorspaces_color_profile_t;
 
@@ -436,6 +419,10 @@ int dt_colorspaces_get_matrix_from_input_profile(cmsHPROFILE prof,
                                                  float *lutg,
                                                  float *lutb,
                                                  const int lutsize);
+
+/** littlecms converts with the matrix of the profile, not with tables.
+ * direction is LCMS_USED_AS_INPUT or LCMS_USED_AS_OUTPUT */
+gboolean dt_colorspaces_is_matrix_profile(cmsHPROFILE prof, const int direction);
 
 /** extracts tonecurves and color matrix prof to XYZ from a given
  * output profile, returns 0 on success. */
