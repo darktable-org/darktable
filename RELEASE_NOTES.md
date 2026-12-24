@@ -1576,19 +1576,20 @@ Support for the following cameras is suspended because no samples are available 
 ## Translations
 
 - Afrikaans
-- German
+- Brazilian Portuguese
+- Chinese (Simplified)
+- Chinese (Traditional)
+- Dutch
+- European Spanish
 - Finnish
 - French
+- German
 - Hungarian
 - Japanese
 - Norwegian Bokmål
-- Dutch
 - Polish
-- Brazilian Portuguese
 - Russian
 - Slovak
 - Slovenian
 - Swedish
 - Ukrainian
-- Chinese (Simplified)
-- Chinese (Traditional)
