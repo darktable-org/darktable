@@ -2285,7 +2285,7 @@ static void _import_from_dialog_run(dt_lib_module_t* self)
         const dt_imgid_t imgid = dt_conf_get_int("ui_last/import_last_image");
         if(unique && dt_is_valid_imgid(imgid))
         {
-          dt_control_set_mouse_over_id(imgid);
+          darktable.view_manager->proxy.darkroom.pending_imgid = imgid;
           dt_ctl_switch_mode_to("darkroom");
         }
       }
