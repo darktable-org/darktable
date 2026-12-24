@@ -91,6 +91,7 @@ const dt_iop_order_entry_t legacy_order[] = {
   { { 8.5f }, "demosaicscale", 0},
   { { 9.0f }, "mask_manager", 0},
   { {10.0f }, "denoiseprofile", 0},
+  { {10.5f }, "gaintablemap", 0},
   { {11.0f }, "tonemap", 0},
   { {12.0f }, "exposure", 0},
   { {13.0f }, "spots", 0},
@@ -192,6 +193,7 @@ const dt_iop_order_entry_t v30_order[] = {
   { { 8.0f }, "demosaic", 0},
   { { 8.5f }, "demosaicscale", 0},
   { { 9.0f }, "denoiseprofile", 0},
+  { { 9.5f }, "gaintablemap", 0},
   { {10.0f }, "bilateral", 0},
   { {11.0f }, "rotatepixels", 0},
   { {12.0f }, "scalepixels", 0},
@@ -315,6 +317,7 @@ const dt_iop_order_entry_t v50_order[] = {
   { { 8.0f }, "demosaic", 0},
   { { 8.5f }, "demosaicscale", 0},
   { { 9.0f }, "denoiseprofile", 0},
+  { { 9.5f }, "gaintablemap", 0},
   { {10.0f }, "bilateral", 0},
   { {11.0f }, "rotatepixels", 0},
   { {12.0f }, "scalepixels", 0},
@@ -443,6 +446,7 @@ const dt_iop_order_entry_t v30_jpg_order[] = {
   { { 28.0f }, "colorin", 0 },
   // moved modules : (copy-pasted in the same order)
   { { 28.0f }, "denoiseprofile", 0},
+  { { 28.0f }, "gaintablemap", 0},
   { { 28.0f }, "bilateral", 0},
   { { 28.0f }, "rotatepixels", 0},
   { { 28.0f }, "scalepixels", 0},
@@ -569,6 +573,7 @@ const dt_iop_order_entry_t v50_jpg_order[] = {
   { { 28.0f }, "colorin", 0 },
   // moved modules : (copy-pasted in the same order)
   { { 28.0f }, "denoiseprofile", 0},
+  { { 28.0f }, "gaintablemap", 0},
   { { 28.0f }, "bilateral", 0},
   { { 28.0f }, "rotatepixels", 0},
   { { 28.0f }, "scalepixels", 0},
@@ -767,6 +772,7 @@ void dt_ioppr_migrate_legacy_iop_order_list(GList *iop_order_list)
   _insert_before_after(iop_order_list, "highlights", "rasterfile", TRUE);
   _insert_before_after(iop_order_list, "demosaic", "demosaicscale", FALSE);
   _insert_before_after(iop_order_list, "colorbalance", "colorharmonizer", TRUE);
+  _insert_before_after(iop_order_list, "denoiseprofile", "gaintablemap", FALSE);
 }
 
 static dt_iop_order_t _ioppr_get_default_iop_order_version(const dt_imgid_t imgid)

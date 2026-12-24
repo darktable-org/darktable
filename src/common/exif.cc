@@ -1720,6 +1720,59 @@ static gboolean _check_dng_opcodes(Exiv2::ExifData &exifData,
   return has_opcodes;
 }
 
+static void _check_profile_gain_table_map(Exiv2::ExifData &exifData,
+                                          dt_image_t *img,
+                                          const bool big_endian)
+{
+  g_free(img->dng_gain_table_map);
+  img->dng_gain_table_map = NULL;
+
+  Exiv2::ExifData::const_iterator pos;
+
+  // the raw IFD is SubImage1 in DNGs with a preview in IFD 0, otherwise IFD 0
+  const std::string raw_ifd =
+    FIND_EXIF_TAG("Exif.SubImage1.NewSubfileType") && pos->toLong() == 0
+    ? "Exif.SubImage1." : "Exif.Image.";
+
+  // ProfileGainTableMap2 (0xcd40) belongs to IFD 0 and supersedes
+  // ProfileGainTableMap (0xcd2d) in the raw IFD, as in the DNG SDK. The
+  // ProfileGainTableMap2 of an extra camera profile is not read, because
+  // darktable only uses the main profile's tags.
+  const struct
+  {
+    std::string key;
+    gboolean version2;
+  } tags[] = {
+    { "Exif.Image.0xcd40", TRUE },
+    { raw_ifd + "0xcd2d", FALSE },
+  };
+
+  for(const auto &tag : tags)
+  {
+    if(!FIND_EXIF_TAG(tag.key)) continue;
+
+    uint8_t *data = (uint8_t *)g_try_malloc(pos->size());
+    if(!data) continue;
+    pos->copy(data, Exiv2::invalidByteOrder);
+    img->dng_gain_table_map =
+      dt_dng_gain_table_map_parse(data, pos->size(), big_endian, tag.version2);
+    g_free(data);
+    if(img->dng_gain_table_map) break;
+  }
+
+  if(!img->dng_gain_table_map) return;
+
+  // the map's coordinates are relative to the ActiveArea (0xc68d)
+  if(FIND_EXIF_TAG(raw_ifd + "0xc68d") && pos->count() == 4)
+  {
+    dt_dng_gain_table_map_t *map = img->dng_gain_table_map;
+    map->area_top = pos->toLong(0);
+    map->area_left = pos->toLong(1);
+    map->area_bottom = pos->toLong(2);
+    map->area_right = pos->toLong(3);
+  }
+}
+
 static gboolean _check_lens_correction_data(Exiv2::ExifData &exifData,
                                             dt_image_t *img)
 {
@@ -2127,6 +2180,7 @@ void dt_exif_img_check_additional_tags(dt_image_t *img,
       _check_usercrop(exifData, img);
       _check_camera_aspect(exifData, img);
       _check_dng_opcodes(exifData, img);
+      _check_profile_gain_table_map(exifData, img, image->byteOrder() == Exiv2::bigEndian);
       _check_lens_correction_data(exifData, img);
       _check_linear_response_limit(exifData, img);
       _check_baseline_exposure(exifData, img);
