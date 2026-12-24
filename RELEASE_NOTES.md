@@ -73,7 +73,7 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fixed the first shortcut that turns on a module's color picker after launch turning it straight back off, when the module had not been focused yet.
 
 ## Lua
 

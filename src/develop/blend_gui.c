@@ -17786,10 +17786,16 @@ void dt_masks_gui_build_list(dt_iop_module_t *module)
 
   // the wipe destroys the parametric rows' pickers, while
   // darktable.lib->proxy.colorpicker.picker_proxy may still point at one: the
-  // next click on any picker would reset the destroyed one and crash. Other
-  // pickers live as long as their module, so only this panel needs it. Before
-  // the wipe: dt_iop_color_picker_reset unsets the picker's toggle
-  dt_iop_color_picker_reset(module, FALSE);
+  // next click on any picker would reset the destroyed one and crash. Before
+  // the wipe: dt_iop_color_picker_reset unsets the picker's toggle. Reset only
+  // a row's picker, found by its tag since _controls_param_slot_sync may have
+  // moved its editor out of the list: the first rebuild runs on the module's
+  // first focus, which a shortcut arming one of the module's own pickers
+  // triggers
+  const dt_iop_color_picker_t *picker = darktable.lib->proxy.colorpicker.picker_proxy;
+  if(picker && picker->module == module
+     && g_object_get_data(G_OBJECT(picker->colorpick), "param-row-formid"))
+    dt_iop_color_picker_reset(module, FALSE);
 
   dt_gui_container_remove_children(GTK_CONTAINER(bd->masks_list_box));
 
