@@ -1038,16 +1038,19 @@ void process(dt_iop_module_t *self,
 
   const int ch = true_monochrome ? 4 : 1;
 
+  // top of a last tile with the full height, kept in phase with the CFA pattern
+  const int vsnapper = is_xtrans ? 6 : 2;
+  const int last_top = vsnapper * ((height - tile_height + vsnapper - 1) / vsnapper);
+
   for(int tile_nr = 0; tile_nr < num_tiles; tile_nr++)
   {
     const int group = tile_nr * valid_rows ;
     const int last_in = MIN(height, group + valid_rows + overlap);
-    const int topline = group - overlap;
-    const int first_in = MAX(0, topline);
+    // let a short last tile start earlier: AMaZE mirrors the first 32 rows at the top border
+    const int first_in = MAX(0, MIN(group - overlap, last_top));
     const int t_rows = tiling ? last_in - first_in : height;
 
-    const int missing = topline < 0 ? -topline : 0;
-    const int first_out = overlap - missing;
+    const int first_out = group - first_in;
     const int out_height = t_rows - first_out;
 
     if(out_height > 0)
