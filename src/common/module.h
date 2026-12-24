@@ -20,6 +20,9 @@
 
 #include <glib.h>
 
+// folder with the modules built for this CPU, NULL to use the baseline ones
+const char *dt_module_cpu_level(void);
+
 GList *dt_module_load_modules(const char *subdir,
                               const size_t module_size,
                               int (*load_module_so)(void *module,
