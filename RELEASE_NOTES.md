@@ -73,7 +73,7 @@ changes (where available).
 
 ## Bug Fixes
 
-- fixed missing `darktable-mcp` executable in the macOS bundle.
+- N/A
 
 ## Lua
 
