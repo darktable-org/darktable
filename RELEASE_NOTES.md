@@ -73,6 +73,9 @@ changes (where available).
 
 ## Bug Fixes
 
+- On Windows, darktable now frees its image buffers earlier when less
+  than 6 GB of memory is available to it, as on other systems. Until
+  now it did so below 2 GB only.
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
 
 ## Lua
