@@ -1389,6 +1389,14 @@ static void _init_f(dt_mipmap_buffer_t *mipmap_buf,
   // now let's figure out the scaling,
   roi_out.scale = fminf((float)wd / (float)image->width,
                         (float)ht / (float)image->height);
+  /** all mipmap generating "demosaicers" read & box-blur provided data but are simply
+      not sufficient for upscaling. So don't do that and restrict to a 1:1 copy on small
+      raw images.
+  */
+  const gboolean approx_demosaic = image->buf_dsc.filters;
+  if(approx_demosaic)
+    roi_out.scale = fminf(1.0f, roi_out.scale);
+
   roi_out.width = roi_out.scale * roi_in.width;
   roi_out.height = roi_out.scale * roi_in.height;
 
@@ -1414,7 +1422,7 @@ static void _init_f(dt_mipmap_buffer_t *mipmap_buf,
 
   mipmap_buf->color_space = DT_COLORSPACE_NONE; // TODO: do we need that information in this buffer?
 
-  if(image->buf_dsc.filters)
+  if(approx_demosaic)
   {
     if(image->buf_dsc.filters != 9u && image->buf_dsc.datatype == TYPE_FLOAT)
     {
