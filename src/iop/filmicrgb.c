@@ -34,6 +34,7 @@
 #include "common/image.h"
 #include "common/dttypes.h"
 #include "common/opencl.h"
+#include "common/pixel_blocks.h"
 #include "control/control.h"
 #include "develop/develop.h"
 #include "develop/imageop.h"
@@ -1617,396 +1618,365 @@ static inline void filmic_chroma_v2_v3(const float *const restrict in,
 }
 
 
-static inline void filmic_desaturate_v4(const dt_aligned_pixel_t Ych_original,
-                                        dt_aligned_pixel_t Ych_final,
-                                        const float saturation)
+typedef float DT_ALIGNED_ARRAY _block_t[DT_BLOCK];
+typedef struct _color_t { _block_t c[3]; } _color_t;
+// luminance, chroma and hue as cosine and sine
+typedef struct _Ych_t { _block_t Y, c, cos_h, sin_h; } _Ych_t;
+
+// log tone mapping, S curve and transfer function of the display
+DT_BLOCK_STEP void _tone_curve(const _block_t in,
+                               _block_t out,
+                               const dt_iop_filmicrgb_data_t *const data,
+                               const float display_min,
+                               const float display_max)
 {
-  // Note : Ych is normalized through the LMS conversion,
-  // meaning c is actually a saturation (saturation ~= chroma / brightness).
-  // So copy-pasting c and h from a different Y is equivalent to
-  // tonemapping with a norm, which is equivalent to doing exposure compensation :
-  // it's saturation-invariant, aka chroma will get increased
-  // if Y is increased, and the other way around.
-  const float chroma_original = Ych_original[1] * Ych_original[0];  // c2
-  float chroma_final = Ych_final[1] * Ych_final[0];                 // c1
-
-  // fit a linear model `chroma = f(y)`:
-  // `chroma = c1 + (yc - y1) * (c2 - c1) / (y2 - y1)`
-  // where `(yc - y1)` is user-defined as `saturation * (y2 - y1)`
-  // so `chroma = c1 + saturation * (c2 - c1)`
-  // when saturation = 0, we stay at the saturation-invariant final chroma
-  // when saturation > 0, we go back towards the initial chroma before tone-mapping
-  // when saturation < 0, we amplify the initial -> final chroma change
-  const float delta_chroma = saturation * (chroma_original - chroma_final);
-
-  const int filmic_brightens = (Ych_final[0] > Ych_original[0]);
-  const int filmic_resat = (chroma_original < chroma_final);
-  const int filmic_desat = (chroma_original > chroma_final);
-  const int user_resat = (saturation > 0.f);
-  const int user_desat = (saturation < 0.f);
-
-  chroma_final = (filmic_brightens && filmic_resat)
-                  ? (chroma_original + chroma_final) / 2.f // force original lower sat if brightening
-                  : ((user_resat && filmic_desat) || user_desat)
-                      ? chroma_final + delta_chroma // allow resaturation only if filmic desaturated, allow desat anytime
-                      : chroma_final;
-
-  Ych_final[1] = MAX(chroma_final / Ych_final[0], 0.f);
+  const dt_iop_filmic_rgb_spline_t spline = data->spline;
+  const float grey = data->grey_source;
+  const float black = data->black_source;
+  const float dynamic_range = data->dynamic_range;
+  const float power = data->output_power;
+  const int toe_rational = spline.type[0] == DT_FILMIC_CURVE_RATIONAL;
+  const int shoulder_rational = spline.type[1] == DT_FILMIC_CURVE_RATIONAL;
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    const float mapped = (dt_block_log2(MAX(in[i], 0.f) / grey) - black) / dynamic_range;
+    const float positive = MAX(mapped, 0.f);
+    out[i] = MIN(positive, 1.f);
+  }
+  // same as filmic_spline(), but without branches
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    const float x = out[i];
+    const int is_toe = x < spline.latitude_min;
+    const float M1 = is_toe ? spline.M1[0] : spline.M1[1];
+    const float M2 = is_toe ? spline.M2[0] : spline.M2[1];
+    const float M3 = is_toe ? spline.M3[0] : spline.M3[1];
+    const float M4 = is_toe ? spline.M4[0] : spline.M4[1];
+    const float M5 = is_toe ? spline.M5[0] : spline.M5[1]; // 0 for the 3rd order
+    const float polynomial = M1 + x * (M2 + x * (M3 + x * (M4 + x * M5)));
+    const float xi = is_toe ? spline.latitude_min - x : x - spline.latitude_max;
+    const float rat = xi * (xi * M2 + 1.f);
+    const float rational = M4 + (is_toe ? -M1 : M1) * rat / (rat + M3);
+    const float end = (is_toe ? toe_rational : shoulder_rational) ? rational : polynomial;
+    const float latitude = spline.M1[2] + x * spline.M2[2];
+    out[i] = (is_toe | (x > spline.latitude_max)) ? end : latitude;
+  }
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    const float above_min = MAX(out[i], display_min);
+    out[i] = dt_block_pow(MIN(above_min, display_max), power);
+  }
 }
 
 
-static inline void gamut_check_RGB(const dt_colormatrix_t matrix_in_trans,
-                                   const dt_colormatrix_t matrix_out,
-                                   const dt_colormatrix_t matrix_out_trans,
-                                   const float display_black,
-                                   const float display_white,
-                                   const dt_aligned_pixel_t Ych_in,
-                                   dt_aligned_pixel_t RGB_out)
+// go from RGB to Kirk/Filmlight Ych, see LMS_to_Yrg() and Yrg_to_Ych()
+DT_BLOCK_STEP void _RGB_to_Ych(const _color_t *const restrict RGB,
+                               const dt_colormatrix_t matrix,
+                               _Ych_t *const restrict Ych)
 {
+  const dt_colormatrix_t *const M = &LMS_D65_to_filmlightRGB_D65_trans;
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    const float R = RGB->c[0][i], G = RGB->c[1][i], B = RGB->c[2][i];
+    const float l = matrix[0][0] * R + matrix[0][1] * G + matrix[0][2] * B;
+    const float m = matrix[1][0] * R + matrix[1][1] * G + matrix[1][2] * B;
+    const float s = matrix[2][0] * R + matrix[2][1] * G + matrix[2][2] * B;
+    const float sum = l + m + s;
+    const float norm = sum != 0.f ? 1.f / sum : 0.f;
+    const float r = norm * ((*M)[0][0] * l + (*M)[1][0] * m + (*M)[2][0] * s) - 0.21902143f;
+    const float g = norm * ((*M)[0][1] * l + (*M)[1][1] * m + (*M)[2][1] * s) - 0.54371398f;
+    const float c = sqrtf(r * r + g * g);
+    Ych->Y[i] = 0.68990272f * l + 0.34832189f * m;
+    Ych->c[i] = c;
+    Ych->cos_h[i] = c != 0.f ? r / c : 1.f;
+    Ych->sin_h[i] = c != 0.f ? g / c : 0.f;
+  }
+}
+
+
+// and back, see Ych_to_Yrg() and Yrg_to_LMS()
+DT_BLOCK_STEP void _Ych_to_RGB(const _Ych_t *const restrict Ych,
+                               const dt_colormatrix_t matrix,
+                               _color_t *const restrict RGB)
+{
+  const dt_colormatrix_t *const M = &filmlightRGB_D65_to_LMS_D65_trans;
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    const float r = Ych->c[i] * Ych->cos_h[i] + 0.21902143f;
+    const float g = Ych->c[i] * Ych->sin_h[i] + 0.54371398f;
+    const float b = 1.f - r - g;
+    const float l = (*M)[0][0] * r + (*M)[1][0] * g + (*M)[2][0] * b;
+    const float m = (*M)[0][1] * r + (*M)[1][1] * g + (*M)[2][1] * b;
+    const float s = (*M)[0][2] * r + (*M)[1][2] * g + (*M)[2][2] * b;
+    const float denom = 0.68990272f * l + 0.34832189f * m;
+    const float a = Ych->Y[i] / denom; // in gamut, so denom is positive
+    RGB->c[0][i] = a * (matrix[0][0] * l + matrix[0][1] * m + matrix[0][2] * s);
+    RGB->c[1][i] = a * (matrix[1][0] * l + matrix[1][1] * m + matrix[1][2] * s);
+    RGB->c[2][i] = a * (matrix[2][0] * l + matrix[2][1] * m + matrix[2][2] * s);
+  }
+}
+
+
+// give the tone mapped color the hue of the original and fit its luminance
+// and chroma into what the display can show
+DT_BLOCK_STEP void _gamut_mapping(const _Ych_t *const restrict original,
+                                  _Ych_t *const restrict final,
+                                  _color_t *const restrict RGB,
+                                  const dt_colormatrix_t input_matrix,
+                                  const dt_colormatrix_t output_matrix,
+                                  const float display_black,
+                                  const float display_white,
+                                  const float saturation)
+{
+  const float Y_min = CIE_Y_1931_to_CIE_Y_2006(display_black);
+  const float Y_max = CIE_Y_1931_to_CIE_Y_2006(display_white);
+  const float D65_r = 0.21902143f;
+  const float D65_g = 0.54371398f;
+  const float desaturation = MIN(saturation, 0.f);
+  const float tiny = 1e-9f; // avoids divisions by zero
+
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    // Clip luminance
+    const float above_min = MAX(final->Y[i], Y_min);
+    const float Y = MIN(above_min, Y_max);
+
+    // Note : Ych is normalized through the LMS conversion,
+    // meaning c is actually a saturation (saturation ~= chroma / brightness).
+    // So copy-pasting c and h from a different Y is equivalent to
+    // tonemapping with a norm, which is equivalent to doing exposure compensation :
+    // it's saturation-invariant, aka chroma will get increased
+    // if Y is increased, and the other way around.
+    const float chroma_original = original->c[i] * original->Y[i];
+    const float chroma_final = final->c[i] * Y;
+
+    // when saturation = 0, we stay at the saturation-invariant final chroma
+    // when saturation > 0, we go back towards the initial chroma before tone-mapping,
+    // but only if filmic desaturated
+    // when saturation < 0, we amplify the initial -> final chroma change
+    const float delta = chroma_original - chroma_final;
+    const float user = chroma_final + (delta > 0.f ? saturation : desaturation) * delta;
+    // force original lower sat if brightening
+    const float average = (chroma_original + chroma_final) / 2.f;
+    const int brighter = Y > original->Y[i];
+    const int resaturated = delta < 0.f;
+    const float chroma = (brighter & resaturated) ? average : user;
+    const float c = MAX(chroma, 0.f) / MAX(Y, tiny);
+
+    // Clip chroma at constant hue and luminance, see gamut_check_Yrg()
+    const float cos_h = original->cos_h[i];
+    const float sin_h = original->sin_h[i];
+    const float max_r = D65_r / MAX(-cos_h, tiny);
+    const float max_g = D65_g / MAX(-sin_h, tiny);
+    const float cos_sin = cos_h + sin_h;
+    const float max_b = (1.f - D65_r - D65_g) / MAX(cos_sin, tiny);
+    const float c1 = MIN(c, max_r);
+    const float c2 = MIN(c1, max_g);
+    final->Y[i] = Y;
+    final->c[i] = MIN(c2, max_b);
+    final->cos_h[i] = cos_h;
+    final->sin_h[i] = sin_h;
+  }
+
+  // Now, it is still possible that one channel > display white because of saturation.
+  // We have already clipped Y, so we know that any problem now is caused by c
+
   // Heuristic: if there are negatives, calculate the amount (luminance) of white light that
   // would need to be mixed in to bring the pixel back in gamut.
-  dt_aligned_pixel_t RGB_brightened = { 0.f };
-  Ych_to_RGB(Ych_in, matrix_out_trans, RGB_brightened);
-  const float min_pix = MIN(MIN(RGB_brightened[0], RGB_brightened[1]), RGB_brightened[2]);
-  const float black_offset = MAX(-min_pix, 0.f);
-  for_each_channel(c) RGB_brightened[c] += black_offset;
-  dt_aligned_pixel_t Ych_brightened = { 0.f };
-  RGB_to_Ych(RGB_brightened, matrix_in_trans, Ych_brightened);
+  _Ych_to_RGB(final, output_matrix, RGB);
 
-  // Increase the input luminance a little by the value we calculated above.
-  // Note, however, that this doesn't actually desaturate the color like mixing
-  // white would do. We will next find the chroma change needed to bring the pixel
-  // into gamut.
-  const float Y = CLAMP((Ych_in[0] + Ych_brightened[0]) / 2.f,
-                        CIE_Y_1931_to_CIE_Y_2006(display_black),
-                        CIE_Y_1931_to_CIE_Y_2006(display_white));
+  dt_aligned_pixel_t luminance;
+  for_three_channels(c)
+    luminance[c] = 0.68990272f * input_matrix[0][c] + 0.34832189f * input_matrix[1][c];
 
-  const float cos_h = Ych_in[2];
-  const float sin_h = Ych_in[3];
-  const float new_chroma = MIN(Ych_in[1], Ych_max_chroma(matrix_out, display_white, Y, cos_h, sin_h));
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    const float R = RGB->c[0][i], G = RGB->c[1][i], B = RGB->c[2][i];
+    const float min_RG = MIN(R, G);
+    const float min_pix = MIN(min_RG, B);
+    const float black_offset = MAX(-min_pix, 0.f);
+    const float brightened = luminance[0] * (R + black_offset)
+                             + luminance[1] * (G + black_offset)
+                             + luminance[2] * (B + black_offset);
+
+    // Increase the input luminance a little by the value we calculated above.
+    // Note, however, that this doesn't actually desaturate the color like mixing
+    // white would do. We will next find the chroma change needed to bring the pixel
+    // into gamut.
+    const float Y = (final->Y[i] + brightened) / 2.f;
+    const float above_min = MAX(Y, Y_min);
+    final->Y[i] = MIN(above_min, Y_max);
+  }
+
+  DT_OMP_SIMD()
+  for(size_t i = 0; i < DT_BLOCK; i++)
+  {
+    const float max_chroma = Ych_max_chroma(output_matrix, display_white,
+                                            final->Y[i], final->cos_h[i], final->sin_h[i]);
+    final->c[i] = MIN(final->c[i], max_chroma);
+  }
 
   // Go to RGB, using existing luminance and hue and the new chroma
-  const dt_aligned_pixel_t Ych = { Y, new_chroma, cos_h, sin_h };
-  Ych_to_RGB(Ych, matrix_out_trans, RGB_out);
+  _Ych_to_RGB(final, output_matrix, RGB);
 
   // Clamp in target RGB as a final catch-all
-  for_each_channel(c, aligned(RGB_out))
-    RGB_out[c] = CLAMP(RGB_out[c], 0.f, display_white);
+  for(size_t c = 0; c < 3; c++)
+    DT_OMP_SIMD()
+    for(size_t i = 0; i < DT_BLOCK; i++)
+    {
+      const float positive = MAX(RGB->c[c][i], 0.f);
+      RGB->c[c][i] = MIN(positive, display_white);
+    }
 }
 
 
-DT_OMP_DECLARE_SIMD(
-  uniform(input_matrix_trans, output_matrix, export_input_matrix_trans, export_output_matrix, use_output_profile)
-  aligned(Ych_final, Ych_original, pix_out:16)
-  aligned(input_matrix_trans, output_matrix, export_input_matrix_trans, export_output_matrix:64))
-static inline void gamut_mapping(dt_aligned_pixel_t Ych_final,
-                                 dt_aligned_pixel_t Ych_original,
-                                 dt_aligned_pixel_t pix_out,
-                                 const dt_colormatrix_t input_matrix_trans,
-                                 const dt_colormatrix_t output_matrix,
-                                 const dt_colormatrix_t output_matrix_trans,
-                                 const dt_colormatrix_t export_input_matrix_trans,
-                                 const dt_colormatrix_t export_output_matrix,
-                                 const dt_colormatrix_t export_output_matrix_trans,
-                                 const float display_black,
-                                 const float display_white,
-                                 const float saturation,
-                                 const int use_output_profile)
+// see colorbalancergb.c for details. Returns whether the gamut mapping uses the output profile
+static gboolean _prepare_matrices(dt_colormatrix_t input_matrix,         // pipeline RGB -> LMS 2006
+                                  dt_colormatrix_t output_matrix,        // LMS 2006 -> pipeline RGB
+                                  dt_colormatrix_t export_input_matrix,  // output RGB -> LMS 2006
+                                  dt_colormatrix_t export_output_matrix, // LMS 2006 -> output RGB
+                                  const dt_iop_order_iccprofile_info_t *const work_profile,
+                                  const dt_iop_order_iccprofile_info_t *const export_profile)
 {
-  // Force final hue to original
-  Ych_final[2] = Ych_original[2];
-  Ych_final[3] = Ych_original[3];
-
-  // Clip luminance
-  Ych_final[0] = CLAMP(Ych_final[0],
-                        CIE_Y_1931_to_CIE_Y_2006(display_black),
-                        CIE_Y_1931_to_CIE_Y_2006(display_white));
-
-  // Massage chroma
-  filmic_desaturate_v4(Ych_original, Ych_final, saturation);
-  gamut_check_Yrg(Ych_final);
-
-  if(!use_output_profile)
-  {
-    // Now, it is still possible that one channel > display white because of saturation.
-    // We have already clipped Y, so we know that any problem now is caused by c
-    gamut_check_RGB(input_matrix_trans, output_matrix, output_matrix_trans,
-                    display_black, display_white, Ych_final, pix_out);
-  }
-  else
-  {
-    // Now, it is still possible that one channel > display white because of saturation.
-    // We have already clipped Y, so we know that any problem now is caused by c
-    gamut_check_RGB(export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                    display_black, display_white, Ych_final, pix_out);
-
-    // Go from export RGB to CIE LMS 2006 D65
-    dt_aligned_pixel_t LMS = { 0.f };
-    dt_apply_transposed_color_matrix(pix_out, export_input_matrix_trans, LMS);
-
-    // Go from CIE LMS 2006 D65 to pipeline RGB D50
-    dt_apply_transposed_color_matrix(LMS, output_matrix_trans, pix_out);
-  }
-}
-
-
-static int filmic_v4_prepare_matrices(dt_colormatrix_t input_matrix_trans,
-                                      dt_colormatrix_t output_matrix,
-                                      dt_colormatrix_t output_matrix_trans,
-                                      dt_colormatrix_t export_input_matrix_trans,
-                                      dt_colormatrix_t export_output_matrix,
-                                      dt_colormatrix_t export_output_matrix_trans,
-                                      const dt_iop_order_iccprofile_info_t *const work_profile,
-                                      const dt_iop_order_iccprofile_info_t *const export_profile)
-
-{
-  dt_colormatrix_t input_temp = { { 0.0f } };
-  prepare_RGB_Yrg_matrices(work_profile, input_temp, output_matrix);
-  dt_colormatrix_transpose(input_matrix_trans, input_temp);
-  dt_colormatrix_transpose(output_matrix_trans, output_matrix);
+  prepare_RGB_Yrg_matrices(work_profile, input_matrix, output_matrix);
 
   // If the pipeline output profile is supported (matrix profile), we gamut map against it
-  const int use_output_profile = (export_profile != NULL);
+  const gboolean use_output_profile = export_profile != NULL;
   if(use_output_profile)
-  {
-    prepare_RGB_Yrg_matrices(export_profile, input_temp, export_output_matrix);
-    dt_colormatrix_transpose(export_input_matrix_trans, input_temp);
-    dt_colormatrix_transpose(export_output_matrix_trans, export_output_matrix);
-  }
-
+    prepare_RGB_Yrg_matrices(export_profile, export_input_matrix, export_output_matrix);
   return use_output_profile;
 }
 
-DT_OMP_DECLARE_SIMD(
-  uniform(work_profile, data, spline, norm_min, norm_max, display_black, display_white, type)
-  aligned(pix_in, pix_out:16))
-static inline void norm_tone_mapping_v4(const dt_aligned_pixel_t pix_in,
-                                        dt_aligned_pixel_t pix_out,
-                                        const dt_iop_filmicrgb_methods_type_t type,
-                                        const dt_iop_order_iccprofile_info_t *const work_profile,
-                                        const dt_iop_filmicrgb_data_t *const data,
-                                        const dt_iop_filmic_rgb_spline_t spline,
-                                        const float norm_min,
-                                        const float norm_max,
-                                        const float display_black,
-                                        const float display_white)
+
+// color science v6 and v7
+__DT_CLONE_TARGETS__
+static void _filmic_v4_v5(const float *const restrict in,
+                          float *const restrict out,
+                          const dt_iop_order_iccprofile_info_t *const work_profile,
+                          const dt_iop_order_iccprofile_info_t *const export_profile,
+                          const dt_iop_filmicrgb_data_t *const data,
+                          const size_t npixels,
+                          const float display_black,
+                          const float display_white)
+{
+  dt_colormatrix_t input_matrix, output_matrix, export_input_matrix, export_output_matrix;
+  const gboolean use_output_profile
+    = _prepare_matrices(input_matrix, output_matrix, export_input_matrix, export_output_matrix,
+                        work_profile, export_profile);
+  dt_colormatrix_t export_to_pipe; // output RGB -> pipeline RGB
+  if(use_output_profile)
+    dt_colormatrix_mul(export_to_pipe, output_matrix, export_input_matrix);
+
+  const float norm_min = exp_tonemapping_v2(0.f, data->grey_source, data->black_source, data->dynamic_range);
+  const float norm_max = exp_tonemapping_v2(1.f, data->grey_source, data->black_source, data->dynamic_range);
+
+  // v7 mixes the tone mapping of the single channels with the one of max RGB,
+  // v6 uses either the single channels or the norm that the user has chosen
+  const gboolean v7 = data->version == DT_FILMIC_COLORSCIENCE_V5;
+  const dt_iop_filmicrgb_methods_type_t variant = v7 ? DT_FILMIC_METHOD_MAX_RGB : data->preserve_color;
+  const gboolean use_norm = variant != DT_FILMIC_METHOD_NONE;
+  const gboolean use_channels = v7 || !use_norm;
+  const float norm_weight = v7 ? 0.5f + data->saturation : 1.f;
+  const float channels_weight = v7 ? 0.5f - data->saturation : 1.f;
+  const float saturation = v7 ? 0.f : data->saturation;
+
+  DT_OMP_FOR()
+  for(size_t k = 0; k < npixels; k += DT_BLOCK)
+  {
+    const size_t pixels = MIN(DT_BLOCK, npixels - k);
+    const float *const restrict pix_in = in + 4 * k;
+    float *const restrict pix_out = out + 4 * k;
+
+    _color_t original = { 0 };
+    _color_t mapped = { 0 };
+    _block_t norm = { 0.f };
+    for(size_t i = 0; i < pixels; i++)
+      for(size_t c = 0; c < 3; c++)
+        original.c[c][i] = pix_in[4 * i + c];
+
+    if(use_channels)
+      for(size_t c = 0; c < 3; c++)
+      {
+        // individual components can always go to zero, luminance is clamped later
+        _tone_curve(original.c[c], mapped.c[c], data, 0.f, display_white);
+        DT_OMP_SIMD()
+        for(size_t i = 0; i < DT_BLOCK; i++)
+          mapped.c[c][i] *= channels_weight;
+      }
+
+    if(use_norm)
     {
-  // Norm must be clamped early to the valid input range, otherwise it will be clamped
-  // later in log_tonemapping_v2 and the ratios will be then incorrect.
-  // This would result in colorful patches darker than their surrounding in places
-  // where the raw data is clipped.
-  float norm = CLAMPF(get_pixel_norm(pix_in, type, work_profile), norm_min, norm_max);
+      // Norm must be clamped early to the valid input range, otherwise it will be clamped
+      // later in _tone_curve() and the ratios will be then incorrect.
+      // This would result in colorful patches darker than their surrounding in places
+      // where the raw data is clipped.
+      if(variant == DT_FILMIC_METHOD_MAX_RGB)
+        DT_OMP_SIMD()
+        for(size_t i = 0; i < DT_BLOCK; i++)
+        {
+          const float max_RG = MAX(original.c[0][i], original.c[1][i]);
+          norm[i] = MAX(max_RG, original.c[2][i]);
+        }
+      else
+        for(size_t i = 0; i < pixels; i++)
+          norm[i] = get_pixel_norm(pix_in + 4 * i, variant, work_profile);
+      DT_OMP_SIMD()
+      for(size_t i = 0; i < DT_BLOCK; i++)
+      {
+        const float above_min = MAX(norm[i], norm_min);
+        norm[i] = MIN(above_min, norm_max);
+      }
 
-  // Save the ratios
-  dt_aligned_pixel_t ratios = { 0.0f };
-  for_each_channel(c,aligned(pix_in))
-    ratios[c] = pix_in[c] / norm;
+      _block_t mapped_norm;
+      _tone_curve(norm, mapped_norm, data, display_black, display_white);
+      for(size_t c = 0; c < 3; c++)
+        DT_OMP_SIMD()
+        for(size_t i = 0; i < DT_BLOCK; i++)
+          mapped.c[c][i] += norm_weight * original.c[c][i] / norm[i] * mapped_norm[i];
+    }
 
-  // Log tone-mapping
-  norm = log_tonemapping_v2_1ch(norm, data->grey_source, data->black_source, data->dynamic_range);
+    _Ych_t Ych_original, Ych_final;
+    _RGB_to_Ych(&original, input_matrix, &Ych_original);
+    _RGB_to_Ych(&mapped, input_matrix, &Ych_final);
 
-  // Filmic S curve on the max RGB
-  // Apply the transfer function of the display
-  norm = powf(CLAMP(filmic_spline(norm, spline.M1, spline.M2, spline.M3, spline.M4, spline.M5,
-                                        spline.latitude_min, spline.latitude_max, spline.type),
-                    display_black,
-                    display_white),
-              data->output_power);
+    if(use_channels)
+      DT_OMP_SIMD()
+      for(size_t i = 0; i < DT_BLOCK; i++)
+        Ych_final.c[i] = MIN(Ych_original.c[i], Ych_final.c[i]);
 
-  // Restore RGB
-  for_each_channel(c,aligned(pix_out))
-    pix_out[c] = ratios[c] * norm;
-}
+    _gamut_mapping(&Ych_original, &Ych_final, &mapped,
+                   use_output_profile ? export_input_matrix : input_matrix,
+                   use_output_profile ? export_output_matrix : output_matrix,
+                   display_black, display_white, saturation);
 
-DT_OMP_DECLARE_SIMD(uniform(data, spline, display_black, display_white) aligned(pix_in, pix_out:16))
-static inline void RGB_tone_mapping_v4(const dt_aligned_pixel_t pix_in,
-                                       dt_aligned_pixel_t pix_out,
-                                       const dt_iop_filmicrgb_data_t *const data,
-                                       const dt_iop_filmic_rgb_spline_t spline,
-                                       const float display_black,
-                                       const float display_white)
-{
-  dt_aligned_pixel_t mapped;
-  log_tonemapping_v2(mapped, pix_in, data->grey_source, data->black_source, data->dynamic_range);
-//  for_each_channel(c,aligned(mapped))
-  for(size_t c = 0; c < 3; c++)
-  {
-    mapped[c] = filmic_spline(mapped[c], spline.M1, spline.M2, spline.M3, spline.M4, spline.M5,
-                              spline.latitude_min, spline.latitude_max, spline.type);
+    if(use_output_profile)
+    {
+      // go from export RGB to pipeline RGB
+      const dt_colormatrix_t *const M = &export_to_pipe;
+      DT_OMP_SIMD()
+      for(size_t i = 0; i < DT_BLOCK; i++)
+      {
+        const float R = mapped.c[0][i], G = mapped.c[1][i], B = mapped.c[2][i];
+        mapped.c[0][i] = (*M)[0][0] * R + (*M)[0][1] * G + (*M)[0][2] * B;
+        mapped.c[1][i] = (*M)[1][0] * R + (*M)[1][1] * G + (*M)[1][2] * B;
+        mapped.c[2][i] = (*M)[2][0] * R + (*M)[2][1] * G + (*M)[2][2] * B;
+      }
+    }
+
+    for(size_t i = 0; i < pixels; i++)
+    {
+      for(size_t c = 0; c < 3; c++)
+        pix_out[4 * i + c] = mapped.c[c][i];
+      pix_out[4 * i + 3] = pix_in[4 * i + 3];
+    }
   }
-  for_each_channel(c,aligned(mapped))
-  {
-    // individual components can always go to zero, luminance is clamped later
-    mapped[c] = CLAMP(mapped[c], 0.0f, display_white);
-  }
-  dt_vector_pow1(mapped, data->output_power, pix_out);
-}
-
-static inline void filmic_chroma_v4(const float *const restrict in,
-                                    float *const restrict out,
-                                    const dt_iop_order_iccprofile_info_t *const work_profile,
-                                    const dt_iop_order_iccprofile_info_t *const export_profile,
-                                    const dt_iop_filmicrgb_data_t *const data,
-                                    const dt_iop_filmic_rgb_spline_t spline,
-                                    const int variant,
-                                    const size_t width,
-                                    const size_t height,
-                                    const dt_iop_filmicrgb_colorscience_type_t colorscience_version,
-                                    const float display_black,
-                                    const float display_white)
-{
-  // See colorbalancergb.c for details
-  dt_colormatrix_t input_matrix_trans;         // pipeline RGB -> LMS 2006
-  dt_colormatrix_t output_matrix;              // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t output_matrix_trans;        // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t export_input_matrix_trans;  // output RGB -> LMS 2006
-  dt_colormatrix_t export_output_matrix;       // LMS 2006 -> output RGB
-  dt_colormatrix_t export_output_matrix_trans; // LMS 2006 -> output RGB
-
-  const int use_output_profile
-    = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
-                                 export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
-
-  const float norm_min = exp_tonemapping_v2(0.f, data->grey_source, data->black_source, data->dynamic_range);
-  const float norm_max = exp_tonemapping_v2(1.f, data->grey_source, data->black_source, data->dynamic_range);
-
-  DT_OMP_FOR()
-  for(size_t k = 0; k < 4 * height * width; k += 4)
-  {
-    const float *const restrict pix_in = in + k;
-    dt_aligned_pixel_t pix_out;
-    norm_tone_mapping_v4(pix_in, pix_out, variant, work_profile, data, spline,
-                         norm_min, norm_max, display_black, display_white);
-
-    // Save Ych in Kirk/Filmlight Yrg
-    dt_aligned_pixel_t Ych_original = { 0.f };
-    RGB_to_Ych(pix_in, input_matrix_trans, Ych_original);
-
-    // Get final Ych in Kirk/Filmlight Yrg
-    dt_aligned_pixel_t Ych_final = { 0.f };
-    RGB_to_Ych(pix_out, input_matrix_trans, Ych_final);
-
-    gamut_mapping(Ych_final, Ych_original, pix_out, input_matrix_trans, output_matrix, output_matrix_trans,
-                  export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                  display_black, display_white, data->saturation, use_output_profile);
-    copy_pixel_nontemporal(out + k, pix_out);
-  }
-  dt_omploop_sfence();	// ensure that nontemporal writes complete before we attempt to read output
-}
-
-static inline void filmic_split_v4(const float *const restrict in,
-                                   float *const restrict out,
-                                   const dt_iop_order_iccprofile_info_t *const work_profile,
-                                   const dt_iop_order_iccprofile_info_t *const export_profile,
-                                   const dt_iop_filmicrgb_data_t *const data,
-                                   const dt_iop_filmic_rgb_spline_t spline,
-                                   const int variant,
-                                   const size_t width,
-                                   const size_t height,
-                                   const dt_iop_filmicrgb_colorscience_type_t colorscience_version,
-                                   const float display_black,
-                                   const float display_white)
-
-{
-  // See colorbalancergb.c for details
-  dt_colormatrix_t input_matrix_trans;         // pipeline RGB -> LMS 2006
-  dt_colormatrix_t output_matrix;              // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t output_matrix_trans;        // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t export_input_matrix_trans;  // output RGB -> LMS 2006
-  dt_colormatrix_t export_output_matrix;       // LMS 2006 -> output RGB
-  dt_colormatrix_t export_output_matrix_trans; // LMS 2006 -> output RGB
-
-  const int use_output_profile
-    = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
-                                 export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
-
-  DT_OMP_FOR()
-  for(size_t k = 0; k < 4 * height * width; k += 4)
-  {
-    const float *const restrict pix_in = in + k;
-    dt_aligned_pixel_t pix_out;
-
-    RGB_tone_mapping_v4(pix_in, pix_out, data, spline, display_black, display_white);
-
-    // Save Ych in Kirk/Filmlight Yrg
-    dt_aligned_pixel_t Ych_original = { 0.f };
-    RGB_to_Ych(pix_in, input_matrix_trans, Ych_original);
-
-    // Get final Ych in Kirk/Filmlight Yrg
-    dt_aligned_pixel_t Ych_final = { 0.f };
-    RGB_to_Ych(pix_out, input_matrix_trans, Ych_final);
-
-    Ych_final[1] = MIN(Ych_original[1], Ych_final[1]);
-
-    gamut_mapping(Ych_final, Ych_original, pix_out, input_matrix_trans, output_matrix, output_matrix_trans,
-                  export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                  display_black, display_white, data->saturation, use_output_profile);
-    copy_pixel_nontemporal(out + k, pix_out);
-  }
-  dt_omploop_sfence();	// ensure that nontemporal writes complete before we attempt to read output
-}
-
-
-static inline void filmic_v5(const float *const restrict in, float *const restrict out,
-                                    const dt_iop_order_iccprofile_info_t *const work_profile,
-                                    const dt_iop_order_iccprofile_info_t *const export_profile,
-                                    const dt_iop_filmicrgb_data_t *const data,
-                                    const dt_iop_filmic_rgb_spline_t spline,
-                                    const size_t width, const size_t height,
-                                    const float display_black, const float display_white)
-
-{
-  // See colorbalancergb.c for details
-  dt_colormatrix_t input_matrix_trans;         // pipeline RGB -> LMS 2006
-  dt_colormatrix_t output_matrix;              // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t output_matrix_trans;        // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t export_input_matrix_trans;  // output RGB -> LMS 2006
-  dt_colormatrix_t export_output_matrix;       // LMS 2006 -> output RGB
-  dt_colormatrix_t export_output_matrix_trans; // LMS 2006 -> output RGB
-
-  const int use_output_profile
-    = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
-                                 export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
-
-  const float norm_min = exp_tonemapping_v2(0.f, data->grey_source, data->black_source, data->dynamic_range);
-  const float norm_max = exp_tonemapping_v2(1.f, data->grey_source, data->black_source, data->dynamic_range);
-
-  DT_OMP_FOR()
-  for(size_t k = 0; k < height * width * 4; k += 4)
-  {
-    const float *const restrict pix_in = in + k;
-
-    dt_aligned_pixel_t max_rgb = { 0.f };
-    dt_aligned_pixel_t naive_rgb = { 0.f };
-
-    RGB_tone_mapping_v4(pix_in, naive_rgb, data, spline, display_black, display_white);
-    norm_tone_mapping_v4(pix_in, max_rgb, DT_FILMIC_METHOD_MAX_RGB, work_profile, data,
-                         spline, norm_min, norm_max, display_black, display_white);
-
-    // Mix max RGB with naive RGB
-    dt_aligned_pixel_t pix_out;
-    for_each_channel(c, aligned(pix_out, max_rgb, naive_rgb))
-      pix_out[c] = (0.5f - data->saturation) * naive_rgb[c] + (0.5f + data->saturation) * max_rgb[c];
-
-    // Save Ych in Kirk/Filmlight Yrg
-    dt_aligned_pixel_t Ych_original = { 0.f };
-    RGB_to_Ych(pix_in, input_matrix_trans, Ych_original);
-
-    // Get final Ych in Kirk/Filmlight Yrg
-    dt_aligned_pixel_t Ych_final = { 0.f };
-    RGB_to_Ych(pix_out, input_matrix_trans, Ych_final);
-
-    Ych_final[1] = fminf(Ych_original[1], Ych_final[1]);
-
-    gamut_mapping(Ych_final, Ych_original, pix_out, input_matrix_trans, output_matrix, output_matrix_trans,
-                  export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                  display_black, display_white, 0.0f, use_output_profile);
-    copy_pixel_nontemporal(out + k, pix_out);
-  }
-  dt_omploop_sfence();	// ensure that nontemporal writes complete before we attempt to read output
 }
 
 
@@ -2192,10 +2162,10 @@ void process(dt_iop_module_t *self,
   const float white_display = powf(data->spline.y[4], data->output_power);
   const float black_display = powf(data->spline.y[0], data->output_power);
 
-  if(data->version == DT_FILMIC_COLORSCIENCE_V5)
+  if(data->version == DT_FILMIC_COLORSCIENCE_V4 || data->version == DT_FILMIC_COLORSCIENCE_V5)
   {
-    filmic_v5(in, out, work_profile, export_profile, data, data->spline, roi_out->width,
-              roi_out->height, black_display, white_display);
+    _filmic_v4_v5(in, out, work_profile, export_profile, data, (size_t)roi_out->width * roi_out->height,
+                  black_display, white_display);
   }
   else
   {
@@ -2206,10 +2176,6 @@ void process(dt_iop_module_t *self,
         filmic_split_v1(in, out, work_profile, data, data->spline, roi_out->width, roi_in->height);
       else if(data->version == DT_FILMIC_COLORSCIENCE_V2 || data->version == DT_FILMIC_COLORSCIENCE_V3)
         filmic_split_v2_v3(in, out, work_profile, data, data->spline, roi_out->width, roi_in->height);
-      else if(data->version == DT_FILMIC_COLORSCIENCE_V4)
-        filmic_split_v4(in, out, work_profile, export_profile, data, data->spline,
-                        data->preserve_color, roi_out->width, roi_out->height,
-                        data->version, black_display, white_display);
     }
     else
     {
@@ -2220,10 +2186,6 @@ void process(dt_iop_module_t *self,
       else if(data->version == DT_FILMIC_COLORSCIENCE_V2 || data->version == DT_FILMIC_COLORSCIENCE_V3)
         filmic_chroma_v2_v3(in, out, work_profile, data, data->spline, data->preserve_color, roi_out->width,
                             roi_out->height, data->version);
-      else if(data->version == DT_FILMIC_COLORSCIENCE_V4)
-        filmic_chroma_v4(in, out, work_profile, export_profile, data, data->spline,
-                         data->preserve_color, roi_out->width, roi_out->height,
-                         data->version, black_display, white_display);
     }
   }
 
@@ -2405,20 +2367,10 @@ int process_cl(dt_iop_module_t *self,
   const dt_iop_order_iccprofile_info_t *const export_profile = dt_ioppr_get_pipe_output_profile_info(piece->pipe);
   const int use_work_profile = (work_profile == NULL) ? 0 : 1;
 
-  // See colorbalancergb.c for details
-  dt_colormatrix_t input_matrix_trans;         // pipeline RGB -> LMS 2006
-  dt_colormatrix_t output_matrix;              // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t output_matrix_trans;        // LMS 2006 -> pipeline RGB
-  dt_colormatrix_t export_input_matrix_trans;  // output RGB -> LMS 2006
-  dt_colormatrix_t export_output_matrix;       // LMS 2006 -> output RGB
-  dt_colormatrix_t export_output_matrix_trans; // LMS 2006 -> output RGB
-
-  const int use_output_profile
-    = filmic_v4_prepare_matrices(input_matrix_trans, output_matrix, output_matrix_trans,
-                                 export_input_matrix_trans, export_output_matrix, export_output_matrix_trans,
-                                 work_profile, export_profile);
-  dt_colormatrix_t input_matrix;
-  dt_colormatrix_transpose(input_matrix, input_matrix_trans);
+  dt_colormatrix_t input_matrix, output_matrix, export_input_matrix, export_output_matrix;
+  const gboolean use_output_profile
+    = _prepare_matrices(input_matrix, output_matrix, export_input_matrix, export_output_matrix,
+                        work_profile, export_profile);
 
   const float norm_min = exp_tonemapping_v2(0.f, d->grey_source, d->black_source, d->dynamic_range);
   const float norm_max = exp_tonemapping_v2(1.f, d->grey_source, d->black_source, d->dynamic_range);
@@ -2441,8 +2393,6 @@ int process_cl(dt_iop_module_t *self,
 
   if(use_output_profile)
   {
-    dt_colormatrix_t export_input_matrix;
-    dt_colormatrix_transpose(export_input_matrix, export_input_matrix_trans);
     export_input_matrix_cl = dt_opencl_copy_host_to_device_constant(devid, 12 * sizeof(float), export_input_matrix);
     export_output_matrix_cl = dt_opencl_copy_host_to_device_constant(devid, 12 * sizeof(float), export_output_matrix);
   }
