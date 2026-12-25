@@ -1313,6 +1313,41 @@ blendop_mask_tone_curve(__read_only image2d_t mask_in,
   write_imagef(mask_out, (int2)(x, y), opacity);
 }
 
+/* one pass of the morphological mask refinement: the minimum (erode) or
+   maximum (dilate) over the 4-connected cross, or with `square` set over the
+   8-connected 3x3 square. sampleri clamps to the edge, so the border repeats */
+__kernel void
+blendop_mask_morphology(__read_only image2d_t mask_in,
+                        __write_only image2d_t mask_out,
+                        const int width,
+                        const int height,
+                        const int square,
+                        const int dilate)
+{
+  const int x = get_global_id(0);
+  const int y = get_global_id(1);
+
+  if(x >= width || y >= height) return;
+
+  float v = Areadsingle(mask_in, x, y);
+  const float n = readsingle(mask_in, x, y - 1);
+  const float s = readsingle(mask_in, x, y + 1);
+  const float w = readsingle(mask_in, x - 1, y);
+  const float e = readsingle(mask_in, x + 1, y);
+  v = dilate ? fmax(v, fmax(fmax(n, s), fmax(w, e)))
+             : fmin(v, fmin(fmin(n, s), fmin(w, e)));
+  if(square)
+  {
+    const float nw = readsingle(mask_in, x - 1, y - 1);
+    const float ne = readsingle(mask_in, x + 1, y - 1);
+    const float sw = readsingle(mask_in, x - 1, y + 1);
+    const float se = readsingle(mask_in, x + 1, y + 1);
+    v = dilate ? fmax(v, fmax(fmax(nw, ne), fmax(sw, se)))
+               : fmin(v, fmin(fmin(nw, ne), fmin(sw, se)));
+  }
+  write_imagef(mask_out, (int2)(x, y), v);
+}
+
 
 __kernel void
 blendop_display_channel(__read_only image2d_t in_a, __read_only image2d_t in_b, __read_only image2d_t mask,

@@ -83,6 +83,7 @@ static inline int _maximum_number_tiles()
   return (darktable.dtresources.level == 3) ? 0x40000000 : 10000;
 }
 
+#ifdef HAVE_OPENCL
 /** allowed number of tiles for OpenCL processing
     FIXME it might be worth to refine this depending on device limitations and tiling mode.
     The allowed number of tiles seems to be on the very high side but keep in mind:
@@ -93,6 +94,7 @@ static inline int _maximum_number_tiles_cl(const int devid, const gboolean ptp_m
 {
   return 5000;
 }
+#endif
 
 static inline void _print_roi(const dt_iop_roi_t *roi, const char *label)
 {

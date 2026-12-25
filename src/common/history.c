@@ -641,19 +641,21 @@ gboolean dt_history_merge_module_into_history(dt_develop_t *dev_dest,
 
 // can any module of the image end up with a locked mask? Read straight from
 // the stored blend params of the history items up to history_end, which is
-// where a lock can come from: only the current blend version carries one
-// (dt_develop_blend_legacy_params_ext clears it on every conversion). A
-// superset of the locked modules, as an item can be overridden by a later
-// unlocked one, so it only decides whether the full load below is needed
+// where a lock can come from: only the current blend version and version 15
+// carry one (dt_develop_blend_legacy_params_ext clears it on every other
+// conversion). Version 15 lacks only the trailing morphology, so the lock is
+// at the same offset. A superset of the locked modules, as an item can be
+// overridden by a later unlocked one, so it only decides whether the full
+// load below is needed
 static gboolean _history_may_hold_locked_mask(const dt_imgid_t imgid)
 {
   sqlite3_stmt *stmt;
   // clang-format off
   DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
-                              "SELECT blendop_params"
+                              "SELECT blendop_params, blendop_version"
                               " FROM main.history"
                               " WHERE imgid = ?1"
-                              "   AND blendop_version = ?2"
+                              "   AND blendop_version IN (?2, 15)"
                               "   AND num < (SELECT history_end FROM main.images WHERE id = ?1)",
                               -1, &stmt, NULL);
   // clang-format on
@@ -664,7 +666,11 @@ static gboolean _history_may_hold_locked_mask(const dt_imgid_t imgid)
   while(!locked && sqlite3_step(stmt) == SQLITE_ROW)
   {
     const char *blob = sqlite3_column_blob(stmt, 0);
-    if(!blob || sqlite3_column_bytes(stmt, 0) != sizeof(dt_develop_blend_params_t))
+    const int bytes = sqlite3_column_bytes(stmt, 0);
+    const size_t expected = sqlite3_column_int(stmt, 1) == 15
+      ? DEVELOP_BLEND_PARAMS_V15_SIZE
+      : sizeof(dt_develop_blend_params_t);
+    if(!blob || (size_t)bytes != expected)
       continue;
     uint32_t mask_lock = 0;
     memcpy(&mask_lock, blob + offsetof(dt_develop_blend_params_t, mask_lock),

@@ -140,13 +140,85 @@ static void test_v6_operator_change_nests_old_edits(void **state)
 // chain properties
 // ---------------------------------------------------------------------------
 
-// a pre-v7 group point stops where the refinement block starts
+// a pre-v7 group point stops where the refinement block starts, and a v7 one
+// lacks the morphology v8 added to the refinement
 static void test_group_point_strides(void **state)
 {
   const size_t size = sizeof(dt_masks_point_group_t);
   assert_int_equal(dt_masks_point_stride(DT_MASKS_GROUP, 6, size),
                    offsetof(dt_masks_point_group_t, refinement));
-  assert_int_equal(dt_masks_point_stride(DT_MASKS_GROUP, 7, size), size);
+  assert_int_equal(dt_masks_point_stride(DT_MASKS_GROUP, 7, size) + sizeof(float), size);
+  assert_int_equal(dt_masks_point_stride(DT_MASKS_GROUP, 8, size), size);
+}
+
+// ---------------------------------------------------------------------------
+// v7 -> v8
+// ---------------------------------------------------------------------------
+
+// a group point as masks v7 stored it, written field by field rather than
+// through the layout masks.c reads it with
+static void _store_v7_point(guint8 *out, const dt_masks_point_group_t *pt)
+{
+  size_t o = 0;
+#define PUT(field) do { memcpy(out + o, &(field), sizeof(field)); o += sizeof(field); } while(0)
+  PUT(pt->formid);
+  PUT(pt->parentid);
+  PUT(pt->state);
+  PUT(pt->opacity);
+  PUT(pt->refinement.enabled);
+  PUT(pt->refinement.details);
+  PUT(pt->refinement.feathering_radius);
+  PUT(pt->refinement.feathering_guide);
+  PUT(pt->refinement.blur_radius);
+  PUT(pt->refinement.contrast);
+  PUT(pt->refinement.brightness);
+  PUT(pt->name);
+  PUT(pt->group_opacity);
+  PUT(pt->preset_note);
+#undef PUT
+  assert_int_equal(o, dt_masks_point_stride(DT_MASKS_GROUP, 7, sizeof(*pt)));
+}
+
+// v8 grew the refinement in the middle of the group point: a v7 point read
+// back keeps every field after it, and gets a neutral morphology
+static void test_v8_reads_a_v7_group_point(void **state)
+{
+  dt_masks_point_group_t pt[2];
+  memset(pt, 0, sizeof(pt));
+  for(int i = 0; i < 2; i++)
+  {
+    pt[i].formid = 10 + i;
+    pt[i].parentid = 99;
+    pt[i].state = DT_MASKS_STATE_SHOW | DT_MASKS_STATE_USE;
+    pt[i].opacity = 0.5f + 0.25f * i;
+    pt[i].refinement.enabled = DT_MASKS_REFINE_ELEMENT;
+    pt[i].refinement.blur_radius = 3.0f + i;
+    pt[i].refinement.brightness = 0.2f;
+    g_strlcpy(pt[i].name, i ? "second" : "first", sizeof(pt[i].name));
+    pt[i].group_opacity = 0.7f;
+    g_strlcpy(pt[i].preset_note, "preset/note", sizeof(pt[i].preset_note));
+  }
+
+  const size_t stride = dt_masks_point_stride(DT_MASKS_GROUP, 7, sizeof(*pt));
+  guint8 blob[2 * sizeof(dt_masks_point_group_t)];
+  _store_v7_point(blob, &pt[0]);
+  _store_v7_point(blob + stride, &pt[1]);
+
+  dt_masks_form_t *grp = dt_masks_form_from_stored(&flexi_dev, NO_IMGID, 99, DT_MASKS_GROUP,
+                                                   "v7 group", 7, blob, 2 * stride, 2,
+                                                   NULL, 0);
+  assert_non_null(grp);
+  assert_int_equal(grp->version, dt_masks_version());
+  assert_int_equal(g_list_length(grp->points), 2);
+  int i = 0;
+  for(GList *l = grp->points; l; l = g_list_next(l), i++)
+  {
+    const dt_masks_point_group_t *got = l->data;
+    dt_masks_point_group_t want = pt[i];
+    want.refinement.morphology = 0.0f;
+    assert_memory_equal(got, &want, sizeof(want));
+  }
+  dt_masks_free_form(grp);
 }
 
 // migrating is idempotent: a form already at the current version comes out
@@ -396,6 +468,7 @@ int main(void)
     cmocka_unit_test_teardown(test_v6_same_operator_list_yields_one_group, _teardown),
     cmocka_unit_test_teardown(test_v6_operator_change_nests_old_edits, _teardown),
     cmocka_unit_test_teardown(test_group_point_strides, _teardown),
+    cmocka_unit_test_teardown(test_v8_reads_a_v7_group_point, _teardown),
     cmocka_unit_test_teardown(test_migration_is_idempotent, _teardown),
     cmocka_unit_test_teardown(test_migration_rejects_impossible_versions, _teardown),
     cmocka_unit_test_teardown(test_migration_preserves_membership, _teardown),

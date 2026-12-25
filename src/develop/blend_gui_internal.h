@@ -232,11 +232,22 @@ gboolean dt_masks_model_picks_set_op(dt_masks_form_t *grp,
                                      const GList *picked,
                                      const dt_mask_id_t clicked,
                                      const dt_masks_state_t flexi_op);
+/** after a compose of the mask's own group: moves the module's refinement
+    `whole` into the group its members went into, and clears `whole`.
+    `inverted` says that the module inverts the mask itself
+    (DEVELOP_COMBINE_MASKS_POS). FALSE, and nothing moved, when there is none
+    or where that would not render the same */
+gboolean dt_masks_model_sink_refinement(dt_masks_form_t *grp,
+                                        dt_masks_refinement_t *whole,
+                                        const gboolean inverted);
 /** the reverse for the mask's own group: when it applies nothing and holds
     one plain nested group, that group's members and settings become its own.
-    `whole` is the module's refinement, which takes the group's. FALSE where
-    that would not render the same */
-gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp, dt_masks_refinement_t *whole);
+    `whole` is the module's refinement, which takes the group's, and
+    `inverted` is as for dt_masks_model_sink_refinement(). FALSE where that
+    would not render the same */
+gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp,
+                                         dt_masks_refinement_t *whole,
+                                         const gboolean inverted);
 /** remove the members of group `cid`, keeping the group. Returns their ids,
     which the caller frees */
 GList *dt_masks_model_empty_group(dt_masks_form_t *grp, const dt_mask_id_t cid);

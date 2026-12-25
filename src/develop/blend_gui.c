@@ -4043,8 +4043,8 @@ static const char *_group_custom_name(dt_masks_form_t *grp, const dt_mask_id_t c
 // ===========================================================================
 // scoped mask refinement
 //
-// The refinement controls (details, feathering guide and radius, blur,
-// brightness, contrast) act on the scope the list selection implies (see
+// The refinement controls (details, erode/dilate, feathering guide and
+// radius, blur, brightness, contrast) act on the scope the list selection implies (see
 // dt_masks_model_refine_scope_from_selection):
 //   - GLOBAL    : blend_params->{details,...}, applied once to the finished
 //                 mask. Nothing selected, or the mask's own group
@@ -4744,7 +4744,28 @@ static dt_masks_form_t *_sole_held_group(dt_masks_form_t *grp, dt_masks_point_gr
   return refs == 1 ? sub : NULL;
 }
 
-gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp, dt_masks_refinement_t *whole)
+gboolean dt_masks_model_sink_refinement(dt_masks_form_t *grp,
+                                        dt_masks_refinement_t *whole,
+                                        const gboolean inverted)
+{
+  if(whole->enabled == DT_MASKS_REFINE_OFF || !dt_masks_group_marker(grp) || !grp->points->next)
+    return FALSE;
+  const dt_masks_point_group_t *ref = grp->points->next->data;
+  const dt_masks_form_t *sub = dt_masks_get_from_id(darktable.develop, ref->formid);
+  dt_masks_point_group_t *mk = sub ? dt_masks_group_marker(sub) : NULL;
+  // the whole mask's refinement runs after either invert, and the group's
+  // would run before it: a dilate would erode
+  if(!mk || mk->refinement.enabled != DT_MASKS_REFINE_OFF
+     || inverted || (mk->state & DT_MASKS_STATE_OP_INVERT))
+    return FALSE;
+  mk->refinement = *whole;
+  memset(whole, 0, sizeof(*whole));
+  return TRUE;
+}
+
+gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp,
+                                         dt_masks_refinement_t *whole,
+                                         const gboolean inverted)
 {
   dt_masks_point_group_t *ref = NULL;
   dt_masks_form_t *sub = _sole_held_group(grp, &ref);
@@ -4760,10 +4781,12 @@ gboolean dt_masks_model_hoist_sole_group(dt_masks_form_t *grp, dt_masks_refineme
   // the mask's own group takes no name, and the group's bypass has nowhere to go
   if(mk->name[0] || (mk->state & DT_MASKS_STATE_OP_DISABLE)) return FALSE;
   // the group's refinement becomes the whole mask's, which runs after the
-  // mask's invert and opacity where the group's ran before its own
+  // mask's invert and opacity where the group's ran before its own, and after
+  // the module's invert where the group's ran before that
   const gboolean refined = mk->refinement.enabled != DT_MASKS_REFINE_OFF;
   if(refined
-     && (whole->enabled || (mk->state & DT_MASKS_STATE_OP_INVERT) || mk->group_opacity != 1.0f))
+     && (whole->enabled || inverted || (mk->state & DT_MASKS_STATE_OP_INVERT)
+         || mk->group_opacity != 1.0f))
     return FALSE;
 
   root->state = (root->state & ~(DT_MASKS_STATE_FLEXI_OP | DT_MASKS_STATE_OP_INVERT))
@@ -4813,7 +4836,7 @@ gboolean dt_masks_model_group_has_elements(dt_masks_form_t *list)
          && dt_masks_group_walk(darktable.develop->forms, list, _is_element, NULL);
 }
 
-// read the six refinement controls into r. enabled is derived from whether any
+// read the seven refinement controls into r. enabled is derived from whether any
 // effective parameter is non-neutral, so committing an all-neutral refinement
 // leaves enabled == 0 and the renderer keeps its byte-identical fast path.
 static void _refine_read_controls(dt_iop_gui_blend_data_t *bd, dt_masks_refinement_t *r)
@@ -4826,13 +4849,15 @@ static void _refine_read_controls(dt_iop_gui_blend_data_t *bd, dt_masks_refineme
   r->blur_radius = dt_bauhaus_slider_get(bd->blur_radius_slider);
   r->contrast = dt_bauhaus_slider_get(bd->contrast_slider);
   r->brightness = dt_bauhaus_slider_get(bd->brightness_slider);
+  r->morphology = dt_bauhaus_slider_get(bd->morphology_slider);
   r->enabled = (r->details != 0.0f || r->feathering_radius != 0.0f
-                || r->blur_radius != 0.0f || r->contrast != 0.0f || r->brightness != 0.0f)
+                || r->blur_radius != 0.0f || r->contrast != 0.0f || r->brightness != 0.0f
+                || r->morphology != 0.0f)
                  ? 1
                  : 0;
 }
 
-// push a refinement struct into the six controls without triggering commits.
+// push a refinement struct into the seven controls without triggering commits.
 static void _refine_set_controls(dt_iop_gui_blend_data_t *bd,
                                  const dt_masks_refinement_t *r)
 {
@@ -4850,6 +4875,7 @@ static void _refine_set_controls(dt_iop_gui_blend_data_t *bd,
   dt_bauhaus_slider_set(bd->blur_radius_slider, r->blur_radius);
   dt_bauhaus_slider_set(bd->brightness_slider, r->brightness);
   dt_bauhaus_slider_set(bd->contrast_slider, r->contrast);
+  dt_bauhaus_slider_set(bd->morphology_slider, r->morphology);
   bd->masks_refine_updating = FALSE;
 }
 
@@ -4859,7 +4885,7 @@ static gboolean _refine_global_is_set(const dt_iop_module_t *module)
 {
   const dt_develop_blend_params_t *bp = module->blend_params;
   return bp->details != 0.0f || bp->feathering_radius != 0.0f || bp->blur_radius != 0.0f
-         || bp->brightness != 0.0f || bp->contrast != 0.0f;
+         || bp->brightness != 0.0f || bp->contrast != 0.0f || bp->morphology != 0.0f;
 }
 
 // the module's own ("whole mask") refinement, as a group holds one
@@ -4874,6 +4900,7 @@ static dt_masks_refinement_t _refine_of_module(dt_iop_module_t *module)
   r.blur_radius = bp->blur_radius;
   r.brightness = bp->brightness;
   r.contrast = bp->contrast;
+  r.morphology = bp->morphology;
   return r;
 }
 
@@ -4887,6 +4914,7 @@ static void _refine_set_global(dt_iop_module_t *module, const dt_masks_refinemen
   bp->blur_radius = r->blur_radius;
   bp->brightness = r->brightness;
   bp->contrast = r->contrast;
+  bp->morphology = r->morphology;
 }
 
 // clear the module-wide ("whole mask") refinement back to neutral, in the
@@ -4904,7 +4932,7 @@ static gboolean _refine_clear_global(dt_iop_module_t *module)
   return had_details;
 }
 
-// load the six controls from whatever scope is currently active.
+// load the seven controls from whatever scope is currently active.
 static void _refine_populate(dt_iop_module_t *module)
 {
   dt_iop_gui_blend_data_t *bd = module->blend_data;
@@ -5329,6 +5357,8 @@ static void _refine_commit_global(dt_iop_gui_blend_data_t *bd, GtkWidget *w)
     bp->brightness = dt_bauhaus_slider_get(w);
   else if(w == bd->contrast_slider)
     bp->contrast = dt_bauhaus_slider_get(w);
+  else if(w == bd->morphology_slider)
+    bp->morphology = dt_bauhaus_slider_get(w);
 
   _blendop_mask_enable(bd->module);
   dt_dev_add_history_item(darktable.develop, bd->module, TRUE);
@@ -5360,7 +5390,7 @@ static void _refine_commit_nonglobal(dt_iop_module_t *module)
   dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
 }
 
-// shared value-changed handler for all six refinement controls.
+// shared value-changed handler for all seven refinement controls.
 static void _refine_control_changed(GtkWidget *w, dt_iop_gui_blend_data_t *bd)
 {
   if(DT_IN_GUI_UPDATE() || !bd || !bd->blend_inited || bd->masks_refine_updating) return;
@@ -5380,7 +5410,7 @@ static void _refine_reset_clicked(GtkWidget *btn, dt_iop_gui_blend_data_t *bd)
 
   // neutral refinement: all magnitudes zero, guide back to its first value
   const dt_masks_refinement_t r = { .feathering_guide = _refine_guide_values[0] };
-  _refine_set_controls(bd, &r); // updates the six controls, guarded (no commit)
+  _refine_set_controls(bd, &r); // updates the seven controls, guarded (no commit)
 
   if(bd->masks_refine_scope_kind == REFINE_SCOPE_GLOBAL)
   {
@@ -6229,7 +6259,7 @@ static void _controls_row_populate(dt_masks_controls_row_editor_t *ed)
 // shared value-changed/toggled handler for a controls row editor's controls. The
 // control's own property index is stashed on the widget at construction time
 // (see "dt-prop"), so one handler can serve all ten like _refine_control_changed
-// does for the six refinement controls.
+// does for the seven refinement controls.
 static void _controls_row_control_changed(GtkWidget *widget, dt_masks_controls_row_editor_t *ed)
 {
   if(DT_IN_GUI_UPDATE() || !ed || !ed->module || !ed->module->blend_data
@@ -11682,6 +11712,7 @@ static void _update_refine_sensitivity(dt_iop_module_t *module)
   if(bd->brightness_slider) gtk_widget_set_sensitive(bd->brightness_slider, active);
   if(bd->contrast_slider) gtk_widget_set_sensitive(bd->contrast_slider, active);
   if(bd->details_slider) gtk_widget_set_sensitive(bd->details_slider, active);
+  if(bd->morphology_slider) gtk_widget_set_sensitive(bd->morphology_slider, active);
 }
 
 // say on the add-element controls (shapes, parametric channels, new group,
@@ -12689,6 +12720,14 @@ static GtkWidget *_build_group_opacity_editor(dt_iop_module_t *module, const dt_
   return ex_op_box;
 }
 
+// does the module invert its finished mask itself? Migration leaves that to
+// the module where its mask group is not its alone (_polarity_movable in
+// migrate_legacy.c); otherwise the invert is on the group's marker
+static gboolean _module_inverts_mask(const dt_iop_module_t *module)
+{
+  return (module->blend_params->mask_combine & DEVELOP_COMBINE_MASKS_POS) != 0;
+}
+
 // "compose": the member of `pt` goes into a new group folding with
 // `flexi_op`, under a new empty group, which is selected so the next shape
 // drawn lands in it
@@ -12709,20 +12748,15 @@ static void _compose(dt_iop_module_t *module,
   }
 
   // the whole mask's refinement refined what is now the group at its bottom,
-  // and goes with it: the whole mask starts over. A refinement that group
-  // already holds, which only a migrated edit can give the mask's own group,
-  // leaves it where it is
+  // and goes with it: the whole mask starts over. It stays where it is when
+  // the mask is inverted, or when that group already holds a refinement, which
+  // only a migrated edit can give the mask's own group
   gboolean had_details = FALSE;
-  if(whole && _refine_global_is_set(module))
+  if(whole)
   {
-    const dt_masks_point_group_t *ref = grp->points->next->data;
-    dt_masks_form_t *sub = dt_masks_get_from_id(darktable.develop, ref->formid);
-    dt_masks_point_group_t *mk = sub ? sub->points->data : NULL;
-    if(mk && mk->refinement.enabled == DT_MASKS_REFINE_OFF)
-    {
-      mk->refinement = _refine_of_module(module);
+    dt_masks_refinement_t r = _refine_of_module(module);
+    if(dt_masks_model_sink_refinement(grp, &r, _module_inverts_mask(module)))
       had_details = _refine_clear_global(module);
-    }
   }
 
   bd->panel_selected_formid = INVALID_MASKID;
@@ -12782,7 +12816,7 @@ static void _simplify(dt_iop_module_t *module, const dt_mask_id_t cid)
   for(int pass = 0; pass <= DT_MASKS_NESTING_MAX; pass++)
   {
     gboolean again = dt_masks_group_simplify(darktable.develop->forms, target);
-    if(whole) again |= dt_masks_model_hoist_sole_group(grp, &r);
+    if(whole) again |= dt_masks_model_hoist_sole_group(grp, &r, _module_inverts_mask(module));
     changed |= again;
     if(!again) break;
   }
@@ -19517,6 +19551,7 @@ void dt_iop_gui_update_blending(dt_iop_module_t *module)
   dt_bauhaus_slider_set(bd->brightness_slider, bp->brightness);
   dt_bauhaus_slider_set(bd->contrast_slider, bp->contrast);
   dt_bauhaus_slider_set(bd->details_slider, bp->details);
+  dt_bauhaus_slider_set(bd->morphology_slider, bp->morphology);
   _update_refine_sensitivity(module);
 
   // keep the flexi "add parametric" channel buttons in sync with the csp
@@ -20036,6 +20071,25 @@ void dt_iop_gui_init_blending(GtkWidget *iopw,
     g_signal_connect(G_OBJECT(bd->details_slider), "value-changed",
                      G_CALLBACK(_refine_control_changed), bd);
 
+    // erode (left) or dilate (right) the mask; the distance from the center is
+    // the number of iterations, in full-resolution pixels
+    bd->morphology_slider =
+      dt_bauhaus_slider_new_with_range(module, -DEVELOP_MASK_MORPHOLOGY_MAX,
+                                       DEVELOP_MASK_MORPHOLOGY_MAX, 1.0f, 0.0f, 0);
+    dt_bauhaus_widget_set_label(bd->morphology_slider, N_("blend"), N_("erode / dilate"));
+    dt_bauhaus_slider_set_soft_range(bd->morphology_slider, -25.0f, 25.0f);
+    dt_bauhaus_slider_set_format(bd->morphology_slider, _(" px"));
+    gtk_widget_set_tooltip_text
+      (bd->morphology_slider,
+       _("shrink or grow the mask by morphological operations\n"
+         "negative values erode, positive values dilate\n"
+         "the further from zero, the more iterations are applied\n"
+         "(one iteration moves the mask edge by about one pixel)\n"
+         "applied before feathering and blurring"));
+    dt_bauhaus_widget_set_quad_visibility(bd->morphology_slider, FALSE);
+    g_signal_connect(G_OBJECT(bd->morphology_slider), "value-changed",
+                     G_CALLBACK(_refine_control_changed), bd);
+
     // the refinement controls are not bound to blend_params
     // (dt_bauhaus_widget_set_field): _refine_control_changed applies them to
     // the scope the selection implies, and only the global scope is in
@@ -20104,7 +20158,8 @@ void dt_iop_gui_init_blending(GtkWidget *iopw,
     _stash_base_tooltip(bd->masks_refine_section_label);
 
     bd->masks_refine_sliders_box = GTK_BOX(
-      dt_gui_vbox(bd->details_slider, bd->masks_feathering_guide_combo,
+      dt_gui_vbox(bd->details_slider, bd->morphology_slider,
+                  bd->masks_feathering_guide_combo,
                   bd->feathering_radius_slider, bd->blur_radius_slider,
                   bd->brightness_slider, bd->contrast_slider));
     gtk_widget_set_name(GTK_WIDGET(bd->masks_refine_sliders_box), "collapsible");
