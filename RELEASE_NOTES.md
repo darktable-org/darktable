@@ -57,7 +57,11 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Color balance rgb is now 3 to 12 times as fast on the CPU,
+  or up to 1.7 times with the older JzAzBz saturation formula.
+
+- Color equalizer is now 1.7 to 3 times as fast on the CPU without its
+  guided filter, and about 1.2 to 1.4 times with it.
 
 ## Documentation updates
 
