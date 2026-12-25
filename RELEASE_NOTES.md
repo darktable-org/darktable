@@ -57,7 +57,8 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Sigmoid takes about half the time on the CPU with the default per
+  channel processing.
 
 ## Documentation updates
 
