@@ -57,7 +57,8 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- filmic rgb takes less than half the time on the CPU with the color
+  sciences v6 and v7.
 
 ## Documentation updates
 
