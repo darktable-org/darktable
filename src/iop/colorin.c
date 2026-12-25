@@ -2158,6 +2158,18 @@ void gui_update(dt_iop_module_t *self)
              dt_colorspaces_get_name(p->type, p->filename));
 }
 
+// JPEG and AVIF loaded with their HDR gain map hold linear RGB with the
+// primaries in d65_color_matrix, see dt_imageio_set_cicp_primaries_matrix()
+static gboolean _gain_map_decoded(const dt_image_t *img, const char *extension)
+{
+  return extension
+    && (!g_ascii_strcasecmp(extension, ".jpg")
+        || !g_ascii_strcasecmp(extension, ".jpeg")
+        || !g_ascii_strcasecmp(extension, ".avif"))
+    && (img->flags & DT_IMAGE_HDR)
+    && dt_is_valid_colormatrix(img->d65_color_matrix[0]);
+}
+
 // FIXME: update the gui when we add/remove the eprofile or ematrix
 void reload_defaults(dt_iop_module_t *self)
 {
@@ -2193,7 +2205,12 @@ void reload_defaults(dt_iop_module_t *self)
     if(color_profile == DT_COLORSPACE_NONE && img->profile_size > 0)
       color_profile = DT_COLORSPACE_EMBEDDED_ICC;
   }
-  if(!img->profile)
+  if(_gain_map_decoded(img, extension))
+  {
+    // the file's ICC profile or CICP describes its SDR base image only
+    color_profile = DT_COLORSPACE_EMBEDDED_MATRIX;
+  }
+  else if(!img->profile)
   {
     // the image has not a profile inited
     const gchar *cc = filename + strlen(filename);
