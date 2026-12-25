@@ -538,24 +538,23 @@ gboolean dt_blend_may_render_group(dt_iop_module_t *self,
   return (mask_mode & DEVELOP_MASK_FLEXI) != 0;
 }
 
-static size_t _get_post_operations(const dt_develop_blend_params_t *const bp,
-                                   const dt_dev_pixelpipe_iop_t *const piece,
-                                   _develop_mask_post_processing operations[DEVELOP_MASK_POST_MAX])
+static size_t _get_refinement_operations(const dt_masks_refinement_t *const r,
+                                         const int colors,
+                                         const float opacity,
+                                         _develop_mask_post_processing operations[DEVELOP_MASK_POST_MAX])
 {
-  const gboolean mask_morphology = fabsf(bp->morphology) >= 0.5f;
-  const gboolean mask_feather = bp->feathering_radius > 0.1f && piece->colors >= 3;
-  const gboolean mask_blur = bp->blur_radius > 0.1f;
-  const gboolean mask_tone_curve = fabsf(bp->contrast) >= 0.01f || fabsf(bp->brightness) >= 0.01f;
+  const gboolean mask_morphology = fabsf(r->morphology) >= 0.5f;
+  const gboolean mask_feather = r->feathering_radius > 0.1f && colors >= 3;
+  const gboolean mask_blur = r->blur_radius > 0.1f;
+  const gboolean mask_tone_curve = fabsf(r->contrast) >= 0.01f || fabsf(r->brightness) >= 0.01f;
 
   const gboolean mask_feather_before =
-       bp->feathering_guide == DEVELOP_MASK_GUIDE_IN_BEFORE_BLUR
-    || bp->feathering_guide == DEVELOP_MASK_GUIDE_OUT_BEFORE_BLUR;
+       r->feathering_guide == DEVELOP_MASK_GUIDE_IN_BEFORE_BLUR
+    || r->feathering_guide == DEVELOP_MASK_GUIDE_OUT_BEFORE_BLUR;
 
   const gboolean mask_feather_out =
-       bp->feathering_guide == DEVELOP_MASK_GUIDE_OUT_BEFORE_BLUR
-    || bp->feathering_guide == DEVELOP_MASK_GUIDE_OUT_AFTER_BLUR;
-
-  const float opacity = CLIP(bp->opacity / 100.0f);
+       r->feathering_guide == DEVELOP_MASK_GUIDE_OUT_BEFORE_BLUR
+    || r->feathering_guide == DEVELOP_MASK_GUIDE_OUT_AFTER_BLUR;
 
   memset(operations, 0, sizeof(_develop_mask_post_processing) * DEVELOP_MASK_POST_MAX);
   size_t index = 0;
@@ -595,6 +594,19 @@ static size_t _get_post_operations(const dt_develop_blend_params_t *const bp,
   }
 
   return index;
+}
+
+static size_t _get_post_operations(const dt_develop_blend_params_t *const bp,
+                                   const dt_dev_pixelpipe_iop_t *const piece,
+                                   _develop_mask_post_processing operations[DEVELOP_MASK_POST_MAX])
+{
+  const dt_masks_refinement_t r = { .morphology = bp->morphology,
+                                   .feathering_radius = bp->feathering_radius,
+                                   .feathering_guide = bp->feathering_guide,
+                                   .blur_radius = bp->blur_radius,
+                                   .contrast = bp->contrast,
+                                   .brightness = bp->brightness };
+  return _get_refinement_operations(&r, piece->colors, CLIP(bp->opacity / 100.0f), operations);
 }
 
 /** Restrict the maximum window width to size of provided data.
@@ -944,7 +956,6 @@ void dt_develop_blend_refine_form_mask(dt_iop_module_t *self,
   if(!r || !r->enabled) return;
 
   const size_t buffsize = (size_t)roi->width * roi->height;
-  const int ch = piece->colors;
 
   dt_print(DT_DEBUG_MASKS,
            "[masks] per-shape refine: details=%.3f morphology=%.1f feather=%.1f(guide=%u)"
@@ -955,50 +966,36 @@ void dt_develop_blend_refine_form_mask(dt_iop_module_t *self,
   // detail threshold (uses the pipe scharr data reachable from piece)
   _refine_with_detail_mask(self, piece, mask, roi, roi, r->details);
 
-  // the threshold _get_post_operations() uses for the whole mask
-  if(fabsf(r->morphology) >= 0.5f)
-    _develop_blend_process_mask_morphology(mask, roi->width, roi->height, r->morphology,
-                                           roi->scale / piece->iscale);
-
-  const gboolean mask_feather = r->feathering_radius > 0.1f && ch >= 3;
-  const gboolean mask_blur = r->blur_radius > 0.1f;
-  const gboolean mask_tone_curve =
-       fabsf(r->contrast) >= 0.01f || fabsf(r->brightness) >= 0.01f;
-
-  const gboolean feather_before =
-       r->feathering_guide == DEVELOP_MASK_GUIDE_IN_BEFORE_BLUR
-    || r->feathering_guide == DEVELOP_MASK_GUIDE_OUT_BEFORE_BLUR;
-  const gboolean feather_out =
-       r->feathering_guide == DEVELOP_MASK_GUIDE_OUT_BEFORE_BLUR
-    || r->feathering_guide == DEVELOP_MASK_GUIDE_OUT_AFTER_BLUR;
-
+  _develop_mask_post_processing operations[DEVELOP_MASK_POST_MAX];
+  const size_t count = _get_refinement_operations(r, piece->colors, 1.0f, operations);
   const float guide_weight = _get_guide_weight(piece);
   const float sqrt_eps = _get_feathering_eps(piece);
 
-  if(mask_feather && feather_before)
-    _feather_form_mask(piece, mask, roi, feather_out,
-                       r->feathering_radius, guide_weight, sqrt_eps);
-
-  if(mask_blur)
+  for(size_t i = 0; i < count; i++)
   {
-    const float sigma = r->blur_radius * roi->scale / piece->iscale;
-    const float mmax[] = { 1.0f };
-    const float mmin[] = { 0.0f };
-    dt_gaussian_t *g = dt_gaussian_init(roi->width, roi->height, 1, mmax, mmin, sigma, 0);
-    if(g)
+    const _develop_mask_post_processing operation = operations[i];
+    if(operation == DEVELOP_MASK_POST_MORPHOLOGY)
+      _develop_blend_process_mask_morphology(mask, roi->width, roi->height, r->morphology,
+                                             roi->scale / piece->iscale);
+    else if(operation == DEVELOP_MASK_POST_FEATHER_IN || operation == DEVELOP_MASK_POST_FEATHER_OUT)
+      _feather_form_mask(piece, mask, roi, operation == DEVELOP_MASK_POST_FEATHER_OUT,
+                         r->feathering_radius, guide_weight, sqrt_eps);
+    else if(operation == DEVELOP_MASK_POST_BLUR)
     {
-      dt_gaussian_blur(g, mask, mask);
-      dt_gaussian_free(g);
+      const float sigma = r->blur_radius * roi->scale / piece->iscale;
+      const float mmax[] = { 1.0f };
+      const float mmin[] = { 0.0f };
+      dt_gaussian_t *g = dt_gaussian_init(roi->width, roi->height, 1, mmax, mmin, sigma, 0);
+      if(g)
+      {
+        dt_gaussian_blur(g, mask, mask);
+        dt_gaussian_free(g);
+      }
     }
+    else if(operation == DEVELOP_MASK_POST_TONE_CURVE)
+      _develop_blend_process_mask_tone_curve(mask, buffsize,
+                                             r->contrast, r->brightness, 1.0f);
   }
-
-  if(mask_feather && !feather_before)
-    _feather_form_mask(piece, mask, roi, feather_out,
-                       r->feathering_radius, guide_weight, sqrt_eps);
-
-  if(mask_tone_curve)
-    _develop_blend_process_mask_tone_curve(mask, buffsize,
-                                           r->contrast, r->brightness, 1.0f);
 }
 
 static const char *_develop_blend_colorspace_to_str(const dt_develop_blend_colorspace_t type)
@@ -2526,6 +2523,17 @@ static gboolean _develop_blend_params_is_all_zero(const void *params, const size
   return TRUE;
 }
 
+gboolean dt_develop_blend_params_decode(const void *blob,
+                                        const size_t size,
+                                        dt_develop_blend_params_t *bp)
+{
+  if(!blob || (size != sizeof(*bp) && size != DEVELOP_BLEND_PARAMS_V15_SIZE)) return FALSE;
+  dt_develop_blend_params_t decoded = { 0 };
+  memcpy(&decoded, blob, size);
+  *bp = decoded;
+  return TRUE;
+}
+
 static dt_develop_blend_mode_t _blend_legacy_blend_mode(const dt_develop_blend_mode_t legacy_blend_mode)
 {
   dt_develop_blend_mode_t blend_mode = legacy_blend_mode & DEVELOP_BLEND_MODE_MASK;
@@ -2630,9 +2638,7 @@ static gboolean _develop_blend_legacy_params_convert(dt_iop_module_t *module,
   dt_develop_blend_params_t widened = default_display_blend_params;
   if(old_version >= 11 && old_version <= 15)
   {
-    if(length != DEVELOP_BLEND_PARAMS_V15_SIZE && length != sizeof(dt_develop_blend_params_t))
-      return TRUE;
-    memcpy(&widened, old_params, DEVELOP_BLEND_PARAMS_V15_SIZE);
+    if(!dt_develop_blend_params_decode(old_params, length, &widened)) return TRUE;
     widened.morphology = 0.0f;
   }
 
@@ -3296,9 +3302,8 @@ void *dt_develop_blend_blob_from_v15(const void *const blob,
   if(!blob || length < (int)DEVELOP_BLEND_PARAMS_V15_SIZE) return NULL;
 
   const size_t tail = (size_t)length - DEVELOP_BLEND_PARAMS_V15_SIZE;
-  dt_develop_blend_params_t bp = { 0 };
-  memcpy(&bp, blob, DEVELOP_BLEND_PARAMS_V15_SIZE);
-  bp.morphology = 0.0f;
+  dt_develop_blend_params_t bp;
+  if(!dt_develop_blend_params_decode(blob, DEVELOP_BLEND_PARAMS_V15_SIZE, &bp)) return NULL;
 
   uint8_t *out = g_malloc(sizeof(bp) + tail);
   memcpy(out, &bp, sizeof(bp));

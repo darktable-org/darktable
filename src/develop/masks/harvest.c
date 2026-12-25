@@ -1065,16 +1065,12 @@ gboolean dt_masks_harvest_xmp_dir(const char *dir, const char *output_path)
       // same rule as the library harvest: only blobs this build's struct can
       // decode field by field, or version 15 ones, counted rather than
       // silently dropped
-      if(!h->blendop
-         || (h->blendop_bytes != (int)sizeof(dt_develop_blend_params_t)
-             && h->blendop_bytes != (int)DEVELOP_BLEND_PARAMS_V15_SIZE))
+      dt_develop_blend_params_t blend;
+      if(!dt_develop_blend_params_decode(h->blendop, h->blendop_bytes, &blend))
       {
         if(h->blendop) skipped_size++;
         continue;
       }
-
-      dt_develop_blend_params_t blend = { 0 };
-      memcpy(&blend, h->blendop, h->blendop_bytes);
 
       const uint32_t interesting = DEVELOP_MASK_MASK | DEVELOP_MASK_CONDITIONAL
                                  | DEVELOP_MASK_RASTER | DEVELOP_MASK_FLEXI;
@@ -1242,15 +1238,12 @@ gboolean dt_masks_harvest_library(const char *library_path,
     // needs dt_develop_blend_legacy_params(), which needs a module. They are
     // counted and reported, so that a library of them does not look like one
     // without masks
-    if(!bp || (bp_bytes != (int)sizeof(dt_develop_blend_params_t)
-               && bp_bytes != (int)DEVELOP_BLEND_PARAMS_V15_SIZE))
+    dt_develop_blend_params_t blend;
+    if(!dt_develop_blend_params_decode(bp, bp_bytes, &blend))
     {
       skipped_size++;
       continue;
     }
-
-    dt_develop_blend_params_t blend = { 0 };
-    memcpy(&blend, bp, bp_bytes);
 
     // without a mask there is nothing to migrate or verify
     const uint32_t interesting = DEVELOP_MASK_MASK | DEVELOP_MASK_CONDITIONAL

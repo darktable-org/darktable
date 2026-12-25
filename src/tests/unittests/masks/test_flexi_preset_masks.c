@@ -41,10 +41,12 @@
 #include "common/presets.h"
 #include "common/styles.h"
 #include "develop/blend.h"
+#include "develop/blend_gui_internal.h"
 #include "develop/develop.h"
 #include "develop/imageop.h"
 #include "develop/masks.h"
 #include "develop/masks/scratch_image.h"
+#include "develop/masks/verify_internal.h"
 #include "gui/presets.h"
 
 #include <glib/gstdio.h>
@@ -1124,6 +1126,210 @@ static GBytes *_as_v15(GBytes *blob)
   return g_byte_array_free_to_bytes(out);
 }
 
+// freeze the historical layout independently of the reader's v7 struct
+#define V7_GROUP_POINT_SIZE 240
+
+static void *_group_point_as_v7(const dt_masks_point_group_t *pt)
+{
+  guint8 *out = calloc(1, V7_GROUP_POINT_SIZE);
+  assert_non_null(out);
+  size_t offset = 0;
+#define PUT(field) do { memcpy(out + offset, &(field), sizeof(field)); offset += sizeof(field); } while(0)
+  PUT(pt->formid);
+  PUT(pt->parentid);
+  PUT(pt->state);
+  PUT(pt->opacity);
+  PUT(pt->refinement.enabled);
+  PUT(pt->refinement.details);
+  PUT(pt->refinement.feathering_radius);
+  PUT(pt->refinement.feathering_guide);
+  PUT(pt->refinement.blur_radius);
+  PUT(pt->refinement.contrast);
+  PUT(pt->refinement.brightness);
+  PUT(pt->name);
+  PUT(pt->group_opacity);
+  PUT(pt->preset_note);
+#undef PUT
+  assert_int_equal(offset, V7_GROUP_POINT_SIZE);
+  return out;
+}
+
+static float *_render_mask_copy(GList *forms, const dt_develop_blend_params_t *bp)
+{
+  GList *copies = NULL;
+  for(GList *l = forms; l; l = g_list_next(l))
+    copies = g_list_append(copies, dt_masks_dup_masks_form(l->data));
+  replay_t replay;
+  assert_null(dt_masks_verify_replay_init(&replay, OP, bp, copies, 64, 64, 64, 64));
+  float *mask = dt_masks_verify_render_mask(&replay, NULL);
+  assert_non_null(mask);
+  dt_masks_verify_replay_cleanup(&replay);
+  return mask;
+}
+
+static void test_compose_simplify_preserves_rendered_mask(void **state)
+{
+  for(int invert = 0; invert < 4; invert++)
+    for(int sign = -1; sign <= 1; sign += 2)
+    {
+      dt_masks_form_t *grp = dt_masks_create(DT_MASKS_GROUP);
+      dt_masks_form_t *circle = dt_masks_create(DT_MASKS_CIRCLE);
+      assert_non_null(grp);
+      assert_non_null(circle);
+      dt_masks_point_circle_t *point = calloc(1, sizeof(*point));
+      assert_non_null(point);
+      point->center[0] = point->center[1] = 0.5f;
+      point->radius = 0.25f;
+      point->border = 0.05f;
+      circle->points = g_list_append(NULL, point);
+      GList *forms = g_list_append(NULL, grp);
+      forms = g_list_append(forms, circle);
+      dt_masks_point_group_t *root = dt_masks_marker_new(forms, grp, 0);
+      grp->points = g_list_append(NULL, root);
+      grp->points = g_list_append(grp->points, _member(circle->formid, grp->formid));
+      dt_develop_blend_params_t bp;
+      dt_develop_blend_init_blend_parameters(&bp, DEVELOP_BLEND_CS_RGB_SCENE);
+      bp.mask_mode = DEVELOP_MASK_ENABLED | DEVELOP_MASK_FLEXI;
+      bp.mask_id = grp->formid;
+      bp.morphology = sign * 2.0f;
+      bp.blur_radius = 1.5f;
+      bp.contrast = 0.25f;
+      bp.brightness = 0.1f;
+      bp.opacity = 65.0f;
+      const gboolean module_inverted = invert & 1;
+      bp.mask_combine &= ~DEVELOP_COMBINE_MASKS_POS;
+      if(module_inverted) bp.mask_combine |= DEVELOP_COMBINE_MASKS_POS;
+      if(invert & 2) root->state |= DT_MASKS_STATE_OP_INVERT;
+
+      replay_t replay;
+      assert_null(dt_masks_verify_replay_init(&replay, OP, &bp, forms, 64, 64, 64, 64));
+      float *before = dt_masks_verify_render_mask(&replay, NULL);
+      assert_non_null(before);
+      float lo = 1.0f, hi = 0.0f;
+      for(int i = 0; i < 64 * 64; i++)
+      {
+        lo = fminf(lo, before[i]);
+        hi = fmaxf(hi, before[i]);
+      }
+      if(hi - lo <= 0.1f)
+        fail_msg("inversion %d, morphology sign %d rendered an inert mask: %.6f..%.6f",
+                 invert, sign, lo, hi);
+
+      dt_masks_refinement_t whole = { .enabled = DT_MASKS_REFINE_GROUP,
+                                      .morphology = bp.morphology, .blur_radius = bp.blur_radius,
+                                      .contrast = bp.contrast, .brightness = bp.brightness };
+      assert_true(dt_is_valid_maskid(dt_masks_model_compose(grp, root,
+                                                           DT_MASKS_STATE_FLEXI_MINIMUM)));
+      assert_int_equal(dt_masks_model_sink_refinement(grp, &whole, module_inverted), invert == 0);
+      for(int simplify = 0; simplify < 2; simplify++)
+      {
+        if(simplify)
+        {
+          dt_masks_group_simplify(replay.dev.forms, grp);
+          const gboolean hoisted = dt_masks_model_hoist_sole_group(grp, &whole, module_inverted);
+          if(invert == 0) assert_true(hoisted);
+        }
+        replay.module.blend_params->morphology = whole.morphology;
+        replay.module.blend_params->blur_radius = whole.blur_radius;
+        replay.module.blend_params->contrast = whole.contrast;
+        replay.module.blend_params->brightness = whole.brightness;
+        float *after = dt_masks_verify_render_mask(&replay, NULL);
+        assert_non_null(after);
+        assert_true(dt_masks_verify_max_abs_diff(before, after, 64 * 64) < 1e-5);
+        dt_free_align(after);
+      }
+      dt_free_align(before);
+      dt_masks_verify_replay_cleanup(&replay);
+    }
+}
+
+static void test_v15_v7_preserves_fields_and_pixels(void **state)
+{
+  _ensure_source();
+  gsize size = 0;
+  const void *data = g_bytes_get_data(_src_blob, &size);
+  dt_develop_blend_params_t bp;
+  GList *forms = NULL;
+  assert_true(dt_masks_blend_blob_decode(data, size, &bp, &forms));
+  for(GList *l = forms; l; l = g_list_next(l))
+  {
+    dt_masks_form_t *form = l->data;
+    if(!(form->type & DT_MASKS_GROUP)) continue;
+    dt_masks_point_group_t *marker = form->points->data;
+    g_strlcpy(marker->name, "legacy group", sizeof(marker->name));
+    g_strlcpy(marker->preset_note, "legacy/preset", sizeof(marker->preset_note));
+    marker->group_opacity = 0.7f;
+    marker->refinement.enabled = DT_MASKS_REFINE_GROUP;
+    marker->refinement.blur_radius = 0.75f;
+  }
+  GBytes *expected = _canon(forms, &bp);
+  float *before = _render_mask_copy(forms, &bp);
+  float lo = 1.0f, hi = 0.0f;
+  for(int i = 0; i < 64 * 64; i++)
+  {
+    lo = fminf(lo, before[i]);
+    hi = fmaxf(hi, before[i]);
+  }
+  assert_true(hi - lo > 0.1f);
+
+  dt_masks_functions_t v7_group = dt_masks_functions_group;
+  v7_group.point_struct_size = V7_GROUP_POINT_SIZE;
+  for(GList *l = forms; l; l = g_list_next(l))
+  {
+    dt_masks_form_t *form = l->data;
+    form->version = 7;
+    if(!(form->type & DT_MASKS_GROUP)) continue;
+    form->functions = &v7_group;
+    for(GList *p = form->points; p; p = g_list_next(p))
+    {
+      void *old = p->data;
+      p->data = _group_point_as_v7(old);
+      free(old);
+    }
+  }
+  void *encoded = dt_masks_blend_blob_encode(&bp, forms, &size);
+  GBytes *current_prefix = g_bytes_new_take(encoded, size);
+  GBytes *legacy = _as_v15(current_prefix);
+  g_bytes_unref(current_prefix);
+  g_list_free_full(forms, (GDestroyNotify)dt_masks_free_form);
+
+  data = g_bytes_get_data(legacy, &size);
+  const char *style = "test flexi v15 v7 style";
+  assert_true(dt_styles_create_from_image(style, "", _src, NULL, FALSE));
+  sqlite3_stmt *stmt;
+  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                              "UPDATE data.style_items SET blendop_params = ?1, blendop_version = 15"
+                              " WHERE styleid = (SELECT id FROM data.styles WHERE name = ?2)"
+                              "   AND operation = '" OP "'", -1, &stmt, NULL);
+  DT_DEBUG_SQLITE3_BIND_BLOB(stmt, 1, data, size, SQLITE_TRANSIENT);
+  DT_DEBUG_SQLITE3_BIND_TEXT(stmt, 2, style, -1, SQLITE_TRANSIENT);
+  assert_int_equal(sqlite3_step(stmt), SQLITE_DONE);
+  sqlite3_finalize(stmt);
+  assert_true(sqlite3_changes(dt_database_get(darktable.db)) > 0);
+
+  for(int from_style = 0; from_style < 2; from_style++)
+  {
+    dt_develop_t dev;
+    const dt_imgid_t dst = dt_image_duplicate(dt_test_catalog_image("bayer4.crw"));
+    if(from_style) dt_styles_apply_to_image(style, FALSE, FALSE, dst);
+    _open(&dev, dst);
+    dt_iop_module_t *module = _module(&dev);
+    if(!from_style) dt_gui_presets_apply_blend_params(module, data, 15, size);
+    const dt_develop_blend_params_t *applied = from_style
+      ? _last_item(&dev)->blend_params : module->blend_params;
+    GBytes *got = _canon(dev.forms, applied);
+    assert_true(g_bytes_equal(got, expected));
+    g_bytes_unref(got);
+    float *after = _render_mask_copy(dev.forms, applied);
+    assert_true(dt_masks_verify_max_abs_diff(before, after, 64 * 64) < 1e-5);
+    dt_free_align(after);
+    dt_dev_cleanup(&dev);
+  }
+  dt_free_align(before);
+  g_bytes_unref(expected);
+  g_bytes_unref(legacy);
+}
+
 // what the startup upgrade of presets writes back: the current blob, byte for
 // byte, as the source's morphology is neutral
 static void test_v15_blob_upgrade(void **state)
@@ -1399,6 +1605,8 @@ int main(int argc, char *argv[])
     cmocka_unit_test(test_locked_mask_kept_on_style_apply),
     cmocka_unit_test(test_classic_lossless),
     cmocka_unit_test(test_v15_blob_upgrade),
+    cmocka_unit_test(test_v15_v7_preserves_fields_and_pixels),
+    cmocka_unit_test(test_compose_simplify_preserves_rendered_mask),
     cmocka_unit_test(test_v15_preset_apply_keeps_forms),
     cmocka_unit_test(test_v15_auto_apply_keeps_forms),
     cmocka_unit_test(test_v15_style_keeps_forms),

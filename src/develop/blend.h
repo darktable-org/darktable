@@ -886,6 +886,14 @@ gboolean dt_develop_blend_params_read(dt_iop_module_t *module,
                                       const gboolean ignore_mask,
                                       gboolean *converted);
 
+/** decode a plain blend params blob in the current or v11-v15 layout.
+    The shorter layout gets neutral morphology; no mask migration is run.
+    TRUE on success. Rejects other sizes, including blobs with mask tails,
+    without changing `bp` */
+gboolean dt_develop_blend_params_decode(const void *blob,
+                                        const size_t size,
+                                        dt_develop_blend_params_t *bp);
+
 /** a version 15 blob, which may carry its mask forms after the params
     (dt_masks_blend_blob_encode()), rewritten in the current layout with its
     forms kept and a neutral morphology. Its size goes to `*new_length`.
