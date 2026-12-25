@@ -115,6 +115,15 @@ typedef enum dt_iop_colorbalancergb_mask_data_t
 } dt_iop_colorbalancergb_mask_data_t;
 
 
+typedef struct dt_iop_colorbalancergb_wheel_t
+{
+  dt_iop_module_t *self;
+  GtkWidget *area, *hue, *chroma;
+  size_t hue_offset, chroma_offset;
+  float chroma_scale;
+  gboolean dragging;
+} dt_iop_colorbalancergb_wheel_t;
+
 typedef struct dt_iop_colorbalancergb_gui_data_t
 {
   GtkWidget *shadows_H, *midtones_H, *highlights_H, *global_H;
@@ -133,6 +142,7 @@ typedef struct dt_iop_colorbalancergb_gui_data_t
   gboolean mask_display;
   dt_iop_colorbalancergb_mask_data_t mask_type;
   const dt_iop_order_iccprofile_info_t *sliders_output_profile;
+  dt_iop_colorbalancergb_wheel_t wheels[4];
 } dt_iop_colorbalancergb_gui_data_t;
 
 
@@ -1419,6 +1429,169 @@ static void paint_hue_sliders(const dt_iop_order_iccprofile_info_t *output_profi
   }
 }
 
+static float _wheel_scale(const dt_iop_colorbalancergb_wheel_t *wheel)
+{
+  return MAX(dt_bauhaus_slider_get_soft_max(wheel->chroma), wheel->chroma_scale);
+}
+
+static double _wheel_radius(GtkWidget *widget)
+{
+  return MAX(1.0, MIN(gtk_widget_get_allocated_width(widget),
+                     gtk_widget_get_allocated_height(widget))
+                   / 2.0 - DT_PIXEL_APPLY_DPI(8));
+}
+
+static gboolean _wheel_draw(GtkWidget *widget,
+                            cairo_t *cr,
+                            dt_iop_colorbalancergb_wheel_t *wheel)
+{
+  const dt_iop_colorbalancergb_gui_data_t *g = wheel->self->gui_data;
+  const dt_iop_order_iccprofile_info_t *profile = g->sliders_output_profile;
+  if(!profile) return FALSE;
+
+  dt_colormatrix_t input_matrix, output_matrix;
+  prepare_RGB_Yrg_matrices(profile, input_matrix, output_matrix);
+
+  const double radius = _wheel_radius(widget);
+  cairo_save(cr);
+  cairo_translate(cr, gtk_widget_get_allocated_width(widget) / 2.0,
+                  gtk_widget_get_allocated_height(widget) / 2.0);
+
+  cairo_pattern_t *mesh = cairo_pattern_create_mesh();
+  const int segments = 72;
+  for(int i = 0; i < segments; i++)
+  {
+    cairo_mesh_pattern_begin_patch(mesh);
+    cairo_mesh_pattern_move_to(mesh, 0.0, 0.0);
+    cairo_mesh_pattern_line_to(mesh, 0.0, 0.0);
+    cairo_mesh_pattern_set_corner_color_rgb(mesh, 0, 1.0, 1.0, 1.0);
+    cairo_mesh_pattern_set_corner_color_rgb(mesh, 1, 1.0, 1.0, 1.0);
+    for(int j = 0; j < 2; j++)
+    {
+      const float hue = (i + j) * 360.f / segments;
+      const float angle = deg2radf(hue);
+      const float h = CONVENTIONAL_DEG_TO_YRG_RAD(hue);
+      const float max_chroma = Ych_max_chroma_without_negatives(output_matrix,
+                                                               cosf(h), sinf(h));
+      dt_aligned_pixel_t RGB;
+      _YchToRGB(&RGB, MIN(0.2f, max_chroma), h, profile, output_matrix);
+      cairo_mesh_pattern_line_to(mesh, -radius * sinf(angle), radius * cosf(angle));
+      cairo_mesh_pattern_set_corner_color_rgb(mesh, j + 2, RGB[0], RGB[1], RGB[2]);
+    }
+    cairo_mesh_pattern_end_patch(mesh);
+  }
+  cairo_set_source(cr, mesh);
+  cairo_arc(cr, 0.0, 0.0, radius, 0.0, 2.0 * M_PI);
+  cairo_fill(cr);
+  cairo_pattern_destroy(mesh);
+
+  const float hue = deg2radf(dt_bauhaus_slider_get(wheel->hue));
+  const float chroma = CLAMP(dt_bauhaus_slider_get(wheel->chroma) / _wheel_scale(wheel),
+                             0.f, 1.f);
+  cairo_arc(cr, -radius * chroma * sinf(hue), radius * chroma * cosf(hue),
+            DT_PIXEL_APPLY_DPI(4), 0.0, 2.0 * M_PI);
+  cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(3));
+  cairo_stroke_preserve(cr);
+  cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1));
+  cairo_stroke(cr);
+  cairo_restore(cr);
+  return FALSE;
+}
+
+static void _wheel_set(dt_iop_colorbalancergb_wheel_t *wheel,
+                       const double x,
+                       const double y)
+{
+  DT_GUARD_GUI_UPDATE();
+  dt_iop_module_t *self = wheel->self;
+  const double dx = x - gtk_widget_get_allocated_width(wheel->area) / 2.0;
+  const double dy = y - gtk_widget_get_allocated_height(wheel->area) / 2.0;
+  const double distance = hypot(dx, dy);
+  float *hue = &G_STRUCT_MEMBER(float, self->params, wheel->hue_offset);
+  float *chroma = &G_STRUCT_MEMBER(float, self->params, wheel->chroma_offset);
+  const float new_hue = distance < DT_PIXEL_APPLY_DPI(2) ? *hue
+    : fmodf(rad2degf(atan2f(-dx, dy)) + 360.f, 360.f);
+  const float new_chroma = distance < DT_PIXEL_APPLY_DPI(2) ? 0.f
+    : CLAMP(distance / _wheel_radius(wheel->area), 0.0, 1.0) * wheel->chroma_scale;
+  if(*hue == new_hue
+     && *chroma == new_chroma)
+    return;
+
+  *hue = new_hue;
+  *chroma = CLAMP(new_chroma, 0.f, 1.f);
+  DT_ENTER_GUI_UPDATE();
+  dt_bauhaus_slider_set(wheel->hue, *hue);
+  dt_bauhaus_slider_set(wheel->chroma, *chroma);
+  DT_LEAVE_GUI_UPDATE();
+  gui_changed(self, wheel->hue, NULL);
+  dt_dev_add_history_item(self->dev, self, TRUE);
+}
+
+static void _wheel_drag_begin(GtkGestureDrag *gesture,
+                              double x,
+                              double y,
+                              dt_iop_colorbalancergb_wheel_t *wheel)
+{
+  DT_GUARD_GUI_UPDATE();
+  const double dx = x - gtk_widget_get_allocated_width(wheel->area) / 2.0;
+  const double dy = y - gtk_widget_get_allocated_height(wheel->area) / 2.0;
+  if(hypot(dx, dy) > _wheel_radius(wheel->area))
+  {
+    gtk_gesture_set_state(GTK_GESTURE(gesture), GTK_EVENT_SEQUENCE_DENIED);
+    return;
+  }
+
+  wheel->chroma_scale = _wheel_scale(wheel);
+  wheel->dragging = TRUE;
+  gtk_gesture_set_state(GTK_GESTURE(gesture), GTK_EVENT_SEQUENCE_CLAIMED);
+  dt_iop_request_focus(wheel->self);
+  dt_iop_color_picker_reset(wheel->self, TRUE);
+  _wheel_set(wheel, x, y);
+}
+
+static void _wheel_drag_update(GtkGestureDrag *gesture,
+                               double dx,
+                               double dy,
+                               dt_iop_colorbalancergb_wheel_t *wheel)
+{
+  if(!wheel->dragging) return;
+  double x, y;
+  if(gtk_gesture_drag_get_start_point(gesture, &x, &y))
+    _wheel_set(wheel, x + dx, y + dy);
+}
+
+static void _wheel_drag_end(GtkGestureDrag *gesture,
+                            double dx,
+                            double dy,
+                            dt_iop_colorbalancergb_wheel_t *wheel)
+{
+  _wheel_drag_update(gesture, dx, dy, wheel);
+  wheel->dragging = FALSE;
+  gtk_widget_queue_draw(wheel->area);
+}
+
+static void _wheel_new(dt_iop_module_t *self,
+                       dt_iop_colorbalancergb_wheel_t *wheel,
+                       const size_t hue_offset,
+                       const size_t chroma_offset)
+{
+  wheel->self = self;
+  wheel->hue_offset = hue_offset;
+  wheel->chroma_offset = chroma_offset;
+  wheel->area = dtgtk_drawing_area_new_with_height(DT_PIXEL_APPLY_DPI(140));
+  g_object_set_data(G_OBJECT(wheel->area), "iop-instance", self);
+  gtk_widget_set_tooltip_text(wheel->area, _("drag to adjust hue and chroma\n"
+                                          "the center is neutral; "
+                                          "the sliders allow precise adjustments"));
+  g_signal_connect(G_OBJECT(wheel->area), "draw", G_CALLBACK(_wheel_draw), wheel);
+  GtkGesture *drag = dt_gui_connect_drag(wheel->area, _wheel_drag_begin, _wheel_drag_end,
+                                        _wheel_drag_update, wheel);
+  gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(drag), GDK_BUTTON_PRIMARY);
+  dt_gui_box_add(self->widget, wheel->area);
+}
+
 void gui_focus(dt_iop_module_t *self, gboolean in)
 {
   if(!in)
@@ -1721,6 +1894,21 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
   DT_LEAVE_GUI_UPDATE();
 
   g->sliders_output_profile = output_profile;
+
+  for(int i = 0; i < 4; i++)
+  {
+    dt_iop_colorbalancergb_wheel_t *wheel = &g->wheels[i];
+    if(!w
+       || w == wheel->hue
+       || w == wheel->chroma
+       || output_profile_changed)
+    {
+      if(!wheel->dragging)
+        wheel->chroma_scale = MAX(dt_bauhaus_slider_get_soft_max(wheel->chroma),
+                                  dt_bauhaus_slider_get(wheel->chroma));
+      gtk_widget_queue_draw(wheel->area);
+    }
+  }
 }
 
 void gui_update(dt_iop_module_t *self)
@@ -1916,6 +2104,9 @@ void gui_init(dt_iop_module_t *self)
   const char *hue_picker_tooltip = _("pick opposite color from image\nctrl+click to pick selected color");
 
   dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "global offset")));
+  _wheel_new(self, &g->wheels[0],
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, global_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, global_C));
   sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("offset"));
 
   g->global_Y = dt_bauhaus_slider_from_params(sect, "global_Y");
@@ -1935,8 +2126,13 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->global_C, 4);
   dt_bauhaus_slider_set_format(g->global_C, "%");
   gtk_widget_set_tooltip_text(g->global_C, _("chroma of the global color offset"));
+  g->wheels[0].hue = g->global_H;
+  g->wheels[0].chroma = g->global_C;
 
   dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "shadows lift")));
+  _wheel_new(self, &g->wheels[1],
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, shadows_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, shadows_C));
   sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("lift"));
 
   g->shadows_Y = dt_bauhaus_slider_from_params(sect, "shadows_Y");
@@ -1956,8 +2152,13 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->shadows_C, 4);
   dt_bauhaus_slider_set_format(g->shadows_C, "%");
   gtk_widget_set_tooltip_text(g->shadows_C, _("chroma of the color gain in shadows"));
+  g->wheels[1].hue = g->shadows_H;
+  g->wheels[1].chroma = g->shadows_C;
 
   dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "highlights gain")));
+  _wheel_new(self, &g->wheels[2],
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, highlights_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, highlights_C));
   sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("gain"));
 
   g->highlights_Y = dt_bauhaus_slider_from_params(sect, "highlights_Y");
@@ -1977,8 +2178,13 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->highlights_C, 4);
   dt_bauhaus_slider_set_format(g->highlights_C, "%");
   gtk_widget_set_tooltip_text(g->highlights_C, _("chroma of the color gain in highlights"));
+  g->wheels[2].hue = g->highlights_H;
+  g->wheels[2].chroma = g->highlights_C;
 
   dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "power")));
+  _wheel_new(self, &g->wheels[3],
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, midtones_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, midtones_C));
   sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("power"));
 
   g->midtones_Y = dt_bauhaus_slider_from_params(sect, "midtones_Y");
@@ -1998,6 +2204,8 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->midtones_C, 4);
   dt_bauhaus_slider_set_format(g->midtones_C, "%");
   gtk_widget_set_tooltip_text(g->midtones_C, _("chroma of the color exponent in mid-tones"));
+  g->wheels[3].hue = g->midtones_H;
+  g->wheels[3].chroma = g->midtones_C;
 
   // Page masks
   self->widget = dt_ui_notebook_page(g->notebook, N_("masks"), _("isolate luminances"));
