@@ -1253,7 +1253,7 @@ if(CPU_LEVEL_MODULES)
   add_library(pixel_code_x86-64-v3 STATIC
     common/bilateral.c common/dwt.c common/eaw.c common/gaussian.c
     common/guided_filter.c common/heal.c common/locallaplacian.c
-    common/nlmeans_core.c)
+    common/nlmeans_core.c common/spektra_core.c common/spektra_sim.c)
   set(CPU_LEVEL_FLAGS -march=x86-64-v3)
   if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     # Windows aligns the stack to 16 bytes only. GCC without the fix for
