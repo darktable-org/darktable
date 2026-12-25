@@ -32,7 +32,7 @@
 typedef float DT_ALIGNED_ARRAY dt_block_t[DT_BLOCK];
 typedef struct dt_block_color_t { dt_block_t c[3]; } dt_block_color_t;
 
-// 2^x, with the polynomial of dt_vector_exp2()
+// 2^x, within 2e-7 relative error
 DT_BLOCK_STEP float dt_block_exp2(const float x)
 {
   // two steps, see DT_BLOCK_TINY: nested MIN() and MAX() repeat a condition
@@ -44,21 +44,31 @@ DT_BLOCK_STEP float dt_block_exp2(const float x)
   const float f = v - (float)(biased - 127);
   union float_int scale;
   scale.k = biased << 23;
-  return scale.f * ((((1.3534167e-2f * f + 5.2011464e-2f) * f + 2.4144275e-1f)
-                     * f + 6.9300383e-1f) * f + 1.0000026f);
+  return scale.f * (((((1.866663374e-3f * f + 9.018208068e-3f) * f + 5.579887342e-2f)
+                      * f + 2.401648214e-1f) * f + 6.931512684e-1f) * f + 1.f);
 }
 
-// x^y for x >= 0, with the polynomials of dt_vector_log2() and dt_vector_exp2()
-DT_BLOCK_STEP float dt_block_pow(const float x, const float y)
+// log2(x) for x >= 0
+DT_BLOCK_STEP float dt_block_log2(const float x)
 {
   union float_int v, m;
   v.f = x;
-  m.k = (v.k & 0x007FFFFF) | 0x3F800000;
-  const float exponent = (float)((v.k & 0x7F800000) >> 23) - 127.f;
-  const float p = ((((0.0596515482674574969533f * m.f - 0.465725644288844778798f) * m.f
-                     + 1.48116647521213171641f) * m.f - 2.52074962577807006663f) * m.f
-                   + 2.8882704548164776201f);
-  return dt_block_exp2(y * (p * (m.f - 1.f) + exponent));
+  // split into 2^exponent * m, with m from sqrt(1/2) to sqrt(2)
+  const int k = v.k - 0x3F3504F3;
+  m.k = (k & 0x007FFFFF) + 0x3F3504F3;
+  const float t = m.f - 1.f;
+  const float p = ((((((-1.457576682e-1f * t + 2.368826096e-1f) * t - 2.500611940e-1f)
+                      * t + 2.867085240e-1f) * t - 3.600881177e-1f) * t + 4.809393925e-1f)
+                   * t - 7.213571215e-1f) * t + 1.442694773f;
+  return p * t + (float)(k >> 23);
+}
+
+// x^y for x >= 0 and y >= 0
+DT_BLOCK_STEP float dt_block_pow(const float x, const float y)
+{
+  // dt_block_log2(0) is -127, not enough to reach 0 for a small y
+  const float result = dt_block_exp2(y * dt_block_log2(x));
+  return x > 0.f ? result : 0.f;
 }
 
 // atan2(y, x) within 1e-5
