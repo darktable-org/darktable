@@ -89,6 +89,10 @@ changes (where available).
 
 - N/A
 
+- Fixed occasional crashes when a script changed its widgets from a
+  callback or `dt.control.dispatch()`, where the change could run on
+  the script's own thread instead of the interface thread.
+
 ### New Scripts
 
 - N/A
