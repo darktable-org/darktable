@@ -787,6 +787,9 @@ void process(dt_iop_module_t *self,
     float *out = (float *)ovoid + k;
     unsigned int *tea_state = get_tea_state(tea_states,dt_get_thread_num());
     tea_state[0] = j * roi_out->height;
+    // start every row from a known state: what the thread's previous row
+    // left behind would tie the noise to the thread layout
+    tea_state[1] = 0;
     for(int i = 0; i < roi_out->width; i++)
     {
       // current pixel coord translated to local coord
