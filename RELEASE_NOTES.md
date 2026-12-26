@@ -75,6 +75,8 @@ changes (where available).
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
 
+- Fixed capture sharpen automatic calculation of radius for styles
+
 ## Lua
 
 ### API Version
