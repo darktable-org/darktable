@@ -69,7 +69,10 @@ changes (where available).
 
 ## Other Changes
 
-- N/A
+- JPEG export can now add an UltraHDR gain map when darktable is built
+  with libultrahdr. The same edit produces the regular SDR JPEG and an
+  HDR rendering. For older edits, enable "follow output peak" in AgX or
+  sigmoid to adapt the highlights to the selected PQ peak.
 
 ## Bug Fixes
 
