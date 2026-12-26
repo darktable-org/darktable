@@ -196,6 +196,7 @@ typedef struct dt_iop_demosaic_gui_data_t
   gboolean cs_boost_mask;
   gboolean autotune_request;
   gboolean autotune_result;
+  gboolean autotune_ignore;
   float new_radius;
   float new_thrs;
 } dt_iop_demosaic_gui_data_t;
@@ -902,30 +903,12 @@ void process(dt_iop_module_t *self,
 
   if(do_capture)
   {
-    /** This is a design compromise. Why is this required here and in OpenCL code?
-        We want to support user presets that enforce tuning the capture sharpen parameters
-        for radius and noise threshold while being auto-applied while importing the
-        image or if we apply that preset being in darkroom.
-
-        A preset enforces auto-calculation of capture parameters if the found capture radius
-        is zero (a capture radius of zero while capture is enabled isn't a valid use case).
-
-        The test for an un-altered image is based on database information and if the user
-        changes any module parameter in the first seconds on a fresh history, those changes
-        might not yet be written to the database.
-
-        So there is one minor UI problem coming with this approach.
-        If we manually set the capture radius to zero in that timespan it will be re-autotuned.
-
-        After that timespan we can freely choose any radius without re-calculation either
-        if we intend to do so for some reason or if we are preparing for a user preset that
-        wants auto-calculation
-    */
-    gboolean autotune = d->cs_enabled && d->cs_radius == 0.0f && !dt_image_altered(img->id);
+    gboolean autotune = d->cs_enabled && d->cs_radius == 0.0f;
     if(g)
     {
       dt_iop_gui_enter_critical_section(self);
-      if(autotune && fullpipe)
+      // No autotuning if the user explicitly set the radius to zero in darkroom.
+      if(autotune && fullpipe && !g->autotune_ignore)
         g->autotune_request = TRUE;
       autotune = fullpipe && g->autotune_request;
       dt_iop_gui_leave_critical_section(self);
@@ -1271,11 +1254,13 @@ int process_cl(dt_iop_module_t *self,
 
   if(do_capture)
   {
-    gboolean autotune = d->cs_enabled && d->cs_radius == 0.0f && !dt_image_altered(img->id);
+    // No autotuning if the user explicitly set the radius to zero in darkroom.
+    gboolean autotune = d->cs_enabled && d->cs_radius == 0.0f;
     if(g)
     {
       dt_iop_gui_enter_critical_section(self);
-      if(autotune && fullpipe)
+      // No autotuning if the user explicitly set the radius to zero in darkroom.
+      if(autotune && fullpipe && !g->autotune_ignore)
         g->autotune_request = TRUE;
       autotune = fullpipe && g->autotune_request;
       dt_iop_gui_leave_critical_section(self);
@@ -1855,6 +1840,7 @@ void reload_defaults(dt_iop_module_t *self)
     g->autotune_result = FALSE;
     g->new_radius = 0.0f;
     g->new_thrs = 0.0f;
+    g->autotune_ignore = FALSE;
     dt_iop_gui_leave_critical_section(self);
   }
 }
@@ -1863,6 +1849,14 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
 {
   dt_iop_demosaic_gui_data_t *g = self->gui_data;
   dt_iop_demosaic_params_t *p = self->params;
+
+  if(w == g->cs_radius)
+  {
+    dt_iop_gui_enter_critical_section(self);
+    // avoid later autocalculation of radius if we set it to zero like when preparing a preset
+    g->autotune_ignore = p->cs_radius == 0.0f;
+    dt_iop_gui_leave_critical_section(self);
+  }
 
   const dt_image_t *oimg = &self->dev->image_storage;
   const gboolean true_monochrome = dt_image_is_mono_sraw(oimg);
@@ -2038,6 +2032,7 @@ static void _cs_radius_callback(GtkWidget *quad, dt_iop_module_t *self)
   dt_iop_gui_enter_critical_section(self);
   dt_iop_demosaic_gui_data_t *g = self->gui_data;
   g->autotune_request = TRUE;
+  g->autotune_ignore = FALSE;
   dt_iop_gui_leave_critical_section(self);
   dt_dev_reprocess_center(self->dev, self->iop_order);
 }
@@ -2095,6 +2090,7 @@ static void _preset_applied_callback(gpointer instance, dt_iop_module_t *self)
   {
     dt_iop_gui_enter_critical_section(self);
     g->autotune_request = TRUE;
+    g->autotune_ignore = FALSE;
     dt_iop_gui_leave_critical_section(self);
     dt_dev_reprocess_center(self->dev, self->iop_order);
   }
