@@ -1441,8 +1441,11 @@ dt_image_orientation_t dt_image_get_orientation(const dt_imgid_t imgid)
        && sqlite3_column_int(stmt, 1) != 0)
     {
       // use introspection to get the orientation from the binary params blob
+      // an auto-init flip has an empty blob: fall back to the image orientation
       const void *params = sqlite3_column_blob(stmt, 0);
-      orientation = *((dt_image_orientation_t *)flip->get_p(params, "orientation"));
+      const dt_image_orientation_t *orientation_p =
+        params ? flip->get_p(params, "orientation") : NULL;
+      if(orientation_p) orientation = *orientation_p;
     }
     sqlite3_finalize(stmt);
   }

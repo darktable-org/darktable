@@ -993,6 +993,13 @@ void dt_styles_apply_style_item(dt_develop_t *dev,
           memcpy(module->params, style_item->params, style_item->params_size);
       }
 
+      if(autoinit && dt_iop_module_is(module, "flip"))
+      {
+        // flip orientation is read straight from history by dt_image_get_orientation()
+        dt_iop_reload_defaults(module);
+        autoinit = FALSE;
+      }
+
       if(do_merge)
         dt_history_merge_module_into_history
           (dev, NULL, module, modules_used, append, autoinit);
