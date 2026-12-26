@@ -73,6 +73,8 @@ changes (where available).
 
 ## Bug Fixes
 
+- Fixed rare crash inside calculation of tiling requirements.
+
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
 
 ## Lua
