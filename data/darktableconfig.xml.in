@@ -3047,6 +3047,27 @@
     <longdescription/>
   </dtconfig>
   <dtconfig>
+    <name>plugins/imageio/format/jpeg/ultrahdr</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription>add an UltraHDR gain map to JPEG exports</shortdescription>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>plugins/imageio/format/jpeg/gainmap_quality</name>
+    <type min="0" max="100">int</type>
+    <default>95</default>
+    <shortdescription>UltraHDR gain map JPEG quality</shortdescription>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>plugins/imageio/format/jpeg/gainmap_downscale</name>
+    <type min="0" max="2">int</type>
+    <default>0</default>
+    <shortdescription>UltraHDR gain map resolution (0 full, 1 half, 2 quarter)</shortdescription>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
     <name>plugins/imageio/format/j2k/quality</name>
     <type min="5" max="100">int</type>
     <default>95</default>
@@ -3230,27 +3251,6 @@
     <type min="0" max="3">int</type>
     <default>0</default>
     <shortdescription>AVIF chroma subsampling</shortdescription>
-    <longdescription/>
-  </dtconfig>
-  <dtconfig>
-    <name>plugins/imageio/format/ultrahdr/quality</name>
-    <type min="0" max="100">int</type>
-    <default>95</default>
-    <shortdescription>UltraHDR base image JPEG quality</shortdescription>
-    <longdescription/>
-  </dtconfig>
-  <dtconfig>
-    <name>plugins/imageio/format/ultrahdr/gainmap_quality</name>
-    <type min="0" max="100">int</type>
-    <default>95</default>
-    <shortdescription>UltraHDR gain map JPEG quality</shortdescription>
-    <longdescription/>
-  </dtconfig>
-  <dtconfig>
-    <name>plugins/imageio/format/ultrahdr/gainmap_downscale</name>
-    <type min="0" max="2">int</type>
-    <default>0</default>
-    <shortdescription>UltraHDR gain map resolution (0 full, 1 half, 2 quarter)</shortdescription>
     <longdescription/>
   </dtconfig>
   <dtconfig>

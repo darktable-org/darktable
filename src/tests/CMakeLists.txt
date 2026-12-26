@@ -12,3 +12,18 @@ if(WIN32)
 endif(WIN32)
 
 add_subdirectory(unittests)
+
+if(TARGET PkgConfig::UltraHDR)
+  find_program(DJPEG_EXECUTABLE djpeg)
+  find_program(ULTRAHDR_APP_EXECUTABLE ultrahdr_app)
+  set(raw "${CMAKE_CURRENT_SOURCE_DIR}/integration/images/hlrecovery.arw")
+  set(xmp "${CMAKE_CURRENT_SOURCE_DIR}/integration/0183-sigmoid-sdr-follow/sigmoid-sdr-follow.xmp")
+  if(DJPEG_EXECUTABLE AND ULTRAHDR_APP_EXECUTABLE AND EXISTS "${raw}" AND EXISTS "${xmp}")
+    add_test(NAME test_ultrahdr_jpeg
+             COMMAND "${CMAKE_COMMAND}" "-DCLI=$<TARGET_FILE:darktable-cli>"
+                     "-DDATADIR=${DARKTABLE_DATADIR}" "-DMODULEDIR=${DARKTABLE_LIBDIR}"
+                     "-DDJPEG=${DJPEG_EXECUTABLE}" "-DUHDR=${ULTRAHDR_APP_EXECUTABLE}"
+                     "-DRAW=${raw}" "-DXMP=${xmp}"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/test-ultrahdr-jpeg.cmake")
+  endif()
+endif()

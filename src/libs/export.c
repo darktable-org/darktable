@@ -95,6 +95,7 @@ char *dt_lib_export_metadata_configuration_dialog(char *list,
 static void _update_formats_combobox(dt_lib_export_t *d);
 /** Sets the max dimensions based upon what storage and format supports */
 static void _update_dimensions(dt_lib_export_t *d);
+static void _update_pq_peak_visibility(dt_lib_export_t *d);
 /** Update the combobox label for the style */
 static void _update_style_label(dt_lib_export_t *d, const char *name);
 /** get the max output dimension supported by combination of storage and format.. */
@@ -841,6 +842,7 @@ static void set_format_by_name(dt_lib_export_t *d,
 
   // Let's also update combination of storage/format dimension restrictions
   _update_dimensions(d);
+  if(d->pq_peak) _update_pq_peak_visibility(d);
 
   // only some modules support export of masks set it to 0 when
   // insensitive and restore when making it sensitive again. this
@@ -1014,6 +1016,11 @@ static void _storage_changed(GtkWidget *widget, dt_lib_module_t *self)
 // the PQ peak only matters when the export may be PQ
 static gboolean _export_may_be_pq(const dt_colorspaces_color_profile_type_t icctype)
 {
+#ifdef HAVE_LIBUHDR
+  if(!strcmp(dt_conf_get_string_const(CONFIG_PREFIX "format_name"), "jpeg")
+     && dt_conf_get_bool("plugins/imageio/format/jpeg/ultrahdr"))
+    return TRUE;
+#endif
   return icctype == DT_COLORSPACE_NONE || dt_colorspaces_hdr_transfer(icctype) == DT_HDR_PQ;
 }
 
@@ -1031,6 +1038,14 @@ static void _update_pq_peak_visibility(dt_lib_export_t *d)
 {
   gtk_widget_set_visible(d->pq_peak, _export_may_be_pq(dt_conf_get_int(CONFIG_PREFIX "icctype")));
 }
+
+#ifdef HAVE_LIBUHDR
+static void _ultrahdr_changed(GtkWidget *widget, dt_lib_export_t *d)
+{
+  _update_dimensions(d);
+  _update_pq_peak_visibility(d);
+}
+#endif
 
 static void _set_profile_conf(GtkWidget *widget)
 {
@@ -1547,6 +1562,11 @@ void gui_init(dt_lib_module_t *self)
     if(module->widget)
     {
       gtk_container_add(GTK_CONTAINER(d->format_extra_container), module->widget);
+#ifdef HAVE_LIBUHDR
+      GtkWidget *toggle = g_object_get_data(G_OBJECT(module->widget), "dt-jpeg-ultrahdr");
+      if(toggle)
+        g_signal_connect(G_OBJECT(toggle), "value-changed", G_CALLBACK(_ultrahdr_changed), d);
+#endif
     }
   }
 

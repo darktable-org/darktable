@@ -540,17 +540,14 @@ if(USE_HEIF)
   endif()
 endif()
 
-# Reset on every configure so a stale value cannot keep the module enabled
-# when USE_ULTRAHDR is turned off or libuhdr disappears.
-set(UltraHDR_FOUND OFF CACHE INTERNAL "")
 if(USE_ULTRAHDR)
-  # libultrahdr has no CMake CONFIG package, so locate it via pkg-config.
-  # NOTE: the pkg-config module and link name are "libuhdr" (NOT "libultrahdr").
-  find_package(PkgConfig)
+  find_package(PkgConfig QUIET)
   if(PkgConfig_FOUND)
-    # pkg_check_modules() stores UltraHDR_FOUND in the cache itself, which
-    # src/imageio/format/CMakeLists.txt reads to gate the module.
     pkg_check_modules(UltraHDR IMPORTED_TARGET libuhdr)
+    if(UltraHDR_FOUND)
+      add_definitions(-DHAVE_LIBUHDR)
+      list(APPEND SOURCES "imageio/format/ultrahdr.c")
+    endif()
   endif()
 endif()
 
@@ -1328,6 +1325,9 @@ endif()
 
 target_link_libraries(lib_darktable PUBLIC ${STATIC_LIBS})
 target_link_libraries(lib_darktable PRIVATE whereami)
+if(TARGET PkgConfig::UltraHDR)
+  target_link_libraries(lib_darktable PRIVATE PkgConfig::UltraHDR)
+endif()
 target_link_libraries(lib_darktable PUBLIC ${LIBS})
 
 unset(LIBS)

@@ -21,8 +21,9 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/control.h"
 #include "imageio/imageio_common.h"
-#include "imageio/imageio_module.h"
+#include "imageio/format/jpeg.h"
 #include "imageio/format/imageio_format_api.h"
 #include <inttypes.h>
 #include <setjmp.h>
@@ -35,24 +36,11 @@
 #undef HAVE_STDLIB_H
 #undef HAVE_STDDEF_H
 
-DT_MODULE(3)
-
-typedef enum dt_imageio_jpeg_subsample_t
-{
-  DT_SUBSAMPLE_AUTO,
-  DT_SUBSAMPLE_444,
-  DT_SUBSAMPLE_440,
-  DT_SUBSAMPLE_422,
-  DT_SUBSAMPLE_420
-} dt_imageio_jpeg_subsample_t;
+DT_MODULE(4)
 
 typedef struct dt_imageio_jpeg_t
 {
-  dt_imageio_module_data_t global;
-  int quality;
-  dt_imageio_jpeg_subsample_t subsample;
-  struct jpeg_source_mgr src;
-  struct jpeg_destination_mgr dest;
+  dt_imageio_jpeg_params_t params;
   struct jpeg_decompress_struct dinfo;
   struct jpeg_compress_struct cinfo;
   FILE *f;
@@ -62,6 +50,11 @@ typedef struct dt_imageio_jpeg_gui_data_t
 {
   GtkWidget *quality;
   GtkWidget *subsample;
+#ifdef HAVE_LIBUHDR
+  GtkWidget *ultrahdr;
+  GtkWidget *gainmap_quality;
+  GtkWidget *gainmap_downscale;
+#endif
 } dt_imageio_jpeg_gui_data_t;
 
 // error functions
@@ -181,6 +174,25 @@ int write_image(dt_imageio_module_data_t *jpg_tmp,
                 const gboolean export_masks)
 {
   dt_imageio_jpeg_t *jpg = (dt_imageio_jpeg_t *)jpg_tmp;
+  const dt_imageio_jpeg_params_t *params = &jpg->params;
+#ifdef HAVE_LIBUHDR
+  if(params->ultrahdr)
+  {
+    if(params->subsample == DT_SUBSAMPLE_440)
+    {
+      dt_print(DT_DEBUG_ALWAYS, "[ultrahdr] 4:4:0 chroma subsampling is unsupported");
+      dt_control_log(_("choose a chroma subsampling other than 4:4:0 for UltraHDR"));
+      return 1;
+    }
+    if(params->global.width > DT_ULTRAHDR_MAX_DIMENSION
+       || params->global.height > DT_ULTRAHDR_MAX_DIMENSION)
+    {
+      dt_print(DT_DEBUG_ALWAYS, "[ultrahdr] image exceeds %d pixels per side", DT_ULTRAHDR_MAX_DIMENSION);
+      dt_control_log(_("maximum image dimension for UltraHDR is %d pixels"), DT_ULTRAHDR_MAX_DIMENSION);
+      return 1;
+    }
+  }
+#endif
   const uint8_t *in = (const uint8_t *)in_tmp;
   struct dt_imageio_jpeg_error_mgr jerr;
 
@@ -196,20 +208,20 @@ int write_image(dt_imageio_module_data_t *jpg_tmp,
   if(!f) return 1;
   jpeg_stdio_dest(&(jpg->cinfo), f);
 
-  jpg->cinfo.image_width = jpg->global.width;
-  jpg->cinfo.image_height = jpg->global.height;
+  jpg->cinfo.image_width = params->global.width;
+  jpg->cinfo.image_height = params->global.height;
   jpg->cinfo.input_components = 3;
   jpg->cinfo.in_color_space = JCS_RGB;
   jpeg_set_defaults(&(jpg->cinfo));
-  jpeg_set_quality(&(jpg->cinfo), jpg->quality, TRUE);
+  jpeg_set_quality(&(jpg->cinfo), params->quality, TRUE);
 
-  if(jpg->quality > 90) jpg->cinfo.comp_info[0].v_samp_factor = 1;
-  if(jpg->quality > 92) jpg->cinfo.comp_info[0].h_samp_factor = 1;
-  if(jpg->quality > 95) jpg->cinfo.dct_method = JDCT_FLOAT;
-  if(jpg->quality < 50) jpg->cinfo.dct_method = JDCT_IFAST;
-  if(jpg->quality < 80) jpg->cinfo.smoothing_factor = 20;
-  if(jpg->quality < 60) jpg->cinfo.smoothing_factor = 40;
-  if(jpg->quality < 40) jpg->cinfo.smoothing_factor = 60;
+  if(params->quality > 90) jpg->cinfo.comp_info[0].v_samp_factor = 1;
+  if(params->quality > 92) jpg->cinfo.comp_info[0].h_samp_factor = 1;
+  if(params->quality > 95) jpg->cinfo.dct_method = JDCT_FLOAT;
+  if(params->quality < 50) jpg->cinfo.dct_method = JDCT_IFAST;
+  if(params->quality < 80) jpg->cinfo.smoothing_factor = 20;
+  if(params->quality < 60) jpg->cinfo.smoothing_factor = 40;
+  if(params->quality < 40) jpg->cinfo.smoothing_factor = 60;
   jpg->cinfo.optimize_coding = 1;
 
   // Common part for all subsampling formulas:
@@ -218,28 +230,29 @@ int write_image(dt_imageio_module_data_t *jpg_tmp,
   jpg->cinfo.comp_info[2].h_samp_factor = 1;
   jpg->cinfo.comp_info[2].v_samp_factor = 1;
 
-  const int subsample = dt_conf_get_int("plugins/imageio/format/jpeg/subsample");
-  switch(subsample)
+  switch(params->subsample)
   {
-    case 1: // 1x1 1x1 1x1 (4:4:4) : No chroma subsampling
+    case DT_SUBSAMPLE_AUTO:
+      break;
+    case DT_SUBSAMPLE_444: // 1x1 1x1 1x1 (4:4:4) : No chroma subsampling
     {
       jpg->cinfo.comp_info[0].h_samp_factor = 1;
       jpg->cinfo.comp_info[0].v_samp_factor = 1;
       break;
     }
-    case 2: // 1x2 1x1 1x1 (4:4:0) : Color sampling rate halved vertically
+    case DT_SUBSAMPLE_440: // 1x2 1x1 1x1 (4:4:0) : Color sampling rate halved vertically
     {
       jpg->cinfo.comp_info[0].h_samp_factor = 1;
       jpg->cinfo.comp_info[0].v_samp_factor = 2;
       break;
     }
-    case 3: // 2x1 1x1 1x1 (4:2:2) : Color sampling rate halved horizontally
+    case DT_SUBSAMPLE_422: // 2x1 1x1 1x1 (4:2:2) : Color sampling rate halved horizontally
     {
       jpg->cinfo.comp_info[0].h_samp_factor = 2;
       jpg->cinfo.comp_info[0].v_samp_factor = 1;
       break;
     }
-    case 4: // 2x2 1x1 1x1 (4:2:0) : Color sampling rate halved horizontally and vertically
+    case DT_SUBSAMPLE_420: // 2x2 1x1 1x1 (4:2:0) : Color sampling rate halved horizontally and vertically
     {
       jpg->cinfo.comp_info[0].h_samp_factor = 2;
       jpg->cinfo.comp_info[0].v_samp_factor = 2;
@@ -269,13 +282,13 @@ int write_image(dt_imageio_module_data_t *jpg_tmp,
     }
   }
 
-  uint8_t *row = dt_alloc_align_uint8(3 * jpg->global.width);
+  uint8_t *row = dt_alloc_align_uint8(3 * params->global.width);
   const uint8_t *buf;
   while(row && jpg->cinfo.next_scanline < jpg->cinfo.image_height)
   {
     JSAMPROW tmp[1];
     buf = in + (size_t)jpg->cinfo.next_scanline * jpg->cinfo.image_width * 4;
-    for(int i = 0; i < jpg->global.width; i++)
+    for(int i = 0; i < params->global.width; i++)
       for(int k = 0; k < 3; k++) row[3 * i + k] = buf[4 * i + k];
     tmp[0] = row;
     jpeg_write_scanlines(&(jpg->cinfo), tmp, 1);
@@ -309,8 +322,8 @@ static int __attribute__((__unused__)) read_header(const char *filename,
   jpeg_stdio_src(&(jpg->dinfo), jpg->f);
   // jpg->dinfo.buffered_image = TRUE;
   jpeg_read_header(&(jpg->dinfo), TRUE);
-  jpg->global.width = jpg->dinfo.image_width;
-  jpg->global.height = jpg->dinfo.image_height;
+  jpg->params.global.width = jpg->dinfo.image_width;
+  jpg->params.global.height = jpg->dinfo.image_height;
   return 0;
 }
 
@@ -343,7 +356,7 @@ int read_image(dt_imageio_module_data_t *jpg_tmp,
     else
       for(JDIMENSION i = 0; i < jpg->dinfo.image_width; i++)
         for(int k = 0; k < 3; k++) tmp[4 * i + k] = row_pointer[0][3 * i + k];
-    tmp += 4 * jpg->global.width;
+    tmp += 4 * jpg->params.global.width;
   }
   if(setjmp(jerr.setjmp_buffer))
   {
@@ -361,9 +374,7 @@ int read_image(dt_imageio_module_data_t *jpg_tmp,
 
 size_t params_size(dt_imageio_module_format_t *self)
 {
-  return sizeof(dt_imageio_module_data_t)
-    + sizeof(int)
-    + sizeof(dt_imageio_jpeg_subsample_t);
+  return sizeof(dt_imageio_jpeg_params_t);
 }
 
 void *legacy_params(dt_imageio_module_format_t *self,
@@ -373,99 +384,55 @@ void *legacy_params(dt_imageio_module_format_t *self,
                     int *new_version,
                     size_t *new_size)
 {
-  typedef struct dt_imageio_jpeg_v2_t
-  {
-    dt_imageio_module_data_t global;
-    int quality;
-    struct jpeg_source_mgr src;
-    struct jpeg_destination_mgr dest;
-    struct jpeg_decompress_struct dinfo;
-    struct jpeg_compress_struct cinfo;
-    FILE *f;
-  } dt_imageio_jpeg_v2_t;
+  if(old_version < 1 || old_version > 3) return NULL;
 
+  typedef struct dt_imageio_jpeg_v1_t
+  {
+    int max_width, max_height;
+    int width, height;
+    char style[128];
+    int quality;
+  } dt_imageio_jpeg_v1_t;
+
+  const size_t size = old_version == 1 ? sizeof(dt_imageio_jpeg_v1_t)
+                    : old_version == 2 ? offsetof(dt_imageio_jpeg_params_t, subsample)
+                                       : offsetof(dt_imageio_jpeg_params_t, ultrahdr);
+  if(old_params_size < size) return NULL;
+
+  dt_imageio_jpeg_params_t *n = calloc(1, sizeof(*n));
+  if(!n) return NULL;
   if(old_version == 1)
   {
-    typedef struct dt_imageio_jpeg_v1_t
-    {
-      int max_width, max_height;
-      int width, height;
-      char style[128];
-      int quality;
-      struct jpeg_source_mgr src;
-      struct jpeg_destination_mgr dest;
-      struct jpeg_decompress_struct dinfo;
-      struct jpeg_compress_struct cinfo;
-      FILE *f;
-    } dt_imageio_jpeg_v1_t;
-
-    const dt_imageio_jpeg_v1_t *o = (dt_imageio_jpeg_v1_t *)old_params;
-    dt_imageio_jpeg_v2_t *n = malloc(sizeof(dt_imageio_jpeg_v2_t));
-
+    const dt_imageio_jpeg_v1_t *o = old_params;
     n->global.max_width = o->max_width;
     n->global.max_height = o->max_height;
     n->global.width = o->width;
     n->global.height = o->height;
-    g_strlcpy(n->global.style, o->style, sizeof(o->style));
-    n->global.style_append = FALSE;
+    memcpy(n->global.style, o->style, sizeof(o->style));
     n->quality = o->quality;
-    n->src = o->src;
-    n->dest = o->dest;
-    n->dinfo = o->dinfo;
-    n->cinfo = o->cinfo;
-    n->f = o->f;
-
-    *new_version = 2;
-    *new_size = sizeof(dt_imageio_module_data_t) + sizeof(int);
-    return n;
   }
+  else
+    memcpy(n, old_params, size);
 
-  typedef struct dt_imageio_jpeg_v3_t
-  {
-    dt_imageio_module_data_t global;
-    int quality;
-    dt_imageio_jpeg_subsample_t subsample;
-    struct jpeg_source_mgr src;
-    struct jpeg_destination_mgr dest;
-    struct jpeg_decompress_struct dinfo;
-    struct jpeg_compress_struct cinfo;
-    FILE *f;
-  } dt_imageio_jpeg_v3_t;
-
-  if(old_version == 2)
-  {
-    const dt_imageio_jpeg_v2_t *o = (dt_imageio_jpeg_v2_t *)old_params;
-    dt_imageio_jpeg_v3_t *n = malloc(sizeof(dt_imageio_jpeg_v3_t));
-
-    n->global.max_width = o->global.max_width;
-    n->global.max_height = o->global.max_height;
-    n->global.width = o->global.width;
-    n->global.height = o->global.height;
-    g_strlcpy(n->global.style, o->global.style, sizeof(o->global.style));
-    n->global.style_append = o->global.style_append;
-    n->quality = o->quality;
-    n->subsample = DT_SUBSAMPLE_AUTO;
-    n->src = o->src;
-    n->dest = o->dest;
-    n->dinfo = o->dinfo;
-    n->cinfo = o->cinfo;
-    n->f = o->f;
-
-    *new_version = 3;
-    *new_size = sizeof(dt_imageio_module_data_t)
-      + sizeof(int) + sizeof(dt_imageio_jpeg_subsample_t);
-    return n;
-  }
-
-  return NULL;
+  n->global.style[sizeof(n->global.style) - 1] = '\0';
+  n->gainmap_quality = dt_confgen_get_int("plugins/imageio/format/jpeg/gainmap_quality", DT_DEFAULT);
+  n->gainmap_downscale = dt_confgen_get_int("plugins/imageio/format/jpeg/gainmap_downscale", DT_DEFAULT);
+  *new_version = 4;
+  *new_size = sizeof(*n);
+  return n;
 }
 
 void *get_params(dt_imageio_module_format_t *self)
 {
-  // adjust this if more params are stored (subsampling etc)
-  dt_imageio_jpeg_t *d = calloc(1, sizeof(dt_imageio_jpeg_t));
-  d->quality = dt_conf_get_int("plugins/imageio/format/jpeg/quality");
-  d->subsample = dt_conf_get_int("plugins/imageio/format/jpeg/subsample");
+  dt_imageio_jpeg_t *d = calloc(1, sizeof(*d));
+  if(!d) return NULL;
+  d->params.quality = dt_conf_get_int("plugins/imageio/format/jpeg/quality");
+  d->params.subsample = dt_conf_get_int("plugins/imageio/format/jpeg/subsample");
+#ifdef HAVE_LIBUHDR
+  d->params.ultrahdr = dt_conf_get_bool("plugins/imageio/format/jpeg/ultrahdr");
+#endif
+  d->params.gainmap_quality = dt_conf_get_int("plugins/imageio/format/jpeg/gainmap_quality");
+  d->params.gainmap_downscale = dt_conf_get_int("plugins/imageio/format/jpeg/gainmap_downscale");
   return d;
 }
 
@@ -480,10 +447,15 @@ int set_params(dt_imageio_module_format_t *self,
                const int size)
 {
   if(size != self->params_size(self)) return 1;
-  const dt_imageio_jpeg_t *d = (dt_imageio_jpeg_t *)params;
+  const dt_imageio_jpeg_params_t *d = params;
   dt_imageio_jpeg_gui_data_t *g = self->gui_data;
   dt_bauhaus_slider_set(g->quality, d->quality);
   dt_bauhaus_combobox_set(g->subsample, d->subsample);
+#ifdef HAVE_LIBUHDR
+  dt_bauhaus_toggle_set(g->ultrahdr, d->ultrahdr);
+  dt_bauhaus_slider_set(g->gainmap_quality, d->gainmap_quality);
+  dt_bauhaus_combobox_set(g->gainmap_downscale, d->gainmap_downscale);
+#endif
   return 0;
 }
 
@@ -492,6 +464,14 @@ int dimension(struct dt_imageio_module_format_t *self,
               uint32_t *width,
               uint32_t *height)
 {
+#ifdef HAVE_LIBUHDR
+  const dt_imageio_jpeg_params_t *params = (const dt_imageio_jpeg_params_t *)data;
+  if(params ? params->ultrahdr : dt_conf_get_bool("plugins/imageio/format/jpeg/ultrahdr"))
+  {
+    *width = *height = DT_ULTRAHDR_MAX_DIMENSION;
+    return 1;
+  }
+#endif
   /* maximum dimensions supported by JPEG images */
   *width = 65535U;
   *height = 65535U;
@@ -526,8 +506,13 @@ int flags(dt_imageio_module_data_t *data)
 void init(dt_imageio_module_format_t *self)
 {
 #ifdef USE_LUA
-  dt_lua_register_module_member(darktable.lua_state.state, self,
-                                dt_imageio_jpeg_t, quality, int);
+  lua_State *L = darktable.lua_state.state;
+  dt_lua_register_module_member(L, self, dt_imageio_jpeg_params_t, quality, int);
+#ifdef HAVE_LIBUHDR
+  dt_lua_register_module_member(L, self, dt_imageio_jpeg_params_t, ultrahdr, bool);
+  dt_lua_register_module_member(L, self, dt_imageio_jpeg_params_t, gainmap_quality, int);
+  dt_lua_register_module_member(L, self, dt_imageio_jpeg_params_t, gainmap_downscale, int);
+#endif
 #endif
 }
 void cleanup(dt_imageio_module_format_t *self)
@@ -556,6 +541,26 @@ static void subsample_combobox_changed(GtkWidget *widget,
   const dt_imageio_jpeg_subsample_t subsample = dt_bauhaus_combobox_get(widget);
   dt_conf_set_int("plugins/imageio/format/jpeg/subsample", subsample);
 }
+
+#ifdef HAVE_LIBUHDR
+static void _ultrahdr_changed(GtkWidget *widget, dt_imageio_jpeg_gui_data_t *g)
+{
+  const gboolean enabled = dt_bauhaus_toggle_get(widget);
+  dt_conf_set_bool("plugins/imageio/format/jpeg/ultrahdr", enabled);
+  gtk_widget_set_visible(g->gainmap_quality, enabled);
+  gtk_widget_set_visible(g->gainmap_downscale, enabled);
+}
+
+static void _gainmap_quality_changed(GtkWidget *widget, gpointer user_data)
+{
+  dt_conf_set_int("plugins/imageio/format/jpeg/gainmap_quality", (int)dt_bauhaus_slider_get(widget));
+}
+
+static void _gainmap_downscale_changed(GtkWidget *widget, gpointer user_data)
+{
+  dt_conf_set_int("plugins/imageio/format/jpeg/gainmap_downscale", dt_bauhaus_combobox_get(widget));
+}
+#endif
 
 void gui_init(dt_imageio_module_format_t *self)
 {
@@ -597,6 +602,46 @@ void gui_init(dt_imageio_module_format_t *self)
      N_("auto"), N_("4:4:4"), N_("4:4:0"), N_("4:2:2"), N_("4:2:0"));
 
   self->widget = dt_gui_vbox(g->quality, g->subsample);
+#ifdef HAVE_LIBUHDR
+  g->ultrahdr = dt_bauhaus_toggle_new((dt_iop_module_t *)self);
+  dt_bauhaus_widget_set_label(g->ultrahdr, NULL, N_("add UltraHDR gain map"));
+  gtk_widget_set_tooltip_text(g->ultrahdr,
+                              _("render the same edit for SDR and HDR in one JPEG.\n"
+                                "choose sRGB or Display P3 for the SDR image.\n"
+                                "a PQ profile selects the HDR gamut and uses sRGB for SDR.\n"
+                                "the encoder may discard XMP and IPTC metadata"));
+  dt_bauhaus_toggle_set_default(g->ultrahdr,
+                               dt_confgen_get_bool("plugins/imageio/format/jpeg/ultrahdr", DT_DEFAULT));
+  dt_bauhaus_toggle_set(g->ultrahdr, dt_conf_get_bool("plugins/imageio/format/jpeg/ultrahdr"));
+  g_object_set_data(G_OBJECT(self->widget), "dt-jpeg-ultrahdr", g->ultrahdr);
+
+  g->gainmap_quality = dt_bauhaus_slider_new_with_range
+    ((dt_iop_module_t *)self,
+     dt_confgen_get_int("plugins/imageio/format/jpeg/gainmap_quality", DT_MIN),
+     dt_confgen_get_int("plugins/imageio/format/jpeg/gainmap_quality", DT_MAX),
+     1,
+     dt_confgen_get_int("plugins/imageio/format/jpeg/gainmap_quality", DT_DEFAULT),
+     0);
+  dt_bauhaus_widget_set_label(g->gainmap_quality, NULL, N_("gain map quality"));
+  gtk_widget_set_tooltip_text(g->gainmap_quality, _("compression quality of the HDR gain map"));
+  dt_bauhaus_slider_set(g->gainmap_quality, dt_conf_get_int("plugins/imageio/format/jpeg/gainmap_quality"));
+  g_signal_connect(G_OBJECT(g->gainmap_quality), "value-changed",
+                   G_CALLBACK(_gainmap_quality_changed), NULL);
+
+  DT_BAUHAUS_COMBOBOX_NEW_FULL
+    (g->gainmap_downscale, self, NULL, N_("gain map resolution"),
+     _("resolution of the HDR gain map relative to the image.\n"
+       "lower resolutions produce smaller files"),
+     dt_conf_get_int("plugins/imageio/format/jpeg/gainmap_downscale"),
+     _gainmap_downscale_changed, self,
+     N_("full"), N_("half"), N_("quarter"));
+
+  dt_gui_box_add(self->widget, g->ultrahdr, g->gainmap_quality, g->gainmap_downscale);
+  gtk_widget_set_no_show_all(g->gainmap_quality, TRUE);
+  gtk_widget_set_no_show_all(g->gainmap_downscale, TRUE);
+  g_signal_connect(G_OBJECT(g->ultrahdr), "value-changed", G_CALLBACK(_ultrahdr_changed), g);
+  _ultrahdr_changed(g->ultrahdr, g);
+#endif
 }
 
 void gui_cleanup(dt_imageio_module_format_t *self)
@@ -611,6 +656,12 @@ void gui_reset(dt_imageio_module_format_t *self)
                         dt_confgen_get_int("plugins/imageio/format/jpeg/quality",
                                            DT_DEFAULT));
   dt_bauhaus_combobox_set(g->subsample, DT_SUBSAMPLE_AUTO);
+#ifdef HAVE_LIBUHDR
+  dt_bauhaus_widget_reset(g->ultrahdr);
+  dt_bauhaus_widget_reset(g->gainmap_quality);
+  dt_bauhaus_combobox_set(g->gainmap_downscale,
+                          dt_confgen_get_int("plugins/imageio/format/jpeg/gainmap_downscale", DT_DEFAULT));
+#endif
 }
 
 // clang-format off

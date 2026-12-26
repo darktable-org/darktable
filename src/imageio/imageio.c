@@ -44,6 +44,10 @@
 #include "imageio/imageio_jpegxl.h"
 #endif
 
+#ifdef HAVE_LIBUHDR
+#include "imageio/format/jpeg.h"
+#endif
+
 #include "imageio/imageio_jpeg.h"
 #include "imageio/imageio_pfm.h"
 #include "imageio/imageio_png.h"
@@ -1061,6 +1065,34 @@ static double _get_pipescale(dt_dev_pixelpipe_t *pipe,
   return fmin(scalex, scaley);
 }
 
+static gboolean _render_export(dt_dev_pixelpipe_t *pipe,
+                               dt_develop_t *dev,
+                               const int width,
+                               const int height,
+                               const float scale,
+                               const gboolean high_quality)
+{
+  // low quality downsamples after demosaic instead of just before the border and watermark
+  dt_dev_pixelpipe_iop_t *finalscale = NULL;
+  if(!high_quality)
+  {
+    for(GList *nodes = g_list_last(pipe->nodes); nodes; nodes = g_list_previous(nodes))
+    {
+      dt_dev_pixelpipe_iop_t *node = nodes->data;
+      if(dt_iop_module_is_finalscale(node->module))
+      {
+        if(node->enabled) finalscale = node;
+        break;
+      }
+    }
+  }
+
+  if(finalscale) finalscale->enabled = FALSE;
+  const gboolean failed = dt_dev_pixelpipe_process_no_gamma(pipe, dev, 0, 0, width, height, scale);
+  if(finalscale) finalscale->enabled = TRUE;
+  return !failed && pipe->backbuf && pipe->backbuf_width == width && pipe->backbuf_height == height;
+}
+
 gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                                       const char *filename,
                                       dt_imageio_module_format_t *format,
@@ -1075,7 +1107,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                                       const char *filter,
                                       const gboolean copy_metadata,
                                       const gboolean export_masks,
-                                      const dt_colorspaces_color_profile_type_t icc_type,
+                                      dt_colorspaces_color_profile_type_t icc_type,
                                       const gchar *icc_filename,
                                       const dt_iop_color_intent_t icc_intent,
                                       dt_imageio_module_storage_t *storage,
@@ -1085,6 +1117,15 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                                       dt_export_metadata_t *metadata,
                                       const int history_end)
 {
+  gchar *base_filename = NULL;
+#ifdef HAVE_LIBUHDR
+  const dt_imageio_jpeg_params_t *jpeg =
+    !thumbnail_export && !ignore_exif && format == dt_imageio_get_format_by_name("jpeg")
+    ? (const dt_imageio_jpeg_params_t *)format_params : NULL;
+  const gboolean ultrahdr = jpeg && jpeg->ultrahdr && !dt_check_gimpmode("thumb");
+  dt_colorspaces_color_profile_type_t hdr_type = DT_COLORSPACE_PQ_REC2020;
+#endif
+
   dt_develop_t dev;
   dt_dev_init(&dev, FALSE);
   dt_dev_load_image(&dev, imgid);
@@ -1238,6 +1279,27 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
   dt_dev_pixelpipe_create_nodes(&pipe, &dev);
   dt_dev_pixelpipe_synch_all(&pipe, &dev);
 
+#ifdef HAVE_LIBUHDR
+  if(ultrahdr)
+  {
+    // colorout also resolves the profile inherited from the edit or export style
+    icc_type = pipe.colorout_encoding.type;
+    if(icc_type == DT_COLORSPACE_PQ_REC2020 || icc_type == DT_COLORSPACE_PQ_P3)
+    {
+      hdr_type = icc_type;
+      icc_type = DT_COLORSPACE_SRGB;
+      dt_dev_pixelpipe_set_icc(&pipe, icc_type, NULL, icc_intent);
+      dt_dev_pixelpipe_synch_all(&pipe, &dev);
+    }
+    else if(icc_type != DT_COLORSPACE_SRGB && icc_type != DT_COLORSPACE_DISPLAY_P3)
+    {
+      dt_print(DT_DEBUG_ALWAYS, "[ultrahdr] unsupported SDR output profile %d", icc_type);
+      dt_control_log(_("choose sRGB or Display P3 for the UltraHDR base image"));
+      goto error;
+    }
+  }
+#endif
+
   if(darktable.unmuted & DT_DEBUG_IMAGEIO)
   {
     char mbuf[2048] = { 0 };
@@ -1358,57 +1420,33 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
 
   dt_get_perf_times(&start);
   const gboolean hq_process = high_quality_processing || scale > 1.0f;
-  if(hq_process)
+  if(!_render_export(&pipe, &dev, processed_width, processed_height, scale, hq_process))
   {
-    /*
-     * if high quality processing was requested, downsampling will be done
-     * at the very end of the pipe (just before border and watermark)
-     */
-    dt_dev_pixelpipe_process_no_gamma(&pipe, &dev, 0, 0,
-                                      processed_width, processed_height, scale);
-  }
-  else
-  {
-    // else, downsampling will be right after demosaic
-
-    // so we need to turn temporarily disable in-pipe late downsampling iop.
-
-    // find the finalscale module
-    dt_dev_pixelpipe_iop_t *finalscale = NULL;
-    {
-      for(const GList *nodes = g_list_last(pipe.nodes);
-          nodes;
-          nodes = g_list_previous(nodes))
-      {
-        dt_dev_pixelpipe_iop_t *node = nodes->data;
-        if(dt_iop_module_is_finalscale(node->module))
-        {
-          finalscale = node;
-          break;
-        }
-      }
-    }
-
-    if(finalscale) finalscale->enabled = FALSE;
-
-    dt_dev_pixelpipe_process_no_gamma(&pipe, &dev, 0, 0,
-                                      processed_width, processed_height, scale);
-
-    if(finalscale) finalscale->enabled = TRUE;
+    dt_print(DT_DEBUG_IMAGEIO, "[dt_imageio_export_with_flags] no valid output buffer");
+    goto error;
   }
   dt_show_times(&start,
                 thumbnail_export
                   ? "[dev_process_thumbnail] pixel pipeline processing"
                   : "[dev_process_export] pixel pipeline processing");
 
-  uint8_t *outbuf = pipe.backbuf;
-  if(outbuf == NULL)
+#ifdef HAVE_LIBUHDR
+  if(ultrahdr)
   {
-    dt_print(DT_DEBUG_IMAGEIO,
-             "[dt_imageio_export_with_flags] no valid output buffer");
-    goto error;
-  }
+    if(pipe.output_encoding.type != icc_type) goto error;
 
+    // apply the usual metadata filters before libultrahdr computes the JPEG offsets
+    const int fd = g_file_open_tmp("darktable-XXXXXX.jpg", &base_filename, NULL);
+    if(fd < 0 || !g_close(fd, NULL))
+    {
+      dt_control_log(_("could not create the temporary SDR JPEG"));
+      goto error;
+    }
+  }
+#endif
+
+  const char *output_filename = base_filename ? base_filename : filename;
+  uint8_t *outbuf = pipe.backbuf;
   // downconversion to low-precision formats:
   uint8_t *buf8 = NULL;
   if(bpp == 8)
@@ -1490,7 +1528,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
     const int length = dt_exif_read_blob(&exif_profile, pathname, imgid, sRGB,
                                          processed_width, processed_height, FALSE);
 
-    res = (format->write_image(format_params, filename, outbuf, icc_type,
+    res = (format->write_image(format_params, output_filename, outbuf, icc_type,
                               icc_filename, exif_profile, length, imgid,
                               num, total, &pipe, export_masks)) != 0;
 
@@ -1498,7 +1536,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
   }
   else
   {
-    res = (format->write_image(format_params, filename, outbuf, icc_type,
+    res = (format->write_image(format_params, output_filename, outbuf, icc_type,
                               icc_filename, NULL, 0, imgid, num, total,
                               &pipe, export_masks)) != 0;
   }
@@ -1511,9 +1549,30 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
   if(copy_metadata
      && (format->flags(format_params) & FORMAT_FLAGS_SUPPORT_XMP))
   {
-    dt_exif_xmp_attach_export(imgid, filename, metadata, &dev, &pipe);
-    // no need to cancel the export if this fail
+    const gboolean failed = dt_exif_xmp_attach_export(imgid, output_filename, metadata, &dev, &pipe);
+    if(failed && base_filename) goto error;
   }
+
+#ifdef HAVE_LIBUHDR
+  if(ultrahdr)
+  {
+    // replay the same history and export style with the HDR output headroom
+    pipe.levels = IMAGEIO_RGB | IMAGEIO_INT10;
+    dt_dev_pixelpipe_set_icc(&pipe, hdr_type, NULL, icc_intent);
+    pipe.changed |= DT_DEV_PIPE_SYNCH;
+    dt_dev_pixelpipe_change(&pipe, &dev);
+    if(!_render_export(&pipe, &dev, processed_width, processed_height, scale, hq_process)
+       || pipe.output_encoding.type != hdr_type
+       || !dt_imageio_write_ultrahdr(jpeg, filename, base_filename, (const float *)pipe.backbuf,
+                                     icc_type, hdr_type))
+    {
+      dt_control_log(_("could not add the UltraHDR gain map"));
+      goto error;
+    }
+    g_unlink(base_filename);
+    g_free(base_filename);
+  }
+#endif
 
   dt_dev_pixelpipe_cleanup(&pipe);
   dt_dev_cleanup(&dev);
@@ -1553,6 +1612,11 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
   return FALSE; // success
 
 error:
+  if(base_filename)
+  {
+    g_unlink(base_filename);
+    g_free(base_filename);
+  }
   dt_dev_pixelpipe_cleanup(&pipe);
 error_early:
   dt_dev_cleanup(&dev);
