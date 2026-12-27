@@ -54,9 +54,9 @@ static inline void accumulate(dt_aligned_pixel_t accum,
 }
 
 // 2^x for -126 <= x <= 0, within 4e-6 relative error and exactly 1 at
-// 0. It works on a whole array so that the loop vectorizes across the taps:
-// computing the weights of one tap at a time leaves half of every
-// vector unused, which made the accurate exponential twice as costly
+// 0. It works on a whole array so that the loop vectorizes; clamping
+// the input in the same loop keeps GCC from vectorizing it on SSE4 and
+// later
 static inline void _exp2_nonpositive(float *const restrict x,
                                      const size_t n)
 {
@@ -72,89 +72,127 @@ static inline void _exp2_nonpositive(float *const restrict x,
   }
 }
 
-static inline void _sum_taps(const float *const restrict c1,
-                             const float *const tap[25],
-                             const float filter[25],
-                             const float sharpen,
-                             dt_aligned_pixel_t sum,
-                             dt_aligned_pixel_t wgt)
+#define EAW_BLOCK 64
+
+// copy row y into four planes of `stride' floats, one per channel, with
+// `pad' copies of the edge pixels on either side: the taps of all pixels
+// can then be read without boundary checks, and contiguously
+static inline void _deinterleave_row(float *const restrict planes,
+                                     const float *const restrict in,
+                                     const size_t y,
+                                     const size_t width,
+                                     const size_t pad,
+                                     const size_t stride)
 {
-  // wl = exp(-sharpen * SQR(c1[0] - c2[0])) in w[k],
-  // wc = exp(-sharpen * (SQR(c1[1] - c2[1]) + SQR(c1[2] - c2[2]))) in w[32 + k]
-  float w[64] DT_ALIGNED_ARRAY;
-  const float s = -sharpen * 1.44269504f; // exp(x) = 2^(x / ln(2))
-  for(size_t k = 0; k < 25; k++)
+  const float *const restrict row = in + 4 * y * width;
+  for(size_t c = 0; c < 4; c++)
   {
-    const float dl = c1[0] - tap[k][0];
-    const float da = c1[1] - tap[k][1];
-    const float db = c1[2] - tap[k][2];
-    // clamped here, not in _exp2_nonpositive(): there it keeps
-    // the loop from vectorizing
-    const float wl = s * dl * dl;
-    const float wc = s * (da * da + db * db);
-    w[k] = wl > -126.0f ? wl : -126.0f;
-    w[32 + k] = wc > -126.0f ? wc : -126.0f;
-  }
-  _exp2_nonpositive(w, 25);
-  _exp2_nonpositive(w + 32, 25);
-  for(size_t k = 0; k < 25; k++)
-  {
-    const float f = filter[k];
-    const dt_aligned_pixel_t wk = { f * w[k], f * w[32 + k], f * w[32 + k], f };
-    for_four_channels(c)
+    float *const restrict p = planes + c * stride;
+    for(size_t x = 0; x < pad; x++)
     {
-      wgt[c] += wk[c];
-      sum[c] += wk[c] * tap[k][c];
+      p[x] = row[c];
+      p[pad + width + x] = row[4 * (width - 1) + c];
     }
+    for(size_t x = 0; x < width; x++)
+      p[pad + x] = row[4 * x + c];
   }
 }
 
-// without edge sharpness every weight is exp(0) = 1, so accumulate
-// right away instead of collecting the taps for _sum_taps()
-#define SUM_PIXEL_CONTRIBUTION \
-  do \
-  { \
-    if(flat) \
-    { \
-      const float f = filter[filter_idx]; \
-      for_four_channels(c, aligned(px2)) \
-      { \
-        wgt[c] += f; \
-        sum[c] += f * px2[c]; \
-      } \
-    } \
-    tap[filter_idx++] = px2; \
-  } while(0)
+// filter n pixels of one row from the planes of the five tap rows into
+// coarse. Each loop runs over the pixels, so it vectorizes with every
+// lane in use. The filter sums to exactly 1, so the fourth channel and,
+// without edge sharpness, all of them need no normalization
+static inline void _filter_block(const float *const rows[5],
+                                 const size_t stride,
+                                 const size_t x0,
+                                 const size_t n,
+                                 const int mult,
+                                 const float filter[25],
+                                 const float sharpen,
+                                 float coarse[4][EAW_BLOCK])
+{
+  // wl = exp(-sharpen * SQR(c1[0] - c2[0])) in el,
+  // wc = exp(-sharpen * (SQR(c1[1] - c2[1]) + SQR(c1[2] - c2[2]))) in ec
+  float el[EAW_BLOCK] DT_ALIGNED_ARRAY;
+  float ec[EAW_BLOCK] DT_ALIGNED_ARRAY;
+  float wl_sum[EAW_BLOCK] DT_ALIGNED_ARRAY;
+  float wc_sum[EAW_BLOCK] DT_ALIGNED_ARRAY;
+  const gboolean flat = sharpen == 0.0f;
+  const float s = -sharpen * 1.44269504f; // exp(x) = 2^(x / ln(2))
+  const float *const restrict c1 = rows[2] + 2 * mult + x0;
 
-#define SUM_PIXEL_PROLOGUE                                                                                   \
-  dt_aligned_pixel_t sum = { 0.0f, 0.0f, 0.0f, 0.0f };                                                       \
-  dt_aligned_pixel_t wgt = { 0.0f, 0.0f, 0.0f, 0.0f };							     \
-  size_t filter_idx = 0;
+  for(size_t c = 0; c < 4; c++)
+    for(size_t b = 0; b < n; b++) coarse[c][b] = 0.0f;
+  for(size_t b = 0; b < n; b++) wl_sum[b] = wc_sum[b] = 0.0f;
 
-#define SUM_TAPS_PROLOGUE \
-  SUM_PIXEL_PROLOGUE \
-  const float *tap[25];
+  for(int k = 0; k < 25; k++)
+  {
+    const float f = filter[k];
+    const float *const restrict q0 = rows[k / 5] + x0 + mult * (k % 5);
+    const float *const restrict q1 = q0 + stride;
+    const float *const restrict q2 = q0 + 2 * stride;
+    const float *const restrict q3 = q0 + 3 * stride;
+    if(flat || k == 12)
+    {
+      // every weight is exp(0) = 1: without edge sharpness, and for the
+      // center tap
+      if(!flat)
+        for(size_t b = 0; b < n; b++)
+        {
+          wl_sum[b] += f;
+          wc_sum[b] += f;
+        }
+      for(size_t b = 0; b < n; b++)
+      {
+        coarse[0][b] += f * q0[b];
+        coarse[1][b] += f * q1[b];
+        coarse[2][b] += f * q2[b];
+        coarse[3][b] += f * q3[b];
+      }
+      continue;
+    }
+    for(size_t b = 0; b < n; b++)
+    {
+      const float dl = c1[b] - q0[b];
+      const float da = c1[stride + b] - q1[b];
+      const float db = c1[2 * stride + b] - q2[b];
+      const float xl = s * dl * dl;
+      const float xc = s * (da * da + db * db);
+      el[b] = xl > -126.0f ? xl : -126.0f;
+      ec[b] = xc > -126.0f ? xc : -126.0f;
+    }
+    _exp2_nonpositive(el, n);
+    _exp2_nonpositive(ec, n);
+    for(size_t b = 0; b < n; b++)
+    {
+      const float wl = f * el[b];
+      const float wc = f * ec[b];
+      wl_sum[b] += wl;
+      wc_sum[b] += wc;
+      coarse[0][b] += wl * q0[b];
+      coarse[1][b] += wc * q1[b];
+      coarse[2][b] += wc * q2[b];
+      coarse[3][b] += f * q3[b];
+    }
+  }
+  if(!flat)
+    for(size_t b = 0; b < n; b++)
+    {
+      coarse[0][b] /= wl_sum[b];
+      coarse[1][b] /= wc_sum[b];
+      coarse[2][b] /= wc_sum[b];
+    }
+}
 
-#define SUM_PIXEL_EPILOGUE                                                                                   \
-  if(!flat) _sum_taps(px + 4*i, tap, filter, sharpen, sum, wgt); \
-  dt_aligned_pixel_t det;										     \
-  for_each_channel(c)      										     \
-  {													     \
-    sum[c] /= wgt[c];                                                   				     \
-    det[c] = (px[4*i+c] - sum[c]);								     	     \
-  }                                                                       				     \
-  copy_pixel_nontemporal(pcoarse + 4*i,sum);                                  				     \
-  accumulate(pdetail + 4*i, det, threshold, boost);							     \
-
-void eaw_decompose_and_synthesize(float *const restrict out,
-                                  const float *const restrict in,
-                                  float *const restrict accum,
-                                  const int scale,
-                                  const float sharpen,
-                                  const dt_aligned_pixel_t threshold,
-                                  const dt_aligned_pixel_t boost,
-                                  const ssize_t width,
-                                  const ssize_t height)
+gboolean eaw_decompose_and_synthesize(float *const restrict out,
+                                      const float *const restrict in,
+                                      float *const restrict accum,
+                                      const int scale,
+                                      const float sharpen,
+                                      const dt_aligned_pixel_t threshold,
+                                      const dt_aligned_pixel_t boost,
+                                      const ssize_t width,
+                                      const ssize_t height)
 {
   const int mult = 1 << scale;
   static const float filter[25] =
@@ -165,80 +203,78 @@ void eaw_decompose_and_synthesize(float *const restrict out,
       4.0f / 256.0f, 16.0f / 256.0f, 24.0f / 256.0f, 16.0f / 256.0f, 4.0f / 256.0f,
       1.0f / 256.0f,  4.0f / 256.0f,  6.0f / 256.0f,  4.0f / 256.0f, 1.0f / 256.0f
     };
-  const int boundary = 2 * mult;
-  const gboolean flat = sharpen == 0.0f;
+  const size_t pad = 2 * mult;
+  const size_t stride = width + 2 * pad;
+  size_t padded_size;
+  float *const restrict planebuf = dt_alloc_perthread_float(5 * 4 * stride, &padded_size);
+  if(!planebuf) return FALSE;
 
+  // the rows are visited in the order of dwt_interleave_rows(), where the
+  // next row is mostly `mult' below the last one and shares four rows of
+  // taps with it, so each task works on a contiguous range of them and
+  // keeps the deinterleaved tap rows that it can reuse
+  const size_t ntasks = MIN(4 * dt_get_num_threads(), (size_t)height);
   DT_OMP_FOR()
-  for(size_t rowid = 0; rowid < height; rowid++)
+  for(size_t t = 0; t < ntasks; t++)
   {
-    const size_t j = dwt_interleave_rows(rowid, height, mult);
-    const float *px = ((float *)in) + (size_t)4 * j * width;
-    const float *px2;
-    float *pdetail = accum + (size_t)4 * j * width;
-    float *pcoarse = out + (size_t)4 * j * width;
-
-    // for the first and last 'boundary' rows, we have to perform boundary tests for the entire row;
-    //   for the central bulk, we only need to use those slower versions on the leftmost and rightmost pixels
-    const size_t lbound = (j < boundary || j >= height - boundary) ? width-boundary : boundary;
-
-    /* The first "2*mult" pixels need a boundary check because we might try to access past the left edge,
-     * which requires nearest pixel interpolation */
-    size_t i;
-    for(i = 0; i < lbound; i++)
+    float *const restrict planes = dt_get_perthread(planebuf, padded_size);
+    ssize_t slot_y[5] = { -1, -1, -1, -1, -1 };
+    const size_t first = height * t / ntasks;
+    const size_t last = height * (t + 1) / ntasks;
+    for(size_t rowid = first; rowid < last; rowid++)
     {
-      SUM_TAPS_PROLOGUE
-      for(ssize_t jj = 0; jj < 5; jj++)
+      const size_t j = dwt_interleave_rows(rowid, height, mult);
+      const float *const restrict px = in + (size_t)4 * j * width;
+      float *const restrict pdetail = accum + (size_t)4 * j * width;
+      float *const restrict pcoarse = out + (size_t)4 * j * width;
+
+      ssize_t need[5];
+      const float *rows[5] = { NULL, NULL, NULL, NULL, NULL };
+      gboolean used[5] = { FALSE, FALSE, FALSE, FALSE, FALSE };
+      for(int r = 0; r < 5; r++)
       {
-        const ssize_t y = j + mult * (jj-2);
-        const ssize_t clamp_y = CLAMP(y,0,height-1);
-        for(ssize_t ii = 0; ii < 5; ii++)
+        need[r] = CLAMP((ssize_t)j + mult * (r - 2), 0, height - 1);
+        for(int sl = 0; sl < 5; sl++)
+          if(slot_y[sl] == need[r])
+          {
+            rows[r] = planes + sl * 4 * stride;
+            used[sl] = TRUE;
+          }
+      }
+      for(int r = 0; r < 5; r++)
+      {
+        if(rows[r]) continue;
+        int sl = 0;
+        while(used[sl]) sl++;
+        _deinterleave_row(planes + sl * 4 * stride, in, need[r], width, pad, stride);
+        slot_y[sl] = need[r];
+        used[sl] = TRUE;
+        rows[r] = planes + sl * 4 * stride;
+        // a clamped row can be needed twice
+        for(int r2 = r + 1; r2 < 5; r2++)
+          if(need[r2] == need[r]) rows[r2] = rows[r];
+      }
+
+      float coarse[4][EAW_BLOCK] DT_ALIGNED_ARRAY;
+      for(size_t x0 = 0; x0 < width; x0 += EAW_BLOCK)
+      {
+        const size_t n = MIN(EAW_BLOCK, width - x0);
+        _filter_block(rows, stride, x0, n, mult, filter, sharpen, coarse);
+        for(size_t b = 0; b < n; b++)
         {
-          ssize_t x = i + mult * ((ii)-2);
-          if(x < 0) x = 0;			// we might be looking past the left edge
-          px2 = ((float *)in) + 4 * x + (size_t)4 * clamp_y * width;
-          SUM_PIXEL_CONTRIBUTION;
+          const size_t i = x0 + b;
+          const dt_aligned_pixel_t c = { coarse[0][b], coarse[1][b], coarse[2][b], coarse[3][b] };
+          dt_aligned_pixel_t det;
+          for_each_channel(ch)
+            det[ch] = px[4*i+ch] - c[ch];
+          copy_pixel_nontemporal(pcoarse + 4*i, c);
+          accumulate(pdetail + 4*i, det, threshold, boost);
         }
       }
-      SUM_PIXEL_EPILOGUE;
-    }
-
-    /* For pixels [2*mult, width-2*mult], we don't need to do any boundary checks */
-    for( ; i < width - boundary; i++)
-    {
-      SUM_TAPS_PROLOGUE
-      px2 = ((float *)in) + (size_t)4 * (i - 2 * mult + (size_t)(j - 2 * mult) * width);
-      for(ssize_t jj = 0; jj < 5; jj++)
-      {
-        for(ssize_t ii = 0; ii < 5; ii++)
-        {
-          SUM_PIXEL_CONTRIBUTION;
-          px2 += (size_t)4 * mult;
-        }
-        px2 += (size_t)4 * (width - 5) * mult;
-      }
-      SUM_PIXEL_EPILOGUE;
-    }
-
-    /* Last 2*mult pixels in the row require the boundary check again */
-    for( ; i < width; i++)
-    {
-      SUM_TAPS_PROLOGUE
-      for(ssize_t jj = 0; jj < 5; jj++)
-      {
-        const ssize_t y = j + mult * (jj-2);
-        const ssize_t clamp_y = CLAMP(y,0,height-1);
-        for(ssize_t ii = 0; ii < 5; ii++)
-        {
-          const ssize_t x = i + mult * ((ii)-2);
-          // ensure that we don't look past either edge (left edge is possible at higher scales on small images)
-          const ssize_t clamp_x = CLAMP(x, 0, width - 1);
-          px2 = ((float *)in) + 4 * clamp_x + (size_t)4 * clamp_y * width;
-          SUM_PIXEL_CONTRIBUTION;
-        }
-      }
-      SUM_PIXEL_EPILOGUE;
     }
   }
+  dt_free_align(planebuf);
+  return TRUE;
 }
 
 void eaw_synthesize(float *const out, const float *const in, const float *const restrict detail,
@@ -277,7 +313,11 @@ static inline float dn_weight(const float *c1, const float *c2, const float inv_
   return fast_mexp2f(MAX(0, dot * var - off2));
 }
 
-#undef SUM_PIXEL_CONTRIBUTION
+#define SUM_PIXEL_PROLOGUE                                                                                   \
+  dt_aligned_pixel_t sum = { 0.0f, 0.0f, 0.0f, 0.0f };                                                       \
+  dt_aligned_pixel_t wgt = { 0.0f, 0.0f, 0.0f, 0.0f };							     \
+  size_t filter_idx = 0;
+
 #define SUM_PIXEL_CONTRIBUTION	 		                                                             \
   do                                                                                                         \
   {                                                                                                          \
@@ -291,7 +331,6 @@ static inline float dn_weight(const float *c1, const float *c2, const float inv_
     }                                                                                                        \
   } while(0)
 
-#undef SUM_PIXEL_EPILOGUE
 #define SUM_PIXEL_EPILOGUE                                                                                   \
   dt_aligned_pixel_t det;									             \
   for_each_channel(c)      										     \
