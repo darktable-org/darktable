@@ -746,7 +746,7 @@ static gboolean _tiling_requirements(dt_iop_module_t *self,
   const int vsnapper = piece->filters == 9 ? 6 : 2;
   const int t_height = vsnapper * (max_rows / vsnapper);
   const int v_height = t_height - 2*border;
-  const int n_tiles = (height + v_height - 1) / v_height;
+  const int n_tiles = v_height > 1 ? (height + v_height - 1) / v_height : INT_MAX;
 
   *overlap = border;
   *valid_rows = v_height;
@@ -1348,7 +1348,7 @@ int process_cl(dt_iop_module_t *self,
       num_tiles, tile_height, overlap);
   }
 
-  const gboolean overtiling = (iheight / MAX(1, valid_rows)) > 200;
+  const gboolean overtiling = (iheight / MAX(1, valid_rows)) > 200 || valid_rows < 2;
   // In case of excessive overtiling we do an early fallback
   if(tiling && overtiling)
   {
