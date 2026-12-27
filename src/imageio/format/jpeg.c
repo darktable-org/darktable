@@ -613,7 +613,7 @@ void gui_init(dt_imageio_module_format_t *self)
   dt_bauhaus_toggle_set_default(g->ultrahdr,
                                dt_confgen_get_bool("plugins/imageio/format/jpeg/ultrahdr", DT_DEFAULT));
   dt_bauhaus_toggle_set(g->ultrahdr, dt_conf_get_bool("plugins/imageio/format/jpeg/ultrahdr"));
-  g_object_set_data(G_OBJECT(self->widget), "dt-jpeg-ultrahdr", g->ultrahdr);
+  g_object_set_data(G_OBJECT(self->widget), "dt-hdr-gainmap", g->ultrahdr);
 
   g->gainmap_quality = dt_bauhaus_slider_new_with_range
     ((dt_iop_module_t *)self,

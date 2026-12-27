@@ -786,23 +786,21 @@ int main(int argc, char *arg[])
     }
   }
 
-  if(!strcmp(output_ext, "jpg"))
+  static const struct
   {
-    g_free(output_ext);
-    output_ext = g_strdup("jpeg");
-  }
+    const char *extension;
+    const char *module;
+  } aliases[] = { { "jpg", "jpeg" }, { "tif", "tiff" }, { "jxl", "jpegxl" }, { "heic", "heif" } };
 
-  if(!strcmp(output_ext, "tif"))
-  {
-    g_free(output_ext);
-    output_ext = g_strdup("tiff");
-  }
-
-  if(!strcmp(output_ext, "jxl"))
-  {
-    g_free(output_ext);
-    output_ext = g_strdup("jpegxl");
-  }
+  for(char *c = output_ext; *c; c++)
+    *c = g_ascii_tolower(*c);
+  for(size_t i = 0; i < G_N_ELEMENTS(aliases); i++)
+    if(!strcmp(output_ext, aliases[i].extension))
+    {
+      g_free(output_ext);
+      output_ext = g_strdup(aliases[i].module);
+      break;
+    }
 
   // init the export data structures
   dt_imageio_module_format_t *format;

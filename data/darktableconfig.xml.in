@@ -3206,6 +3206,13 @@
     <longdescription/>
   </dtconfig>
   <dtconfig>
+    <name>plugins/imageio/format/avif/gainmap</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription>add an HDR gain map to AVIF exports</shortdescription>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
     <name>plugins/imageio/format/avif/bpp</name>
     <type>
       <enum>
@@ -3251,6 +3258,13 @@
     <type min="0" max="3">int</type>
     <default>0</default>
     <shortdescription>AVIF chroma subsampling</shortdescription>
+    <longdescription/>
+  </dtconfig>
+  <dtconfig>
+    <name>plugins/imageio/format/heif/gainmap</name>
+    <type>bool</type>
+    <default>false</default>
+    <shortdescription>add an HDR gain map to HEIC exports</shortdescription>
     <longdescription/>
   </dtconfig>
   <dtconfig>

@@ -1021,6 +1021,16 @@ static gboolean _export_may_be_pq(const dt_colorspaces_color_profile_type_t icct
      && dt_conf_get_bool("plugins/imageio/format/jpeg/ultrahdr"))
     return TRUE;
 #endif
+#ifdef HAVE_AVIF_GAIN_MAP
+  if(!strcmp(dt_conf_get_string_const(CONFIG_PREFIX "format_name"), "avif")
+     && dt_conf_get_bool("plugins/imageio/format/avif/gainmap"))
+    return TRUE;
+#endif
+#ifdef HAVE_HEIF_GAIN_MAP
+  if(!strcmp(dt_conf_get_string_const(CONFIG_PREFIX "format_name"), "heif")
+     && dt_conf_get_bool("plugins/imageio/format/heif/gainmap"))
+    return TRUE;
+#endif
   return icctype == DT_COLORSPACE_NONE || dt_colorspaces_hdr_transfer(icctype) == DT_HDR_PQ;
 }
 
@@ -1039,13 +1049,11 @@ static void _update_pq_peak_visibility(dt_lib_export_t *d)
   gtk_widget_set_visible(d->pq_peak, _export_may_be_pq(dt_conf_get_int(CONFIG_PREFIX "icctype")));
 }
 
-#ifdef HAVE_LIBUHDR
-static void _ultrahdr_changed(GtkWidget *widget, dt_lib_export_t *d)
+static void _gainmap_changed(GtkWidget *widget, dt_lib_export_t *d)
 {
   _update_dimensions(d);
   _update_pq_peak_visibility(d);
 }
-#endif
 
 static void _set_profile_conf(GtkWidget *widget)
 {
@@ -1562,11 +1570,9 @@ void gui_init(dt_lib_module_t *self)
     if(module->widget)
     {
       gtk_container_add(GTK_CONTAINER(d->format_extra_container), module->widget);
-#ifdef HAVE_LIBUHDR
-      GtkWidget *toggle = g_object_get_data(G_OBJECT(module->widget), "dt-jpeg-ultrahdr");
+      GtkWidget *toggle = g_object_get_data(G_OBJECT(module->widget), "dt-hdr-gainmap");
       if(toggle)
-        g_signal_connect(G_OBJECT(toggle), "value-changed", G_CALLBACK(_ultrahdr_changed), d);
-#endif
+        g_signal_connect(G_OBJECT(toggle), "value-changed", G_CALLBACK(_gainmap_changed), d);
     }
   }
 

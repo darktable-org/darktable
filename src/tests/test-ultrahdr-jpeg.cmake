@@ -27,6 +27,10 @@ execute_process(COMMAND "${UHDR}" -m 1 -j "${work}/TRUE.jpg" -P
 if(NOT result STREQUAL "0" OR NOT info MATCHES "hdrCapacityMax ([0-9.]+)" OR NOT CMAKE_MATCH_1 GREATER 1)
   message(FATAL_ERROR "missing HDR headroom in ${work}: ${info}")
 endif()
+# the 1000 nit target is 4.93 times SDR white. allow for metadata rounding
+if(NOT info MATCHES "maxContentBoost ([0-9.]+)" OR CMAKE_MATCH_1 GREATER 5)
+  message(FATAL_ERROR "excessive gain range in ${work}: ${info}")
+endif()
 run("${UHDR}" -m 1 -j TRUE.jpg -o 2 -O 5 -z hdr.raw)
 file(SIZE "${work}/hdr.raw" bytes)
 if(bytes EQUAL 0)

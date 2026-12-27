@@ -47,6 +47,12 @@
 #ifdef HAVE_LIBUHDR
 #include "imageio/format/jpeg.h"
 #endif
+#ifdef HAVE_AVIF_GAIN_MAP
+#include "imageio/format/avif.h"
+#endif
+#ifdef HAVE_HEIF_GAIN_MAP
+#include "imageio/format/heif.h"
+#endif
 
 #include "imageio/imageio_jpeg.h"
 #include "imageio/imageio_pfm.h"
@@ -1093,6 +1099,21 @@ static gboolean _render_export(dt_dev_pixelpipe_t *pipe,
   return !failed && pipe->backbuf && pipe->backbuf_width == width && pipe->backbuf_height == height;
 }
 
+#if defined(HAVE_LIBUHDR) || defined(HAVE_AVIF_GAIN_MAP) || defined(HAVE_HEIF_GAIN_MAP)
+static void _switch_export_profile(dt_dev_pixelpipe_t *pipe,
+                                   dt_develop_t *dev,
+                                   const dt_colorspaces_color_profile_type_t type,
+                                   const dt_iop_color_intent_t intent,
+                                   const int levels)
+{
+  // replay the same history and style with the new output headroom and dither depth
+  pipe->levels = levels;
+  dt_dev_pixelpipe_set_icc(pipe, type, NULL, intent);
+  pipe->changed |= DT_DEV_PIPE_SYNCH;
+  dt_dev_pixelpipe_change(pipe, dev);
+}
+#endif
+
 gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                                       const char *filename,
                                       dt_imageio_module_format_t *format,
@@ -1124,7 +1145,26 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
     ? (const dt_imageio_jpeg_params_t *)format_params : NULL;
   const gboolean ultrahdr = jpeg && jpeg->ultrahdr && !dt_check_gimpmode("thumb");
   dt_colorspaces_color_profile_type_t hdr_type = DT_COLORSPACE_PQ_REC2020;
+#else
+  const gboolean ultrahdr = FALSE;
 #endif
+#if defined(HAVE_AVIF_GAIN_MAP) || defined(HAVE_HEIF_GAIN_MAP)
+  dt_imageio_hdr_rgb_t hdr = { 0 };
+  const gboolean full_export = !thumbnail_export && !dt_check_gimpmode("thumb");
+#endif
+#ifdef HAVE_AVIF_GAIN_MAP
+  const gboolean avif = format == dt_imageio_get_format_by_name("avif");
+  const gboolean avif_gainmap = avif && full_export && ((const dt_imageio_avif_t *)format_params)->gainmap;
+#else
+  const gboolean avif_gainmap = FALSE;
+#endif
+#ifdef HAVE_HEIF_GAIN_MAP
+  const gboolean heif = format == dt_imageio_get_format_by_name("heif");
+  const gboolean heif_gainmap = heif && full_export && ((const dt_imageio_heif_t *)format_params)->gainmap;
+#else
+  const gboolean heif_gainmap = FALSE;
+#endif
+  const gboolean packed_hdr = avif_gainmap || heif_gainmap;
 
   dt_develop_t dev;
   dt_dev_init(&dev, FALSE);
@@ -1279,26 +1319,35 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
   dt_dev_pixelpipe_create_nodes(&pipe, &dev);
   dt_dev_pixelpipe_synch_all(&pipe, &dev);
 
-#ifdef HAVE_LIBUHDR
-  if(ultrahdr)
+  const dt_colorspaces_color_profile_type_t output_type = pipe.colorout_encoding.type;
+  if(ultrahdr || packed_hdr)
   {
     // colorout also resolves the profile inherited from the edit or export style
-    icc_type = pipe.colorout_encoding.type;
-    if(icc_type == DT_COLORSPACE_PQ_REC2020 || icc_type == DT_COLORSPACE_PQ_P3)
+    icc_type = output_type;
+    if(dt_colorspaces_hdr_transfer(icc_type) == DT_HDR_PQ)
     {
+#ifdef HAVE_LIBUHDR
       hdr_type = icc_type;
+#endif
       icc_type = DT_COLORSPACE_SRGB;
       dt_dev_pixelpipe_set_icc(&pipe, icc_type, NULL, icc_intent);
       dt_dev_pixelpipe_synch_all(&pipe, &dev);
     }
     else if(icc_type != DT_COLORSPACE_SRGB && icc_type != DT_COLORSPACE_DISPLAY_P3)
     {
-      dt_print(DT_DEBUG_ALWAYS, "[ultrahdr] unsupported SDR output profile %d", icc_type);
-      dt_control_log(_("choose sRGB or Display P3 for the UltraHDR base image"));
+      dt_print(DT_DEBUG_ALWAYS, "[gain map] unsupported SDR output profile %d", icc_type);
+      dt_control_log(_("choose sRGB or Display P3 for the gain map base image"));
       goto error;
     }
   }
-#endif
+  else if(!thumbnail_export && dt_colorspaces_hdr_transfer(output_type) != DT_HDR_NONE
+          && (!strcmp(format->mime(NULL), "image/avif") || !strcmp(format->mime(NULL), "image/heif")))
+  {
+    // the dither module and the encoder must use the same precision
+    icc_type = output_type;
+    if((pipe.levels & IMAGEIO_PREC_MASK) == IMAGEIO_INT8)
+      pipe.levels = (pipe.levels & ~IMAGEIO_PREC_MASK) | IMAGEIO_INT10;
+  }
 
   if(darktable.unmuted & DT_DEBUG_IMAGEIO)
   {
@@ -1420,6 +1469,31 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
 
   dt_get_perf_times(&start);
   const gboolean hq_process = high_quality_processing || scale > 1.0f;
+#if defined(HAVE_AVIF_GAIN_MAP) || defined(HAVE_HEIF_GAIN_MAP)
+  if(packed_hdr)
+  {
+    // the second render reuses the pipe cache. retain just the packed alternate image
+    const int base_levels = pipe.levels;
+    const int depth = heif_gainmap ? DT_IMAGEIO_HEIF_HDR_DEPTH : DT_IMAGEIO_HDR_RGB_DEPTH;
+    const int levels = heif_gainmap ? IMAGEIO_INT16 : IMAGEIO_INT12;
+    _switch_export_profile(&pipe, &dev, DT_COLORSPACE_PQ_REC2020, icc_intent, IMAGEIO_RGB | levels);
+    if(!_render_export(&pipe, &dev, processed_width, processed_height, scale, hq_process)
+       || pipe.output_encoding.type != DT_COLORSPACE_PQ_REC2020)
+      goto error;
+
+    if(processed_width <= 0 || processed_height <= 0
+       || (size_t)processed_width > SIZE_MAX / (3 * sizeof(uint16_t)) / processed_height) goto error;
+    const size_t pixels = (size_t)processed_width * processed_height;
+    const size_t stride = (size_t)3 * processed_width * sizeof(uint16_t);
+    const float *rgba = (const float *)pipe.backbuf;
+    hdr.pixels = dt_alloc_align_type(uint16_t, 3 * pixels);
+    if(!dt_imageio_pack_rgb(rgba, (uint8_t *)hdr.pixels, stride, processed_width,
+                            processed_height, depth))
+      goto error;
+    dt_imageio_pq_light_level(rgba, pixels, &hdr.max_cll, &hdr.max_fall);
+    _switch_export_profile(&pipe, &dev, icc_type, icc_intent, base_levels);
+  }
+#endif
   if(!_render_export(&pipe, &dev, processed_width, processed_height, scale, hq_process))
   {
     dt_print(DT_DEBUG_IMAGEIO, "[dt_imageio_export_with_flags] no valid output buffer");
@@ -1430,11 +1504,11 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
                   ? "[dev_process_thumbnail] pixel pipeline processing"
                   : "[dev_process_export] pixel pipeline processing");
 
+  if((ultrahdr || packed_hdr) && pipe.output_encoding.type != icc_type) goto error;
+
 #ifdef HAVE_LIBUHDR
   if(ultrahdr)
   {
-    if(pipe.output_encoding.type != icc_type) goto error;
-
     // apply the usual metadata filters before libultrahdr computes the JPEG offsets
     const int fd = g_file_open_tmp("darktable-XXXXXX.jpg", &base_filename, NULL);
     if(fd < 0 || !g_close(fd, NULL))
@@ -1512,34 +1586,49 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
     md_flags_set = metadata ? (metadata->flags & meta_all) == meta_all : FALSE;
   }
 
+  // preset buffers contain only serialized fields. keep the second image local to this export
+  dt_imageio_module_data_t *write_params = format_params;
+#ifdef HAVE_AVIF_GAIN_MAP
+  dt_imageio_avif_t avif_params = { 0 };
+  if(avif)
+  {
+    memcpy(&avif_params, format_params, offsetof(dt_imageio_avif_t, hdr));
+    avif_params.gainmap = avif_gainmap;
+    avif_params.hdr = avif_gainmap ? &hdr : NULL;
+    write_params = &avif_params.global;
+  }
+#endif
+#ifdef HAVE_HEIF_GAIN_MAP
+  dt_imageio_heif_t heif_params = { 0 };
+  if(heif)
+  {
+    memcpy(&heif_params, format_params, offsetof(dt_imageio_heif_t, hdr));
+    heif_params.gainmap = heif_gainmap;
+    heif_params.hdr = heif_gainmap ? &hdr : NULL;
+    write_params = &heif_params.global;
+  }
+#endif
+
+  uint8_t *exif_profile = NULL;
+  int length = 0;
   if(!ignore_exif && md_flags_set)
   {
-    uint8_t *exif_profile = NULL; // Exif data should be 65536 bytes
-                                  // max, but if original size is
-                                  // close to that, adding new tags
-                                  // could make it go over that... so
-                                  // let it be and see what happens
-                                  // when we write the image
     char pathname[PATH_MAX] = { 0 };
     gboolean from_cache = TRUE;
     dt_image_full_path(imgid, pathname, sizeof(pathname), &from_cache);
 
     // last param is dng mode, it's false here
-    const int length = dt_exif_read_blob(&exif_profile, pathname, imgid, sRGB,
-                                         processed_width, processed_height, FALSE);
-
-    res = (format->write_image(format_params, output_filename, outbuf, icc_type,
-                              icc_filename, exif_profile, length, imgid,
-                              num, total, &pipe, export_masks)) != 0;
-
-    free(exif_profile);
+    length = dt_exif_read_blob(&exif_profile, pathname, imgid, sRGB,
+                               processed_width, processed_height, FALSE);
   }
-  else
-  {
-    res = (format->write_image(format_params, output_filename, outbuf, icc_type,
-                              icc_filename, NULL, 0, imgid, num, total,
-                              &pipe, export_masks)) != 0;
-  }
+
+  res = format->write_image(write_params, output_filename, outbuf, icc_type, icc_filename,
+                            exif_profile, length, imgid, num, total, &pipe, export_masks) != 0;
+  free(exif_profile);
+#if defined(HAVE_AVIF_GAIN_MAP) || defined(HAVE_HEIF_GAIN_MAP)
+  dt_free_align(hdr.pixels);
+  hdr.pixels = NULL;
+#endif
   dt_free_align(buf8);
 
   if(res)
@@ -1556,11 +1645,7 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
 #ifdef HAVE_LIBUHDR
   if(ultrahdr)
   {
-    // replay the same history and export style with the HDR output headroom
-    pipe.levels = IMAGEIO_RGB | IMAGEIO_INT10;
-    dt_dev_pixelpipe_set_icc(&pipe, hdr_type, NULL, icc_intent);
-    pipe.changed |= DT_DEV_PIPE_SYNCH;
-    dt_dev_pixelpipe_change(&pipe, &dev);
+    _switch_export_profile(&pipe, &dev, hdr_type, icc_intent, IMAGEIO_RGB | IMAGEIO_INT10);
     if(!_render_export(&pipe, &dev, processed_width, processed_height, scale, hq_process)
        || pipe.output_encoding.type != hdr_type
        || !dt_imageio_write_ultrahdr(jpeg, filename, base_filename, (const float *)pipe.backbuf,
@@ -1612,6 +1697,9 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid,
   return FALSE; // success
 
 error:
+#if defined(HAVE_AVIF_GAIN_MAP) || defined(HAVE_HEIF_GAIN_MAP)
+  dt_free_align(hdr.pixels);
+#endif
   if(base_filename)
   {
     g_unlink(base_filename);

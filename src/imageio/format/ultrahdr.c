@@ -18,6 +18,7 @@
 
 #include "common/darktable.h"
 #include "common/hdr-transfer.h"
+#include "common/iop_profile.h"
 #include "control/control.h"
 #include "imageio/format/jpeg.h"
 #include "imageio/imageio_common.h"
@@ -90,6 +91,12 @@ gboolean dt_imageio_write_ultrahdr(const dt_imageio_jpeg_params_t *params,
     status = uhdr_enc_set_gainmap_scale_factor(enc, scale);
   if(status.error_code == UHDR_CODEC_OK)
     status = uhdr_enc_set_target_display_peak_brightness(enc, peak);
+  if(status.error_code == UHDR_CODEC_OK && peak > DT_HDR_REFERENCE_WHITE_NITS)
+  {
+    // near-black outliers can consume most of the 8-bit gain map and cause banding in gradients
+    const float boost = fmaxf(dt_ioppr_profile_headroom(hdr_type), peak / DT_HDR_REFERENCE_WHITE_NITS);
+    status = uhdr_enc_set_min_max_content_boost(enc, 1.0f / boost, boost);
+  }
   if(status.error_code == UHDR_CODEC_OK)
     status = uhdr_enc_set_output_format(enc, UHDR_CODEC_JPG);
   if(status.error_code == UHDR_CODEC_OK)
