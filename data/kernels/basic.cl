@@ -3479,6 +3479,8 @@ overexposed (read_only image2d_t in,
              const int height,
              const float lower,
              const float upper,
+             const float upper_rgb,
+             const float upper_luminance,
              const float4 lower_color,
              const float4 upper_color,
              constant dt_colorspaces_iccprofile_info_cl_t *profile_info,
@@ -3496,7 +3498,7 @@ overexposed (read_only image2d_t in,
 
   if(mode == DT_CLIPPING_PREVIEW_ANYRGB)
   {
-    if(pixel_tmp.x >= upper || pixel_tmp.y >= upper || pixel_tmp.z >= upper)
+    if(pixel_tmp.x >= upper_rgb || pixel_tmp.y >= upper_rgb || pixel_tmp.z >= upper_rgb)
       pixel.xyz = upper_color.xyz;
 
     else if(pixel_tmp.x <= lower && pixel_tmp.y <= lower && pixel_tmp.z <= lower)
@@ -3507,7 +3509,7 @@ overexposed (read_only image2d_t in,
   {
     const float luminance = get_rgb_matrix_luminance(pixel, profile_info, profile_info->matrix_in, lut);
 
-    if(luminance >= upper)
+    if(luminance >= upper_luminance)
     {
       pixel.xyz = upper_color.xyz;
     }
@@ -3522,7 +3524,7 @@ overexposed (read_only image2d_t in,
       saturation = dtcl_sqrt(saturation * saturation / ((float4)(luminance * luminance) + pixel_tmp * pixel_tmp));
 
       if(saturation.x > upper || saturation.y > upper || saturation.z > upper ||
-         pixel_tmp.x >= upper || pixel_tmp.y >= upper || pixel_tmp.z >= upper)
+         pixel_tmp.x >= upper_rgb || pixel_tmp.y >= upper_rgb || pixel_tmp.z >= upper_rgb)
         pixel.xyz = upper_color.xyz;
 
       else if(pixel_tmp.x <= lower && pixel_tmp.y <= lower && pixel_tmp.z <= lower)
@@ -3533,7 +3535,7 @@ overexposed (read_only image2d_t in,
   {
     const float luminance = get_rgb_matrix_luminance(pixel, profile_info, profile_info->matrix_in, lut);
 
-    if(luminance >= upper)
+    if(luminance >= upper_luminance)
       pixel.xyz = upper_color.xyz;
 
     else if(luminance <= lower)
@@ -3543,14 +3545,14 @@ overexposed (read_only image2d_t in,
   {
     const float luminance = get_rgb_matrix_luminance(pixel, profile_info, profile_info->matrix_in, lut);
 
-    if(luminance < upper && luminance > lower)
+    if(luminance < upper_luminance && luminance > lower)
     {
       float4 saturation = { 0.f, 0.f, 0.f, 0.f};
       saturation = pixel_tmp - (float4)luminance;
       saturation = dtcl_sqrt(saturation * saturation / ((float4)(luminance * luminance) + pixel_tmp * pixel_tmp));
 
       if(saturation.x > upper || saturation.y > upper || saturation.z > upper ||
-         pixel_tmp.x >= upper || pixel_tmp.y >= upper || pixel_tmp.z >= upper)
+         pixel_tmp.x >= upper_rgb || pixel_tmp.y >= upper_rgb || pixel_tmp.z >= upper_rgb)
         pixel.xyz = upper_color.xyz;
 
       else if(pixel_tmp.x <= lower && pixel_tmp.y <= lower && pixel_tmp.z <= lower)
