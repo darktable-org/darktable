@@ -1329,6 +1329,9 @@ changes (where available).
 - Fixed a crash in liquify when starting a new point, line or curve
   once the module instance already held its maximum of 100 nodes.
 
+- Fixed a crash when opening and selecting the shortcut menu, performing
+  a reloading of input devices, and re-opening the shortcut menu again
+
 ## Lua
 
 ### API Version
