@@ -69,6 +69,18 @@ changes (where available).
 
 ## Other Changes
 
+- AVIF export can include an HDR gain map alongside the SDR image when
+  built with libavif 1.2 or newer. Both images use the same edit.
+
+- On macOS 15 and later, lossy 8-bit and 10-bit HEIC exports can
+  include an HDR gain map. The same edit produces the SDR base image
+  and the HDR version.
+
+- AVIF and HEIC exports now use at least 10 bits per channel for PQ and
+  HLG. Lossy 12-bit HEIC with automatic chroma subsampling uses 4:2:0
+  for compatibility with macOS. The command-line exporter also accepts
+  the .heic extension.
+
 - JPEG export can now add an UltraHDR gain map when darktable is built
   with libultrahdr. The same edit produces the regular SDR JPEG and an
   HDR rendering. For older edits, enable "follow output peak" in AgX or
