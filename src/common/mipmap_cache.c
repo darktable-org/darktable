@@ -980,6 +980,10 @@ void dt_mipmap_cache_get_with_caller(dt_mipmap_buffer_t *buf,
         buffered_image = *cimg;
         buffered_image.profile_hsm_data = NULL;
         buffered_image.profile_hsm_data_size = buffered_image.profile_hsm_hue_div = buffered_image.profile_hsm_sat_div = buffered_image.profile_hsm_val_div = buffered_image.profile_hsm_encoding = 0;
+        // the cached image still owns its embedded profile: loaders that
+        // read one replace the pointer, so start from none
+        buffered_image.profile = NULL;
+        buffered_image.profile_size = 0;
         // dt_image_t *img = dt_image_cache_write_get(cimg);
         // dt_image_cache_write_release(img, DT_IMAGE_CACHE_RELAXED);
         dt_image_cache_read_release(cimg);
@@ -1016,6 +1020,13 @@ void dt_mipmap_cache_get_with_caller(dt_mipmap_buffer_t *buf,
             buffered_image.profile_hsm_val_div = img->profile_hsm_val_div;
             buffered_image.profile_hsm_encoding = img->profile_hsm_encoding;
           }
+          if(buffered_image.profile)
+            g_free(img->profile);
+          else
+          {
+            buffered_image.profile = img->profile;
+            buffered_image.profile_size = img->profile_size;
+          }
           *img = buffered_image;
           img->load_status = DT_IMAGEIO_OK;
           // dt_print(DT_DEBUG_ALWAYS, "[mipmap read get] initializing full buffer img %u with %u %u -> %d %d (%p)",
@@ -1026,6 +1037,7 @@ void dt_mipmap_cache_get_with_caller(dt_mipmap_buffer_t *buf,
         else
         {
           g_free(buffered_image.profile_hsm_data);
+          g_free(buffered_image.profile);
           dt_print(DT_DEBUG_PIPE, "[mipmap read get] error loading ID=%d", imgid);
           //
           // we can only return a zero dimension buffer if the buffer
