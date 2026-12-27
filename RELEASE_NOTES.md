@@ -75,6 +75,9 @@ changes (where available).
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
 
+- Fixed a small memory leak each time an image with an embedded color
+  profile was loaded again or failed to load.
+
 ## Lua
 
 ### API Version
