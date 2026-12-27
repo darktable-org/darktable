@@ -2385,6 +2385,11 @@ int dt_init(int argc,
   dt_set_signal_handlers();
 #else
   InitializeMagickEx(darktable.progname, MAGICK_OPT_NO_SIGNAL_HANDER, NULL);
+#ifdef _WIN32
+  // the option only covers signals, GraphicsMagick still replaces the
+  // unhandled exception filter that writes our backtrace
+  dt_set_signal_handlers();
+#endif
 #endif
 #elif defined HAVE_IMAGEMAGICK
   /* ImageMagick init */
