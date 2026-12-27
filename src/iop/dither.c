@@ -17,6 +17,7 @@
 */
 
 #include "bauhaus/bauhaus.h"
+#include "common/colorspaces.h"
 #include "common/imagebuf.h"
 #include "common/math.h"
 #include "common/opencl.h"
@@ -245,12 +246,23 @@ static inline void _diffuse_error(
   }
 }
 
-DT_OMP_DECLARE_SIMD()
-static inline float _clipnan(const float x)
+// the largest value the pipe's output holds. a PQ or HLG export is
+// encoded to its signal, which ends at 1.0; a presented HDR output (macOS
+// EDR, Wayland HDR) carries light up to its headroom, 1.0 at reference
+// white. clipping that at 1.0 flattens the image to SDR (#23579)
+static float _output_max(const dt_dev_pixelpipe_t *const pipe)
 {
-  // convert NaN to 0.5, otherwise clamp to between 0.0 and 1.0
-  return (x >= 0.0f) ? ((x < 1.0f) ? x    // 0 <= x < 1
-                                   : 1.0f // x >= 1
+  return dt_colorspaces_hdr_transfer(pipe->output_encoding.type)
+    ? 1.0f
+    : fmaxf(1.0f, pipe->output_headroom);
+}
+
+DT_OMP_DECLARE_SIMD()
+static inline float _clipnan(const float x, const float ceiling)
+{
+  // convert NaN to 0.5, otherwise clamp to between 0.0 and ceiling
+  return (x >= 0.0f) ? ((x < ceiling) ? x       // 0 <= x < ceiling
+                                      : ceiling // x >= ceiling
                        )
          : dt_isnan(x) ? 0.5f  // x is NaN
                        : 0.0f; // x <= 0
@@ -258,10 +270,11 @@ static inline float _clipnan(const float x)
 
 static inline void _clipnan_pixel(
         float *const restrict out,
-        const float *const restrict in)
+        const float *const restrict in,
+        const float ceiling)
 {
   for_each_channel(c, aligned(in,out))
-    out[c] = _clipnan(in[c]);
+    out[c] = _clipnan(in[c], ceiling);
 }
 
 static int _get_posterize_levels(const dt_iop_dither_data_t *const data)
@@ -380,6 +393,13 @@ static int _get_dither_parameters(
           graymode = -1;
           break;
       }
+      // a presented pipe's levels stay 8-bit, but a native backend (macOS
+      // EDR, Wayland) composes its frames from floats: nothing to dither for
+      if(piece->pipe->output.image.type != DT_COLORSPACE_NONE
+         && piece->pipe->output.format == DT_FRAME_FLOAT)
+      {
+        graymode = -1;
+      }
       // no automatic dithering for preview and thumbnail
       if(dt_pipe_is_preview(piece->pipe) || dt_pipe_is_thumb(piece->pipe))
       {
@@ -420,12 +440,14 @@ static void _process_floyd_steinberg(
   const float *const restrict in = (const float *)ivoid;
   float *const restrict out = (float *)ovoid;
 
+  const float ceiling = _output_max(piece->pipe);
+
   unsigned int levels = 1;
   const int graymode = _get_dither_parameters(data,piece,scale,&levels);
   if(graymode < 0)
   {
     for(size_t j = 0; j < (size_t)height * width; j++)
-      _clipnan_pixel(out + 4*j, in + 4*j);
+      _clipnan_pixel(out + 4*j, in + 4*j, ceiling);
     return;
   }
 
@@ -438,7 +460,7 @@ static void _process_floyd_steinberg(
   {
     for(size_t j = 0; j < (size_t)height * width; j++)
     {
-      _clipnan_pixel(out + 4 * j, in + 4 * j);
+      _clipnan_pixel(out + 4 * j, in + 4 * j, ceiling);
       _nearest_color(out + 4 * j, err, graymode, f, rf);
     }
     return;
@@ -454,7 +476,7 @@ static void _process_floyd_steinberg(
   {                                                                     \
     float *const pixel_ = (_pixel);                                     \
     _nearest_color(pixel_, err, graymode, f, rf);              /* quantize pixel */ \
-    _clipnan_pixel(pixel_ + downright,(inpix) + downright);    /* prepare downright for first access */ \
+    _clipnan_pixel(pixel_ + downright,(inpix) + downright, ceiling); /* prepare downright for first access */ \
     _diffuse_error(pixel_ + right, err, RIGHT_WT);            /* diffuse quantization error to neighbors */ \
     _diffuse_error(pixel_ + downleft, err, DOWNLEFT_WT);                \
     _diffuse_error(pixel_ + down, err, DOWN_WT);                        \
@@ -465,8 +487,8 @@ static void _process_floyd_steinberg(
   {                                                                     \
     float *const pixel_ = (_pixel);                                     \
     _nearest_color(pixel_, err, graymode, f, rf);              /* quantize pixel */ \
-    _clipnan_pixel(pixel_ + down,(inpix) + down);              /* prepare down for first access */ \
-    _clipnan_pixel(pixel_ + downright,(inpix) + downright);    /* prepare downright for first access */ \
+    _clipnan_pixel(pixel_ + down,(inpix) + down, ceiling);         /* prepare down for first access */ \
+    _clipnan_pixel(pixel_ + downright,(inpix) + downright, ceiling); /* prepare downright for first access */ \
     _diffuse_error(pixel_ + right, err, RIGHT_WT);            /* diffuse quantization error to neighbors */ \
     _diffuse_error(pixel_ + down, err, DOWN_WT);                        \
     _diffuse_error(pixel_ + downright, err, DOWNRIGHT_WT);              \
@@ -482,7 +504,7 @@ static void _process_floyd_steinberg(
   DT_OMP_SIMD(aligned(in, out : 64))
   for(int j = 0; j < width; j++)
   {
-    _clipnan_pixel(out + 4*j, in + 4*j);
+    _clipnan_pixel(out + 4*j, in + 4*j, ceiling);
   }
 
   // floyd-steinberg dithering follows here
@@ -591,6 +613,7 @@ static void _process_random(
   assert(piece->colors == 4);
 
   const float dither = powf(2.0f, data->random.damping / 10.0f);
+  const float ceiling = _output_max(piece->pipe);
 
   DT_OMP_FOR()
   for(int j = 0; j < height; j++)
@@ -608,7 +631,7 @@ static void _process_random(
 
       for_each_channel(c,aligned(in,out:64))
       {
-        out[4*i+c] = CLIP(in[4*i+c] + dith);
+        out[4*i+c] = CLAMPF(in[4*i+c] + dith, 0.0f, ceiling);
       }
     }
   }
@@ -692,10 +715,11 @@ int process_cl(dt_iop_module_t *self,
   const int width = roi_in->width;
   const int height = roi_in->height;
   const float dither = powf(2.0f, data->random.damping / 10.0f);
+  const float ceiling = _output_max(piece->pipe);
 
   return dt_opencl_enqueue_kernel_2d_args(piece->pipe->devid, gd->kernel_dither_random, width, height,
                                           CLARG(dev_in), CLARG(dev_out), CLARG(width), CLARG(height),
-                                          CLARG(dither));
+                                          CLARG(dither), CLARG(ceiling));
 }
 #endif
 
