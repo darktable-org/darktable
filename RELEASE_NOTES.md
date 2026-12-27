@@ -57,7 +57,9 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- The contrast equalizer is about as fast on the CPU as in 5.6 again
+  when edge sharpness is used. 5.8.0 had made it up to 60% slower while
+  making its output match OpenCL; that accuracy is kept.
 
 ## Documentation updates
 
