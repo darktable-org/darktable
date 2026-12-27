@@ -3910,8 +3910,9 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
   const int64_t vlines = tlines - 2*overlap;
 
   /** Avoid OpenCL overtiling and possibly do a fallback to CPU.
-        - For now we only look at the ratio of lines on the OpenCL device
-          and ignore a possible payload compared with CPU.
+        - We look at the ratio of valid lines for tiles spanning the full width, and at
+          the ratio of valid pixels for square tiles, and ignore a possible payload
+          compared with CPU.
           That would be very tricky as performance ratio depends on the
           device data transfer speed, it's number crunching performance
           and module specifics.
@@ -3920,8 +3921,15 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
   */
   const int64_t N_tlines = (avail - overhead) / perline;
   const int64_t N_vlines = N_tlines - 2*overlap;
-  const gboolean bad_bet = N_vlines < (N_tlines / 20);
-  if(bad_bet)
+  const gboolean bad_lines = N_vlines < (N_tlines / 20);
+
+  // tiles spanning the full width can be a bad bet while the classical tiling code still
+  // does well with narrower ones, so check the valid part of a square tile too
+  const double side = sqrt(((double)avail - overhead) / (factor * MAX(ibpp, obpp)));
+  const double vside = fmax(side - 2.0 * overlap, 0.0);
+  const gboolean bad_square = vside * vside < side * side / 20.0;
+
+  if(!total_fit && bad_lines && bad_square)
     return DT_OPENCL_FALLBACK;
 
   dt_print(DT_DEBUG_TILING | DT_DEBUG_VERBOSE,
