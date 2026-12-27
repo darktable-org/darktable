@@ -74,6 +74,8 @@ changes (where available).
 ## Bug Fixes
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
+- Fixed the dither module clipping highlights to SDR white in the
+  darkroom on an HDR screen, which undid the HDR rendering.
 
 ## Lua
 
