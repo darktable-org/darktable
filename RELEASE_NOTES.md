@@ -74,6 +74,8 @@ changes (where available).
 ## Bug Fixes
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
+- Fixed the clipping indicator marking every highlight above SDR
+  white as clipped in the darkroom on an HDR screen.
 
 ## Lua
 
