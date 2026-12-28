@@ -105,6 +105,11 @@ changes (where available).
 - Fixed modules like _contrast equalizer_ running out of GPU memory and
   being processed on the CPU instead when exporting large images.
 
+- Fixed applying a collections preset for a folder collapsing the
+  folder tree to just the selected folder, instead of showing the
+  full tree expanded to it as before.
+
+
 ## Lua
 
 ### API Version
