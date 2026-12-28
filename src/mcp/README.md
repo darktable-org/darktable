@@ -221,11 +221,15 @@ for working on one.
 | `render` | `{input:{path\|imgid}, width?, height?, stack?, disable_tone_mappers?, history_end?, commit?}` | MCP image content (base64 PNG) |
 | `image_stats` | same as `render`, without `commit` | per-channel `{min, max, mean, p1, p50, p99, clip_lo, clip_hi}` |
 
-A `stack` is an array of `{operation, params:{…} | blob_hex, multi_priority?, enabled?}`
+A `stack` is an array of `{operation, params:{…} | blob_hex, multi_priority?, new_instance?, enabled?}`
 applied on top of the image's base pipeline. `disable_tone_mappers:true` switches
 off whichever tone mapper darktable auto-applies (whatever
 `plugins/darkroom/workflow` selects) so that one you add in the stack owns the
 tone curve.
+
+An entry changes the module's first instance, or the one `multi_priority` names.
+`new_instance:true` adds another one instead, a second `exposure` with its own
+mask or position for example, starting from the module's default values.
 
 A stack entry may carry `before` or `after` naming another module, which places
 it at that point in the pipeline — relative rather than a raw `iop_order`, which

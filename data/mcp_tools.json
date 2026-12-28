@@ -69,7 +69,8 @@
               "after": { "description": "place this module immediately after the named one in the pipeline", "type": "string" },
               "params": { "description": "field name -> value, encoded exactly as encode_params does, array elements such as \"red[1]\" included: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
               "blob_hex": { "type": "string" },
-              "multi_priority": { "type": "integer" },
+              "multi_priority": { "description": "which instance of the module to change, as get_history reports it; 0, the first, when omitted", "type": "integer" },
+              "new_instance": { "description": "add another instance of the module with its default values and apply this entry to it, instead of changing an existing one. it is placed after the first instance unless before or after says otherwise, and gets the next free multi_priority, by which later entries can refer to it", "type": "boolean" },
               "enabled": { "type": "boolean" }
             },
             "required": ["operation"],
@@ -111,7 +112,8 @@
               "after": { "description": "place this module immediately after the named one in the pipeline", "type": "string" },
               "params": { "description": "field name -> value, encoded exactly as encode_params does, array elements such as \"red[1]\" included: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
               "blob_hex": { "type": "string" },
-              "multi_priority": { "type": "integer" },
+              "multi_priority": { "description": "which instance of the module to change, as get_history reports it; 0, the first, when omitted", "type": "integer" },
+              "new_instance": { "description": "add another instance of the module with its default values and apply this entry to it, instead of changing an existing one. it is placed after the first instance unless before or after says otherwise, and gets the next free multi_priority, by which later entries can refer to it", "type": "boolean" },
               "enabled": { "type": "boolean" }
             },
             "required": ["operation"],

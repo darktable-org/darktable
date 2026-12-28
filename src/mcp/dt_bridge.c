@@ -1291,6 +1291,29 @@ static void _preview_end(dt_imgid_t imgid, dt_mcp_xmp_mute_t *mute)
   _xmp_unmute(mute);
 }
 
+// add an instance of a module right after `base`, the way the darkroom's "new
+// instance" does (imageop.c:dt_iop_gui_duplicate): with its own default params
+static dt_iop_module_t *_new_instance(dt_develop_t *dev, dt_iop_module_t *base,
+                                      char **err)
+{
+  if(base->flags() & IOP_FLAGS_ONE_INSTANCE)
+  {
+    _seterr(err, "module '%s' does not support a second instance", base->op);
+    return NULL;
+  }
+
+  // instances are told apart by the history, so the first one has to be in there
+  gboolean known = FALSE;
+  for(GList *h = dev->history; h && !known; h = g_list_next(h))
+    known = ((dt_dev_history_item_t *)h->data)->module == base;
+  if(!known) dt_dev_add_history_item_ext(dev, base, base->enabled, TRUE);
+
+  dt_iop_module_t *mod = dt_dev_module_duplicate_ext(dev, base, TRUE);
+  if(mod) dt_iop_reload_defaults(mod);
+  else    _seterr(err, "could not add an instance of module '%s'", base->op);
+  return mod;
+}
+
 // apply one stack entry to a module instance in dev and snapshot it to history
 static gboolean _apply_entry(dt_develop_t *dev, JsonObject *entry, char **err)
 {
@@ -1302,12 +1325,27 @@ static gboolean _apply_entry(dt_develop_t *dev, JsonObject *entry, char **err)
   const gboolean enabled = json_object_has_member(entry, "enabled")
                      ? json_object_get_boolean_member(entry, "enabled") : TRUE;
 
-  dt_iop_module_t *mod = dt_iop_get_module_by_op_priority(dev->iop, op, multi_priority);
-  if(!mod)
+  const gboolean new_instance = json_object_has_member(entry, "new_instance")
+                     && json_object_get_boolean_member(entry, "new_instance");
+  // its number is darktable's to choose, so asking for one is a mix-up
+  if(new_instance && json_object_has_member(entry, "multi_priority"))
   {
-    _seterr(err, "module '%s' (priority %d) not found in pipe", op, multi_priority);
+    _seterr(err, "'%s': give 'new_instance' or 'multi_priority', not both", op);
     return FALSE;
   }
+
+  dt_iop_module_t *mod =
+    dt_iop_get_module_by_op_priority(dev->iop, op, new_instance ? -1 : multi_priority);
+  if(!mod)
+  {
+    if(dt_iop_get_module_by_op_priority(dev->iop, op, -1))
+      _seterr(err, "module '%s' has no instance with multi_priority %d;"
+                   " new_instance adds one", op, multi_priority);
+    else
+      _seterr(err, "module '%s' not found in pipe", op);
+    return FALSE;
+  }
+  if(new_instance && !(mod = _new_instance(dev, mod, err))) return FALSE;
 
   // relative placement: a raw iop_order is an opaque number a caller has no
   // way to choose sensibly
