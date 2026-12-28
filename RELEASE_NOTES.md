@@ -76,8 +76,10 @@ changes (where available).
 - On Windows, darktable now frees its image buffers earlier when less
   than 6 GB of memory is available to it, as on other systems. Until
   now it did so below 2 GB only.
+
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
-- Fixed crash when opening presets from Quick Access Panel
+
+- Fixed crash when opening presets from Quick Access Panel.
 
 ## Lua
 
