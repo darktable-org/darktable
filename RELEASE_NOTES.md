@@ -120,6 +120,9 @@ changes (where available).
 - Fixed OpenCL tiling using more GPU memory than allowed by the
   resources setting when exporting large images.
 
+- Fixed visible seams in the output of the _blurs_ module in gaussian
+  mode, when the image is processed in tiles because of limited memory.
+
 ## Lua
 
 ### API Version
