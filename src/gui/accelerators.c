@@ -1073,7 +1073,7 @@ static gchar *_shortcut_lua_command(GtkWidget *widget,
 
   const gchar *cef = elements ? _action_find_effect_combo(s->action, &elements[elem], s->effect) : NULL;
   const gchar *el = elements ? elements[elem].name : NULL;
-  const gchar **ef = elements && s->effect >= 0 ? elements[elem].effects : NULL;    
+  const gchar **ef = elements && s->effect >= 0 ? elements[elem].effects : NULL;
   for(int i = 0; ef && i <= s->effect; i++)
     if(!ef[i]) { ef = NULL; break; } // effect not covered by this element's table
   const gchar *quo = elements ? "\", \"" : "";
@@ -3612,6 +3612,7 @@ static void _shortcuts_load(const gchar *shortcuts_file,
   {
     if(_shortcuts_store) gtk_tree_store_clear(_shortcuts_store);
 
+    _selected_shortcut = NULL;
     g_sequence_free(darktable.control->shortcuts);
     darktable.control->shortcuts = g_sequence_new(g_free);
 

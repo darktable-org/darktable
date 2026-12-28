@@ -99,6 +99,9 @@ changes (where available).
   launch turning it straight back off, when the module had not been
   focused yet.
 
+- Fixed a crash when opening and selecting the shortcut menu, performing
+  a reloading of input devices, and re-opening the shortcut menu again
+
 ## Lua
 
 ### API Version
