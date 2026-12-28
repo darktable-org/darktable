@@ -55,7 +55,8 @@ applies and edits reach the sidecar.
 
 `--read-only` refuses every tool that would change the library — `render` with
 `commit`, `reset_history`, `apply_style`, `save_style`, `import_style`, `set_rating`,
-`set_color_label` — while leaving reads, exports and renders available:
+`set_color_label` — while leaving reads, exports and renders available. The tools it refuses
+altogether are not listed by `tools/list` either:
 
 ```sh
 darktable-mcp --read-only --core --library /path/to/library.db
@@ -392,6 +393,13 @@ tone mapper disabled:
 The result's text is JSON like
 `{"width":512,"height":341,"channels":{"g":{"p1":6,"p50":71,…},…}}`.
 
+## Annotations
+
+Every tool carries the MCP hints `readOnlyHint`, `destructiveHint` and
+`idempotentHint`, so a client can decide which calls to ask the user about.
+`render` is marked as destructive because of `commit`, and `export_images`
+because the conflict setting may allow it to replace an earlier export.
+
 ## Architecture
 
 ```text
@@ -409,7 +417,8 @@ so the server stays correct across module versions.
 
 ## Customizing tool descriptions & schemas
 
-Each tool's presentation — `name`, `description`, `inputSchema` — lives in
+Each tool's presentation — `name`, `description`, `annotations`, `inputSchema` —
+lives in
 `mcp_tools.json` in darktable's data folder (installed to
 `share/darktable/mcp_tools.json`, alongside `noiseprofiles.json` etc.), loaded at
 startup via `dt_loc_get_datadir()`. Only the tool *behaviour* (the handler) is

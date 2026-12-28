@@ -143,6 +143,7 @@ int main(int argc, char **argv)
   // refuse anything that would change the library; the other valve, an
   // in-memory catalog, also costs access to the user's images
   dt_bridge_set_read_only(read_only);
+  mcp_tools_set_read_only(read_only);
   dt_bridge_set_adhoc(adhoc);
 
   gchar *tools_file = g_build_filename(datadir, "mcp_tools.json", NULL);

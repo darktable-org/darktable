@@ -495,6 +495,7 @@ typedef struct mcp_handler_t
 {
   const char *name;
   mcp_tool_fn fn;
+  gboolean edits_library;   // always refused under --read-only
 } mcp_handler_t;
 
 // tool behaviour lives in C; the presentation (name/description/inputSchema)
@@ -509,14 +510,14 @@ static const mcp_handler_t _handlers[] = {
   { "list_images",      _tool_list_images },
   { "get_history",      _tool_get_history },
   { "list_styles",      _tool_list_styles },
-  { "apply_style",      _tool_apply_style },
-  { "save_style",       _tool_save_style },
-  { "import_style",     _tool_import_style },
-  { "reset_history",    _tool_reset_history },
+  { "apply_style",      _tool_apply_style, TRUE },
+  { "save_style",       _tool_save_style, TRUE },
+  { "import_style",     _tool_import_style, TRUE },
+  { "reset_history",    _tool_reset_history, TRUE },
   { "list_film_rolls",  _tool_list_film_rolls },
-  { "import_images",    _tool_import_images },
-  { "set_rating",       _tool_set_rating },
-  { "set_color_label",  _tool_set_color_label },
+  { "import_images",    _tool_import_images, TRUE },
+  { "set_rating",       _tool_set_rating, TRUE },
+  { "set_color_label",  _tool_set_color_label, TRUE },
   { "get_metadata",     _tool_get_metadata },
   { "get_conf",         _tool_get_conf },
   { "list_conf",        _tool_list_conf },
@@ -658,6 +659,13 @@ static char *_check_schema(JsonObject *schema, JsonNode *value, const char *wher
   return err;
 }
 
+static gboolean _read_only = FALSE;
+
+void mcp_tools_set_read_only(const gboolean on)
+{
+  _read_only = on;
+}
+
 int mcp_tools_load(const char *path)
 {
   JsonParser *parser = json_parser_new();
@@ -717,9 +725,22 @@ int mcp_tools_load(const char *path)
 
 JsonNode *mcp_tools_list_node(void)
 {
-  if(_tools_meta) return json_node_copy(_tools_meta);
+  JsonArray *out = json_array_new();
+  JsonArray *all = _tools_meta ? json_node_get_array(_tools_meta) : NULL;
+  const guint len = all ? json_array_get_length(all) : 0;
+  for(guint k = 0; k < len; k++)
+  {
+    // offering a tool that can only answer "refused" wastes the caller's turn
+    JsonObject *o = json_array_get_object_element(all, k);
+    const char *name = o && json_object_has_member(o, "name")
+                         ? json_object_get_string_member(o, "name") : NULL;
+    gboolean refused = FALSE;
+    for(size_t i = 0; i < _n_handlers && _read_only; i++)
+      if(!g_strcmp0(name, _handlers[i].name)) refused = _handlers[i].edits_library;
+    if(!refused) json_array_add_element(out, json_array_dup_element(all, k));
+  }
   JsonNode *node = json_node_new(JSON_NODE_ARRAY);
-  json_node_take_array(node, json_array_new());
+  json_node_take_array(node, out);
   return node;
 }
 

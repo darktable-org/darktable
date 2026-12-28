@@ -79,6 +79,32 @@ static void test_every_tool_has_a_schema(void **state)
   }
 }
 
+// a tool that edits the library must not be offered as safe, nor at all by a
+// read-only server
+static void test_annotations(void **state)
+{
+  (void)state;
+  for(size_t i = 0; i < _n_handlers; i++)
+  {
+    JsonObject *meta = _tool_meta(_handlers[i].name);
+    assert_true(json_object_has_member(meta, "annotations"));
+    JsonObject *hints = json_object_get_object_member(meta, "annotations");
+    if(_handlers[i].edits_library)
+      assert_false(json_object_get_boolean_member(hints, "readOnlyHint"));
+  }
+
+  mcp_tools_set_read_only(TRUE);
+  JsonNode *list = mcp_tools_list_node();
+  mcp_tools_set_read_only(FALSE);
+  JsonArray *arr = json_node_get_array(list);
+  assert_int_equal(json_array_get_length(arr), 14);
+  json_node_unref(list);
+
+  list = mcp_tools_list_node();
+  assert_int_equal(json_array_get_length(json_node_get_array(list)), _n_handlers);
+  json_node_unref(list);
+}
+
 static void test_null_is_left_out(void **state)
 {
   (void)state;
@@ -134,6 +160,7 @@ int main(int argc, char *argv[])
 {
   const struct CMUnitTest tests[] = {
     cmocka_unit_test(test_every_tool_has_a_schema),
+    cmocka_unit_test(test_annotations),
     cmocka_unit_test(test_null_is_left_out),
     cmocka_unit_test(test_wrong_types),
     cmocka_unit_test(test_unknown_keys),

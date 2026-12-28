@@ -2,11 +2,13 @@
   {
     "name": "list_modules",
     "description": "List all darktable processing modules with their current param version and whether they expose introspection.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
   },
   {
     "name": "module_schema",
     "description": "Describe a module's parameter layout: each field's name, type, byte offset, and min/max/default (enum values listed). A name with [] is an array: `dimensions` gives the count for each [], and an index from 0 goes inside, e.g. red[1] or basecurve[0][2].x.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -19,6 +21,7 @@
   {
     "name": "decode_params",
     "description": "Decode a hex op_params blob into named field values for the given module (blob must match the module's current param size). Arrays come as JSON arrays, those of objects without their unused, all-zero tail.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -32,6 +35,7 @@
   {
     "name": "encode_params",
     "description": "Seed a module's default params, apply the given fields (numbers, or symbolic names for enums), and return a hex op_params blob. A number outside the field's introspected min/max is rejected rather than clamped; module_schema publishes those bounds.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -45,6 +49,7 @@
   {
     "name": "render",
     "description": "Develop a raw (by input.path or input.imgid) through the base pipeline plus an optional module stack, returning a PNG preview. Each stack entry is {operation, params{} or blob_hex, multi_priority?, enabled?, before?, after?}. The stack is a preview: the image is left as it was unless commit is true, which is how an edit is kept.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -88,6 +93,7 @@
   {
     "name": "image_stats",
     "description": "Like render, but returns per-channel statistics (min/max/mean/p1/p50/p99 + clip counts) of the developed preview instead of a PNG. Useful for measuring the tonal effect of a param change; it never changes the image.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -130,6 +136,7 @@
   {
     "name": "import_images",
     "description": "add files to the library so they can be edited, rated and exported by imgid. this is the way images should enter darktable: rendering by input.path instead imports the file only for that one request and then removes it again, keeping nothing. give 'paths', or a 'folder' to add a whole shoot",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -144,11 +151,13 @@
   {
     "name": "list_film_rolls",
     "description": "the library's film rolls: `name` as darktable displays it, the full `folder` path, and the image count. a film roll is darktable's unit for an imported folder. list them to discover what list_images can filter on -- `film_roll` for an exact id, or `folder` for a substring that also spans a parent directory holding several rolls",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
   },
   {
     "name": "list_images",
     "description": "List images in the library with their rating and color labels, optionally filtered by folder, minimum rating, color label or rejected flag. Point the server at a catalog with --core --library <db> or --core --configdir <dir>.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -165,6 +174,7 @@
   {
     "name": "get_history",
     "description": "Return the current edit-history stack of a library image, decoded per module (num, operation, version, enabled, active, multi_priority, fields). Entries with active false were undone in the darkroom and have no effect on the image.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": { "imgid": { "type": "integer" } },
@@ -175,6 +185,7 @@
   {
     "name": "get_metadata",
     "description": "camera, lens, exposure and sensor data for one image: ISO, shutter, aperture, focal length, exposure bias, capture time, and the raw black level and white point. the `raw` block gives the sensor's actual black level and white point, which is the shadow and highlight headroom available; it appears only once the image has been through the pipeline at least once, since rawprepare is what reads those values, so render it before relying on them",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -187,6 +198,7 @@
   {
     "name": "list_conf",
     "description": "list darktable's declared configuration settings with their current value, type, default and allowed range. read-only: a setting is changed by restarting the server with --conf key=value, which keeps every result within one session comparable",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -198,6 +210,7 @@
   {
     "name": "get_conf",
     "description": "one configuration setting with its current value, type, default and allowed range. settings such as plugins/darkroom/workflow and write_sidecar_files change what render and export produce, so reading them explains results that otherwise look wrong",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -210,6 +223,7 @@
   {
     "name": "set_rating",
     "description": "set the star rating on one or more images, or reject them. reject is a flag beside the stars rather than a rating value, so a rejected frame keeps the rating it had. takes a list because rating is how a shoot is culled",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -224,6 +238,7 @@
   {
     "name": "set_color_label",
     "description": "set or toggle a color label on one or more images",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -238,6 +253,7 @@
   {
     "name": "list_styles",
     "description": "List saved darktable styles as { total, styles: [{name, description}] }. total counts every match, so a 'limit' that cut the list short is visible.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -250,6 +266,7 @@
   {
     "name": "apply_style",
     "description": "Apply a saved style to the history of one image (imgid) or several (imgids).",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -265,6 +282,7 @@
   {
     "name": "save_style",
     "description": "Create a new saved style from a library image's current history.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -279,6 +297,7 @@
   {
     "name": "reset_history",
     "description": "clear an image's edit history, returning it to the state it had on import. refused when the server runs with --read-only",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -291,6 +310,7 @@
   {
     "name": "import_style",
     "description": "Import a .dtstyle file into the styles database.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": { "path": { "type": "string" } },
@@ -301,6 +321,7 @@
   {
     "name": "export_images",
     "description": "Develop and write image files: one image via input, or several via imgids. writes each image as it already is: edits (stack, disable_tone_mappers) belong to render. names a target with out_path/out_dir, or leaves it to darktable's configured export location. reports the paths written, and under skipped/skipped_paths any target left alone because a file was already there and darktable's conflict policy says to skip.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
