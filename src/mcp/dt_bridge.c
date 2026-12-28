@@ -62,6 +62,14 @@ void dt_bridge_set_read_only(const gboolean on)
   _read_only = on;
 }
 
+// set when the whole catalog is in memory and goes away with the server
+static gboolean _adhoc = FALSE;
+
+void dt_bridge_set_adhoc(const gboolean on)
+{
+  _adhoc = on;
+}
+
 static void _seterr(char **err, const char *fmt, ...)
 {
   if(!err) return;
@@ -2363,6 +2371,14 @@ gboolean dt_bridge_save_style(const char *name, const char *description,
   if(_read_only)
   {
     _seterr(err, "server is --read-only: cannot save a style");
+    return FALSE;
+  }
+  // the style would be gone with the server, while the .dtstyle that
+  // dt_styles_create_from_image() leaves in the user's configuration stays
+  if(_adhoc)
+  {
+    _seterr(err, "save_style: this server has no library to keep a style in;"
+                 " start it with --core --configdir <dir>");
     return FALSE;
   }
 

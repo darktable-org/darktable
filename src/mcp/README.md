@@ -36,10 +36,13 @@ work exactly as they do for `darktable`/`darktable-cli`: `--configdir`,
 option before `--core` is an error, so a mistyped `--read-only` cannot start a
 writable server.
 
-Give neither `--library` nor `--configdir` and two defaults are injected
+Give neither `--library` nor `--configdir` and these defaults are injected
 together, because both mean "touch nothing":
 
 - `--library :memory:` — a throwaway catalog (loose files are imported ad-hoc).
+  The styles, presets and tags in your `data.db` are not opened either, so
+  `list_styles` shows only those darktable ships with, and `save_style` is
+  refused. Your preferences are read but never written back.
 - `--conf write_sidecar_files=never` — no `.xmp` written next to your files.
 
 Name **either** and neither is injected. A `--configdir` selects its own
@@ -87,8 +90,9 @@ stderr), so a client can speak the protocol cleanly.
 
 ### Library modes
 
-- **Ad-hoc (default `:memory:`)** — a throwaway catalog. Only when neither
-  `--library` nor `--configdir` is given.
+- **Ad-hoc (default `:memory:`)** — a throwaway catalog that locks nothing, so
+  it can run next to darktable. Only when neither `--library` nor `--configdir`
+  is given.
 - **Real catalog** — `--core --library /path/to/library.db`, or just
   `--core --configdir /path/to/dir` to use that directory's `library.db`. The
   library tools then see existing images, their edits, and saved styles.

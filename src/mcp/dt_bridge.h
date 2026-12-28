@@ -90,6 +90,9 @@ char *dt_bridge_list_conf_json(const char *prefix);
     darktable auto-applies the first time it exports an undeveloped image */
 void dt_bridge_set_read_only(const gboolean on);
 
+/** nothing outlives this server, so refuse to save a style that would */
+void dt_bridge_set_adhoc(const gboolean on);
+
 /** clear an image's edit history */
 gboolean dt_bridge_reset_history(int imgid, char **err);
 
