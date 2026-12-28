@@ -73,7 +73,10 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fixed OpenStreetMap tiles not loading in the Map view on macOS,
+  where HTTPS requests failed because the bundled GnuTLS could not
+  find any trusted certificates on machines without Homebrew.
+
 
 ## Lua
 
