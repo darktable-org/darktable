@@ -105,6 +105,10 @@ changes (where available).
 - Fixed modules like _contrast equalizer_ running out of GPU memory and
   being processed on the CPU instead when exporting large images.
 
+- Fixed the collection switching to the wrong filmroll after importing
+  images with "recursive directory" enabled. It now opens the filmroll
+  containing the imported image.
+
 ## Lua
 
 ### API Version
