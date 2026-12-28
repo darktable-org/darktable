@@ -1797,14 +1797,31 @@ int process_tiling_cl_fast(dt_dev_pixelpipe_iop_t *piece,
   const int64_t avail = allmem - (int64_t)(ibpp + obpp)*width*height - overhead;
 
   const int64_t per_line = (ibpp + obpp) * width * tiling->factor_cl;
-  const int tile_height = MIN(_align_up((int)(avail / per_line), aligner), height);
-  const int valid_rows = tile_height - 2*border;
+  int tile_height = MIN(_align_up((int)(avail / per_line), aligner), height);
+  int valid_rows = tile_height - 2*border;
   // a single tile covers the whole image and needs no border rows
   if(valid_rows < 1 && tile_height < height) // see dt_opencl_image_fits_device()
     return DT_OPENCL_PROCESS_CL;
 
   // the first and the last tile end at the image, where they need no border
   const int num_tiles = tile_height >= height ? 1 : (height - 2*border + valid_rows - 1) / valid_rows;
+
+  // All tiles have the same height, so with the largest one that fits in memory
+  // the last tile may repeat many rows of the one before. Instead, use the
+  // smallest height that covers the image with the same number of tiles. Each
+  // tile provides tile_height - 2*border rows, except that the first and the
+  // last one provide border more, so we want the smallest aligned tile_height
+  // such that
+  //   num_tiles * (tile_height - 2*border) + 2*border >= height,
+  // that is,
+  //   tile_height >= (height - 2*border) / num_tiles + 2*border.
+  if(num_tiles > 1)
+  {
+    // adding num_tiles - 1 makes the division round up
+    const int min_height = (height - 2*border + num_tiles - 1) / num_tiles + 2*border;
+    tile_height = MIN(tile_height, _align_up(min_height, aligner));
+    valid_rows = tile_height - 2*border;
+  }
   dt_print_pipe(DT_DEBUG_TILING,
     "  fast tiling", pipe, module, devid, roi, NULL,
     "tavail=%dMB tiles=%d validrows=%d border=%d perline=%dKB",
