@@ -32,7 +32,9 @@ darktable-mcp [--read-only] [--core <darktable core options...>]
 `--read-only` is the server's own flag and goes **before** `--core`. Everything
 after `--core` is forwarded verbatim to `dt_init`, so all darktable core options
 work exactly as they do for `darktable`/`darktable-cli`: `--configdir`,
-`--cachedir`, `--library`, `--conf key=value`, `-d <domain>`, etc.
+`--cachedir`, `--library`, `--conf key=value`, `-d <domain>`, etc. Any other
+option before `--core` is an error, so a mistyped `--read-only` cannot start a
+writable server.
 
 Give neither `--library` nor `--configdir` and two defaults are injected
 together, because both mean "touch nothing":

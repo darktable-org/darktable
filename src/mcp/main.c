@@ -62,9 +62,9 @@ int main(int argc, char **argv)
   // everything after "--core" is forwarded verbatim to dt_init, so all darktable
   // core options (--configdir, --cachedir, --library, --conf, -d, ...) work as
   // they do for darktable itself
-  int core_start = argc;
-  for(int i = 1; i < argc; i++)
-    if(!g_strcmp0(argv[i], "--core")) { core_start = i + 1; break; }
+  int n_own = 1;
+  while(n_own < argc && g_strcmp0(argv[n_own], "--core")) n_own++;
+  const int core_start = MIN(n_own + 1, argc);
   const int n_core = argc - core_start;
   char **core = (n_core > 0) ? &argv[core_start] : NULL;
 
@@ -77,7 +77,19 @@ int main(int argc, char **argv)
                     " [--core <darktable options>]\n");
     return 1;
   }
-  const gboolean read_only = _has_flag(argv, core_start, "--read-only");
+
+  // an option of ours that is misspelled must stop the server: starting anyway
+  // would drop the protection, or the library, that the caller asked for
+  for(int i = 1; i < n_own; i++)
+    if(g_strcmp0(argv[i], "--read-only"))
+    {
+      fprintf(stderr, "darktable-mcp: unknown option '%s'; darktable's own options"
+                      " go after --core;"
+                      " usage: darktable-mcp [--read-only]"
+                      " [--core <darktable options>]\n", argv[i]);
+      return 1;
+    }
+  const gboolean read_only = _has_flag(argv, n_own, "--read-only");
 
   // inject defaults only when the user named neither: both mean "touch
   // nothing". naming a real library opts into persistence, so their own
