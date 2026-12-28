@@ -74,6 +74,7 @@ changes (where available).
 ## Bug Fixes
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
+- Fixed crash when opening presets from Quick Access Panel
 
 ## Lua
 
