@@ -211,7 +211,8 @@ static JsonNode *_tool_render(JsonObject *args)
   uint8_t *png = NULL;
   size_t len = 0;
   char *err = NULL;
-  if(!dt_bridge_render_png(path, imgid, w, h, stack, dtm, he, &png, &len, &err))
+  if(!dt_bridge_render_png(path, imgid, w, h, stack, dtm, he,
+                           _arg_bool(args, "commit", FALSE), &png, &len, &err))
   {
     JsonNode *r = _text_result(err ? err : "render failed", TRUE);
     g_free(err);
@@ -386,7 +387,7 @@ static JsonNode *_tool_import_style(JsonObject *args)
 static JsonNode *_tool_export_images(JsonObject *args)
 {
   // deliberately not _parse_render_inputs: the schema refuses a stack and the
-  // tone-mapper switch, both of which are committed to the image's history
+  // tone-mapper switch, which are edits and belong to render
   const char *path = NULL;
   int imgid = 0;
   _parse_image_input(args, &path, &imgid);

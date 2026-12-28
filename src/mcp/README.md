@@ -50,10 +50,9 @@ applies and edits reach the sidecar.
 
 ### `--read-only`
 
-Renders that carry a `stack` **modify the image** (see [Develop](#develop)).
-`--read-only` refuses every tool that would change the library — stacks,
-`reset_history`, `apply_style`, `save_style`, `import_style`, `set_rating`,
-`set_color_label` — while leaving reads and plain renders untouched:
+`--read-only` refuses every tool that would change the library — `render` with
+`commit`, `reset_history`, `apply_style`, `save_style`, `import_style`, `set_rating`,
+`set_color_label` — while leaving reads, exports and renders available:
 
 ```sh
 darktable-mcp --read-only --core --library /path/to/library.db
@@ -63,12 +62,13 @@ Use it to point an agent at a real catalog without letting it edit. An in-memory
 library also prevents persistence, but costs you access to the catalog you
 wanted to work on.
 
-Rendering is not free of side effects in darktable: the first time the pipeline
-runs on an image whose history is empty, darktable writes out the modules
-`plugins/darkroom/workflow` auto-applies and syncs the sidecar. `--read-only`
-takes that back — it suppresses the `.xmp` for the duration and clears the
-auto-applied history afterwards, so the image ends the request with the empty
-history and the flags it started with. Two things it does not undo, because
+Developing an image is not free of side effects in darktable: the first time the
+pipeline runs on an image whose history is empty, darktable writes out the
+modules `plugins/darkroom/workflow` auto-applies and syncs the sidecar. The
+server takes that back — for `image_stats` and a `render` without `commit`
+always, for `export_images` under `--read-only`. It suppresses the `.xmp` for the
+duration and clears the auto-applied history afterwards, so the image ends the
+request with the empty history and the flags it started with. Two things it does not undo, because
 neither is an edit: reading the raw fills the cached sensor columns
 (`raw_black`, `raw_maximum`) on the image row, and loading an image that
 *already* has a history rewrites those same rows and their hash as it reads
@@ -180,7 +180,7 @@ docs on what each parameter means.
 
 | `input` | behaviour |
 |---------|-----------|
-| `{imgid}` | the normal route. Edits persist and the XMP sidecar follows. |
+| `{imgid}` | the normal route. `render` can keep an edit with `commit`, and the XMP sidecar follows. |
 | `{path}` not in the catalog | **scratch**: the file is imported so darktable can develop it, then the image rows are removed again - the sidecar duplicates darktable files alongside the image included - and the film roll with them. No history, no sidecar, nothing kept. The file on disk is never touched. |
 | `{path}` already in the catalog | refused, naming the `imgid` so you can decide. |
 
@@ -190,8 +190,8 @@ first. Scratch import is how that happens without the library growing a row
 every time an agent looks at a file.
 
 A path that is *already* imported is refused rather than resolved silently: the
-same request would otherwise sometimes mean "throwaway" and sometimes mean "your
-real image, edits persist", and cleaning up afterwards would delete the image,
+same request would otherwise sometimes mean "a bare file" and sometimes mean "your
+image with its edits", and cleaning up afterwards would delete the image,
 its history and its tags. The error names the `imgid` and the two ways on —
 `input.imgid` to work on it properly, adding `history_end: 0` to that same call
 to render it ignoring its existing edits. Both routes need the `imgid`: a path
@@ -206,15 +206,14 @@ for working on one.
 
 | Tool | Input | Output |
 |------|-------|--------|
-| `render` | `{input:{path\|imgid}, width?, height?, stack?, disable_tone_mappers?, history_end?}` | MCP image content (base64 PNG) |
-| `image_stats` | same as `render` | per-channel `{min, max, mean, p1, p50, p99, clip_lo, clip_hi}` |
+| `render` | `{input:{path\|imgid}, width?, height?, stack?, disable_tone_mappers?, history_end?, commit?}` | MCP image content (base64 PNG) |
+| `image_stats` | same as `render`, without `commit` | per-channel `{min, max, mean, p1, p50, p99, clip_lo, clip_hi}` |
 
 A `stack` is an array of `{operation, params:{…} | blob_hex, multi_priority?, enabled?}`
 applied on top of the image's base pipeline. `disable_tone_mappers:true` switches
 off whichever tone mapper darktable auto-applies (whatever
 `plugins/darkroom/workflow` selects) so that one you add in the stack owns the
-tone curve — and, like a stack, that switch is written to the image's history and
-sidecar, so it outlives the request.
+tone curve.
 
 A stack entry may carry `before` or `after` naming another module, which places
 it at that point in the pipeline — relative rather than a raw `iop_order`, which
@@ -222,22 +221,19 @@ is an opaque number nobody can choose sensibly. `get_history` reports each
 module's `iop_order` so you can read the current arrangement first; note that a
 history entry's `num` is the order edits were *made*, which is a different thing.
 
-**A stack is written to the image.** For an `imgid` it becomes the image's
-history, and the XMP sidecar follows where the library's preference allows —
-there is no throwaway duplicate, so a render is also how you commit an edit.
-`history_end` selects how much of the existing history to keep before the stack
-is layered on. Run with `--read-only`, or against an in-memory library, when that
-is not what you want.
+**A stack is a preview unless you pass `commit:true`.** Without it the image, its
+history and its sidecar are left as they were, so an agent can try variants
+freely. With it the stack and `disable_tone_mappers` become part of the image's
+history, and the XMP sidecar follows where the library's preference allows.
+`commit` needs an `imgid`, since a file given by `path` has no row to keep the
+edit in. `image_stats` measures and has no `commit`.
 
-`history_end` deserves care on `render` and `image_stats`: **with a stack it
-rewrites the image's history**, dropping entries past `history_end` for good,
-because the base state is truncated before the stack is written on top. Without
-a stack it only selects what to render and changes nothing, which is also all it
-ever does in `export_images`.
-
-On a scratch render the stack still shapes the pixels you get back, but nothing
-survives the request — which is what makes `image_stats` usable for comparing
-parameters without leaving a trail.
+`history_end` selects how much of the existing history to use before the stack is
+layered on. It deserves care together with `commit`: **a committed stack rewrites
+the image's history**, dropping entries past `history_end` for good, because the
+base state is truncated before the stack is written on top. In every other case
+it only selects what to render, which is also all it ever does in
+`export_images`.
 
 ### Configuration
 
@@ -328,13 +324,12 @@ image of the same call has just taken. An `out_path` you named yourself is never
 subject to the policy.
 
 **Export takes no edits.** Unlike `render`, `export_images` takes no `stack` and
-no `disable_tone_mappers` and refuses a request carrying either: both are
-committed to the image's history, so accepting them would make writing a JPEG
-quietly alter the image it came from. Edit first
-(`render` with a stack, or `apply_style`), then export. `history_end` is safe
+no `disable_tone_mappers` and refuses a request carrying either: it writes the
+image as it already is. Edit first (`render` with a stack and `commit`, or
+`apply_style`), then export. `history_end` is safe
 and does stay, because it only selects how much of the existing history to
 apply and changes nothing. Exporting an image that has never been developed
-still materializes darktable's auto-applied history, exactly as `render` does
+still materializes darktable's auto-applied history
 (see [Notes & limitations](#notes--limitations)); `--read-only` takes that back.
 Omitting `width`/`height` exports at full resolution, as darktable's own export
 does.
@@ -415,14 +410,13 @@ refused before the handler runs, and a handler without a JSON entry cannot be ca
 - **Version upgrades:** `decode_params` currently requires the blob to match the
   module's current param size. Feeding older-version blobs through
   `dt_iop_legacy_params` first is a planned addition.
-- **Edits persist for `imgid` input.** A `stack` is committed to the image's
-  history, so an agent exploring variants leaves the last one applied, with no
-  undo. `reset_history` clears an image; `--read-only` or an in-memory library
-  prevents writes. Scratch renders (`input.path`) keep nothing by design.
-- **A first render materializes the auto-applied history.** An image whose
-  history is empty comes back with a dozen entries after any `render`,
-  `image_stats` or `export_images`, with no `stack` in the request: darktable
-  writes out the modules `plugins/darkroom/workflow` auto-applies the first time
+- **A committed stack has no undo.** `reset_history` clears an image;
+  `--read-only` or an in-memory library prevents writes.
+- **A preview decodes the raw again.** Taking the stack back also drops the
+  cached image, so each render or `image_stats` with a stack reads the file anew.
+- **A first export materializes the auto-applied history.** An image whose
+  history is empty comes back with a dozen entries after `export_images`:
+  darktable writes out the modules `plugins/darkroom/workflow` auto-applies the first time
   the pipeline runs on that image, and syncs the sidecar with them.
   `darktable-cli` does exactly the same, so this is darktable's own default
   rendering being recorded rather than an edit the server made. Run with

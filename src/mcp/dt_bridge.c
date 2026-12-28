@@ -32,6 +32,7 @@
 #include "views/view.h"
 #include "common/introspection.h"
 #include "common/iop_order.h"
+#include "common/mipmap_cache.h"
 #include "common/history.h"
 #include "common/styles.h"
 #include "common/usermanual_url.h"
@@ -924,8 +925,8 @@ typedef struct dt_mcp_scratch_t
 } dt_mcp_scratch_t;
 
 // resolve a request's input to an imgid. a path already in the catalog is
-// refused: reusing the row would make a stack's persistence invisible to the
-// caller, and removing it afterwards would delete their image
+// refused: whether the image's own edits apply would be invisible to the
+// caller, and removing the row afterwards would delete their image
 static dt_imgid_t _resolve_input(const char *path, int imgid_in,
                                  dt_mcp_scratch_t *sc, char **err)
 {
@@ -954,9 +955,8 @@ static dt_imgid_t _resolve_input(const char *path, int imgid_in,
   if(dt_is_valid_imgid(existing))
   {
     _seterr(err, "'%s' is already in the catalog as imgid %d: use input.imgid %d"
-            " instead, where edits persist and the sidecar follows; add"
-            " history_end 0 to that call to ignore its existing edits",
-            path, existing, existing);
+            " instead; add history_end 0 to that call to ignore its existing"
+            " edits", path, existing, existing);
     return NO_IMGID;
   }
 
@@ -1018,8 +1018,8 @@ static void _drop_scratch(dt_mcp_scratch_t *sc)
   _xmp_unmute(&sc->mute);
 }
 
-// under --read-only an image has to come back as it was, and the first pipeline
-// run on an undeveloped one writes out the auto-applied modules
+// a request that must not edit an image has to hand it back as it was, and the
+// first pipeline run on an undeveloped one writes out the auto-applied modules
 // (develop.c:2246 sets the flag, :2847 writes the history)
 typedef struct dt_mcp_pristine_t
 {
@@ -1027,13 +1027,14 @@ typedef struct dt_mcp_pristine_t
   dt_mcp_xmp_mute_t mute;
 } dt_mcp_pristine_t;
 
-// arm the rollback, if this run is one that needs it
-static void _pristine_hold(dt_imgid_t imgid, dt_mcp_pristine_t *pr)
+// arm the rollback, if the caller wants one and this run is one that needs it
+static void _pristine_hold(dt_imgid_t imgid, const gboolean hold,
+                           dt_mcp_pristine_t *pr)
 {
   pr->imgid = NO_IMGID;
   pr->mute.saved = NULL;
   pr->mute.active = FALSE;
-  if(!_read_only
+  if(!hold
      || !dt_is_valid_imgid(imgid)
      || !_image_is_undeveloped(dt_database_get(darktable.db), imgid))
     return;
@@ -1062,6 +1063,26 @@ static void _pristine_release(dt_mcp_pristine_t *pr)
     pr->imgid = NO_IMGID;
   }
   _xmp_unmute(&pr->mute);
+}
+
+// a stack only reaches the pipeline through the image's stored history, so a
+// preview writes it there inside a transaction and never commits that. this
+// takes back everything at once: history, masks, module order, flags, hashes
+static void _preview_begin(dt_mcp_xmp_mute_t *mute)
+{
+  _xmp_mute(mute);
+  dt_database_start_transaction(darktable.db);
+}
+
+static void _preview_end(dt_imgid_t imgid, dt_mcp_xmp_mute_t *mute)
+{
+  dt_database_rollback_transaction(darktable.db);
+  // the cache wrote through to rows that are gone again, so read them back. the
+  // decoded raw has to go with it: its layout (img->buf_dsc) is only known to the
+  // cached entry, and a reloaded one would misread the buffer
+  dt_image_cache_remove(imgid);
+  dt_mipmap_cache_evict_at_size(imgid, DT_MIPMAP_FULL);
+  _xmp_unmute(mute);
 }
 
 // apply one stack entry to a module instance in dev and snapshot it to history
@@ -1284,26 +1305,17 @@ static cairo_surface_t *_render_to_surface(dt_imgid_t imgid, int w, int h,
   return surf;
 }
 
-// commit the requested edits to the image's history. the stack goes to the
-// image itself, not a throwaway copy, so it persists
+// write the requested edits to the image's history. `commit` says they are there
+// to stay, so the sidecar has to follow
 static gboolean _commit_stack(dt_imgid_t work, JsonArray *stack,
                               gboolean disable_tone_mappers, int *history_end,
-                              gboolean scratch, char **err)
+                              gboolean commit, char **err)
 {
   const guint n_stack = stack ? json_array_get_length(stack) : 0;
   const gboolean has_edits = disable_tone_mappers || n_stack > 0;
 
   if(has_edits)
   {
-    // a scratch row is removed again before the request returns, so editing it
-    // changes nothing the caller could keep and needs no read-only refusal
-    if(_read_only && !scratch)
-    {
-      _seterr(err, "server is --read-only: applying a stack would modify image %d",
-              work);
-      return FALSE;
-    }
-
     dt_develop_t dev;
     dt_dev_init(&dev, FALSE);
     dt_dev_load_image(&dev, work);
@@ -1357,7 +1369,7 @@ static gboolean _commit_stack(dt_imgid_t work, JsonArray *stack,
 
     // direct rather than dt_image_synch_xmp(), whose queue is drained by a
     // background job that a request-scoped server outlives
-    if(!scratch) dt_image_write_sidecar_file(work);
+    if(commit) dt_image_write_sidecar_file(work);
   }
   return TRUE;
 }
@@ -1366,7 +1378,7 @@ static gboolean _commit_stack(dt_imgid_t work, JsonArray *stack,
 static cairo_surface_t *_render_surface(const char *path, int imgid_in, int width,
                                         int height, JsonArray *stack,
                                         gboolean disable_tone_mappers, int history_end,
-                                        char **err)
+                                        gboolean commit, char **err)
 {
   // -1 is the only "whole history" value; anything else negative would be
   // stored verbatim by dt_dev_pop_history_items_ext() and then persisted
@@ -1376,19 +1388,39 @@ static cairo_surface_t *_render_surface(const char *path, int imgid_in, int widt
     return NULL;
   }
 
+  if(commit && _read_only)
+  {
+    _seterr(err, "server is --read-only: cannot commit a stack");
+    return NULL;
+  }
+  if(commit && imgid_in <= 0)
+  {
+    _seterr(err, "commit needs input.imgid: a file given by input.path is not kept"
+                 " in the library, so import it with import_images first");
+    return NULL;
+  }
+
   dt_mcp_scratch_t sc = { FALSE, NO_FILMID, NULL, { NULL, FALSE } };
   const dt_imgid_t work = _resolve_input(path, imgid_in, &sc, err);
   if(!dt_is_valid_imgid(work)) return NULL;
 
   // a scratch row is dropped whole, so only an image the caller keeps needs
-  // holding. the two never mute the sidecar at the same time
+  // protecting, and only one of the three mutes the sidecar at a time. without
+  // edits the transaction is not used: it would also take back the raw levels
+  // rawprepare stores, which get_metadata reports
+  const gboolean edits = disable_tone_mappers
+                      || (stack && json_array_get_length(stack) > 0);
+  const gboolean preview = edits && !commit && !sc.active;
+  dt_mcp_xmp_mute_t mute = { NULL, FALSE };
   dt_mcp_pristine_t pr;
-  _pristine_hold(sc.active ? NO_IMGID : work, &pr);
+  _pristine_hold(work, !commit && !preview && !sc.active, &pr);
+  if(preview) _preview_begin(&mute);
 
   cairo_surface_t *surf = NULL;
-  if(_commit_stack(work, stack, disable_tone_mappers, &history_end, sc.active, err))
+  if(_commit_stack(work, stack, disable_tone_mappers, &history_end, commit, err))
     surf = _render_to_surface(work, width, height, history_end, err);
 
+  if(preview) _preview_end(work, &mute);
   _pristine_release(&pr);
   if(sc.active) _drop_scratch(&sc);
   return surf;
@@ -1403,13 +1435,13 @@ static cairo_status_t _png_writer(void *closure, const unsigned char *data,
 
 gboolean dt_bridge_render_png(const char *path, int imgid_in, int width, int height,
                               void *stack_jsonarray, gboolean disable_tone_mappers,
-                              int history_end, uint8_t **png_out, size_t *png_len,
-                              char **err)
+                              int history_end, gboolean commit,
+                              uint8_t **png_out, size_t *png_len, char **err)
 {
   cairo_surface_t *surf = _render_surface(path, imgid_in, width, height,
                                           (JsonArray *)stack_jsonarray,
                                           disable_tone_mappers,
-                                          history_end, err);
+                                          history_end, commit, err);
   gboolean ok = FALSE;
   if(surf)
   {
@@ -1437,7 +1469,8 @@ char *dt_bridge_image_stats_json(const char *path, int imgid_in, int width, int 
                                           unsized ? 512 : width,
                                           unsized ? 512 : height,
                                           (JsonArray *)stack_jsonarray,
-                                          disable_tone_mappers, history_end, err);
+                                          disable_tone_mappers, history_end,
+                                          FALSE, err);
   if(!surf) return NULL;
 
   cairo_surface_flush(surf);
@@ -2713,7 +2746,7 @@ gboolean dt_bridge_export_images(const char *in_path, int imgid_in,
     // as in _render_surface(): --read-only must not develop an image on its way
     // out to a JPEG
     dt_mcp_pristine_t pr;
-    _pristine_hold(sc.active ? NO_IMGID : id, &pr);
+    _pristine_hold(id, _read_only && !sc.active, &pr);
     all_ok = _write_export(id, target, fmt, quality, width, height, history_end,
                            upscale, high_quality, err);
     _pristine_release(&pr);
