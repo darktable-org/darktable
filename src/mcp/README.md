@@ -344,9 +344,9 @@ follows the metadata settings of darktable's export module
 does.
 
 **Formats.** `format` picks the output module — `jpeg`, `png`, `tiff`, `webp`,
-`jxl`, `avif`, `exr`, `pfm`, `ppm`, `j2k`, whichever your build has (`jpg` and
-`tif` are accepted as aliases). Omit it and the extension on `out_path` decides;
-with nothing to go on, the format darktable's own export is set to
+`jxl`, `avif`, `exr`, `pfm`, `ppm`, `j2k`, whichever your build has (`jpg`,
+`tif` and `jp2` are accepted as aliases). Omit it and the extension on `out_path`
+decides; give both and they have to agree. With nothing to go on, the format darktable's own export is set to
 (`plugins/lighttable/export/format_name`, which ships as `jpeg`). `quality` applies to the lossy formats; everything else a
 format offers comes from its own `plugins/imageio/format/…` settings, readable
 with `list_conf`. `upscale` allows an export larger than the source, and

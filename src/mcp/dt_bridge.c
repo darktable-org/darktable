@@ -2676,6 +2676,15 @@ static gboolean _write_export(dt_imgid_t imgid, const char *filename,
   return !failed;
 }
 
+// darktable knows some formats by another name than their common abbreviation
+static const char *_format_alias(const char *name)
+{
+  if(!g_ascii_strcasecmp(name, "jpg")) return "jpeg";
+  if(!g_ascii_strcasecmp(name, "tif")) return "tiff";
+  if(!g_ascii_strcasecmp(name, "jp2")) return "j2k";
+  return name;
+}
+
 // pick the format module: an explicit name, else the extension the caller put
 // on out_path, else darktable's configured export format
 static dt_imageio_module_format_t *_pick_format(const char *format_name,
@@ -2694,10 +2703,7 @@ static dt_imageio_module_format_t *_pick_format(const char *format_name,
     want = (conf && *conf) ? conf : "jpeg";
   }
 
-  // darktable knows jpeg by that name, not by the common abbreviation
-  if(!g_strcmp0(want, "jpg")) want = "jpeg";
-  if(!g_strcmp0(want, "tif")) want = "tiff";
-
+  want = _format_alias(want);
   dt_imageio_module_format_t *fmt = dt_imageio_get_format_by_name(want);
   if(!fmt) _seterr(err, "export_images: unknown format '%s'", want);
   g_free(guess);
@@ -2748,6 +2754,21 @@ gboolean dt_bridge_export_images(const char *in_path, int imgid_in,
   dt_imageio_module_data_t *probe = fmt->get_params(fmt);
   gchar *ext = g_strdup(probe ? fmt->extension(probe) : "png");
   if(probe) fmt->free_params(fmt, probe);
+
+  // a file named .png that holds a jpeg is of use to nobody
+  gchar *base = out_path ? g_path_get_basename(out_path) : NULL;
+  const char *dot = base ? strrchr(base, '.') : NULL;
+  if(dot && *ext && g_ascii_strcasecmp(dot + 1, ext)
+     && g_ascii_strcasecmp(_format_alias(dot + 1), fmt->plugin_name))
+  {
+    _seterr(err, "export_images: '%s' does not end in .%s, but the format is '%s';"
+                 " leave out 'format' to go by the extension", out_path, ext,
+            fmt->plugin_name);
+    g_free(base);
+    g_free(ext);
+    return FALSE;
+  }
+  g_free(base);
 
   // resolve the input up front so a path-addressed image has a real imgid
   // before its target is worked out: it then lands where an imgid-addressed
