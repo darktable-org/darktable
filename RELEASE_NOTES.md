@@ -80,6 +80,8 @@ changes (where available).
 - Fixed rare crash inside calculation of tiling requirements.
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
+- Fixed a possible crash and wrong pixels at the bottom of the image
+  with the AMaZE demosaic on the CPU when little memory is available.
 
 - Fixed crash when opening presets from Quick Access Panel.
 
