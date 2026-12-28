@@ -534,6 +534,131 @@ static const size_t _n_handlers = sizeof(_handlers) / sizeof(_handlers[0]);
 // tool metadata array (name/description/inputSchema) loaded from mcp_tools.json
 static JsonNode *_tools_meta = NULL;
 
+// the metadata entry of a tool, or NULL when mcp_tools.json does not list it
+static JsonObject *_tool_meta(const char *name)
+{
+  if(!_tools_meta) return NULL;
+  JsonArray *arr = json_node_get_array(_tools_meta);
+  const guint len = json_array_get_length(arr);
+  for(guint k = 0; k < len; k++)
+  {
+    JsonNode *n = json_array_get_element(arr, k);
+    if(!JSON_NODE_HOLDS_OBJECT(n)) continue;
+    JsonObject *o = json_node_get_object(n);
+    if(json_object_has_member(o, "name")
+       && !g_strcmp0(json_object_get_string_member(o, "name"), name))
+      return o;
+  }
+  return NULL;
+}
+
+// ---------------------------------------------------------------------------
+// argument checking
+// ---------------------------------------------------------------------------
+
+// clients send null for an optional argument they leave out, and json-glib
+// reads a null as 0, so drop those members before anything looks at them
+static void _strip_nulls(JsonNode *node)
+{
+  if(JSON_NODE_HOLDS_ARRAY(node))
+  {
+    JsonArray *arr = json_node_get_array(node);
+    for(guint i = 0; i < json_array_get_length(arr); i++)
+      _strip_nulls(json_array_get_element(arr, i));
+  }
+  else if(JSON_NODE_HOLDS_OBJECT(node))
+  {
+    JsonObject *o = json_node_get_object(node);
+    GList *members = json_object_get_members(o);
+    // the removal frees the name the list borrows, so each is used only once
+    for(GList *m = members; m; m = g_list_next(m))
+    {
+      JsonNode *child = json_object_get_member(o, m->data);
+      if(JSON_NODE_HOLDS_NULL(child)) json_object_remove_member(o, m->data);
+      else _strip_nulls(child);
+    }
+    g_list_free(members);
+  }
+}
+
+// every integer argument is read into an int, so a value that does not fit
+// would silently name another image
+static gboolean _is_integer(JsonNode *value)
+{
+  const GType t = json_node_get_value_type(value);
+  if(t != G_TYPE_INT64 && t != G_TYPE_DOUBLE) return FALSE;
+  const double d = json_node_get_double(value);
+  return d >= G_MININT && d <= G_MAXINT && d == (double)(int)d;
+}
+
+static gboolean _type_matches(const char *type, JsonNode *value)
+{
+  if(!g_strcmp0(type, "object")) return JSON_NODE_HOLDS_OBJECT(value);
+  if(!g_strcmp0(type, "array")) return JSON_NODE_HOLDS_ARRAY(value);
+  if(!JSON_NODE_HOLDS_VALUE(value)) return FALSE;
+
+  const GType t = json_node_get_value_type(value);
+  if(!g_strcmp0(type, "string")) return t == G_TYPE_STRING;
+  if(!g_strcmp0(type, "boolean")) return t == G_TYPE_BOOLEAN;
+  if(!g_strcmp0(type, "number")) return t == G_TYPE_INT64 || t == G_TYPE_DOUBLE;
+  if(!g_strcmp0(type, "integer")) return _is_integer(value);
+  return TRUE;
+}
+
+// check `value` against the subset of JSON schema that mcp_tools.json uses:
+// type, properties, required and items. returns NULL when it fits, else a
+// message for the caller (free with g_free)
+static char *_check_schema(JsonObject *schema, JsonNode *value, const char *where)
+{
+  const char *type = json_object_has_member(schema, "type")
+                       ? json_object_get_string_member(schema, "type") : NULL;
+  if(type && !_type_matches(type, value))
+    return g_strdup_printf("%s must be of type %s", where, type);
+
+  if(JSON_NODE_HOLDS_ARRAY(value) && json_object_has_member(schema, "items"))
+  {
+    JsonObject *items = json_object_get_object_member(schema, "items");
+    JsonArray *arr = json_node_get_array(value);
+    for(guint i = 0; i < json_array_get_length(arr); i++)
+    {
+      gchar *sub = g_strdup_printf("%s[%u]", where, i);
+      char *err = _check_schema(items, json_array_get_element(arr, i), sub);
+      g_free(sub);
+      if(err) return err;
+    }
+  }
+
+  if(!JSON_NODE_HOLDS_OBJECT(value)) return NULL;
+  JsonObject *o = json_node_get_object(value);
+
+  if(json_object_has_member(schema, "required"))
+  {
+    JsonArray *req = json_object_get_array_member(schema, "required");
+    for(guint i = 0; i < json_array_get_length(req); i++)
+    {
+      const char *key = json_array_get_string_element(req, i);
+      if(!json_object_has_member(o, key))
+        return g_strdup_printf("%s: missing required '%s'", where, key);
+    }
+  }
+
+  if(!json_object_has_member(schema, "properties")) return NULL;
+  JsonObject *props = json_object_get_object_member(schema, "properties");
+  char *err = NULL;
+  GList *members = json_object_get_members(o);
+  for(GList *m = members; m && !err; m = g_list_next(m))
+  {
+    const char *key = m->data;
+    if(!json_object_has_member(props, key)) continue;
+    gchar *sub = g_strdup_printf("%s.%s", where, key);
+    err = _check_schema(json_object_get_object_member(props, key),
+                        json_object_get_member(o, key), sub);
+    g_free(sub);
+  }
+  g_list_free(members);
+  return err;
+}
+
 int mcp_tools_load(const char *path)
 {
   JsonParser *parser = json_parser_new();
@@ -573,7 +698,7 @@ int mcp_tools_load(const char *path)
               name ? name : "(unnamed)");
   }
 
-  // warn about handlers missing from the metadata (callable but not advertised)
+  // warn about handlers missing from the metadata (they cannot be called either)
   for(size_t i = 0; i < _n_handlers; i++)
   {
     gboolean listed = FALSE;
@@ -585,7 +710,7 @@ int mcp_tools_load(const char *path)
       if(!g_strcmp0(name, _handlers[i].name)) { listed = TRUE; break; }
     }
     if(!listed)
-      fprintf(stderr, "darktable-mcp: handler '%s' has no metadata; not listed\n",
+      fprintf(stderr, "darktable-mcp: handler '%s' has no metadata; not callable\n",
               _handlers[i].name);
   }
   return (int)len;
@@ -606,7 +731,24 @@ JsonNode *mcp_tools_call_node(const char *name, JsonObject *arguments, gboolean 
     if(!g_strcmp0(name, _handlers[i].name))
     {
       if(found) *found = TRUE;
-      return _handlers[i].fn(arguments);
+
+      // the published schema is what the handlers rely on: they read each
+      // argument as the type it declares. without one nothing can be checked
+      JsonObject *meta = _tool_meta(name);
+      if(!meta || !json_object_has_member(meta, "inputSchema"))
+        return _text_result("this tool has no inputSchema in mcp_tools.json", TRUE);
+
+      JsonNode *args = json_node_new(JSON_NODE_OBJECT);
+      if(arguments) json_node_set_object(args, arguments);
+      else          json_node_take_object(args, json_object_new());
+      _strip_nulls(args);
+      char *err = _check_schema(json_object_get_object_member(meta, "inputSchema"),
+                                args, name);
+      JsonNode *res = err ? _text_result(err, TRUE)
+                          : _handlers[i].fn(json_node_get_object(args));
+      g_free(err);
+      json_node_unref(args);
+      return res;
     }
   }
   if(found) *found = FALSE;

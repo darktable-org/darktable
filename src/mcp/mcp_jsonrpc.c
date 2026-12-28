@@ -150,6 +150,11 @@ static void _handle_tools_call(FILE *out, JsonNode *id, JsonObject *req)
   {
     JsonNode *an = json_object_get_member(params, "arguments");
     if(JSON_NODE_HOLDS_OBJECT(an)) args = json_node_get_object(an);
+    else if(!JSON_NODE_HOLDS_NULL(an))
+    {
+      _send_error(out, id, ERR_INVALID_PARAMS, "arguments must be an object");
+      return;
+    }
   }
 
   gboolean found = FALSE;

@@ -43,6 +43,7 @@
 #include <cairo/cairo.h>
 #include <json-glib/json-glib.h>
 #include <limits.h>
+#include <math.h>
 #include <sqlite3.h>
 #include <stdlib.h>
 #include <string.h>
@@ -472,6 +473,59 @@ char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **
   return out;
 }
 
+// store a JSON value in a scalar field, refusing one of the wrong type or range.
+// `name` is what the caller called the field, for the message
+static gboolean _set_scalar(dt_iop_module_so_t *so, dt_introspection_field_t *f,
+                            void *p, JsonNode *node, const char *name, char **err)
+{
+  const dt_introspection_type_t type = f->header.type;
+  const GType vt = JSON_NODE_HOLDS_VALUE(node) ? json_node_get_value_type(node)
+                                               : G_TYPE_INVALID;
+
+  if(type == DT_INTROSPECTION_TYPE_ENUM && vt == G_TYPE_STRING)
+  {
+    const char *sym = json_node_get_string(node);
+    for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
+      if(!g_strcmp0(e->name, sym))
+      {
+        *(int *)p = e->value;
+        return TRUE;
+      }
+    _seterr(err, "unknown enum value '%s' for field '%s'", sym, name);
+    return FALSE;
+  }
+
+  // json-glib reads anything that is not a number as 0
+  const gboolean is_num = vt == G_TYPE_INT64 || vt == G_TYPE_DOUBLE;
+  if(!is_num && !(type == DT_INTROSPECTION_TYPE_BOOL && vt == G_TYPE_BOOLEAN))
+  {
+    _seterr(err, "field '%s' of module '%s' needs a %s", name, so->op,
+            type == DT_INTROSPECTION_TYPE_BOOL ? "boolean"
+            : type == DT_INTROSPECTION_TYPE_ENUM ? "value name or number"
+                                                 : "number");
+    return FALSE;
+  }
+
+  // refuse rather than clamp: a silently corrected value would render
+  // fine and leave the caller believing the number they sent was used
+  const double num = json_node_get_double(node);
+  if(type != DT_INTROSPECTION_TYPE_FLOAT && type != DT_INTROSPECTION_TYPE_DOUBLE
+     && num != floor(num))
+  {
+    _seterr(err, "field '%s' of module '%s' needs a whole number", name, so->op);
+    return FALSE;
+  }
+  double lo = 0.0, hi = 0.0;
+  if(!_num_in_range(f, num, &lo, &hi))
+  {
+    _seterr(err, "field '%s' of module '%s' is %g, outside its range"
+                 " [%g, %g] (see module_schema)", name, so->op, num, lo, hi);
+    return FALSE;
+  }
+  _write_num(f, p, num);
+  return TRUE;
+}
+
 // build a params blob from `defaults`, then overwrite the named fields.
 // `defaults` is NULL when there is no module instance to take them from
 static uint8_t *_seed_and_apply(dt_iop_module_so_t *so, const void *defaults,
@@ -527,39 +581,11 @@ static uint8_t *_seed_and_apply(dt_iop_module_so_t *so, const void *defaults,
       }
       void *p = so->get_p(blob, f->header.name);
       if(!p) continue;
-      JsonNode *node = json_object_get_member(fields, name);
-      if(f->header.type == DT_INTROSPECTION_TYPE_ENUM
-         && json_node_get_value_type(node) == G_TYPE_STRING)
+      if(!_set_scalar(so, f, p, json_object_get_member(fields, name), name, err))
       {
-        const char *sym = json_node_get_string(node);
-        int val = 0;
-        gboolean found = FALSE;
-        for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
-          if(!g_strcmp0(e->name, sym)) { val = e->value; found = TRUE; break; }
-        if(!found)
-        {
-          _seterr(err, "unknown enum value '%s' for field '%s'", sym, name);
-          g_list_free(members);
-          g_free(blob);
-          return NULL;
-        }
-        *(int *)p = val;
-      }
-      else
-      {
-        // refuse rather than clamp: a silently corrected value would render
-        // fine and leave the caller believing the number they sent was used
-        const double num = json_node_get_double(node);
-        double lo = 0.0, hi = 0.0;
-        if(!_num_in_range(f, num, &lo, &hi))
-        {
-          _seterr(err, "field '%s' of module '%s' is %g, outside its range"
-                       " [%g, %g] (see module_schema)", name, so->op, num, lo, hi);
-          g_list_free(members);
-          g_free(blob);
-          return NULL;
-        }
-        _write_num(f, p, num);
+        g_list_free(members);
+        g_free(blob);
+        return NULL;
       }
     }
     g_list_free(members);
