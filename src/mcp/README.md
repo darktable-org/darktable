@@ -338,6 +338,11 @@ still materializes darktable's auto-applied history
 Omitting `width`/`height` exports at full resolution, as darktable's own export
 does.
 
+**Metadata.** What an exported file carries — EXIF, location, tags, edit history —
+follows the metadata settings of darktable's export module
+(`plugins/lighttable/export/metadata_flags`), as an export from the lighttable
+does.
+
 **Formats.** `format` picks the output module — `jpeg`, `png`, `tiff`, `webp`,
 `jxl`, `avif`, `exr`, `pfm`, `ppm`, `j2k`, whichever your build has (`jpg` and
 `tif` are accepted as aliases). Omit it and the extension on `out_path` decides;

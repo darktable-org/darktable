@@ -2646,6 +2646,20 @@ static gboolean _write_export(dt_imgid_t imgid, const char *filename,
   const dt_iop_color_intent_t icc_intent =
     dt_conf_get_int("plugins/lighttable/export/iccintent");
 
+  // likewise which metadata may leave the library; without it everything in the
+  // source file goes along, a location the user had turned off included
+  gchar *md_conf = dt_lib_export_metadata_get_conf();
+  dt_export_metadata_t metadata = { 0, dt_util_str_to_glist("\1", md_conf) };
+  g_free(md_conf);
+  if(metadata.list)
+  {
+    // the flags lead the list, in hex, darktable's defaults when none are set
+    // (metadata_export.c:39); the rest are the formulas
+    metadata.flags = strtol(metadata.list->data, NULL, 16);
+    g_free(metadata.list->data);
+    metadata.list = g_list_delete_link(metadata.list, metadata.list);
+  }
+
   // NB: returns FALSE on success
   const gboolean failed = dt_imageio_export_with_flags(
       imgid, filename, fmt, fdata,
@@ -2653,8 +2667,9 @@ static gboolean _write_export(dt_imgid_t imgid, const char *filename,
       FALSE /*is_scaling*/, 1.0, FALSE /*thumbnail*/, NULL /*filter*/,
       TRUE /*copy_metadata*/, FALSE /*export_masks*/,
       icc_type, icc_filename, icc_intent, NULL, NULL,
-      1, 1, NULL /*metadata*/, history_end);
+      1, 1, &metadata, history_end);
 
+  g_list_free_full(metadata.list, g_free);
   g_free(icc_filename);
   fmt->free_params(fmt, fdata);
   if(failed) _seterr(err, "export_images: could not write '%s'", filename);
