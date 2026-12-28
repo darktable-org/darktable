@@ -69,11 +69,31 @@ changes (where available).
 
 ## Other Changes
 
-- N/A
+- The MCP server `darktable-mcp` can read and set every element of a
+  module's array parameters, such as curves and color matrices, and can
+  add a second instance of a module. Its tools now declare whether they
+  change anything.
+
+- A stack given to the MCP server's `render` tool is now a preview and
+  leaves the image unchanged. Pass `commit: true` to keep the edit.
+  `image_stats` never changes the image.
 
 ## Bug Fixes
 
 - N/A
+
+- Fixed the MCP server reading missing or wrongly typed arguments as 0,
+  which could delete the edits of an image or reset its rating.
+
+- Fixed the MCP server overwriting existing files on export, including
+  the original of an image in the library.
+
+- Fixed the MCP server exporting location and other metadata that is
+  turned off in the export settings.
+
+- Fixed the MCP server starting with write access when `--read-only` was
+  mistyped, writing sidecar files in spite of `--read-only`, and using
+  the styles and presets database in its default in-memory mode.
 
 ## Lua
 
