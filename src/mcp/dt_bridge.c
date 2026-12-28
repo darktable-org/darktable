@@ -876,22 +876,38 @@ static dt_imgid_t _import_file(const char *path, dt_filmid_t *created_film,
 // this a scratch import leaves an .xmp beside the user's raw
 typedef struct dt_mcp_xmp_mute_t
 {
-  gchar *saved;
+  gchar *saved;             // the --conf value this one stands in for, if any
   gboolean active;
 } dt_mcp_xmp_mute_t;
 
+// as an override, not with dt_conf_set_string(): a value given with --conf wins
+// over the preference (conf.c:_conf_get_var), and the preference would be left
+// at "never" in darktablerc should the server die before the unmute
+static void _xmp_override(const char *value)
+{
+  dt_pthread_mutex_lock(&darktable.conf->mutex);
+  if(value)
+    g_hash_table_insert(darktable.conf->override_entries,
+                        g_strdup("write_sidecar_files"), g_strdup(value));
+  else
+    g_hash_table_remove(darktable.conf->override_entries, "write_sidecar_files");
+  dt_pthread_mutex_unlock(&darktable.conf->mutex);
+}
+
 static void _xmp_mute(dt_mcp_xmp_mute_t *m)
 {
-  const char *cur = dt_conf_get_string_const("write_sidecar_files");
-  m->saved = g_strdup(cur ? cur : "on import");
+  dt_pthread_mutex_lock(&darktable.conf->mutex);
+  m->saved = g_strdup(g_hash_table_lookup(darktable.conf->override_entries,
+                                          "write_sidecar_files"));
+  dt_pthread_mutex_unlock(&darktable.conf->mutex);
   m->active = TRUE;
-  dt_conf_set_string("write_sidecar_files", "never");
+  _xmp_override("never");
 }
 
 static void _xmp_unmute(dt_mcp_xmp_mute_t *m)
 {
   if(!m->active) return;
-  dt_conf_set_string("write_sidecar_files", m->saved);
+  _xmp_override(m->saved);
   g_free(m->saved);
   m->saved = NULL;
   m->active = FALSE;
