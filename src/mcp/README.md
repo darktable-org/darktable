@@ -296,7 +296,7 @@ name explicitly is always attempted, so you get a reason when it fails.
 what a photographer names a shoot by, so `list_film_rolls` is how an agent
 discovers what to filter on: `film_roll` matches one exactly, while `folder` is
 a substring that can span a parent directory holding several rolls. `rating` is
-a minimum, and `color` and `rejected` narrow further.
+a minimum that leaves out rejected images, and `color` and `rejected` narrow further.
 
 **Culling.** `set_rating` and `set_color_label` take a list, because rating and
 labeling a shoot one image per round trip is the slow way to do it. Rejection

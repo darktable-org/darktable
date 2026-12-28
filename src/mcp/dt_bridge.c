@@ -2003,7 +2003,10 @@ char *dt_bridge_list_images_json(int limit, const char *folder, int rating,
   if(folder && *folder)     g_string_append(q, " AND f.folder LIKE ?1 ESCAPE '\\'");
   if(film_roll > 0)         g_string_append(q, " AND f.id = ?4");
   if(rating >= 0)           g_string_append(q, " AND (i.flags & 7) >= ?2");
+  // as in darktable's own rating filter (collection.c:2330), the stars a
+  // rejected image still holds do not make it a well rated one
   if(rejected_only)         g_string_append(q, " AND (i.flags & 8) != 0");
+  else if(rating >= 0)      g_string_append(q, " AND (i.flags & 8) = 0");
   if(color && *color)
     g_string_append(q, " AND EXISTS (SELECT 1 FROM main.color_labels c"
                        "              WHERE c.imgid = i.id AND c.color = ?3)");

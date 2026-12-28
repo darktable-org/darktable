@@ -164,7 +164,7 @@
         "limit": { "description": "maximum images to return; omit for all", "type": "integer" },
         "film_roll": { "description": "exact film roll id from list_film_rolls", "type": "integer" },
         "folder": { "description": "substring of the film roll's folder path, e.g. \"2026-02\"; use film_roll for an exact match", "type": "string" },
-        "rating": { "description": "minimum star rating, 0-5. omit for any", "type": "integer" },
+        "rating": { "description": "minimum star rating, 0-5. leaves out rejected images unless rejected is set. omit for any", "type": "integer" },
         "color": { "description": "only images carrying this color label: red, yellow, green, blue or purple", "type": "string" },
         "rejected": { "description": "only images flagged as rejected", "type": "boolean" }
       },
