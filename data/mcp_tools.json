@@ -164,7 +164,7 @@
   },
   {
     "name": "get_history",
-    "description": "Return the current edit-history stack of a library image, decoded per module (num, operation, version, enabled, multi_priority, fields).",
+    "description": "Return the current edit-history stack of a library image, decoded per module (num, operation, version, enabled, active, multi_priority, fields). Entries with active false were undone in the darkroom and have no effect on the image.",
     "inputSchema": {
       "type": "object",
       "properties": { "imgid": { "type": "integer" } },

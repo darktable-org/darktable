@@ -2096,7 +2096,8 @@ char *dt_bridge_get_history_json(int imgid, char **err)
 
   sqlite3 *db = dt_database_get(darktable.db);
   sqlite3_stmt *st = NULL;
-  const char *q = "SELECT num, operation, op_params, module, enabled, multi_priority, multi_name"
+  const char *q = "SELECT num, operation, op_params, module, enabled, multi_priority, multi_name,"
+                  "       num < (SELECT history_end FROM main.images WHERE id = ?1)"
                   " FROM main.history WHERE imgid = ?1 ORDER BY num";
   if(!db || sqlite3_prepare_v2(db, q, -1, &st, NULL) != SQLITE_OK)
   {
@@ -2131,6 +2132,10 @@ char *dt_bridge_get_history_json(int imgid, char **err)
     json_builder_add_int_value(b, version);
     json_builder_set_member_name(b, "enabled");
     json_builder_add_boolean_value(b, enabled != 0);
+    // entries past the end stay stored after going back in the darkroom's
+    // history list, but no longer have an effect
+    json_builder_set_member_name(b, "active");
+    json_builder_add_boolean_value(b, sqlite3_column_int(st, 7) != 0);
     json_builder_set_member_name(b, "iop_order");
     json_builder_add_int_value(b, dt_ioppr_get_iop_order(order_list, op ? op : "", mp));
     json_builder_set_member_name(b, "multi_priority");
