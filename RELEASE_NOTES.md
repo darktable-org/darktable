@@ -83,6 +83,10 @@ changes (where available).
 
 - Fixed crash when opening presets from Quick Access Panel.
 
+- Fixed memory leaks when loading JPEG XL images: each image opened,
+  exported or thumbnailed kept a copy of the whole file in memory, and
+  a file that failed to decode could leave its Exif data behind.
+
 ## Lua
 
 ### API Version
