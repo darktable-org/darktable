@@ -17,7 +17,7 @@
 */
 /*
  * cmocka tests for dt_util_strcase_ends_with_extension /
- * dt_util_strcase_extension_offset
+ * dt_util_strcase_extension_offset / dt_util_filename_add_sequence
  */
 #include <limits.h>
 #include <setjmp.h>
@@ -51,8 +51,8 @@ static void test_extension_offset(void **state)
   // no match: append point is end of string
   assert_int_equal(dt_util_strcase_extension_offset("name", "jpg"), strlen("name"));
 
-  // match (any case): point is before ".ext" so "_01" can replace it
-  // ("name.JPG" + unique -> "name_01.jpg", not "name.JPG_01.jpg")
+  // match (any case): point is before ".ext", where "_01" goes
+  // ("name.JPG" + unique -> "name_01.JPG", not "name.JPG_01.jpg")
   assert_int_equal(dt_util_strcase_extension_offset("name.jpg", "jpg"), strlen("name"));
   assert_int_equal(dt_util_strcase_extension_offset("name.JPG", "jpg"), strlen("name"));
 
@@ -60,11 +60,39 @@ static void test_extension_offset(void **state)
   assert_int_equal(dt_util_strcase_extension_offset("name.png", "jpg"), strlen("name.png"));
 }
 
+static void _assert_add_sequence(const char *filename,
+                                 const char *ext,
+                                 const int seq,
+                                 const char *expected)
+{
+  gchar *result = dt_util_filename_add_sequence(filename, ext, seq);
+  assert_string_equal(result, expected);
+  g_free(result);
+}
+
+static void test_filename_add_sequence(void **state)
+{
+  _assert_add_sequence("/tmp/name.jpg", "jpg", 1, "/tmp/name_01.jpg");
+
+  // the extension keeps the case the pattern gave it: $(EXPORT.EXTENSION^^)
+  // asked for "JPG", and a unique-filename retry must not undo that
+  _assert_add_sequence("/tmp/name.JPG", "jpg", 1, "/tmp/name_01.JPG");
+  _assert_add_sequence("/tmp/name.JpG", "jpg", 2, "/tmp/name_02.JpG");
+  _assert_add_sequence("/tmp/name.JPG", "jpg", 123, "/tmp/name_123.JPG");
+
+  // a different extension is part of the name, not replaced
+  _assert_add_sequence("/tmp/name.png", "jpg", 1, "/tmp/name.png_01");
+
+  // the copy format has an empty extension and the name ends with "."
+  _assert_add_sequence("/tmp/name.", "", 1, "/tmp/name_01.");
+}
+
 int main(int argc, char *argv[])
 {
   const struct CMUnitTest tests[] = {
     cmocka_unit_test(test_ends_with_extension),
     cmocka_unit_test(test_extension_offset),
+    cmocka_unit_test(test_filename_add_sequence),
   };
 
   return cmocka_run_group_tests(tests, NULL, NULL);

@@ -190,6 +190,13 @@ gboolean dt_util_strcase_ends_with_extension(const char *filename,
 size_t dt_util_strcase_extension_offset(const char *filename,
                                         const char *ext);
 
+// filename with "_NN" inserted before ".ext" (any case), keeping the
+// extension as filename spells it; appended if there is no ".ext".
+// result should be freed
+gchar *dt_util_filename_add_sequence(const char *filename,
+                                     const char *ext,
+                                     const int seq);
+
 //  returns a list of filenames read from dir_path and matching pattern_str
 GList *dt_read_file_pattern(const char *dir_path, const char *pattern_str);
 
