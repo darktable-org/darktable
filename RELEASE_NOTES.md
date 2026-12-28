@@ -105,6 +105,9 @@ changes (where available).
 - Fixed modules like _contrast equalizer_ running out of GPU memory and
   being processed on the CPU instead when exporting large images.
 
+- Fixed OpenCL tiling using more GPU memory than allowed by the
+  resources setting when exporting large images.
+
 ## Lua
 
 ### API Version
