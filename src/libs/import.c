@@ -2236,9 +2236,6 @@ static void _import_from_dialog_run(dt_lib_module_t* self)
     GtkTreeModel *model = GTK_TREE_MODEL(d->from.store);
     GtkTreeSelection *selection = gtk_tree_view_get_selection(d->from.treeview);
     GList *paths = gtk_tree_selection_get_selected_rows(selection, &model);
-    char *folder = (d->import_case == DT_IMPORT_CAMERA)
-      ? g_strdup("")
-      : dt_conf_get_path("ui_last/import_last_directory");
 
     for(GList *path = paths; path; path = g_list_next(path))
     {
@@ -2267,6 +2264,13 @@ static void _import_from_dialog_run(dt_lib_module_t* self)
         }
         dt_gui_preferences_string_reset(d->from.datetime);
       }
+      gchar *import_dirname = NULL;
+      if(d->import_case == DT_IMPORT_INPLACE)
+      {
+        // capture before dt_control_import(): the job takes ownership of
+        // imgs and frees the filenames when it finishes
+        import_dirname = g_path_get_dirname((char *)imgs->data);
+      }
 #ifdef HAVE_GPHOTO2
       if(d->import_case == DT_IMPORT_CAMERA)
       {
@@ -2279,9 +2283,12 @@ static void _import_from_dialog_run(dt_lib_module_t* self)
 
       if(d->import_case == DT_IMPORT_INPLACE)
       {
-        if(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(d->recursive)))
-          dt_util_str_cat(&folder, "%%");
-        _import_set_collection(folder);
+        // point at the filmroll of the first imported image, not the
+        // folder selected in the dialog: with recursive import the two
+        // differ, and a wildcard on the parent matches every subfolder's
+        // filmroll instead of the one the image landed in
+        _import_set_collection(import_dirname);
+        g_free(import_dirname);
         const dt_imgid_t imgid = dt_conf_get_int("ui_last/import_last_image");
         if(unique && dt_is_valid_imgid(imgid))
         {
@@ -2293,11 +2300,7 @@ static void _import_from_dialog_run(dt_lib_module_t* self)
     gtk_tree_selection_unselect_all(selection);
     if((d->import_case == DT_IMPORT_INPLACE)
        || !dt_conf_get_bool("ui_last/import_keep_open"))
-    {
-      g_free(folder);
       break;
-    }
-    g_free(folder);
   }
 
   _import_cancel(self);
