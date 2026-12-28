@@ -154,6 +154,7 @@ be closed for that library).
 Standard MCP handshake over stdio, both newline-delimited JSON (default) and
 `Content-Length:` framing are accepted. Methods: `initialize`,
 `notifications/initialized`, `tools/list`, `tools/call`, `ping`, `shutdown`.
+A message without an `id` is a notification: it gets no reply and runs no tool.
 
 ```jsonc
 // → request
