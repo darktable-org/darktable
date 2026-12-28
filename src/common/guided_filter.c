@@ -482,12 +482,12 @@ static int _guided_filter_cl_impl(int devid,
   const int overlap = dt_round_size(2*w + 16, 16);
   const int tile_height = (int)(available / per_line);
   const int valid_rows = tile_height - 2 * overlap;
-  const int num_tiles = (iheight + valid_rows -1) / valid_rows;
+  const int num_tiles = valid_rows > 1 ? (iheight + valid_rows -1) / valid_rows : 0;
   const gboolean tiling = num_tiles > 1;
 
   // When should we avoid internal tiling and thus use CPU fallback code? 
   // Lets assume OpenCL is 10 times faster
-  const gboolean possible = ((float)valid_rows / (float)tile_height) > 0.1f;
+  const gboolean possible = ((float)valid_rows / (float)tile_height) > 0.1f && num_tiles > 0;
 
   if(tiling || (darktable.unmuted & DT_DEBUG_VERBOSE))
     dt_print(DT_DEBUG_PIPE | DT_DEBUG_TILING,
