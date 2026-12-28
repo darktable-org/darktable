@@ -385,22 +385,14 @@ static JsonNode *_tool_import_style(JsonObject *args)
 
 static JsonNode *_tool_export_images(JsonObject *args)
 {
-  // deliberately not _parse_render_inputs: an export must not carry a stack or
-  // the tone-mapper switch, both of which are committed to the image's history
+  // deliberately not _parse_render_inputs: the schema refuses a stack and the
+  // tone-mapper switch, both of which are committed to the image's history
   const char *path = NULL;
   int imgid = 0;
   _parse_image_input(args, &path, &imgid);
   const int w = _arg_int(args, "width", 0);
   const int h = _arg_int(args, "height", 0);
   const int he = _arg_int(args, "history_end", -1);
-  // export never edits, so a client sending these should be told rather than
-  // have them quietly dropped
-  if(args && (json_object_has_member(args, "stack")
-              || json_object_has_member(args, "disable_tone_mappers")))
-    return _text_result("export_images: 'stack' and 'disable_tone_mappers' are"
-                        " edits and belong to render; export writes the image"
-                        " as it already is", TRUE);
-
   const char *out_path = _arg_string(args, "out_path");
   const char *out_dir = _arg_string(args, "out_dir");
   JsonArray *ids = _arg_array(args, "imgids");
@@ -606,8 +598,8 @@ static gboolean _type_matches(const char *type, JsonNode *value)
 }
 
 // check `value` against the subset of JSON schema that mcp_tools.json uses:
-// type, properties, required and items. returns NULL when it fits, else a
-// message for the caller (free with g_free)
+// type, properties, additionalProperties, required and items. returns NULL when
+// it fits, else a message for the caller (free with g_free)
 static char *_check_schema(JsonObject *schema, JsonNode *value, const char *where)
 {
   const char *type = json_object_has_member(schema, "type")
@@ -644,12 +636,18 @@ static char *_check_schema(JsonObject *schema, JsonNode *value, const char *wher
 
   if(!json_object_has_member(schema, "properties")) return NULL;
   JsonObject *props = json_object_get_object_member(schema, "properties");
+  const gboolean closed = json_object_has_member(schema, "additionalProperties")
+    && !json_object_get_boolean_member(schema, "additionalProperties");
   char *err = NULL;
   GList *members = json_object_get_members(o);
   for(GList *m = members; m && !err; m = g_list_next(m))
   {
     const char *key = m->data;
-    if(!json_object_has_member(props, key)) continue;
+    if(!json_object_has_member(props, key))
+    {
+      if(closed) err = g_strdup_printf("%s: unknown key '%s'", where, key);
+      continue;
+    }
     gchar *sub = g_strdup_printf("%s.%s", where, key);
     err = _check_schema(json_object_get_object_member(props, key),
                         json_object_get_member(o, key), sub);

@@ -399,8 +399,8 @@ tool still needs a C handler in `mcp_tools.c`. A JSON entry whose `name` has no
 handler is ignored with a warning on stderr.
 
 The `inputSchema` is enforced, not only published: a call whose arguments do not
-fit it (`type`, `required`, `properties`, `items`) is refused before the handler
-runs, and a handler without a JSON entry cannot be called. An argument given as
+fit it (`type`, `required`, `properties`, `additionalProperties`, `items`) is
+refused before the handler runs, and a handler without a JSON entry cannot be called. An argument given as
 `null` counts as left out.
 
 ## Notes & limitations

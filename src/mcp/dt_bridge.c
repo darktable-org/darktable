@@ -494,9 +494,23 @@ static gboolean _set_scalar(dt_iop_module_so_t *so, dt_introspection_field_t *f,
     _seterr(err, "unknown enum value '%s' for field '%s'", sym, name);
     return FALSE;
   }
+  if(type == DT_INTROSPECTION_TYPE_ENUM && vt == G_TYPE_INT64)
+  {
+    const gint64 val = json_node_get_int(node);
+    for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
+      if(e->value == val)
+      {
+        *(int *)p = e->value;
+        return TRUE;
+      }
+    _seterr(err, "%" G_GINT64_FORMAT " is not a value of field '%s'"
+                 " (see module_schema)", val, name);
+    return FALSE;
+  }
 
   // json-glib reads anything that is not a number as 0
-  const gboolean is_num = vt == G_TYPE_INT64 || vt == G_TYPE_DOUBLE;
+  const gboolean is_num = type != DT_INTROSPECTION_TYPE_ENUM
+                       && (vt == G_TYPE_INT64 || vt == G_TYPE_DOUBLE);
   if(!is_num && !(type == DT_INTROSPECTION_TYPE_BOOL && vt == G_TYPE_BOOLEAN))
   {
     _seterr(err, "field '%s' of module '%s' needs a %s", name, so->op,

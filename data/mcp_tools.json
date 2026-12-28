@@ -53,7 +53,8 @@
           "properties": {
             "path": { "type": "string" },
             "imgid": { "type": "integer" }
-          }
+          },
+          "additionalProperties": false
         },
         "width": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 1024x1024", "type": "integer" },
         "height": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 1024x1024", "type": "integer" },
@@ -71,7 +72,8 @@
               "multi_priority": { "type": "integer" },
               "enabled": { "type": "boolean" }
             },
-            "required": ["operation"]
+            "required": ["operation"],
+            "additionalProperties": false
           }
         },
         "disable_tone_mappers": { "description": "switch off whichever tone mapper darktable auto-applies, as set by plugins/darkroom/workflow, so that a tone mapper you add in the stack owns the tone curve. WARNING: this is written to the image's history and its sidecar like any other edit, so it outlives the request; reset_history undoes it", "type": "boolean" },
@@ -92,7 +94,8 @@
           "properties": {
             "path": { "type": "string" },
             "imgid": { "type": "integer" }
-          }
+          },
+          "additionalProperties": false
         },
         "width": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 512x512", "type": "integer" },
         "height": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 512x512", "type": "integer" },
@@ -110,7 +113,8 @@
               "multi_priority": { "type": "integer" },
               "enabled": { "type": "boolean" }
             },
-            "required": ["operation"]
+            "required": ["operation"],
+            "additionalProperties": false
           }
         },
         "disable_tone_mappers": { "description": "switch off whichever tone mapper darktable auto-applies, as set by plugins/darkroom/workflow, so that a tone mapper you add in the stack owns the tone curve. WARNING: this is written to the image's history and its sidecar like any other edit, so it outlives the request; reset_history undoes it", "type": "boolean" },
@@ -137,7 +141,7 @@
   {
     "name": "list_film_rolls",
     "description": "the library's film rolls: `name` as darktable displays it, the full `folder` path, and the image count. a film roll is darktable's unit for an imported folder. list them to discover what list_images can filter on -- `film_roll` for an exact id, or `folder` for a substring that also spans a parent directory holding several rolls",
-    "inputSchema": { "type": "object", "properties": {} }
+    "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
   },
   {
     "name": "list_images",
@@ -151,7 +155,8 @@
         "rating": { "description": "minimum star rating, 0-5. omit for any", "type": "integer" },
         "color": { "description": "only images carrying this color label: red, yellow, green, blue or purple", "type": "string" },
         "rejected": { "description": "only images flagged as rejected", "type": "boolean" }
-      }
+      },
+      "additionalProperties": false
     }
   },
   {
@@ -172,7 +177,8 @@
       "properties": {
         "imgid": { "description": "image to describe", "type": "integer" }
       },
-      "required": ["imgid"]
+      "required": ["imgid"],
+      "additionalProperties": false
     }
   },
   {
@@ -182,7 +188,8 @@
       "type": "object",
       "properties": {
         "prefix": { "description": "only keys starting with this, e.g. \"plugins/darkroom/\". the full namespace is large and mostly unrelated to rendering", "type": "string" }
-      }
+      },
+      "additionalProperties": false
     }
   },
   {
@@ -193,7 +200,8 @@
       "properties": {
         "key": { "description": "configuration key, e.g. \"plugins/darkroom/workflow\"", "type": "string" }
       },
-      "required": ["key"]
+      "required": ["key"],
+      "additionalProperties": false
     }
   },
   {
@@ -206,7 +214,8 @@
         "rating": { "description": "0-5 stars; required unless reject is set", "type": "integer" },
         "reject": { "description": "flag these as rejected instead of setting stars", "type": "boolean" }
       },
-      "required": ["imgids"]
+      "required": ["imgids"],
+      "additionalProperties": false
     }
   },
   {
@@ -219,7 +228,8 @@
         "color": { "description": "red, yellow, green, blue or purple", "type": "string" },
         "toggle": { "description": "remove the label from images that already carry it, rather than setting it everywhere", "type": "boolean" }
       },
-      "required": ["imgids", "color"]
+      "required": ["imgids", "color"],
+      "additionalProperties": false
     }
   },
   {
@@ -271,7 +281,8 @@
       "properties": {
         "imgid": { "description": "image to clear", "type": "integer" }
       },
-      "required": ["imgid"]
+      "required": ["imgid"],
+      "additionalProperties": false
     }
   },
   {
@@ -286,7 +297,7 @@
   },
   {
     "name": "export_images",
-    "description": "Develop and write image files: one image via input, or several via imgids. names a target with out_path/out_dir, or leaves it to darktable's configured export location. reports the paths written, and under skipped/skipped_paths any target left alone because a file was already there and darktable's conflict policy says to skip.",
+    "description": "Develop and write image files: one image via input, or several via imgids. writes each image as it already is: edits (stack, disable_tone_mappers) belong to render. names a target with out_path/out_dir, or leaves it to darktable's configured export location. reports the paths written, and under skipped/skipped_paths any target left alone because a file was already there and darktable's conflict policy says to skip.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -295,7 +306,8 @@
           "properties": {
             "path": { "type": "string" },
             "imgid": { "type": "integer" }
-          }
+          },
+          "additionalProperties": false
         },
         "out_path": { "description": "destination file for a single image. omit out_path and out_dir to let darktable choose, which by default is $(FILE_FOLDER)/darktable_exported/ beside each source file", "type": "string" },
         "format": { "description": "output format: jpeg, png, tiff, webp, jxl, avif, exr, pfm, ppm, j2k (whichever your build has). inferred from out_path's extension when omitted, else darktable's configured export format, which ships as jpeg", "type": "string" },

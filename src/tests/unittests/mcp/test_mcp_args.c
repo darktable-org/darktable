@@ -109,6 +109,18 @@ static void test_wrong_types(void **state)
                           "\"stack\":[{\"operation\":\"exposure\",\"enabled\":1}]}");
 }
 
+static void test_unknown_keys(void **state)
+{
+  (void)state;
+  _accepts("render", "{\"input\":{\"imgid\":1},\"stack\":"
+                     "[{\"operation\":\"velvia\",\"params\":{\"strength\":80}}]}");
+  // encode_params calls it "fields"; a stack entry does not
+  _refuses("render", "{\"input\":{\"imgid\":1},\"stack\":"
+                     "[{\"operation\":\"velvia\",\"fields\":{\"strength\":80}}]}");
+  _refuses("render", "{\"input\":{\"id\":1}}");
+  _refuses("list_images", "{\"min_rating\":3}");
+}
+
 static void test_integers(void **state)
 {
   (void)state;
@@ -124,6 +136,7 @@ int main(int argc, char *argv[])
     cmocka_unit_test(test_every_tool_has_a_schema),
     cmocka_unit_test(test_null_is_left_out),
     cmocka_unit_test(test_wrong_types),
+    cmocka_unit_test(test_unknown_keys),
     cmocka_unit_test(test_integers),
   };
   return cmocka_run_group_tests(tests, _setup, NULL);
