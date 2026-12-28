@@ -42,6 +42,7 @@
 #include "imageio/imageio_module.h"
 
 #include <cairo/cairo.h>
+#include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 #include <limits.h>
 #include <math.h>
@@ -2503,21 +2504,46 @@ static gchar *_resolve_conflict(const char *file, const int action,
   return out;
 }
 
+// do the two names lead to one file? the inode also sees through hard links and
+// a file system that ignores case; Windows reports none
+static gboolean _same_file(const char *a, const char *b)
+{
+  GStatBuf sa, sb;
+  return !g_stat(a, &sa) && !g_stat(b, &sb)
+      && sa.st_ino != 0 && sa.st_ino == sb.st_ino && sa.st_dev == sb.st_dev;
+}
+
+// is this file an original: the source of the image being exported, or of any
+// other image in the library?
+static gboolean _is_original(const char *file, dt_imgid_t imgid)
+{
+  char source[PATH_MAX] = { 0 };
+  gboolean from_cache = FALSE;
+  dt_image_full_path(imgid, source, sizeof(source), &from_cache);
+  if(_same_file(file, source)) return TRUE;
+
+  gchar *norm = _canonical_path(file);
+  const gboolean found =
+    dt_is_valid_imgid(dt_image_get_id_full_path(norm ? norm : file));
+  g_free(norm);
+  return found;
+}
+
 // the single decision about where one exported image goes:
-//   out_path  the caller named the file, used exactly as given
+//   out_path  the caller named the file
 //   out_dir   <out_dir>/<source basename>.<ext>
 //   neither   darktable's configured pattern
-// the conflict policy applies only to a name we chose, never the caller's.
-// *skipped is the path it left alone, NULL otherwise (caller frees)
+// the conflict policy applies to all three. *skipped is the path it left alone,
+// NULL otherwise (caller frees)
 static gchar *_export_target(dt_imgid_t imgid, int seq, const char *out_path,
                              const char *out_dir, const char *ext,
                              GHashTable *claimed, gchar **skipped, char **err)
 {
   *skipped = NULL;
-  if(out_path && *out_path) return g_strdup(out_path);
-
   gchar *candidate = NULL;
-  if(out_dir && *out_dir)
+  if(out_path && *out_path)
+    candidate = g_strdup(out_path);
+  else if(out_dir && *out_dir)
   {
     char full[PATH_MAX] = { 0 };
     gboolean from_cache = FALSE;
@@ -2538,8 +2564,13 @@ static gchar *_export_target(dt_imgid_t imgid, int seq, const char *out_path,
     _seterr(err, "export_images: could not work out a target for image %d", imgid);
     return NULL;
   }
+  // overwriting is only ever for an earlier export: an original is never replaced,
+  // and a read-only server replaces nothing. both take a free name instead
+  int action = _conflict_action();
+  if((action == 1 || action == 2) && (_read_only || _is_original(candidate, imgid)))
+    action = 0;
   gboolean skip = FALSE;
-  gchar *final = _resolve_conflict(candidate, _conflict_action(), claimed, &skip);
+  gchar *final = _resolve_conflict(candidate, action, claimed, &skip);
   if(skip)
     *skipped = g_strdup(candidate);
   else if(!final)

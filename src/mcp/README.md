@@ -297,9 +297,7 @@ always counts every match, so a truncated list is visible as one.
 `imgid`/`out_path` or the plural `imgids`/`out_dir`; given both, the list wins.
 Batch exports are named after their source files, as `darktable-cli` does with a
 directory target. Basenames repeat across film rolls and between a raw and its
-JPEG, so a clash is settled by darktable's own conflict setting,
-`plugins/imageio/storage/disk/overwrite`: by default a free `_01` name is taken
-rather than the existing file overwritten. The setting decides what happens to
+JPEG, so a clash is settled by the conflict setting (see below). That setting decides what happens to
 files that were on disk before the export; two sources of one batch that resolve
 to the same target always take separate names whatever it says, since letting
 one image overwrite another's output would lose it. The directory is created if
@@ -315,13 +313,19 @@ folder beside each source file, never the server's working directory, which a
 caller has no way to know. The reply lists the resolved `paths`, so an agent
 that let darktable choose still learns where the files went.
 
+**Existing files.** Darktable's own conflict setting,
+`plugins/imageio/storage/disk/overwrite`, decides for every target, an `out_path`
+you named included: by default a free `_01` name is taken rather than the
+existing file overwritten, so read the real path from the reply. Even when it is
+set to overwrite, the original of an image in the library is never replaced, and
+under `--read-only` no existing file is.
+
 **Skipped targets.** Set `plugins/imageio/storage/disk/overwrite` to 3 and an
 existing file is left alone, so nothing is written for that image. The reply
 always carries `skipped`, and names those targets in `skipped_paths` when it is
 not zero: an export that wrote nothing otherwise reads exactly like one that
 succeeded. Only a file that was already there is skipped, never a name another
-image of the same call has just taken. An `out_path` you named yourself is never
-subject to the policy.
+image of the same call has just taken.
 
 **Export takes no edits.** Unlike `render`, `export_images` takes no `stack` and
 no `disable_tone_mappers` and refuses a request carrying either: it writes the
