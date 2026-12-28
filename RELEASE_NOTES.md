@@ -95,6 +95,10 @@ changes (where available).
 - Fixed a small memory leak each time an image with an embedded color
   profile was loaded again or failed to load.
 
+- Fixed the first shortcut that turns on a module's color picker after
+  launch turning it straight back off, when the module had not been
+  focused yet.
+
 ## Lua
 
 ### API Version
