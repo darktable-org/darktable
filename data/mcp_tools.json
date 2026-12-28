@@ -6,7 +6,7 @@
   },
   {
     "name": "module_schema",
-    "description": "Describe a module's parameter layout: each field's name, type, byte offset, and min/max/default (enum values listed).",
+    "description": "Describe a module's parameter layout: each field's name, type, byte offset, and min/max/default (enum values listed). A name with [] is an array: `dimensions` gives the count for each [], and an index from 0 goes inside, e.g. red[1] or basecurve[0][2].x.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -18,7 +18,7 @@
   },
   {
     "name": "decode_params",
-    "description": "Decode a hex op_params blob into named field values for the given module (blob must match the module's current param size).",
+    "description": "Decode a hex op_params blob into named field values for the given module (blob must match the module's current param size). Arrays come as JSON arrays, those of objects without their unused, all-zero tail.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -36,7 +36,7 @@
       "type": "object",
       "properties": {
         "operation": { "type": "string" },
-        "fields": { "description": "field name -> value. a number must sit within the min/max module_schema reports for that field, or the call is rejected; enums take their symbolic name or their integer value", "type": "object" }
+        "fields": { "description": "field name -> value. name one array element (\"red[1]\": 0.5), or give the whole array (\"red\": [1, 0.5, 0, 0]). a number must sit within the min/max module_schema reports for that field, or the call is rejected; enums take their symbolic name or their integer value", "type": "object" }
       },
       "required": ["operation"],
       "additionalProperties": false
@@ -67,7 +67,7 @@
               "operation": { "type": "string" },
               "before": { "description": "place this module immediately before the named one in the pipeline. relative rather than a raw iop_order, which is an opaque number a caller cannot choose sensibly. read current positions from get_history", "type": "string" },
               "after": { "description": "place this module immediately after the named one in the pipeline", "type": "string" },
-              "params": { "description": "field name -> value, encoded exactly as encode_params does: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
+              "params": { "description": "field name -> value, encoded exactly as encode_params does, array elements such as \"red[1]\" included: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
               "blob_hex": { "type": "string" },
               "multi_priority": { "type": "integer" },
               "enabled": { "type": "boolean" }
@@ -109,7 +109,7 @@
               "operation": { "type": "string" },
               "before": { "description": "place this module immediately before the named one in the pipeline. relative rather than a raw iop_order, which is an opaque number a caller cannot choose sensibly. read current positions from get_history", "type": "string" },
               "after": { "description": "place this module immediately after the named one in the pipeline", "type": "string" },
-              "params": { "description": "field name -> value, encoded exactly as encode_params does: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
+              "params": { "description": "field name -> value, encoded exactly as encode_params does, array elements such as \"red[1]\" included: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
               "blob_hex": { "type": "string" },
               "multi_priority": { "type": "integer" },
               "enabled": { "type": "boolean" }

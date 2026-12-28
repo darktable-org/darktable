@@ -152,11 +152,13 @@ static const char *_type_name(dt_introspection_type_t t)
     case DT_INTROSPECTION_TYPE_USHORT: return "ushort";
     case DT_INTROSPECTION_TYPE_BOOL:   return "bool";
     case DT_INTROSPECTION_TYPE_ENUM:   return "enum";
+    case DT_INTROSPECTION_TYPE_CHAR:   return "string";    // only as an array
+    case DT_INTROSPECTION_TYPE_FLOATCOMPLEX: return "complex";
     default:                           return "other";
   }
 }
 
-// is this a flat scalar leaf we can read/write generically?
+// is this a single number, switch or enum value?
 static gboolean _is_scalar(dt_introspection_type_t t)
 {
   switch(t)
@@ -177,16 +179,40 @@ static gboolean _is_scalar(dt_introspection_type_t t)
   }
 }
 
-// read the scalar at p (of introspection type t) and add it to the builder
+// a type introspection only knows the size of, or an array of those
+static gboolean _is_opaque(dt_introspection_field_t *f)
+{
+  while(f->header.type == DT_INTROSPECTION_TYPE_ARRAY) f = f->Array.field;
+  return f->header.type == DT_INTROSPECTION_TYPE_OPAQUE;
+}
+
+// curves, shapes and the like come as an array of structs sized for the most
+// there can be, and the unused tail of it is zero
+static gboolean _all_zero(const char *p, const size_t size)
+{
+  for(size_t i = 0; i < size; i++)
+    if(p[i]) return FALSE;
+  return TRUE;
+}
+
+// a double JSON can hold: it has no way to write an infinity or a NaN
+static void _add_double(JsonBuilder *b, const double v)
+{
+  if(isfinite(v)) json_builder_add_double_value(b, v);
+  else            json_builder_add_null_value(b);
+}
+
+// read the value at p, described by f, and add it to the builder: a struct as an
+// object, an array as an array, an array of char as a string
 static void _add_value(JsonBuilder *b, dt_introspection_field_t *f, const void *p)
 {
   switch(f->header.type)
   {
     case DT_INTROSPECTION_TYPE_FLOAT:
-      json_builder_add_double_value(b, *(const float *)p);
+      _add_double(b, *(const float *)p);
       break;
     case DT_INTROSPECTION_TYPE_DOUBLE:
-      json_builder_add_double_value(b, *(const double *)p);
+      _add_double(b, *(const double *)p);
       break;
     case DT_INTROSPECTION_TYPE_INT:
       json_builder_add_int_value(b, *(const int *)p);
@@ -219,28 +245,47 @@ static void _add_value(JsonBuilder *b, dt_introspection_field_t *f, const void *
       else     json_builder_add_int_value(b, v);
       break;
     }
+    case DT_INTROSPECTION_TYPE_FLOATCOMPLEX:
+      json_builder_begin_array(b);
+      _add_double(b, ((const float *)p)[0]);
+      _add_double(b, ((const float *)p)[1]);
+      json_builder_end_array(b);
+      break;
+    case DT_INTROSPECTION_TYPE_STRUCT:
+      json_builder_begin_object(b);
+      for(dt_introspection_field_t **c = f->Struct.fields; *c; c++)
+      {
+        if(_is_opaque(*c)) continue;
+        json_builder_set_member_name(b, (*c)->header.field_name);
+        _add_value(b, *c, (const char *)p + (*c)->header.offset - f->header.offset);
+      }
+      json_builder_end_object(b);
+      break;
+    case DT_INTROSPECTION_TYPE_ARRAY:
+    {
+      dt_introspection_field_t *item = f->Array.field;
+      if(item->header.type == DT_INTROSPECTION_TYPE_CHAR)
+      {
+        gchar *raw = g_strndup(p, f->Array.count);
+        gchar *str = g_utf8_make_valid(raw, -1);
+        json_builder_add_string_value(b, str);
+        g_free(str);
+        g_free(raw);
+        break;
+      }
+      size_t n = f->Array.count;
+      const size_t size = item->header.size;
+      if(item->header.type == DT_INTROSPECTION_TYPE_STRUCT)
+        while(n && _all_zero((const char *)p + (n - 1) * size, size)) n--;
+      json_builder_begin_array(b);
+      for(size_t i = 0; i < n; i++)
+        _add_value(b, item, (const char *)p + i * size);
+      json_builder_end_array(b);
+      break;
+    }
     default:
       json_builder_add_null_value(b);
       break;
-  }
-}
-
-// write default value of a scalar field into blob at p
-static void _write_default(dt_introspection_field_t *f, void *p)
-{
-  switch(f->header.type)
-  {
-    case DT_INTROSPECTION_TYPE_FLOAT:  *(float *)p = f->Float.Default; break;
-    case DT_INTROSPECTION_TYPE_DOUBLE: *(double *)p = f->Double.Default; break;
-    case DT_INTROSPECTION_TYPE_INT:    *(int *)p = f->Int.Default; break;
-    case DT_INTROSPECTION_TYPE_UINT:   *(unsigned int *)p = f->UInt.Default; break;
-    case DT_INTROSPECTION_TYPE_INT8:   *(int8_t *)p = f->Int8.Default; break;
-    case DT_INTROSPECTION_TYPE_UINT8:  *(uint8_t *)p = f->UInt8.Default; break;
-    case DT_INTROSPECTION_TYPE_SHORT:  *(short *)p = f->Short.Default; break;
-    case DT_INTROSPECTION_TYPE_USHORT: *(unsigned short *)p = f->UShort.Default; break;
-    case DT_INTROSPECTION_TYPE_BOOL:   *(gboolean *)p = f->Bool.Default; break;
-    case DT_INTROSPECTION_TYPE_ENUM:   *(int *)p = f->Enum.Default; break;
-    default: break;
   }
 }
 
@@ -323,6 +368,115 @@ char *dt_bridge_list_modules_json(void)
   return out;
 }
 
+// describe a field, or for a struct or array the values inside it. `name` is the
+// path to it as a caller writes it, with [] where an index goes, and `dims` has
+// one count for each of those
+static void _schema_field(JsonBuilder *b, dt_introspection_field_t *f,
+                          const char *name, GArray *dims)
+{
+  if(f->header.type == DT_INTROSPECTION_TYPE_STRUCT)
+  {
+    for(dt_introspection_field_t **c = f->Struct.fields; *c; c++)
+    {
+      gchar *sub = name ? g_strdup_printf("%s.%s", name, (*c)->header.field_name)
+                        : g_strdup((*c)->header.field_name);
+      _schema_field(b, *c, sub, dims);
+      g_free(sub);
+    }
+    return;
+  }
+
+  const gboolean is_string = f->header.type == DT_INTROSPECTION_TYPE_ARRAY
+                          && f->Array.field->header.type == DT_INTROSPECTION_TYPE_CHAR;
+  if(f->header.type == DT_INTROSPECTION_TYPE_ARRAY && !is_string)
+  {
+    GArray *inner = g_array_new(FALSE, FALSE, sizeof(gint64));
+    if(dims) g_array_append_vals(inner, dims->data, dims->len);
+    const gint64 count = f->Array.count;
+    g_array_append_val(inner, count);
+    gchar *sub = g_strconcat(name, "[]", NULL);
+    _schema_field(b, f->Array.field, sub, inner);
+    g_free(sub);
+    g_array_free(inner, TRUE);
+    return;
+  }
+
+  if(!is_string && !_is_scalar(f->header.type)
+     && f->header.type != DT_INTROSPECTION_TYPE_FLOATCOMPLEX)
+    return;
+
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "name");
+  json_builder_add_string_value(b, name);
+  json_builder_set_member_name(b, "type");
+  json_builder_add_string_value(b, _type_name(is_string ? DT_INTROSPECTION_TYPE_CHAR
+                                                        : f->header.type));
+  if(dims)
+  {
+    json_builder_set_member_name(b, "dimensions");
+    json_builder_begin_array(b);
+    for(guint i = 0; i < dims->len; i++)
+      json_builder_add_int_value(b, g_array_index(dims, gint64, i));
+    json_builder_end_array(b);
+  }
+  if(is_string)
+  {
+    json_builder_set_member_name(b, "max_length");
+    json_builder_add_int_value(b, (gint64)f->Array.count - 1);
+  }
+  json_builder_set_member_name(b, "offset");
+  json_builder_add_int_value(b, (gint64)f->header.offset);
+  switch(f->header.type)
+  {
+    case DT_INTROSPECTION_TYPE_FLOAT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_double_value(b, f->Float.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_double_value(b, f->Float.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_double_value(b, f->Float.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_INT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->Int.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->Int.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Int.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_UINT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->UInt.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->UInt.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->UInt.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_BOOL:
+      json_builder_set_member_name(b, "default");
+      json_builder_add_boolean_value(b, f->Bool.Default != 0);
+      break;
+    case DT_INTROSPECTION_TYPE_ENUM:
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Enum.Default);
+      json_builder_set_member_name(b, "values");
+      json_builder_begin_array(b);
+      for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
+      {
+        json_builder_begin_object(b);
+        json_builder_set_member_name(b, "name");
+        json_builder_add_string_value(b, e->name);
+        json_builder_set_member_name(b, "value");
+        json_builder_add_int_value(b, e->value);
+        json_builder_end_object(b);
+      }
+      json_builder_end_array(b);
+      break;
+    default: break;
+  }
+  json_builder_end_object(b);
+}
+
 char *dt_bridge_module_schema_json(const char *op, char **err)
 {
   dt_iop_module_so_t *so = _find_so(op);
@@ -331,14 +485,13 @@ char *dt_bridge_module_schema_json(const char *op, char **err)
     _seterr(err, "unknown module operation '%s'", op ? op : "(null)");
     return NULL;
   }
-  if(!so->have_introspection || !so->get_introspection || !so->get_introspection_linear)
+  if(!so->have_introspection || !so->get_introspection)
   {
     _seterr(err, "module '%s' has no introspection", op);
     return NULL;
   }
 
   dt_introspection_t *intro = so->get_introspection();
-  dt_introspection_field_t *lin = so->get_introspection_linear();
 
   JsonBuilder *b = json_builder_new();
   json_builder_begin_object(b);
@@ -352,91 +505,13 @@ char *dt_bridge_module_schema_json(const char *op, char **err)
   json_builder_set_member_name(b, "fields");
   json_builder_begin_array(b);
 
-  for(dt_introspection_field_t *f = lin;
-      f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
-  {
-    if(!_is_scalar(f->header.type)) continue;  // skip root struct / arrays / unions
-    json_builder_begin_object(b);
-    json_builder_set_member_name(b, "name");
-    json_builder_add_string_value(b, f->header.field_name);
-    json_builder_set_member_name(b, "type");
-    json_builder_add_string_value(b, _type_name(f->header.type));
-    json_builder_set_member_name(b, "offset");
-    json_builder_add_int_value(b, (gint64)f->header.offset);
-    switch(f->header.type)
-    {
-      case DT_INTROSPECTION_TYPE_FLOAT:
-        json_builder_set_member_name(b, "min");
-        json_builder_add_double_value(b, f->Float.Min);
-        json_builder_set_member_name(b, "max");
-        json_builder_add_double_value(b, f->Float.Max);
-        json_builder_set_member_name(b, "default");
-        json_builder_add_double_value(b, f->Float.Default);
-        break;
-      case DT_INTROSPECTION_TYPE_INT:
-        json_builder_set_member_name(b, "min");
-        json_builder_add_int_value(b, f->Int.Min);
-        json_builder_set_member_name(b, "max");
-        json_builder_add_int_value(b, f->Int.Max);
-        json_builder_set_member_name(b, "default");
-        json_builder_add_int_value(b, f->Int.Default);
-        break;
-      case DT_INTROSPECTION_TYPE_UINT:
-        json_builder_set_member_name(b, "min");
-        json_builder_add_int_value(b, f->UInt.Min);
-        json_builder_set_member_name(b, "max");
-        json_builder_add_int_value(b, f->UInt.Max);
-        json_builder_set_member_name(b, "default");
-        json_builder_add_int_value(b, f->UInt.Default);
-        break;
-      case DT_INTROSPECTION_TYPE_BOOL:
-        json_builder_set_member_name(b, "default");
-        json_builder_add_boolean_value(b, f->Bool.Default != 0);
-        break;
-      case DT_INTROSPECTION_TYPE_ENUM:
-        json_builder_set_member_name(b, "default");
-        json_builder_add_int_value(b, f->Enum.Default);
-        json_builder_set_member_name(b, "values");
-        json_builder_begin_array(b);
-        for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
-        {
-          json_builder_begin_object(b);
-          json_builder_set_member_name(b, "name");
-          json_builder_add_string_value(b, e->name);
-          json_builder_set_member_name(b, "value");
-          json_builder_add_int_value(b, e->value);
-          json_builder_end_object(b);
-        }
-        json_builder_end_array(b);
-        break;
-      default: break;
-    }
-    json_builder_end_object(b);
-  }
+  _schema_field(b, intro->field, NULL, NULL);
 
   json_builder_end_array(b);
   json_builder_end_object(b);
   char *out = _builder_to_string(b);
   g_object_unref(b);
   return out;
-}
-
-// write a { field: value, ... } object for all scalar fields of `blob`
-static void _write_fields_object(dt_iop_module_so_t *so, const void *blob,
-                                 JsonBuilder *b)
-{
-  dt_introspection_field_t *lin = so->get_introspection_linear();
-  json_builder_begin_object(b);
-  for(dt_introspection_field_t *f = lin;
-      f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
-  {
-    if(!_is_scalar(f->header.type)) continue;
-    void *p = so->get_p((void *)blob, f->header.name);
-    if(!p) continue;
-    json_builder_set_member_name(b, f->header.field_name);
-    _add_value(b, f, p);
-  }
-  json_builder_end_object(b);
 }
 
 char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **err)
@@ -447,7 +522,7 @@ char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **
     _seterr(err, "unknown module operation '%s'", op ? op : "(null)");
     return NULL;
   }
-  if(!so->have_introspection || !so->get_introspection || !so->get_p)
+  if(!so->have_introspection || !so->get_introspection)
   {
     _seterr(err, "module '%s' has no introspection", op);
     return NULL;
@@ -474,7 +549,7 @@ char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **
   json_builder_set_member_name(b, "version");
   json_builder_add_int_value(b, intro->params_version);
   json_builder_set_member_name(b, "fields");
-  _write_fields_object(so, blob, b);
+  _add_value(b, intro->field, blob);
   json_builder_end_object(b);
 
   char *out = _builder_to_string(b);
@@ -539,8 +614,12 @@ static gboolean _set_scalar(dt_iop_module_so_t *so, dt_introspection_field_t *f,
     _seterr(err, "field '%s' of module '%s' needs a whole number", name, so->op);
     return FALSE;
   }
+  // a value that is already there may be outside the range: borders ships with an
+  // aspect of -1, and sending back what decode_params returned has to work
+  const gboolean same = type == DT_INTROSPECTION_TYPE_FLOAT
+                     && *(const float *)p == (float)num;
   double lo = 0.0, hi = 0.0;
-  if(!_num_in_range(f, num, &lo, &hi))
+  if(!same && !_num_in_range(f, num, &lo, &hi))
   {
     _seterr(err, "field '%s' of module '%s' is %g, outside its range"
                  " [%g, %g] (see module_schema)", name, so->op, num, lo, hi);
@@ -550,69 +629,170 @@ static gboolean _set_scalar(dt_iop_module_so_t *so, dt_introspection_field_t *f,
   return TRUE;
 }
 
-// build a params blob from `defaults`, then overwrite the named fields.
-// `defaults` is NULL when there is no module instance to take them from
+// find the field a name such as "exposure", "red[1]" or "basecurve[0][2].x" stands
+// for, inside the params block `base`. NULL when there is none
+static dt_introspection_field_t *_find_field(dt_introspection_field_t *root,
+                                             void *base, const char *name, void **p)
+{
+  dt_introspection_field_t *f = root;
+  *p = base;
+  const char *s = name;
+  while(TRUE)
+  {
+    const size_t len = strcspn(s, ".[");
+    gchar *member = g_strndup(s, len);
+    *p = dt_introspection_get_child(f, *p, member, &f);
+    g_free(member);
+    if(!*p) return NULL;
+    s += len;
+
+    while(*s == '[')
+    {
+      if(!g_ascii_isdigit(s[1])) return NULL;
+      char *end = NULL;
+      const guint64 i = g_ascii_strtoull(s + 1, &end, 10);
+      if(*end != ']' || i > G_MAXINT) return NULL;
+      *p = dt_introspection_access_array(f, *p, i, &f);
+      if(!*p) return NULL;
+      s = end + 1;
+    }
+    if(!*s) return f;
+    if(*s++ != '.') return NULL;
+  }
+}
+
+// store a JSON value in a field of any type; the inverse of _add_value()
+static gboolean _set_value(dt_iop_module_so_t *so, dt_introspection_field_t *f,
+                           void *p, JsonNode *node, const char *name, char **err)
+{
+  if(_is_scalar(f->header.type)) return _set_scalar(so, f, p, node, name, err);
+
+  if(f->header.type == DT_INTROSPECTION_TYPE_STRUCT)
+  {
+    if(!JSON_NODE_HOLDS_OBJECT(node))
+    {
+      _seterr(err, "field '%s' of module '%s' needs an object", name, so->op);
+      return FALSE;
+    }
+    JsonObject *o = json_node_get_object(node);
+    GList *members = json_object_get_members(o);
+    gboolean ok = TRUE;
+    for(GList *m = members; m && ok; m = g_list_next(m))
+    {
+      gchar *sub = g_strdup_printf("%s.%s", name, (const char *)m->data);
+      dt_introspection_field_t *child = NULL;
+      void *cp = dt_introspection_get_child(f, p, m->data, &child);
+      if(cp)
+        ok = _set_value(so, child, cp, json_object_get_member(o, m->data), sub, err);
+      else
+      {
+        _seterr(err, "unknown field '%s' for module '%s'", sub, so->op);
+        ok = FALSE;
+      }
+      g_free(sub);
+    }
+    g_list_free(members);
+    return ok;
+  }
+
+  if(f->header.type == DT_INTROSPECTION_TYPE_FLOATCOMPLEX)
+  {
+    JsonArray *arr = JSON_NODE_HOLDS_ARRAY(node) ? json_node_get_array(node) : NULL;
+    float v[2] = { 0.0f, 0.0f };
+    gboolean ok = arr && json_array_get_length(arr) == 2;
+    for(int i = 0; ok && i < 2; i++)
+    {
+      JsonNode *n = json_array_get_element(arr, i);
+      const GType t = JSON_NODE_HOLDS_VALUE(n) ? json_node_get_value_type(n)
+                                               : G_TYPE_INVALID;
+      ok = t == G_TYPE_INT64 || t == G_TYPE_DOUBLE;
+      if(ok) v[i] = json_node_get_double(n);
+    }
+    if(ok) memcpy(p, v, sizeof(v));
+    else _seterr(err, "field '%s' of module '%s' needs an array of two numbers",
+                 name, so->op);
+    return ok;
+  }
+
+  if(f->header.type != DT_INTROSPECTION_TYPE_ARRAY)
+  {
+    _seterr(err, "field '%s' of module '%s' cannot be set by name; pass a full"
+                 " blob_hex instead", name, so->op);
+    return FALSE;
+  }
+
+  dt_introspection_field_t *item = f->Array.field;
+  const size_t count = f->Array.count;
+  const size_t size = item->header.size;
+
+  if(item->header.type == DT_INTROSPECTION_TYPE_CHAR)
+  {
+    const char *str = JSON_NODE_HOLDS_VALUE(node)
+                      && json_node_get_value_type(node) == G_TYPE_STRING
+                        ? json_node_get_string(node) : NULL;
+    if(!str || strlen(str) >= count)
+    {
+      _seterr(err, "field '%s' of module '%s' needs a string of at most %zu bytes",
+              name, so->op, count - 1);
+      return FALSE;
+    }
+    // the whole block is hashed, so nothing of the old text may stay behind
+    memset(p, 0, count);
+    memcpy(p, str, strlen(str));
+    return TRUE;
+  }
+
+  JsonArray *arr = JSON_NODE_HOLDS_ARRAY(node) ? json_node_get_array(node) : NULL;
+  const size_t n = arr ? json_array_get_length(arr) : 0;
+  // structs may stop short, as _add_value() writes them
+  const gboolean structs = item->header.type == DT_INTROSPECTION_TYPE_STRUCT;
+  if(!arr || n > count || (n < count && !structs))
+  {
+    _seterr(err, "field '%s' of module '%s' needs an array of %s%zu values",
+            name, so->op, structs ? "at most " : "", count);
+    return FALSE;
+  }
+  for(size_t i = 0; i < n; i++)
+  {
+    gchar *sub = g_strdup_printf("%s[%zu]", name, i);
+    const gboolean ok = _set_value(so, item, (char *)p + i * size,
+                                   json_array_get_element(arr, i), sub, err);
+    g_free(sub);
+    if(!ok) return FALSE;
+  }
+  memset((char *)p + n * size, 0, (count - n) * size);
+  return TRUE;
+}
+
+// build a params blob from `defaults`, then overwrite the named fields
 static uint8_t *_seed_and_apply(dt_iop_module_so_t *so, const void *defaults,
                                 JsonObject *fields, size_t *size, char **err)
 {
   dt_introspection_t *intro = so->get_introspection();
-  dt_introspection_field_t *lin = so->get_introspection_linear();
+  uint8_t *blob = g_malloc(intro->size);
+  memcpy(blob, defaults, intro->size);
 
-  uint8_t *blob = g_malloc0(intro->size);
-
-  if(defaults)
+  GList *members = fields ? json_object_get_members(fields) : NULL;
+  gboolean ok = TRUE;
+  for(GList *it = members; it && ok; it = g_list_next(it))
   {
-    // arrays and curve nodes come across intact, so having one no longer
-    // rules out setting a module's scalar fields by name
-    memcpy(blob, defaults, intro->size);
-  }
-  else
-  {
-    // only scalar defaults are reachable here, and a non-scalar left at
-    // zero would be worse than refusing
-    for(dt_introspection_field_t *f = lin;
-        f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
-      if(!_is_scalar(f->header.type) && f->header.size != intro->size)
-      {
-        _seterr(err, "module '%s' has non-scalar parameters; pass a full blob_hex"
-                     " instead of fields", so->op);
-        g_free(blob);
-        return NULL;
-      }
-
-    for(dt_introspection_field_t *f = lin;
-        f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
+    const char *name = (const char *)it->data;
+    void *p = NULL;
+    dt_introspection_field_t *f = _find_field(intro->field, blob, name, &p);
+    if(f)
+      ok = _set_value(so, f, p, json_object_get_member(fields, name), name, err);
+    else
     {
-      if(!_is_scalar(f->header.type)) continue;
-      void *p = so->get_p(blob, f->header.name);
-      if(p) _write_default(f, p);
+      _seterr(err, "unknown field '%s' for module '%s' (see module_schema)",
+              name, so->op);
+      ok = FALSE;
     }
   }
-
-  if(fields)
+  g_list_free(members);
+  if(!ok)
   {
-    GList *members = json_object_get_members(fields);
-    for(GList *it = members; it; it = g_list_next(it))
-    {
-      const char *name = (const char *)it->data;
-      dt_introspection_field_t *f = so->get_f(name);
-      if(!f || !_is_scalar(f->header.type))
-      {
-        _seterr(err, "unknown or non-scalar field '%s' for module '%s'", name, so->op);
-        g_list_free(members);
-        g_free(blob);
-        return NULL;
-      }
-      void *p = so->get_p(blob, f->header.name);
-      if(!p) continue;
-      if(!_set_scalar(so, f, p, json_object_get_member(fields, name), name, err))
-      {
-        g_list_free(members);
-        g_free(blob);
-        return NULL;
-      }
-    }
-    g_list_free(members);
+    g_free(blob);
+    return NULL;
   }
 
   *size = intro->size;
@@ -627,14 +807,31 @@ char *dt_bridge_encode_params_hex(const char *op, void *fields_jsonobject, char 
     _seterr(err, "unknown module operation '%s'", op ? op : "(null)");
     return NULL;
   }
-  if(!so->have_introspection || !so->get_introspection || !so->get_p || !so->get_f)
+  if(!so->have_introspection || !so->get_introspection)
   {
     _seterr(err, "module '%s' has no introspection", op);
     return NULL;
   }
 
+  // a module instance knows its defaults, arrays and strings included, which the
+  // introspection data cannot express
+  dt_iop_module_t *module = calloc(1, sizeof(dt_iop_module_t));
+  if(dt_iop_load_module_by_so(module, so, NULL))
+  {
+    free(module);
+    _seterr(err, "could not load module '%s'", op);
+    return NULL;
+  }
+
   size_t size = 0;
-  uint8_t *blob = _seed_and_apply(so, NULL, (JsonObject *)fields_jsonobject, &size, err);
+  uint8_t *blob = NULL;
+  if(module->params_size == (int32_t)so->get_introspection()->size)
+    blob = _seed_and_apply(so, module->default_params,
+                           (JsonObject *)fields_jsonobject, &size, err);
+  else
+    _seterr(err, "module '%s' has no usable defaults", op);
+  dt_iop_cleanup_module(module);
+  free(module);
   if(!blob) return NULL;
   char *hex = _bytes_to_hex(blob, size);
   g_free(blob);
@@ -1177,16 +1374,15 @@ static gboolean _apply_entry(dt_develop_t *dev, JsonObject *entry, char **err)
       JsonNode *fn = json_object_get_member(entry, "params");
       if(JSON_NODE_HOLDS_OBJECT(fn)) fields = json_node_get_object(fn);
     }
-    if(!mod->so->have_introspection)
+    if(!mod->so->have_introspection
+       || mod->params_size != (int32_t)mod->so->get_introspection()->size)
     {
       _seterr(err, "module '%s' has no introspection for 'params'", op);
       return FALSE;
     }
     // the live block, so setting one field layers onto the image's current
     // values instead of resetting the rest to defaults
-    const void *defaults = (mod->params_size == (int32_t)mod->so->get_introspection()->size)
-      ? mod->params : NULL;
-    blob = _seed_and_apply(mod->so, defaults, fields, &size, err);
+    blob = _seed_and_apply(mod->so, mod->params, fields, &size, err);
     if(!blob) return FALSE;
   }
 
@@ -1909,13 +2105,13 @@ char *dt_bridge_get_history_json(int imgid, char **err)
 
     // decode fields when the stored blob matches the module's current layout
     dt_iop_module_so_t *so = op ? dt_iop_get_module_so(op) : NULL;
-    if(so && so->have_introspection && so->get_introspection && so->get_p)
+    if(so && so->have_introspection && so->get_introspection)
     {
       dt_introspection_t *intro = so->get_introspection();
       if(blob && (size_t)blen == intro->size && version == intro->params_version)
       {
         json_builder_set_member_name(b, "fields");
-        _write_fields_object(so, blob, b);
+        _add_value(b, intro->field, blob);
       }
     }
     json_builder_end_object(b);

@@ -174,6 +174,14 @@ Standard MCP handshake over stdio, both newline-delimited JSON (default) and
 | `decode_params` | `{operation, blob_hex}` | `{operation, version, fields:{…}}` — named values from a hex `op_params` blob |
 | `encode_params` | `{operation, fields:{…}}` | `{operation, blob_hex}` — seeds defaults, applies fields (enums accept symbolic names) |
 
+**Arrays.** Many modules keep a curve, a matrix or a list of shapes in an array.
+`module_schema` lists it once, with `[]` in the name for each index and the
+counts in `dimensions`: `red[]` with `[4]`, or `basecurve[][].x` with `[3, 20]`.
+Set one element by its name (`"red[1]": 0.5`, `"basecurve[0][2].x": 0.4`) or the
+whole array as a JSON array, which is also how `decode_params` and `get_history`
+return it. An array of objects may be shorter than its declared count, and is
+returned without the unused, all-zero entries at its end. Text is a string.
+
 `doc_url` is the module's page in the darktable usermanual — fetch it for prose
 docs on what each parameter means.
 
@@ -392,7 +400,7 @@ src/mcp/
 
 `dt_bridge.c` isolates every libdarktable call, so API churn (e.g. a bumped
 module param version) stays contained. Parameters are always addressed through
-introspection (`get_p` / `get_introspection_linear`), never fixed byte offsets,
+introspection (`get_introspection`), never fixed byte offsets,
 so the server stays correct across module versions.
 
 ## Customizing tool descriptions & schemas
