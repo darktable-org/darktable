@@ -89,6 +89,8 @@ changes (where available).
   exported or thumbnailed kept a copy of the whole file in memory, and
   a file that failed to decode could leave its Exif data behind.
 
+- Fixed capture sharpen automatic calculation of radius for styles
+
 ## Lua
 
 ### API Version
