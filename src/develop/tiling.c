@@ -1794,7 +1794,7 @@ int process_tiling_cl_fast(dt_dev_pixelpipe_iop_t *piece,
   const int64_t allmem = dt_opencl_get_device_available(devid);
   const int64_t avail = allmem - (int64_t)(ibpp + obpp)*width*height - overhead;
 
-  const int64_t per_line = (ibpp + obpp) * width * tiling->factor;
+  const int64_t per_line = (ibpp + obpp) * width * tiling->factor_cl;
   const int tile_height = MIN(_align_up((int)(avail / per_line), aligner), height);
   const int valid_rows = tile_height - 2*border;
   // a single tile covers the whole image and needs no border rows

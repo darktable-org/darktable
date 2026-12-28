@@ -102,6 +102,9 @@ changes (where available).
 - Fixed a crash when opening and selecting the shortcut menu, performing
   a reloading of input devices, and re-opening the shortcut menu again
 
+- Fixed modules like _contrast equalizer_ running out of GPU memory and
+  being processed on the CPU instead when exporting large images.
+
 ## Lua
 
 ### API Version
