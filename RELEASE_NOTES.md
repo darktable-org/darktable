@@ -113,6 +113,10 @@ changes (where available).
   images with "recursive directory" enabled. It now opens the filmroll
   containing the imported image.
 
+- Fixed applying a collections preset for a folder collapsing the
+  folder tree to just the selected folder, instead of showing the
+  full tree expanded to it as before.
+
 ## Lua
 
 ### API Version

@@ -386,6 +386,16 @@ void *get_params(dt_lib_module_t *self, int *size)
   return p;
 }
 
+// a row selection writes a plain value, or a node path with a `*` or `|%`
+// suffix; a `%` anywhere else can only have been typed
+static gboolean _is_typed_search(const char *text)
+{
+  if(!text) return FALSE;
+  size_t len = strlen(text);
+  if(g_str_has_suffix(text, "|%")) len -= 2;
+  return memchr(text, '%', len) != NULL;
+}
+
 int set_params(dt_lib_module_t *self,
                const void *params,
                const int size)
@@ -434,10 +444,14 @@ int set_params(dt_lib_module_t *self,
   /* update ui */
   _lib_collect_gui_update(self);
 
-  // a preset is an explicit search choice, unlike text restored at startup, so
-  // let its strings filter the tree and list as if they had been typed
+  // a preset string is not necessarily a typed search: one saved from a
+  // folder (or tag) row selection is a node path with a `*` or `|%` suffix,
+  // or a plain leaf value. Filtering on it collapses the freshly rebuilt
+  // hierarchical tree to that subtree, as if the preset had been typed.
+  // Use the same distinction as gui_init(): only a `%` that is not part of
+  // a selection suffix marks a genuine search, which filters as typed.
   for(uint32_t i = 0; i < p->rules && i < MAX_RULES; i++)
-    d->rule[i].skip_display_filter = FALSE;
+    d->rule[i].skip_display_filter = !_is_typed_search(p->rule[i].string);
 
   /* update view */
   dt_collection_update_query(darktable.collection,
@@ -4315,16 +4329,6 @@ GtkWidget *gui_tool_box(dt_lib_module_t *self)
                    "toggled",
                    G_CALLBACK(_sort_reverse_changed), self);
   return sortb;
-}
-
-// a row selection writes a plain value, or a node path with a `*` or `|%`
-// suffix; a `%` anywhere else can only have been typed
-static gboolean _is_typed_search(const char *text)
-{
-  if(!text) return FALSE;
-  size_t len = strlen(text);
-  if(g_str_has_suffix(text, "|%")) len -= 2;
-  return memchr(text, '%', len) != NULL;
 }
 
 void gui_init(dt_lib_module_t *self)
