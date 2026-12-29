@@ -1805,6 +1805,7 @@ int process_tiling_cl_fast(dt_dev_pixelpipe_iop_t *piece,
 
   // the first and the last tile end at the image, where they need no border
   const int num_tiles = tile_height >= height ? 1 : (height - 2*border + valid_rows - 1) / valid_rows;
+  const int max_valid_rows = valid_rows; // only for the log below
 
   // All tiles have the same height, so with the largest one that fits in memory
   // the last tile may repeat many rows of the one before. Instead, use the
@@ -1824,8 +1825,9 @@ int process_tiling_cl_fast(dt_dev_pixelpipe_iop_t *piece,
   }
   dt_print_pipe(DT_DEBUG_TILING,
     "  fast tiling", pipe, module, devid, roi, NULL,
-    "tavail=%dMB tiles=%d validrows=%d border=%d perline=%dKB",
-    (int)(avail/DT_MEGA), num_tiles, valid_rows, border, (int)(per_line / 1024));
+    "tavail=%dMB tiles=%d validrows=%d border=%d perline=%dKB maxvalidrows=%d",
+    (int)(avail/DT_MEGA), num_tiles, valid_rows, border, (int)(per_line / 1024),
+    max_valid_rows);
 
   cl_int err = CL_SUCCESS;
   cl_mem t_in = dt_opencl_alloc_device(devid, width, tile_height, ibpp);
