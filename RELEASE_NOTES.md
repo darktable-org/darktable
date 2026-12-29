@@ -117,6 +117,9 @@ changes (where available).
   folder tree to just the selected folder, instead of showing the
   full tree expanded to it as before.
 
+- Fixed OpenCL tiling using more GPU memory than allowed by the
+  resources setting when exporting large images.
+
 ## Lua
 
 ### API Version
