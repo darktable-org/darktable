@@ -436,6 +436,14 @@ static void _schema_field(JsonBuilder *b, dt_introspection_field_t *f,
       json_builder_set_member_name(b, "default");
       json_builder_add_double_value(b, f->Float.Default);
       break;
+    case DT_INTROSPECTION_TYPE_DOUBLE:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_double_value(b, f->Double.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_double_value(b, f->Double.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_double_value(b, f->Double.Default);
+      break;
     case DT_INTROSPECTION_TYPE_INT:
       json_builder_set_member_name(b, "min");
       json_builder_add_int_value(b, f->Int.Min);
@@ -451,6 +459,38 @@ static void _schema_field(JsonBuilder *b, dt_introspection_field_t *f,
       json_builder_add_int_value(b, f->UInt.Max);
       json_builder_set_member_name(b, "default");
       json_builder_add_int_value(b, f->UInt.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_INT8:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->Int8.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->Int8.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Int8.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_UINT8:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->UInt8.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->UInt8.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->UInt8.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_SHORT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->Short.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->Short.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Short.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_USHORT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->UShort.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->UShort.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->UShort.Default);
       break;
     case DT_INTROSPECTION_TYPE_BOOL:
       json_builder_set_member_name(b, "default");
