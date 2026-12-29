@@ -168,7 +168,10 @@ void tiling_callback(dt_iop_module_t *self,
   tiling->maxbuf_cl = tiling->maxbuf;
   tiling->overhead = 0;
 
-  tiling->overlap = 4;
+  // 4 input pixels are enough when upscaling, but when downscaling, the filter
+  // reaches itor->width / roi_out->scale input pixels to each side
+  const dt_interpolation_t *itor = dt_interpolation_new(DT_INTERPOLATION_USERPREF);
+  tiling->overlap = MAX(4, (int)ceilf(itor->width / roi_out->scale));
   tiling->align = 1;
 }
 
