@@ -53,7 +53,11 @@ changes (where available).
 
 ## UI/UX Improvements
 
-- N/A
+- The history module has a new broom button in its header. After
+  asking, it removes the history items of modules that were never
+  turned on, such as a module added to try it and turned off again.
+  The image and the rest of the history stay as they are, and the
+  button is grayed out when there is nothing to remove.
 
 ## Performance Improvements
 
