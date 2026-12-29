@@ -605,6 +605,7 @@ void tiling_callback(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece,
     tiling->factor = 2.0f + fmax(1.0f, (float)dt_bilateral_memory_use(width, height, sigma_s, sigma_r) / basebuffer);
     tiling->maxbuf
         = fmax(1.0f, (float)dt_bilateral_singlebuffer_size(width, height, sigma_s, sigma_r) / basebuffer);
+    tiling->overlap = ceilf(4 * sigma);
   }
   else
   {
@@ -614,10 +615,11 @@ void tiling_callback(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece,
     tiling->factor_cl = 2.0f + fmax(1.0f, (float)dt_gaussian_memory_use_cl(width, height, channels) / basebuffer);
 #endif
     tiling->maxbuf = fmax(1.0f, (float)dt_gaussian_singlebuffer_size(width, height, channels) / basebuffer);
+    // the recursive filter has heavier tails than a true Gaussian, see tiling_callback() in blurs.c
+    tiling->overlap = ceilf(5 * sigma);
   }
 
   tiling->overhead = 0;
-  tiling->overlap = ceilf(4 * sigma);
   tiling->align = 1;
 }
 
