@@ -38,6 +38,7 @@
 #define CAPTURE_GAUSS_FRACTION 0.01f
 #define CAPTURE_SAME_RADIUS 0.04f
 #define CAPTURE_YMIN 0.001f
+#define CAPTURE_BLACK 0.003f
 #define CAPTURE_CFACLIP 0.9f
 #define CAPTURE_SMALL 0.66f
 
@@ -756,7 +757,8 @@ static void _prepare_blend(const float *cfa,
 
       const int color = fcol(row, col, filters, xtrans);
       const gboolean heat = filters ? cfa[k] > whites[color] : cfa[4*k] > CAPTURE_CFACLIP;
-      mask[k] = heat || Yold[k] < CAPTURE_YMIN ? 0.0f : 1.0f;
+      const gboolean black = filters ? (cfa[k] / whites[color]) < CAPTURE_BLACK : (cfa[4*k] / whites[color]) < CAPTURE_BLACK;
+      mask[k] = heat || black ? 0.0f : 1.0f;
     }
   }
 }
