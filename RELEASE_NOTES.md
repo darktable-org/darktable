@@ -120,6 +120,10 @@ changes (where available).
 - Fixed OpenCL tiling using more GPU memory than allowed by the
   resources setting when exporting large images.
 
+- Fixed the size, hardness, fade-out border and compression sliders of
+  a mask shape being drawn, which made small values hard to set. They
+  are logarithmic again and no longer round to whole percents.
+
 ## Lua
 
 ### API Version
