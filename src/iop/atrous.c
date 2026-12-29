@@ -327,8 +327,14 @@ static void process_wavelets(dt_iop_module_t *self,
   // it past the current scale's iteration
   for(int scale = 0; scale < max_scale; scale++)
   {
-    eaw_decompose_and_synthesize(buf2, buf1, out, scale, sharp[scale], thrs[scale],
-                                 boost[scale], width, height);
+    if(!eaw_decompose_and_synthesize(buf2, buf1, out, scale, sharp[scale], thrs[scale],
+                                     boost[scale], width, height))
+    {
+      dt_iop_copy_image_roi(out, i, piece->colors, roi_in, roi_out);
+      dt_free_align(tmp);
+      dt_free_align(tmp2);
+      return;
+    }
     if(scale == 0) buf1 = (float *)tmp2; // now switch to second
                                          // scratch for buffer
                                          // ping-pong between buf1 and
