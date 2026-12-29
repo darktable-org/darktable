@@ -13437,8 +13437,10 @@ static GtkWidget *_pending_conf_slider_new(dt_iop_module_t *module,
                                            const char *format,
                                            const char *tooltip)
 {
-  GtkWidget *w =
-    dt_bauhaus_slider_new_with_range(module, min, max, 0, dt_conf_get_float(key), digits);
+  // a stored value below the range, as a slider rounding to 0% used to leave,
+  // may have no position on a logarithmic slider
+  const float defval = CLAMP(dt_conf_get_float(key), min, max);
+  GtkWidget *w = dt_bauhaus_slider_new_with_range(module, min, max, 0, defval, digits);
   dt_bauhaus_widget_set_label(w, N_("blend"), label);
   if(format) dt_bauhaus_slider_set_format(w, format);
   if(tooltip) gtk_widget_set_tooltip_text(w, tooltip);
@@ -13457,6 +13459,16 @@ static GtkWidget *_pending_conf_slider_new(dt_iop_module_t *module,
   return w;
 }
 
+// give a pending slider the logarithmic scale and the two decimals a relative
+// property has in _build_controls_row_editor: whole percents are too coarse
+// for the small sizes the scale makes room for
+static GtkWidget *_pending_slider_set_log(GtkWidget *w)
+{
+  dt_bauhaus_slider_set_digits(w, 2);
+  dt_bauhaus_slider_set_log_curve(w);
+  return w;
+}
+
 // the same, for shape property `prop` as the controls editor shows it
 static GtkWidget *_pending_prop_slider(dt_iop_module_t *module,
                                        const dt_masks_property_t prop,
@@ -13469,6 +13481,7 @@ static GtkWidget *_pending_prop_slider(dt_iop_module_t *module,
                                           _blend_masks_properties[prop].min,
                                           _blend_masks_properties[prop].max, digits,
                                           _blend_masks_properties[prop].format, tooltip);
+  if(_blend_masks_properties[prop].relative) _pending_slider_set_log(w);
   return _forward_target(w, prop, INVALID_MASKID);
 }
 
@@ -13603,12 +13616,12 @@ static GtkWidget *_make_pending_shape_row(dt_iop_module_t *module, dt_masks_form
                      DT_MASKS_PROPERTY_CURVATURE, INVALID_MASKID));
     dt_gui_box_add(controls_box,
                    _forward_target(
-                     _pending_conf_slider_new(
+                     _pending_slider_set_log(_pending_conf_slider_new(
                        module, DT_MASKS_CONF(form->type, gradient, compression), NULL,
                        _blend_masks_properties[DT_MASKS_PROPERTY_COMPRESSION].name, 0.001f,
                        1.0f, 2, "%",
                        _("compression of the next gradient, before it is placed --\n"
-                         "same as shift+scrolling on canvas")),
+                         "same as shift+scrolling on canvas"))),
                      DT_MASKS_PROPERTY_COMPRESSION, INVALID_MASKID));
   }
   else if(kind == DT_MASKS_BRUSH)
