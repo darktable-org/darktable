@@ -21,6 +21,7 @@
 
 #define CAPTURE_KERNEL_ALIGN 32
 #define CAPTURE_YMIN 0.001f
+#define CAPTURE_BLACK 0.003f
 #define CAPTURE_SMALL_ULIM 66
 
 __kernel void kernel_9x9_mul(global float *in,
@@ -221,7 +222,9 @@ __kernel void prepare_blend(__read_only image2d_t cfa,
 
   const int color = fcol(row, col, filters, xtrans);
   const float val = Areadsingle(cfa, col, row);
-  mask[k] = val > whites[color] || Y < CAPTURE_YMIN ? 0.0f : 1.0f;
+  const bool heat = val > whites[color];
+  const bool black = (val / whites[color]) < CAPTURE_BLACK;
+  mask[k] = heat || black ? 0.0f : 1.0f;
 }
 
 __kernel void modify_blend(global float *blend,
