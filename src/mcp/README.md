@@ -42,7 +42,9 @@ together, because both mean "touch nothing":
 - `--library :memory:` — a throwaway catalog (loose files are imported ad-hoc).
   The styles, presets and tags in your `data.db` are not opened either, so
   `list_styles` shows only those darktable ships with, and `save_style` is
-  refused. Your preferences are read but never written back.
+  refused. Presets of your own that apply automatically are not applied, so an
+  image without edits can look different from what darktable shows. Your
+  preferences are read but never written back.
 - `--conf write_sidecar_files=never` — no `.xmp` written next to your files.
 
 Name **either** and neither is injected. A `--configdir` selects its own
