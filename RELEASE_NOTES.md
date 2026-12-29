@@ -109,6 +109,10 @@ changes (where available).
   where HTTPS requests failed because the bundled GnuTLS could not
   find any trusted certificates on machines without Homebrew.
 
+- Fixed the collection switching to the wrong filmroll after importing
+  images with "recursive directory" enabled. It now opens the filmroll
+  containing the imported image.
+
 ## Lua
 
 ### API Version
