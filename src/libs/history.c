@@ -57,6 +57,8 @@ typedef struct dt_lib_history_t
   GtkWidget *create_button;
   GtkWidget *compress_button;
   GtkWidget *seal_button;
+  // in the module header, NULL while the header does not exist
+  GtkWidget *clean_button;
   // how a snapshot is shown, usable while one is
   GtkWidget *mode_button, *rotate_button;
   // the compare toggles are being set from code, not clicked
@@ -117,6 +119,9 @@ static void _lib_history_change_callback(gpointer instance,
 static void _lib_history_module_remove_callback(gpointer instance,
                                                 dt_iop_module_t *module,
                                                 gpointer user_data);
+
+static int _lib_history_unused_count(const dt_develop_t *dev);
+static void _lib_history_update_clean_button(dt_lib_history_t *d);
 
 const char *name(dt_lib_module_t *self)
 {
@@ -234,6 +239,8 @@ void gui_cleanup(dt_lib_module_t *self)
 
   dt_lib_history_t *d = self->data;
   g_list_free_full(d->compare_keys, _history_key_free);
+  if(d->clean_button)
+    g_object_remove_weak_pointer(G_OBJECT(d->clean_button), (gpointer *)&d->clean_button);
   g_free(self->data);
   self->data = NULL;
 }
@@ -1319,6 +1326,10 @@ static void _lib_history_change_callback(gpointer instance,
   d->record_history_level--;
   d->record_undo = TRUE;
 
+  // the header shows while the module is collapsed, and gui_update() only
+  // runs when the body is drawn (_lib_draw_callback in lib.c)
+  _lib_history_update_clean_button(d);
+
   dt_lib_gui_queue_update(self);
 }
 
@@ -1492,25 +1503,207 @@ static gboolean _history_prefix_same(const GList *keys, const gboolean exact_las
   return TRUE;
 }
 
-static void _lib_history_truncate(const gboolean compress)
+// the compared step is the history up to its item: a rewrite of the history
+// keeps the comparison only if that part is the same afterwards, as the row it
+// is on is then too
+static GList *_lib_history_compare_prefix(int *shown)
 {
   dt_lib_t *lib = darktable.lib;
   dt_lib_module_t *snapshots = lib->proxy.snapshots.module;
-  const int shown = snapshots && lib->proxy.snapshots.compared_history_end
+  *shown = snapshots && lib->proxy.snapshots.compared_history_end
     ? lib->proxy.snapshots.compared_history_end(snapshots)
     : -1;
 
-  // the compared step is the history up to its item: keep the comparison only
-  // if that part is the same afterwards, as the row it is on is then too
-  GList *before = shown > 0 ? _history_prefix(shown) : NULL;
+  return *shown > 0 ? _history_prefix(*shown) : NULL;
+}
+
+static void _lib_history_compare_keep(GList *before, const int shown)
+{
+  dt_lib_t *lib = darktable.lib;
+  if(shown > 0
+     && (g_list_length(before) < (guint)shown || !_history_prefix_same(before, TRUE)))
+    lib->proxy.snapshots.compare_history(lib->proxy.snapshots.module, shown);
+
+  g_list_free_full(before, _history_key_free);
+}
+
+static void _lib_history_truncate(const gboolean compress)
+{
+  int shown = -1;
+  GList *before = _lib_history_compare_prefix(&shown);
 
   dt_dev_history_truncate(darktable.develop, compress);
 
-  if(shown > 0
-     && (g_list_length(before) < (guint)shown || !_history_prefix_same(before, TRUE)))
-    lib->proxy.snapshots.compare_history(snapshots, shown);
+  _lib_history_compare_keep(before, shown);
+}
 
-  g_list_free_full(before, _history_key_free);
+// the module instances that no item before history_end switches on: their
+// items are the grayed rows of modules that never had an effect, and go without
+// changing the image. Not a default-enabled module, which replaying the history
+// without its items switches back on (dt_dev_pop_history_items_ext in
+// develop.c). Called with the history mutex held
+static GHashTable *_lib_history_unused_modules(const dt_develop_t *dev)
+{
+  GHashTable *unused = g_hash_table_new(NULL, NULL);
+  GHashTable *used = g_hash_table_new(NULL, NULL);
+  int num = 0;
+  for(const GList *l = dev->history; l && num < dev->history_end; l = g_list_next(l), num++)
+  {
+    const dt_dev_history_item_t *item = l->data;
+    // the mask manager item is never enabled; it holds the drawn shapes
+    if(item->enabled
+       || item->module->default_enabled
+       || dt_iop_module_is(item->module, "mask_manager"))
+      g_hash_table_add(used, item->module);
+    else
+      g_hash_table_add(unused, item->module);
+  }
+
+  GHashTableIter iter;
+  gpointer key;
+  g_hash_table_iter_init(&iter, used);
+  while(g_hash_table_iter_next(&iter, &key, NULL))
+    g_hash_table_remove(unused, key);
+  g_hash_table_destroy(used);
+
+  return unused;
+}
+
+// the number of items _lib_history_remove_unused() would remove. Called with
+// the history mutex held
+static int _lib_history_unused_count(const dt_develop_t *dev)
+{
+  GHashTable *unused = _lib_history_unused_modules(dev);
+  int count = 0;
+  int num = 0;
+  for(const GList *l = dev->history;
+      l && num < dev->history_end && g_hash_table_size(unused);
+      l = g_list_next(l), num++)
+  {
+    const dt_dev_history_item_t *item = l->data;
+    if(g_hash_table_contains(unused, item->module)) count++;
+  }
+  g_hash_table_destroy(unused);
+  return count;
+}
+
+// remove the items of the modules that no item before history_end switches
+// on, up to there. The items after history_end stay, as they would on any
+// other edit
+static void _lib_history_remove_unused(dt_develop_t *dev)
+{
+  dt_dev_undo_start_record(dev);
+
+  dt_pthread_mutex_lock(&dev->history_mutex);
+  GHashTable *unused = _lib_history_unused_modules(dev);
+
+  // the drawn shapes at history_end are those of the last item before it
+  // that has any: if that one goes, the last item kept before history_end
+  // takes them over
+  dt_dev_history_item_t *forms_item = NULL;
+  dt_dev_history_item_t *kept_item = NULL;
+  int num = 0;
+  for(const GList *l = dev->history; l && num < dev->history_end; l = g_list_next(l), num++)
+  {
+    dt_dev_history_item_t *item = l->data;
+    if(item->forms) forms_item = item;
+    if(!g_hash_table_contains(unused, item->module)) kept_item = item;
+  }
+  if(forms_item && kept_item && g_hash_table_contains(unused, forms_item->module))
+  {
+    g_list_free_full(kept_item->forms, (void (*)(void *))dt_masks_free_form);
+    kept_item->forms = forms_item->forms;
+    forms_item->forms = NULL;
+  }
+
+  const int history_end = dev->history_end;
+  int removed = 0;
+  num = 0;
+  for(GList *l = dev->history; l && num < history_end; num++)
+  {
+    GList *next = g_list_next(l);
+    dt_dev_history_item_t *item = l->data;
+    if(g_hash_table_contains(unused, item->module))
+    {
+      dt_dev_free_history_item(item);
+      dev->history = g_list_delete_link(dev->history, l);
+      removed++;
+    }
+    l = next;
+  }
+  dev->history_end -= removed;
+
+  g_hash_table_destroy(unused);
+  dt_pthread_mutex_unlock(&dev->history_mutex);
+
+  dt_dev_write_history(dev);
+  dt_image_synch_xmp(dev->image_storage.id);
+  dt_dev_reload_history_items(dev);
+
+  dt_dev_undo_end_record(dev);
+
+  dt_dev_modulegroups_set(dev, dt_dev_modulegroups_get(dev));
+}
+
+static void _lib_history_clean_clicked_callback(GtkWidget *widget,
+                                                dt_lib_module_t *self)
+{
+  dt_develop_t *dev = darktable.develop;
+  if(!dt_is_valid_imgid(dev->image_storage.id)) return;
+
+  dt_pthread_mutex_lock(&dev->history_mutex);
+  const int count = _lib_history_unused_count(dev);
+  dt_pthread_mutex_unlock(&dev->history_mutex);
+
+  if(count == 0) return;
+
+  if(!dt_gui_show_yes_no_dialog
+       (_("remove unused history items?"), "",
+        ngettext("do you really want to remove %d history item\n"
+                 "of modules that are turned off?",
+                 "do you really want to remove %d history items\n"
+                 "of modules that are turned off?",
+                 count),
+        count))
+    return;
+
+  int shown = -1;
+  GList *before = _lib_history_compare_prefix(&shown);
+
+  _lib_history_remove_unused(dev);
+
+  _lib_history_compare_keep(before, shown);
+}
+
+GtkWidget *gui_tool_box(dt_lib_module_t *self)
+{
+  dt_lib_history_t *d = self->data;
+
+  // the header is built again on each entry into darkroom (view.c), and the
+  // button with it
+  d->clean_button = dtgtk_button_new_full(dtgtk_cairo_paint_broom, CPF_NONE, NULL,
+      &(dtgtk_button_config_t){
+        .tooltip = _("remove the history items of modules that are turned off\n"
+                     "and not turned on anywhere up to the selected item"),
+        .action = DT_ACTION(self),
+        .action_label = N_("remove unused history items"),
+        .action_def = &dt_action_def_button,
+        .clicked_cb = G_CALLBACK(_lib_history_clean_clicked_callback),
+        .clicked_data = self,
+      });
+  g_object_add_weak_pointer(G_OBJECT(d->clean_button), (gpointer *)&d->clean_button);
+  _lib_history_update_clean_button(d);
+
+  return d->clean_button;
+}
+
+static void _lib_history_update_clean_button(dt_lib_history_t *d)
+{
+  if(!d->clean_button) return;
+
+  dt_pthread_mutex_lock(&darktable.develop->history_mutex);
+  gtk_widget_set_sensitive(d->clean_button, _lib_history_unused_count(darktable.develop) > 0);
+  dt_pthread_mutex_unlock(&darktable.develop->history_mutex);
 }
 
 

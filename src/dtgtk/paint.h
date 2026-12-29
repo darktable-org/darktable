@@ -139,6 +139,8 @@ void dtgtk_cairo_paint_reject(cairo_t *cr, gint x, gint y, gint w, gint h, gint 
 void dtgtk_cairo_paint_remove(cairo_t *cr, gint x, gint y, gint w, gint h, gint flags, void *data);
 /** Paint a trash bin icon */
 void dtgtk_cairo_paint_trash(cairo_t *cr, gint x, gint y, gint w, gint h, gint flags, void *data);
+/** paint a broom icon */
+void dtgtk_cairo_paint_broom(cairo_t *cr, gint x, gint y, gint w, gint h, gint flags, void *data);
 /** Paint a rating icon on thumbs */
 void dtgtk_cairo_paint_star(cairo_t *cr, gint x, gint y, gint w, gint h, gint flags, void *data);
 /** Paint an icon for unrating star on thumbs */

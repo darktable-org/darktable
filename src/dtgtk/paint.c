@@ -2064,6 +2064,33 @@ void dtgtk_cairo_paint_trash(cairo_t *cr, const gint x, const gint y, const gint
   FINISH
 }
 
+void dtgtk_cairo_paint_broom(cairo_t *cr, const gint x, const gint y, const gint w, const gint h, gint flags, void *data)
+{
+  PREAMBLE(1, 1, 0, 0)
+
+  // tilted, the handle to the top right
+  cairo_translate(cr, 0.5, 0.5);
+  cairo_rotate(cr, M_PI / 5.0);
+  cairo_translate(cr, -0.5, -0.5);
+
+  // the handle
+  cairo_move_to(cr, 0.5, 0.02);
+  cairo_line_to(cr, 0.5, 0.48);
+  // the head, flaring out to the bristle ends, and two lines of bristles
+  cairo_move_to(cr, 0.38, 0.48);
+  cairo_line_to(cr, 0.62, 0.48);
+  cairo_line_to(cr, 0.75, 0.94);
+  cairo_line_to(cr, 0.25, 0.94);
+  cairo_close_path(cr);
+  cairo_move_to(cr, 0.45, 0.62);
+  cairo_line_to(cr, 0.42, 0.94);
+  cairo_move_to(cr, 0.55, 0.62);
+  cairo_line_to(cr, 0.58, 0.94);
+  cairo_stroke(cr);
+
+  FINISH
+}
+
 void dtgtk_cairo_paint_star(cairo_t *cr, const gint x, const gint y, const gint w, const gint h, gint flags, void *data)
 {
   PREAMBLE(1, 1, 0, 0)
