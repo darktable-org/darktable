@@ -105,6 +105,10 @@ changes (where available).
 - Fixed modules like _contrast equalizer_ running out of GPU memory and
   being processed on the CPU instead when exporting large images.
 
+- Fixed OpenStreetMap tiles not loading in the Map view on macOS,
+  where HTTPS requests failed because the bundled GnuTLS could not
+  find any trusted certificates on machines without Homebrew.
+
 ## Lua
 
 ### API Version

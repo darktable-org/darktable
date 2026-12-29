@@ -398,6 +398,15 @@ jobs:
           cat $gm_formula | sed 's/--with-modules/--disable-installed/1' > gm_formula.tmp
           mv gm_formula.tmp $gm_formula
           brew reinstall --build-from-source --force --quiet graphicsmagick
+
+          # Rebuild GnuTLS for macOS bundling: the stock formula hard-codes
+          # the trust store to the Homebrew prefix, which does not exist on
+          # end-user machines, so HTTPS tile downloads fail in the bundle.
+          # Point it at the system PEM bundle instead (shipped since 10.12.2).
+          gnutls_formula=`brew edit --quiet --print-path gnutls`
+          cat $gnutls_formula | sed 's|--with-default-trust-store-file=#{pkgetc}/cert.pem|--with-default-trust-store-file=/etc/ssl/cert.pem|1' > gnutls_formula.tmp
+          mv gnutls_formula.tmp $gnutls_formula
+          brew reinstall --build-from-source --force --quiet gnutls
       - name: Cancel workflow if job fails
         if: ${{ failure() }}
         uses: andymckay/cancel-action@0.5

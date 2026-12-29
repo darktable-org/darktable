@@ -25,6 +25,16 @@ How to make disk image with darktable application bundle from source (using Home
      export HOMEBREW_NO_INSTALL_FROM_API=1
      brew reinstall --build-from-source --force graphicsmagick
 
+2b). Required step for GnuTLS:
+     The stock Homebrew GnuTLS hard-codes its trust store to the Homebrew prefix, which does not exist on end-user machines, so HTTPS tile downloads fail in the bundle. Rebuild it pointing at the system PEM bundle (shipped since macOS 10.12.2):
+
+     export HOMEBREW_NO_INSTALL_FROM_API=1
+     brew developer on
+     gnutls_formula=`brew edit --quiet --print-path gnutls`
+     sed 's|--with-default-trust-store-file=#{pkgetc}/cert.pem|--with-default-trust-store-file=/etc/ssl/cert.pem|1' "$gnutls_formula" > gnutls_formula.tmp
+     mv gnutls_formula.tmp "$gnutls_formula"
+     brew reinstall --build-from-source --force gnutls
+
 3). Build and install darktable using either option A or B:
      - Option A: Build using the default build.sh, which should work for most use cases 
      $ 2_build_hb_darktable_default.sh
