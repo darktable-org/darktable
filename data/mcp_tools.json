@@ -333,7 +333,7 @@
           },
           "additionalProperties": false
         },
-        "out_path": { "description": "destination file for a single image. when the file exists, darktable's conflict policy applies: by default a free name such as name_01.jpg is taken instead, so read the actual path from the reply. omit out_path and out_dir to let darktable choose, which by default is $(FILE_FOLDER)/darktable_exported/ beside each source file", "type": "string" },
+        "out_path": { "description": "destination file for a single image. an existing file is never overwritten: a free name such as name_01.jpg is taken instead, or the export is skipped when darktable's conflict policy says so. read the actual path from the reply. omit out_path and out_dir to let darktable choose, which by default is $(FILE_FOLDER)/darktable_exported/ beside each source file", "type": "string" },
         "format": { "description": "output format: jpeg, png, tiff, webp, jxl, avif, exr, pfm, ppm, j2k (whichever your build has). inferred from out_path's extension when omitted, and refused when it does not match that extension; else darktable's configured export format, which ships as jpeg", "type": "string" },
         "quality": { "description": "encoder quality for the lossy formats (jpeg, webp, jxl, avif); the format's configured default is used when omitted", "type": "integer" },
         "upscale": { "description": "allow the export to be larger than the source image", "type": "boolean" },

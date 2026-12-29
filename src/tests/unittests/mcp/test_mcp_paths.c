@@ -528,6 +528,44 @@ static void test_conflict_overwrite_and_skip(void **state)
   g_free(base);
 }
 
+// overwriting through a symlink would replace a file nobody named
+static void test_conflict_symlink(void **state)
+{
+  (void)state;
+#ifdef _WIN32
+  // mingw-w64 provides no symlink(), so there is nothing to build a link with
+  skip();
+#else
+  gchar *dir = g_build_filename(_tmpdir, "conflictlink", NULL);
+  g_mkdir_with_parents(dir, 0755);
+  gchar *target = g_build_filename(dir, "target", NULL);
+  gchar *link = g_build_filename(dir, "link.jpg", NULL);
+  gchar *want = g_build_filename(dir, "link_01.jpg", NULL);
+  if(symlink(target, link) != 0)   // no symlink support: nothing to assert
+  {
+    g_free(want); g_free(link); g_free(target); g_free(dir);
+    skip();
+  }
+
+  // dangling at first, then leading to a file
+  for(int i = 0; i < 2; i++)
+  {
+    for(int action = 0; action < 3; action++)
+    {
+      gboolean skipped = TRUE;
+      gchar *got = _resolve_conflict(link, action, NULL, &skipped);
+      assert_non_null(got);
+      assert_string_equal(got, want);
+      assert_false(skipped);
+      g_free(got);
+    }
+    _touch(target);
+  }
+
+  g_free(want); g_free(link); g_free(target); g_free(dir);
+#endif
+}
+
 // colliding basenames resolve their targets before either file is written, so
 // the filesystem cannot warn the second. losing an image is never what a policy
 // asked for, so an in-batch collision takes a free name under every policy
@@ -620,6 +658,7 @@ int main(int argc, char *argv[])
     cmocka_unit_test(test_conflict_unique_name),
     cmocka_unit_test(test_conflict_dotted_directory),
     cmocka_unit_test(test_conflict_overwrite_and_skip),
+    cmocka_unit_test(test_conflict_symlink),
     cmocka_unit_test(test_conflict_in_batch_collision),
     cmocka_unit_test(test_conflict_in_batch_skips_existing),
   };

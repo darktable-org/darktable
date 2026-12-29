@@ -2714,8 +2714,15 @@ static int _conflict_action(void)
   return dt_conf_get_int("plugins/imageio/storage/disk/overwrite");
 }
 
+static gboolean _name_in_use(const char *file)
+{
+  return g_file_test(file, G_FILE_TEST_EXISTS)
+      || g_file_test(file, G_FILE_TEST_IS_SYMLINK);
+}
+
 // apply plugins/imageio/storage/disk/overwrite, default a free "_01" name
-// rather than clobber (disk.c:451). NULL means no name: *skipped separates the
+// rather than clobber (disk.c:451). a symlink is never written through, not even
+// a dangling one: it can lead anywhere. NULL means no name: *skipped separates the
 // policy leaving a file alone from every candidate being taken. the policy is
 // about files on disk before the export, so a target `claimed` by this same
 // call is never overwritten or skipped, or the batch would lose an image
@@ -2724,11 +2731,12 @@ static gchar *_resolve_conflict(const char *file, const int action,
 {
   *skipped = FALSE;
   const gboolean taken = claimed && g_hash_table_contains(claimed, file);
-  if(!taken && !g_file_test(file, G_FILE_TEST_EXISTS)) return g_strdup(file);
+  if(!taken && !_name_in_use(file)) return g_strdup(file);
 
   if(!taken)
   {
-    if(action == 1 || action == 2) return g_strdup(file);   // overwrite
+    if((action == 1 || action == 2) && !g_file_test(file, G_FILE_TEST_IS_SYMLINK))
+      return g_strdup(file);                                // overwrite
     if(action == 3) { *skipped = TRUE; return NULL; }       // skip
   }
 
@@ -2747,7 +2755,7 @@ static gchar *_resolve_conflict(const char *file, const int action,
     g_free(out);
     out = *ext ? g_strdup_printf("%s_%.2d.%s", stem, seq, ext)
                : g_strdup_printf("%s_%.2d", stem, seq);
-    if(!g_file_test(out, G_FILE_TEST_EXISTS)
+    if(!_name_in_use(out)
        && !(claimed && g_hash_table_contains(claimed, out)))
     {
       free_name = TRUE;
@@ -2791,8 +2799,9 @@ static gboolean _is_original(const char *file, dt_imgid_t imgid)
 //   out_path  the caller named the file
 //   out_dir   <out_dir>/<source basename>.<ext>
 //   neither   darktable's configured pattern
-// the conflict policy applies to all three. *skipped is the path it left alone,
-// NULL otherwise (caller frees)
+// the conflict policy applies to all three, except that a file the caller named is
+// never overwritten. *skipped is the path it left alone, NULL otherwise (caller
+// frees)
 static gchar *_export_target(dt_imgid_t imgid, int seq, const char *out_path,
                              const char *out_dir, const char *ext,
                              GHashTable *claimed, gchar **skipped, char **err)
@@ -2822,10 +2831,12 @@ static gchar *_export_target(dt_imgid_t imgid, int seq, const char *out_path,
     _seterr(err, "export_images: could not work out a target for image %d", imgid);
     return NULL;
   }
-  // overwriting is only ever for an earlier export: an original is never replaced,
-  // and a read-only server replaces nothing. both take a free name instead
+  // overwriting is only ever for an earlier export. a name from the caller can be
+  // any file of the user's, an original is never replaced, and a read-only server
+  // replaces nothing: they all take a free name instead
   int action = _conflict_action();
-  if((action == 1 || action == 2) && (_read_only || _is_original(candidate, imgid)))
+  if((action == 1 || action == 2)
+     && ((out_path && *out_path) || _read_only || _is_original(candidate, imgid)))
     action = 0;
   gboolean skip = FALSE;
   gchar *final = _resolve_conflict(candidate, action, claimed, &skip);

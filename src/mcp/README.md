@@ -332,11 +332,13 @@ caller has no way to know. The reply lists the resolved `paths`, so an agent
 that let darktable choose still learns where the files went.
 
 **Existing files.** Darktable's own conflict setting,
-`plugins/imageio/storage/disk/overwrite`, decides for every target, an `out_path`
-you named included: by default a free `_01` name is taken rather than the
-existing file overwritten, so read the real path from the reply. Even when it is
-set to overwrite, the original of an image in the library is never replaced, and
-under `--read-only` no existing file is.
+`plugins/imageio/storage/disk/overwrite`, decides: by default a free `_01` name is
+taken rather than the existing file overwritten, so read the real path from the
+reply. Setting it to overwrite only covers the names darktable makes up itself,
+including those in an `out_dir`. An `out_path` never replaces an existing file, a
+symlink is never written through, the original of an image in the library is never
+replaced, and under `--read-only` no existing file is. All of these take a free
+name too.
 
 **Skipped targets.** Set `plugins/imageio/storage/disk/overwrite` to 3 and an
 existing file is left alone, so nothing is written for that image. The reply
