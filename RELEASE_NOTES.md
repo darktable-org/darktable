@@ -73,7 +73,7 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fixed tiling for lens module allowing larger tiles via tiling_callback() variants.
 
 ## Lua
 
