@@ -1740,7 +1740,7 @@ msgstr "bildbearbetning"
 
 #: ../build/bin/preferences_gen.h:3553
 msgid "always use LittleCMS 2 to apply output color profile"
-msgstr "använd alltid LittleCMS 2 for att applicera utgående färgprofil"
+msgstr "använd alltid LittleCMS 2 för att tillämpa färgprofilen för utdata"
 
 #: ../build/bin/preferences_gen.h:3561
 msgid "this is slower than the default."
@@ -2910,9 +2910,9 @@ msgid ""
 "associated tags, 99: 99% matching associated tags, 100: no matching tag to "
 "show only recent tags (faster)"
 msgstr ""
-"nivå av självförtroende för att inkludera taggen i förslagslistan, 0: alla "
-"associerade taggar, 99: 99 % matchande associerade taggar, 100: ingen "
-"matchande tagg, visa endast nyliga (snabbare)"
+"Grad av överensstämmelse för att ta med taggen i förslagslistan. 0: alla "
+"associerade taggar, 99: 99 % matchande associerade taggar, 100: inga "
+"matchande taggar, visa bara de senaste (snabbare)"
 
 #: ../build/bin/preferences_gen.h:5389
 msgid "number of recently attached tags"
@@ -3676,7 +3676,7 @@ msgstr "luminans"
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:155
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:272
 msgid "max RGB"
-msgstr "max RGB"
+msgstr "max. RGB"
 
 #: ../build/lib/darktable/plugins/introspection_basecurve.c:265
 #: ../build/lib/darktable/plugins/introspection_basicadj.c:252
@@ -3692,7 +3692,7 @@ msgstr "medel RGB"
 #: ../build/lib/darktable/plugins/introspection_rgblevels.c:157
 #: ../build/lib/darktable/plugins/introspection_tonecurve.c:274
 msgid "sum RGB"
-msgstr "sum RGB"
+msgstr "summa RGB"
 
 #: ../build/lib/darktable/plugins/introspection_basecurve.c:267
 #: ../build/lib/darktable/plugins/introspection_basicadj.c:254
@@ -4092,7 +4092,7 @@ msgstr "D (dager)"
 
 #: ../build/lib/darktable/plugins/introspection_channelmixerrgb.c:550
 msgid "E (equi-energy)"
-msgstr "E (equi-energy)"
+msgstr "E (lika energi)"
 
 #: ../build/lib/darktable/plugins/introspection_channelmixerrgb.c:551
 msgid "F (fluorescent)"
@@ -4234,7 +4234,7 @@ msgstr "version 2 (2021)"
 
 #: ../build/lib/darktable/plugins/introspection_channelmixerrgb.c:603
 msgid "version 3 (Apr 2021)"
-msgstr "version 3 (Apr 2021)"
+msgstr "version 3 (april 2021)"
 
 #: ../build/lib/darktable/plugins/introspection_clipping.c:142
 #: ../build/lib/darktable/plugins/introspection_clipping.c:303
@@ -4927,7 +4927,7 @@ msgstr "median"
 
 #: ../build/lib/darktable/plugins/introspection_demosaic.c:378
 msgid "3x median"
-msgstr "3x median"
+msgstr "3 × median"
 
 #: ../build/lib/darktable/plugins/introspection_demosaic.c:379
 msgid "refine & medians"
@@ -5020,7 +5020,7 @@ msgstr "wavelets"
 # TODO: NEEDS BETTER TRANSLATION
 #: ../build/lib/darktable/plugins/introspection_denoiseprofile.c:420
 msgid "wavelets auto"
-msgstr "wavelets auto"
+msgstr "wavelets (automatiskt)"
 
 #: ../build/lib/darktable/plugins/introspection_denoiseprofile.c:421
 msgid "compute variance"
@@ -5148,7 +5148,7 @@ msgstr "Floyd-Steinberg 16-bit RGB"
 
 #: ../build/lib/darktable/plugins/introspection_dither.c:201
 msgid "Floyd-Steinberg auto"
-msgstr "Floyd-Steinberg auto"
+msgstr "Floyd–Steinberg (automatiskt)"
 
 #: ../build/lib/darktable/plugins/introspection_dither.c:202
 msgid "posterize 2 levels per channel"
@@ -6820,7 +6820,7 @@ msgstr "luminansuppskattare"
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:247
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:358
 msgid "filter diffusion"
-msgstr "filter diffusion"
+msgstr "filterdiffusion"
 
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:373
 msgid "averaged guided filter"
@@ -6853,7 +6853,7 @@ msgstr "HSV värde / RGB max"
 
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:383
 msgid "RGB sum"
-msgstr "RGB sum"
+msgstr "RGB-summa"
 
 #: ../build/lib/darktable/plugins/introspection_toneequal.c:386
 msgid "RGB geometric mean"
@@ -8416,8 +8416,8 @@ msgid ""
 "you won't find headroom and friends any longer, instead in preferences/"
 "processing use:"
 msgstr ""
-"du kommer inte hitta headroom and friends längre, använd istället i "
-"inställningar/bearbetning:"
+"Du hittar inte längre headroom och tillhörande alternativ här. Använd i "
+"stället följande under inställningar/bearbetning:"
 
 #: ../src/common/darktable.c:3168
 msgid "1) darktable resources"
@@ -9708,7 +9708,7 @@ msgstr "darktable låses tills bakgrundsuppgifter slutförts"
 
 #: ../src/control/control.c:542
 msgid "working..."
-msgstr "arbetar.."
+msgstr "arbetar…"
 
 #: ../src/control/crawler.c:629
 #, c-format
@@ -13450,7 +13450,7 @@ msgstr "kubisk spline"
 
 #: ../src/develop/imageop_gui.c:333
 msgid "centripetal spline"
-msgstr "centripetal spline"
+msgstr "centripetal splinekurva"
 
 #: ../src/develop/imageop_gui.c:334
 msgid "monotonic spline"
@@ -13704,7 +13704,7 @@ msgstr "[GRADIENT] ändra opacitet"
 #: ../src/develop/masks/gradient.c:1414
 #, c-format
 msgid "gradient #%d"
-msgstr "gradient #%d"
+msgstr "gradient nr %d"
 
 #: ../src/develop/masks/gradient.c:1425
 #, c-format
@@ -13917,55 +13917,55 @@ msgstr "skala om: %+d %s"
 
 #: ../src/develop/masks/path.c:5833
 msgid "[PATH creation] add a smooth node"
-msgstr "[PATH skapande] lägg till jämn nod"
+msgstr "[SLINGA skapande] lägg till jämn nod"
 
 #: ../src/develop/masks/path.c:5835
 msgid "[PATH creation] add a sharp node"
-msgstr "[PATH skapande] lägg till skarp nod"
+msgstr "[SLINGA skapande] lägg till skarp nod"
 
 #: ../src/develop/masks/path.c:5837
 msgid "[PATH creation] terminate path creation"
-msgstr "[PATH skapande] avsluta skapande av slinga"
+msgstr "[SLINGA skapande] avsluta skapande av slinga"
 
 #: ../src/develop/masks/path.c:5839
 msgid "[PATH on node] switch between smooth/sharp node"
-msgstr "[PATH på nod] växla mellan jämn/skarp nod"
+msgstr "[SLINGA på nod] växla mellan jämn/skarp nod"
 
 #: ../src/develop/masks/path.c:5841
 msgid "[PATH on node] remove the node"
-msgstr "[PATH på nod] ta bort noden"
+msgstr "[SLINGA på nod] ta bort noden"
 
 #: ../src/develop/masks/path.c:5843
 msgid "[PATH on feather] reset curvature"
-msgstr "[PATH på fjäder] återställ kurvatur"
+msgstr "[SLINGA på fjäder] återställ kurvatur"
 
 #: ../src/develop/masks/path.c:5845
 msgid "[PATH on segment] add node"
-msgstr "[PATH på segment] lägg till nod"
+msgstr "[SLINGA på segment] lägg till nod"
 
 #: ../src/develop/masks/path.c:5849
 msgid "[PATH] rotate shape (source only on a clone source)"
-msgstr "[PATH] rotera form (endast källa på en klonkälla)"
+msgstr "[SLINGA] rotera form (endast källa på en klonkälla)"
 
 #: ../src/develop/masks/path.c:5853
 msgid "[PATH] rotate shape and source together"
-msgstr "[PATH] rotera form och källa tillsammans"
+msgstr "[SLINGA] rotera form och källa tillsammans"
 
 #: ../src/develop/masks/path.c:5854
 msgid "[PATH] grow/shrink"
-msgstr "[PATH] väx/krymp"
+msgstr "[SLINGA] väx/krymp"
 
 #: ../src/develop/masks/path.c:5856
 msgid "[PATH] resize"
-msgstr "[PATH] skala om"
+msgstr "[SLINGA] skala om"
 
 #: ../src/develop/masks/path.c:5858
 msgid "[PATH] change fade-out border"
-msgstr "[PATH] ändra uttoningskant"
+msgstr "[SLINGA] ändra uttoningskant"
 
 #: ../src/develop/masks/path.c:5860
 msgid "[PATH] change opacity"
-msgstr "[PATH] ändra opacitet"
+msgstr "[SLINGA] ändra opacitet"
 
 #: ../src/develop/masks/path.c:5872
 #, c-format
@@ -15457,11 +15457,11 @@ msgstr "$(Xmp.dc.title) - titel från metadata"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:1008
 msgid "$(DESCRIPTION) - description from metadata"
-msgstr "$(DESCRIPTION) - beskrivning from metadata"
+msgstr "$(DESCRIPTION) – beskrivning från metadata"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:1009
 msgid "$(Xmp.dc.description) - description from metadata"
-msgstr "$(Xmp.dc.description) - beskrivning from metadata"
+msgstr "$(Xmp.dc.description) – beskrivning från metadata"
 
 #: ../src/external/lua-scripts/lib/dtutils/string.lua:1010
 msgid "$(CREATOR) - creator from metadata"
@@ -18070,7 +18070,7 @@ msgstr "körbara filer"
 #. check if we have something to manage and exit if not
 #: ../src/external/lua-scripts/tools/executable_manager.lua:157
 msgid "no executable paths found, exiting..."
-msgstr "och körbara sökvägar funna, avslutar..."
+msgstr "inga körbara sökvägar hittades, avslutar..."
 
 #. build a table of the path preferences
 #. preferences are stored with forward slashes
@@ -21346,9 +21346,9 @@ msgid ""
 msgstr ""
 "VARNING\n"
 "\n"
-"vill du verkligen radera arbetsytan '%s'?\n"
+"Vill du verkligen radera arbetsytan '%s'?\n"
 "\n"
-"Om XMP-skrivning är inaktiverad kommer redigeringsjobb förloras."
+"Om XMP-skrivning inte är aktiverad går redigeringsarbetet förlorat."
 
 #: ../src/gui/workspace.c:448
 #, c-format
@@ -29827,7 +29827,7 @@ msgstr "fel - storlek för 3dl LUT ej definierad"
 
 #: ../src/iop/lut3d.c:988
 msgid "error - 3dl LUT lines number is not correct"
-msgstr "fel - radnummer för 3dl LUT är inkorrekt"
+msgstr "fel – antalet rader för 3dl-LUT är felaktigt"
 
 #: ../src/iop/lut3d.c:1004
 msgid "error - the maximum LUT value does not match any valid bit depth"
@@ -32960,15 +32960,11 @@ msgid ""
 "'averaged EIGF' is a geometric mean of 'no' and 'exposure-independent guided "
 "filter' methods"
 msgstr ""
-"'nej' påverkar global och lokal kontrast (säkert om du bara ökar kontrast)\n"
-"'guidat filter' påverkar bara global kontrast och försöker bevara lokal "
-"kontrast\n"
-"'genomsnittligt guidat filter' är ett geometriskt snitt av metoderna 'nej' "
-"och 'guidat filter'\n"
-"'EIGF' (exponeringsoberoende guidat filter) är ett guidat filter som är "
-"exponeringsoberoende, det mjukar upp skuggor och högdagrar på samma sätt "
-"(till skillnad från guidat filter som mjukar upp mindre i högdagrar)\n"
-"'genomsnittligt EIGF' är ett geometriskt snitt av metoderna 'nej' och 'EIGF'"
+"Läget 'nej' påverkar global och lokal kontrast (säkert om du bara ökar kontrasten)\n"
+"'guidat filter' påverkar bara global kontrast och försöker bevara lokal kontrast\n"
+"'genomsnittligt guidat filter' är det geometriska medelvärdet av metoderna 'nej' och 'guidat filter'\n"
+"'EIGF' (exponeringsoberoende guidat filter) är ett guidat filter som är exponeringsoberoende och jämnar ut skuggor och högdagrar på samma sätt (till skillnad från guidat filter, som jämnar ut högdagrar mindre)\n"
+"'genomsnittligt EIGF' är det geometriska medelvärdet av metoderna 'nej' och 'exponeringsoberoende guidat filter'"
 
 #: ../src/iop/toneequal.c:3915
 msgid ""
@@ -35015,7 +35011,7 @@ msgstr "öppna GPX-fil"
 
 #: ../src/libs/geotagging.c:971
 msgid "GPS data exchange format"
-msgstr "GPS data exchange format"
+msgstr "GPS-format för datautbyte"
 
 #: ../src/libs/geotagging.c:1804
 msgid "date/time"
@@ -35707,7 +35703,7 @@ msgstr "verktygsmodul"
 
 #: ../src/libs/live_view.c:123
 msgid "live view"
-msgstr "live view"
+msgstr "direktvisning"
 
 #: ../src/libs/live_view.c:326 ../src/libs/live_view.c:328
 msgid "toggle live view"
@@ -36836,7 +36832,7 @@ msgstr "vid tonomfång klippt"
 #: ../src/libs/neural_restore.c:3831
 #, c-format
 msgid "zoom %.0f%%"
-msgstr "zoom %.0f%%"
+msgstr "zoomning %.0f%%"
 
 #: ../src/libs/neural_restore.c:3994
 msgid "click to select preview area"
@@ -38683,7 +38679,7 @@ msgstr "I/O-fel"
 
 #: ../src/views/darkroom.c:1377
 msgid "cache full"
-msgstr "cache full"
+msgstr "cachen är full"
 
 #: ../src/views/darkroom.c:1380
 #, c-format
@@ -38696,7 +38692,7 @@ msgstr ""
 
 #: ../src/views/darkroom.c:1419 ../src/views/darkroom.c:1799
 msgid "can't change image in GIMP plugin mode"
-msgstr "kan inte ändra bilden i GIMP plugin-läge"
+msgstr "Bilden kan inte ändras när darktable körs som insticksmodul i GIMP"
 
 #: ../src/views/darkroom.c:1862
 msgid "past end of collection, looped to first image"
@@ -38995,14 +38991,14 @@ msgid ""
 "typical color glossy prints produce black at -8.00 EV,\n"
 "typical B&W glossy prints produce black at -9.00 EV."
 msgstr ""
-"tröskel för klippning för svartpunkt, \n"
-"i EV, relativt till vitt (0 EV). \n"
-"8 bitar sRGB klipper svart vid -12.69 EV, \n"
-"8 bitar Adobe RGB klipper svart vid -19.79 EV, \n"
-"16 bitar sRGB klipper svart vid -20.69 EV, \n"
-"typisk fine-art matt papper producerar svart vid -5.30 EV, \n"
-"typisk färgpapper producerar svart vid -8.00 EV, \n"
-"typisk S/V papper producerar svart vid -9.00 EV."
+"Tröskel för klippning vid svartpunkten,\n"
+"i EV relativt vitt (0 EV).\n"
+"8-bitars sRGB klipper svärtan vid -12.69 EV,\n"
+"8-bitars Adobe RGB klipper svärtan vid -19.79 EV,\n"
+"16-bitars sRGB klipper svärtan vid -20.69 EV,\n"
+"typiska matta konstutskrifter ger svärta vid -5.30 EV,\n"
+"typiska glansiga färgutskrifter ger svärta vid -8.00 EV,\n"
+"typiska glansiga svartvita utskrifter ger svärta vid -9.00 EV."
 
 #: ../src/views/darkroom.c:3476
 msgid "upper threshold"
