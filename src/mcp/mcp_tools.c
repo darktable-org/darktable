@@ -636,8 +636,8 @@ static char *_check_schema(JsonObject *schema, JsonNode *value, const char *wher
     }
   }
 
-  if(!json_object_has_member(schema, "properties")) return NULL;
-  JsonObject *props = json_object_get_object_member(schema, "properties");
+  JsonObject *props = json_object_has_member(schema, "properties")
+                        ? json_object_get_object_member(schema, "properties") : NULL;
   const gboolean closed = json_object_has_member(schema, "additionalProperties")
     && !json_object_get_boolean_member(schema, "additionalProperties");
   char *err = NULL;
@@ -645,7 +645,7 @@ static char *_check_schema(JsonObject *schema, JsonNode *value, const char *wher
   for(GList *m = members; m && !err; m = g_list_next(m))
   {
     const char *key = m->data;
-    if(!json_object_has_member(props, key))
+    if(!props || !json_object_has_member(props, key))
     {
       if(closed) err = g_strdup_printf("%s: unknown key '%s'", where, key);
       continue;

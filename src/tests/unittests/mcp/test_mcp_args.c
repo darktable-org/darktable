@@ -147,6 +147,27 @@ static void test_unknown_keys(void **state)
   _refuses("list_images", "{\"min_rating\":3}");
 }
 
+static void test_closed_without_properties(void **state)
+{
+  (void)state;
+  JsonNode *open = json_from_string("{\"type\":\"object\"}", NULL);
+  JsonNode *closed = json_from_string("{\"type\":\"object\","
+                                      "\"additionalProperties\":false}", NULL);
+  JsonNode *empty = json_from_string("{}", NULL);
+  JsonNode *value = json_from_string("{\"a\":1}", NULL);
+
+  assert_null(_check_schema(json_node_get_object(open), value, "t"));
+  assert_null(_check_schema(json_node_get_object(closed), empty, "t"));
+  char *err = _check_schema(json_node_get_object(closed), value, "t");
+  assert_non_null(err);
+
+  g_free(err);
+  json_node_unref(value);
+  json_node_unref(empty);
+  json_node_unref(closed);
+  json_node_unref(open);
+}
+
 static void test_integers(void **state)
 {
   (void)state;
@@ -164,6 +185,7 @@ int main(int argc, char *argv[])
     cmocka_unit_test(test_null_is_left_out),
     cmocka_unit_test(test_wrong_types),
     cmocka_unit_test(test_unknown_keys),
+    cmocka_unit_test(test_closed_without_properties),
     cmocka_unit_test(test_integers),
   };
   return cmocka_run_group_tests(tests, _setup, NULL);
