@@ -308,6 +308,27 @@ void dt_osx_prepare_environment()
       g_free(im_modules_path);
     }
 #endif
+#if defined(HAVE_GRAPHICSMAGICK) && !defined(HAVE_IMAGEMAGICK7)
+    // GraphicsMagick reads these once, in InitializeMagick(), so they must
+    // be set here, before dt_init(), not in dt_osx_setup_dialogs(). The
+    // stock Homebrew build keeps its coder modules and config under the
+    // Homebrew prefix; point it at the copies in the bundle instead.
+    {
+      gchar* gm_modules_path = g_build_filename(lib_path, "GraphicsMagick", "modules-Q16", "coders", NULL);
+      g_setenv("MAGICK_CODER_MODULE_PATH", gm_modules_path, TRUE);
+      g_free(gm_modules_path);
+      gchar* gm_filters_path = g_build_filename(lib_path, "GraphicsMagick", "modules-Q16", "filters", NULL);
+      g_setenv("MAGICK_FILTER_MODULE_PATH", gm_filters_path, TRUE);
+      g_free(gm_filters_path);
+      gchar* gm_share_config = g_build_filename(res_path, "share", "GraphicsMagick", "config", NULL);
+      gchar* gm_lib_config = g_build_filename(lib_path, "GraphicsMagick", "config", NULL);
+      gchar* gm_configure_path = g_strjoin(":", gm_share_config, gm_lib_config, NULL);
+      g_setenv("MAGICK_CONFIGURE_PATH", gm_configure_path, TRUE);
+      g_free(gm_share_config);
+      g_free(gm_lib_config);
+      g_free(gm_configure_path);
+    }
+#endif
 
     _setup_ssl_trust(res_path); //uses GIO, so call after GIO_MODULE_DIR is set
 

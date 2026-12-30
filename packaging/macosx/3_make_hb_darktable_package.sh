@@ -243,11 +243,36 @@ for dtExecutable in $dtExecutables; do
 done
 
 # Add homebrew shared objects
-dtSharedObjDirs="ImageMagick gtk-3.0 gdk-pixbuf-2.0 gio"
+dtSharedObjDirs="gtk-3.0 gdk-pixbuf-2.0 gio"
 for dtSharedObj in $dtSharedObjDirs; do
     mkdir "$dtResourcesDir"/lib/"$dtSharedObj"
     cp -LR "$homebrewHome"/lib/"$dtSharedObj"/* "$dtResourcesDir"/lib/"$dtSharedObj"/
 done
+
+# ImageMagick and GraphicsMagick coder/filter modules are dlopen()ed at
+# runtime, so otool never sees them and install_dependencies misses them.
+# Copy them, plus the config files, from the stock Homebrew builds; osx.mm
+# points them at these copies via MAGICK_CODER_MODULE_PATH and
+# MAGICK_CONFIGURE_PATH. No source rebuild is needed. Either may be
+# absent, depending on how darktable was built.
+if [[ -d "$homebrewHome"/lib/ImageMagick ]]; then
+    mkdir -p "$dtResourcesDir"/lib/ImageMagick
+    cp -RL "$homebrewHome"/lib/ImageMagick/* "$dtResourcesDir"/lib/ImageMagick/
+fi
+if [[ -d "$homebrewHome"/lib/GraphicsMagick ]]; then
+    mkdir -p "$dtResourcesDir"/lib/GraphicsMagick
+    for gmModulesDir in "$homebrewHome"/lib/GraphicsMagick/modules-Q*; do
+        [[ -d "$gmModulesDir" ]] || continue
+        cp -RL "$gmModulesDir" "$dtResourcesDir"/lib/GraphicsMagick/
+    done
+    if [[ -d "$homebrewHome"/lib/GraphicsMagick/config ]]; then
+        cp -RL "$homebrewHome"/lib/GraphicsMagick/config "$dtResourcesDir"/lib/GraphicsMagick/
+    fi
+    if [[ -d "$homebrewHome"/share/GraphicsMagick/config ]]; then
+        mkdir -p "$dtResourcesDir"/share/GraphicsMagick
+        cp -RL "$homebrewHome"/share/GraphicsMagick/config "$dtResourcesDir"/share/GraphicsMagick/
+    fi
+fi
 
 # Homebrew's `sdl2` is sdl2-compat, which dlopen()s libSDL3 at runtime —
 # otool can't see that, so install_dependencies misses it; copy explicitly
@@ -327,7 +352,9 @@ check_cache_paths "$loadersCacheFile"
 mv "$loadersCacheFile" "$dtResourcesDir"/etc/gtk-3.0/
 
 # ImageMagick config files
-cp -R $homebrewHome/Cellar/imagemagick/*/etc $dtResourcesDir
+if [[ -d "$homebrewHome"/Cellar/imagemagick ]]; then
+    cp -R $homebrewHome/Cellar/imagemagick/*/etc $dtResourcesDir
+fi
 
 # Install homebrew dependencies of lib subdirectories
 dtLibFiles=$(find -E "$dtResourcesDir"/lib/*/* -regex '.*\.(so|dylib)')
@@ -343,6 +370,13 @@ for dtExecFile in $dtExecFiles; do
     if [[ -f "$dtExecFile" ]]; then
         reset_exec_path "$dtExecFile"
     fi
+done
+
+# The install_dependencies loop above only goes two levels deep
+# (lib/*/*), so it missed the ImageMagick and GraphicsMagick modules;
+# reset_exec_path above did reach them, via its recursive find
+for magickModule in $(find -E "$dtResourcesDir"/lib/GraphicsMagick "$dtResourcesDir"/lib/ImageMagick -type f -name '*.so' 2>/dev/null || true); do
+    install_dependencies "$magickModule"
 done
 
 # Add gtk files

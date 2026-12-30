@@ -391,13 +391,8 @@ jobs:
           export HOMEBREW_NO_INSTALL_UPGRADE=1
           brew bundle --verbose || true
 
-          # Rebuild GraphicsMagick for macOS bundling
           export HOMEBREW_NO_INSTALL_FROM_API=1
           brew developer on
-          gm_formula=`brew edit --quiet --print-path graphicsmagick`
-          cat $gm_formula | sed 's/--with-modules/--disable-installed/1' > gm_formula.tmp
-          mv gm_formula.tmp $gm_formula
-          brew reinstall --build-from-source --force --quiet graphicsmagick
 
           # Rebuild GnuTLS for macOS bundling: the stock formula hard-codes
           # the trust store to the Homebrew prefix, which does not exist on
