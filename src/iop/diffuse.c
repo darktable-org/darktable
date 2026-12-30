@@ -819,161 +819,156 @@ void tiling_callback(dt_iop_module_t *self,
 #define KAPPA 0.25f // 0.25 if h = 1, 1 if h = 2
 
 
-DT_OMP_DECLARE_SIMD(aligned(pixels:64) aligned(xy:16) uniform(pixels))
-static inline void find_gradients(const dt_aligned_pixel_t pixels[9],
-                                  dt_aligned_pixel_t xy[2])
+// The channels do not depend on each other and all of them get the same
+// operations, so a row is processed as a plain array of floats, in
+// blocks of 16 pixels
+#define PDE_BLOCK 64
+
+// 2^x for x <= 0, within 4e-6 relative error
+static inline float _exp2_nonpositive(const float x)
+{
+  const float y = MAX(x, -126.0f);
+  const float ipart = (float)(int)y; // truncates, so fpart is in ]-1, 0]
+  const float fpart = y - ipart;
+  union float_int scale;
+  scale.k = ((int)ipart + 127) << 23;
+  return scale.f * (1.0f + fpart * (0.69306009f + fpart * (0.23943884f
+                         + fpart * (0.053195773f + fpart * 0.0068184413f))));
+}
+
+// magnitude and direction of the gradient of a wavelet layer
+typedef struct _pde_gradient_t
+{
+  float DT_ALIGNED_ARRAY magnitude[PDE_BLOCK];
+  float DT_ALIGNED_ARRAY cos_theta2[PDE_BLOCK];
+  float DT_ALIGNED_ARRAY sin_theta2[PDE_BLOCK];
+  float DT_ALIGNED_ARRAY cos_theta_sin_theta[PDE_BLOCK];
+} _pde_gradient_t;
+
+// sums of the neighbors which share a coefficient in the 3x3 kernels
+typedef struct _pde_sums_t
+{
+  float DT_ALIGNED_ARRAY vertical[PDE_BLOCK];
+  float DT_ALIGNED_ARRAY horizontal[PDE_BLOCK];
+  float DT_ALIGNED_ARRAY diagonal[PDE_BLOCK];
+  float DT_ALIGNED_ARRAY corners[PDE_BLOCK];
+} _pde_sums_t;
+
+static inline __attribute__((always_inline)) void _find_gradient(const float *const pixels[9],
+                                                                 _pde_gradient_t *const restrict g,
+                                                                 const size_t n)
 {
   // Compute the gradient with centered finite differences in a 3×3 stencil
   // warning : x is vertical, y is horizontal
-  for_each_channel(c,aligned(pixels:64) aligned(xy))
+  const float *const restrict above = pixels[1];
+  const float *const restrict left = pixels[3];
+  const float *const restrict right = pixels[5];
+  const float *const restrict below = pixels[7];
+  DT_OMP_SIMD()
+  for(size_t k = 0; k < n; k++)
   {
-    xy[0][c] = (pixels[7][c] - pixels[1][c]) / 2.f;
-    xy[1][c] = (pixels[5][c] - pixels[3][c]) / 2.f;
+    const float x = (below[k] - above[k]) / 2.f;
+    const float y = (right[k] - left[k]) / 2.f;
+    const float mag2 = x * x + y * y;
+    // force arg(grad) = 0 if hypot == 0
+    const float inv = 1.f / (mag2 != 0.f ? mag2 : 1.f);
+    g->magnitude[k] = sqrtf(mag2);
+    g->cos_theta2[k] = mag2 != 0.f ? x * x * inv : 1.f;
+    g->sin_theta2[k] = y * y * inv;
+    g->cos_theta_sin_theta[k] = x * y * inv;
   }
 }
 
-DT_OMP_DECLARE_SIMD(aligned(a, c2, cos_theta_sin_theta, cos_theta2, sin_theta2:16))
-static inline void rotation_matrix_isophote(const dt_aligned_pixel_t c2,
-                                            const dt_aligned_pixel_t cos_theta_sin_theta,
-                                            const dt_aligned_pixel_t cos_theta2,
-                                            const dt_aligned_pixel_t sin_theta2,
-                                            dt_aligned_pixel_t a[2][2])
+static inline __attribute__((always_inline)) void _sum_neighbors(const float *const pixels[9],
+                                                                 _pde_sums_t *const restrict sums,
+                                                                 const size_t n)
 {
-  // Write the coefficients of a square symmetrical matrice of rotation of the gradient :
+  const float *const restrict p0 = pixels[0], *const restrict p1 = pixels[1];
+  const float *const restrict p2 = pixels[2], *const restrict p3 = pixels[3];
+  const float *const restrict p5 = pixels[5], *const restrict p6 = pixels[6];
+  const float *const restrict p7 = pixels[7], *const restrict p8 = pixels[8];
+  DT_OMP_SIMD()
+  for(size_t k = 0; k < n; k++)
+  {
+    sums->vertical[k] = p1[k] + p7[k];
+    sums->horizontal[k] = p3[k] + p5[k];
+    sums->diagonal[k] = (p0[k] - p2[k] - p6[k] + p8[k]) / 2.f;
+    sums->corners[k] = p0[k] + p2[k] + p6[k] + p8[k];
+  }
+}
+
+// convolve a wavelet layer with the laplacian for the isotropy type, and
+// add the result, scaled by speed, to acc
+static inline __attribute__((always_inline)) void _add_derivative(float *const restrict acc,
+                                                                  const _pde_gradient_t *const restrict g,
+                                                                  const _pde_sums_t *const restrict sums,
+                                                                  const float *const restrict center,
+                                                                  const dt_isotropy_t isotropy_type,
+                                                                  const float anisotropy,
+                                                                  const float speed,
+                                                                  const size_t n)
+{
+  if(isotropy_type == DT_ISOTROPY_ISOTROPE)
+  {
+    // see in https://eng.aurelienpierre.com/2021/03/rotation-invariant-laplacian-for-2d-grids/#Second-order-isotropic-finite-differences
+    // for references (Oono & Puri)
+    DT_OMP_SIMD()
+    for(size_t k = 0; k < n; k++)
+      acc[k] += speed * (0.25f * sums->corners[k]
+                         + 0.5f * (sums->vertical[k] + sums->horizontal[k])
+                         - 3.f * center[k]);
+    return;
+  }
+
+  // The coefficients of the symmetrical matrix of rotation of the gradient
   // [[ a11, a12 ],
   //  [ a12, a22 ]]
   // taken from https://www.researchgate.net/publication/220663968
-  // c dampens the gradient direction
-  for_each_channel(c)
+  // c2 dampens the gradient direction, or for DT_ISOTROPY_GRADIENT the
+  // isophote direction, which swaps a11 with a22 and the sign of a12.
+  // They build the kernel of the rotated anisotropic laplacian :
+  // [ [ a12 / 2,  a22,            -a12 / 2 ],
+  //   [ a11,      -2 (a11 + a22), a11      ],
+  //   [ -a12 / 2,   a22,          a12 / 2  ] ]
+  // N.B. we have flipped the signs of the a12 terms
+  // compared to the paper. There's probably a mismatch
+  // of coordinate convention between the paper and the
+  // original derivation of this convolution mask
+  // (Witkin 1991, https://doi.org/10.1145/127719.122750).
+  const gboolean isophote = isotropy_type == DT_ISOTROPY_ISOPHOTE;
+  const float *const restrict sum_a11 = isophote ? sums->horizontal : sums->vertical;
+  const float *const restrict sum_a22 = isophote ? sums->vertical : sums->horizontal;
+  const float sign = isophote ? 1.f : -1.f;
+  const float factor = -anisotropy * 1.44269504f; // exp(x) = 2^(x / ln(2))
+  DT_OMP_SIMD()
+  for(size_t k = 0; k < n; k++)
   {
-    a[0][0][c] = cos_theta2[c] + c2[c] * sin_theta2[c];
-    a[1][1][c] = c2[c] * cos_theta2[c] + sin_theta2[c];
-    a[0][1][c] = a[1][0][c] = (c2[c] - 1.0f) * cos_theta_sin_theta[c];
+    // c² in https://www.researchgate.net/publication/220663968
+    const float c2 = _exp2_nonpositive(g->magnitude[k] * factor);
+    const float a11 = g->cos_theta2[k] + c2 * g->sin_theta2[k];
+    const float a22 = c2 * g->cos_theta2[k] + g->sin_theta2[k];
+    const float a12 = sign * (c2 - 1.f) * g->cos_theta_sin_theta[k];
+    acc[k] += speed * (a11 * sum_a11[k] + a22 * sum_a22[k] + a12 * sums->diagonal[k]
+                       - 2.f * (a11 + a22) * center[k]);
   }
 }
 
-DT_OMP_DECLARE_SIMD(aligned(a, c2, cos_theta_sin_theta, cos_theta2, sin_theta2:16))
-static inline void rotation_matrix_gradient(const dt_aligned_pixel_t c2,
-                                            const dt_aligned_pixel_t cos_theta_sin_theta,
-                                            const dt_aligned_pixel_t cos_theta2,
-                                            const dt_aligned_pixel_t sin_theta2,
-                                            dt_aligned_pixel_t a[2][2])
-{
-  // Write the coefficients of a square symmetrical matrice of rotation of the gradient :
-  // [[ a11, a12 ],
-  //  [ a12, a22 ]]
-  // based on https://www.researchgate.net/publication/220663968 and inverted
-  // c dampens the isophote direction
-  for_each_channel(c)
-  {
-    a[0][0][c] = c2[c] * cos_theta2[c] + sin_theta2[c];
-    a[1][1][c] = cos_theta2[c] + c2[c] * sin_theta2[c];
-    a[0][1][c] = a[1][0][c] = (1.0f - c2[c]) * cos_theta_sin_theta[c];
-  }
-}
-
-
-DT_OMP_DECLARE_SIMD(aligned(a, kernel: 64))
-static inline void build_matrix(const dt_aligned_pixel_t a[2][2],
-                                dt_aligned_pixel_t kernel[9])
-{
-  for_each_channel(c)
-  {
-    const float b11 = a[0][1][c] / 2.0f;
-    const float b13 = -b11;
-    const float b22 = -2.0f * (a[0][0][c] + a[1][1][c]);
-
-    // build the kernel of rotated anisotropic laplacian
-    // from https://www.researchgate.net/publication/220663968 :
-    // [ [ a12 / 2,  a22,            -a12 / 2 ],
-    //   [ a11,      -2 (a11 + a22), a11      ],
-    //   [ -a12 / 2,   a22,          a12 / 2  ] ]
-    // N.B. we have flipped the signs of the a12 terms
-    // compared to the paper. There's probably a mismatch
-    // of coordinate convention between the paper and the
-    // original derivation of this convolution mask
-    // (Witkin 1991, https://doi.org/10.1145/127719.122750).
-    kernel[0][c] = b11;
-    kernel[1][c] = a[1][1][c];
-    kernel[2][c] = b13;
-    kernel[3][c] = a[0][0][c];
-    kernel[4][c] = b22;
-    kernel[5][c] = a[0][0][c];
-    kernel[6][c] = b13;
-    kernel[7][c] = a[1][1][c];
-    kernel[8][c] = b11;
-  }
-}
-
-DT_OMP_DECLARE_SIMD(aligned(kernel: 64))
-static inline void isotrope_laplacian(dt_aligned_pixel_t kernel[9])
-{
-  // see in https://eng.aurelienpierre.com/2021/03/rotation-invariant-laplacian-for-2d-grids/#Second-order-isotropic-finite-differences
-  // for references (Oono & Puri)
-  for_each_channel(c)
-  {
-    kernel[0][c] = 0.25f;
-    kernel[1][c] = 0.5f;
-    kernel[2][c] = 0.25f;
-    kernel[3][c] = 0.5f;
-    kernel[4][c] = -3.f;
-    kernel[5][c] = 0.5f;
-    kernel[6][c] = 0.25f;
-    kernel[7][c] = 0.5f;
-    kernel[8][c] = 0.25f;
-  }
-}
-
-DT_OMP_DECLARE_SIMD(aligned(kernel, c2: 64) uniform(isotropy_type))
-static inline void compute_kernel(const dt_aligned_pixel_t c2,
-                                  const dt_aligned_pixel_t cos_theta_sin_theta,
-                                  const dt_aligned_pixel_t cos_theta2,
-                                  const dt_aligned_pixel_t sin_theta2,
-                                  const dt_isotropy_t isotropy_type,
-                                  dt_aligned_pixel_t kernel[9])
-{
-  // Build the matrix of rotation with anisotropy
-
-  switch(isotropy_type)
-  {
-    case(DT_ISOTROPY_ISOTROPE):
-    default:
-    {
-      isotrope_laplacian(kernel);
-      break;
-    }
-    case(DT_ISOTROPY_ISOPHOTE):
-    {
-      dt_aligned_pixel_t a[2][2] = { { { 0.f } } };
-      rotation_matrix_isophote(c2, cos_theta_sin_theta, cos_theta2, sin_theta2, a);
-      build_matrix(a, kernel);
-      break;
-    }
-    case(DT_ISOTROPY_GRADIENT):
-    {
-      dt_aligned_pixel_t a[2][2] = { { { 0.f } } };
-      rotation_matrix_gradient(c2, cos_theta_sin_theta, cos_theta2, sin_theta2, a);
-      build_matrix(a, kernel);
-      break;
-    }
-  }
-}
-
-static inline void heat_PDE_diffusion(const float *const restrict high_freq,
-                                      const float *const restrict low_freq,
-                                      const uint8_t *const restrict mask,
-                                      const gboolean has_mask,
-                                      float *const restrict output,
-                                      const size_t width,
-                                      const size_t height,
-                                      const dt_aligned_pixel_t anisotropy,
-                                      const dt_isotropy_t isotropy_type[4],
-                                      const float regularization,
-                                      const float variance_threshold,
-                                      const float current_radius_square,
-                                      const int mult,
-                                      const dt_aligned_pixel_t ABCD,
-                                      const float strength)
+__DT_CLONE_TARGETS__
+static void heat_PDE_diffusion(const float *const restrict high_freq,
+                               const float *const restrict low_freq,
+                               const uint8_t *const restrict mask,
+                               const gboolean has_mask,
+                               float *const restrict output,
+                               const size_t width,
+                               const size_t height,
+                               const dt_aligned_pixel_t anisotropy,
+                               const dt_isotropy_t isotropy_type[4],
+                               const float regularization,
+                               const float variance_threshold,
+                               const float current_radius_square,
+                               const int mult,
+                               const dt_aligned_pixel_t ABCD,
+                               const float strength)
 {
   // Simultaneous inpainting for image structure and texture using
   // anisotropic heat transfer model
@@ -990,168 +985,106 @@ static inline void heat_PDE_diffusion(const float *const restrict high_freq,
   // The sharpness setting mimics the contrast equalizer effect by
   // simply multiplying the HF by some gain.
 
-  float *const restrict out = DT_IS_ALIGNED(output);
-  const float *const restrict LF = DT_IS_ALIGNED(low_freq);
-  const float *const restrict HF = DT_IS_ALIGNED(high_freq);
-
+  // Regularize the variance taking into account the blurring scale.
+  // This allows to keep the scene-referred variance roughly constant
+  // regardless of the wavelet scale where we compute it.
+  // Prevents large scale halos when deblurring.
   const float regularization_factor = regularization * current_radius_square / 9.f;
+  const size_t stride = 4 * width;
+  const size_t offset = 4 * (size_t)mult;
+
   DT_OMP_FOR()
   for(size_t row = 0; row < height; ++row)
   {
     // interleave the order in which we process the rows so that we minimize cache misses
     const size_t i = dwt_interleave_rows(row, height, mult);
-    // compute the 'above' and 'below' coordinates, clamping them to the image, once for the entire row
-    const size_t i_neighbours[3]
-      = { MAX((int)(i - mult * H), (int)0) * width,            // x - mult
-          i * width,                                           // x
-          MIN((int)(i + mult * H), (int)height - 1) * width }; // x + mult
-    for(size_t j = 0; j < width; ++j)
+    // the rows 'above' and 'below' are clamped to the image
+    const size_t i_neighbors[3] = { stride * MAX((int)i - mult, 0),
+                                    stride * i,
+                                    stride * MIN(i + mult, height - 1) };
+
+    for(size_t j = 0; j < stride; j += PDE_BLOCK)
     {
-      const size_t idx = (i * width + j);
-      const size_t index = idx * 4;
-      const uint8_t opacity = (has_mask) ? mask[idx] : 1;
+      const size_t n = MIN(PDE_BLOCK, stride - j);
+      const size_t index = i_neighbors[1] + j;
+      float *const restrict out = output + index;
 
-      if(opacity)
+      size_t opaque = n / 4;
+      if(has_mask)
       {
-        // non-local neighbours coordinates
-        const size_t j_neighbours[3]
-          = { MAX((int)(j - mult * H), (int)0),            // y - mult
-              j,                                          // y
-              MIN((int)(j + mult * H), (int)width - 1) }; // y + mult
-
-        // fetch non-local pixels and store them locally and contiguously
-        dt_aligned_pixel_t neighbour_pixel_HF[9];
-        dt_aligned_pixel_t neighbour_pixel_LF[9];
-
-        for(size_t ii = 0; ii < 3; ii++)
-          for(size_t jj = 0; jj < 3; jj++)
-          {
-            size_t neighbor = 4 * (i_neighbours[ii] + j_neighbours[jj]);
-            for_each_channel(c)
-            {
-              neighbour_pixel_HF[3 * ii + jj][c] = HF[neighbor + c];
-              neighbour_pixel_LF[3 * ii + jj][c] = LF[neighbor + c];
-            }
-          }
-
-        // c² in https://www.researchgate.net/publication/220663968
-        dt_aligned_pixel_t c2[4];
-        // build the local anisotropic convolution filters for gradients and laplacians
-        dt_aligned_pixel_t gradient[2], laplacian[2]; // x, y for each channel
-        find_gradients(neighbour_pixel_LF, gradient);
-        find_gradients(neighbour_pixel_HF, laplacian);
-
-        dt_aligned_pixel_t cos_theta_grad_sq;
-        dt_aligned_pixel_t sin_theta_grad_sq;
-        dt_aligned_pixel_t cos_theta_sin_theta_grad;
-        for_each_channel(c)
-        {
-          float magnitude_grad = dt_fast_hypotf(gradient[0][c], gradient[1][c]);
-          c2[0][c] = -magnitude_grad * anisotropy[0];
-          c2[2][c] = -magnitude_grad * anisotropy[2];
-          // Compute cos(arg(grad)) = dx / hypot - force arg(grad) = 0 if hypot == 0
-          gradient[0][c] = (magnitude_grad != 0.f)
-            ? gradient[0][c] / magnitude_grad
-            : 1.f; // cos(0)
-          // Compute sin (arg(grad))= dy / hypot - force arg(grad) = 0 if hypot == 0
-          gradient[1][c] = (magnitude_grad != 0.f)
-            ? gradient[1][c] / magnitude_grad
-            : 0.f; // sin(0)
-          // Warning : now gradient = { cos(arg(grad)) , sin(arg(grad)) }
-          cos_theta_grad_sq[c] = sqf(gradient[0][c]);
-          sin_theta_grad_sq[c] = sqf(gradient[1][c]);
-          cos_theta_sin_theta_grad[c] = gradient[0][c] * gradient[1][c];
-        }
-
-        dt_aligned_pixel_t cos_theta_lapl_sq;
-        dt_aligned_pixel_t sin_theta_lapl_sq;
-        dt_aligned_pixel_t cos_theta_sin_theta_lapl;
-        for_each_channel(c)
-        {
-          float magnitude_lapl = dt_fast_hypotf(laplacian[0][c], laplacian[1][c]);
-          c2[1][c] = -magnitude_lapl * anisotropy[1];
-          c2[3][c] = -magnitude_lapl * anisotropy[3];
-          // Compute cos(arg(lapl)) = dx / hypot - force arg(lapl) = 0 if hypot == 0
-          laplacian[0][c] = (magnitude_lapl != 0.f)
-            ? laplacian[0][c] / magnitude_lapl
-            : 1.f; // cos(0)
-          // Compute sin (arg(lapl))= dy / hypot - force arg(lapl) = 0 if hypot == 0
-          laplacian[1][c] = (magnitude_lapl != 0.f)
-            ? laplacian[1][c] / magnitude_lapl
-            : 0.f; // sin(0)
-          // Warning : now laplacian = { cos(arg(lapl)) , sin(arg(lapl)) }
-          cos_theta_lapl_sq[c] = sqf(laplacian[0][c]);
-          sin_theta_lapl_sq[c] = sqf(laplacian[1][c]);
-          cos_theta_sin_theta_lapl[c] = laplacian[0][c] * laplacian[1][c];
-        }
-
-        // elements of c2 need to be expf(mag*anistropy), but we
-        // haven't applied the expf() yet.  Do that now. Not with
-        // dt_vector_exp(): it is off by more than 10% below -1, and the
-        // error accumulates over the iterations
-        for(size_t k = 0; k < 4; k++)
-        {
-          for_four_channels(c)
-            c2[k][c] *= 1.44269504f; // exp(x) = 2^(x / ln(2))
-          dt_vector_exp2(c2[k], c2[k]);
-        }
-
-        dt_aligned_pixel_t kern_first[9], kern_second[9], kern_third[9], kern_fourth[9];
-        compute_kernel(c2[0], cos_theta_sin_theta_grad, cos_theta_grad_sq,
-                       sin_theta_grad_sq, isotropy_type[0],
-                       kern_first);
-        compute_kernel(c2[1], cos_theta_sin_theta_lapl, cos_theta_lapl_sq,
-                       sin_theta_lapl_sq, isotropy_type[1],
-                       kern_second);
-        compute_kernel(c2[2], cos_theta_sin_theta_grad, cos_theta_grad_sq,
-                       sin_theta_grad_sq, isotropy_type[2],
-                       kern_third);
-        compute_kernel(c2[3], cos_theta_sin_theta_lapl, cos_theta_lapl_sq,
-                       sin_theta_lapl_sq, isotropy_type[3],
-                       kern_fourth);
-
-        dt_aligned_pixel_t derivatives[4] = { { 0.f } };
-        dt_aligned_pixel_t variance = { 0.f };
-        // convolve filters and compute the variance and the regularization term
-        for(size_t k = 0; k < 9; k++)
-        {
-          for_each_channel(c,aligned(derivatives,neighbour_pixel_LF,kern_first,kern_second))
-          {
-            derivatives[0][c] += kern_first[k][c] * neighbour_pixel_LF[k][c];
-            derivatives[1][c] += kern_second[k][c] * neighbour_pixel_LF[k][c];
-            derivatives[2][c] += kern_third[k][c] * neighbour_pixel_HF[k][c];
-            derivatives[3][c] += kern_fourth[k][c] * neighbour_pixel_HF[k][c];
-            variance[c] += sqf(neighbour_pixel_HF[k][c]);
-          }
-        }
-        // Regularize the variance taking into account the blurring scale.
-        // This allows to keep the scene-referred variance roughly constant
-        // regardless of the wavelet scale where we compute it.
-        // Prevents large scale halos when deblurring.
-        for_each_channel(c, aligned(variance))
-        {
-          variance[c] = variance_threshold + variance[c] * regularization_factor;
-        }
-        // compute the update
-        dt_aligned_pixel_t acc = { 0.f };
-        for(size_t k = 0; k < 4; k++)
-        {
-          for_each_channel(c, aligned(acc,derivatives,ABCD))
-            acc[c] += derivatives[k][c] * ABCD[k];
-        }
-        for_each_channel(c, aligned(acc,HF,LF,variance,out))
-        {
-          acc[c] = (HF[index + c] * strength + acc[c] / variance[c]);
-          // update the solution
-          out[index + c] = fmaxf(acc[c] + LF[index + c], 0.f);
-        }
+        opaque = 0;
+        for(size_t k = 0; k < n / 4; k++)
+          opaque += mask[index / 4 + k] != 0;
       }
-      else
+      if(opaque == 0)
       {
         // only copy input to output, do nothing
-        for_each_channel(c, aligned(out, HF, LF : 64))
-          out[index + c] = HF[index + c] + LF[index + c];
+        for(size_t k = 0; k < n; k++)
+          out[k] = high_freq[index + k] + low_freq[index + k];
+        continue;
       }
+
+      // the non-local neighbors: [0] low, [1] high frequencies
+      const float *const layer[2] = { low_freq, high_freq };
+      const float *neighbors[2][9];
+      float DT_ALIGNED_ARRAY edge[2][9][PDE_BLOCK];
+      const gboolean inside = j >= offset && j + PDE_BLOCK + offset <= stride;
+      for(size_t l = 0; l < 2; l++)
+        for(size_t t = 0; t < 9; t++)
+        {
+          const float *const restrict in = layer[l] + i_neighbors[t / 3];
+          const ssize_t shift = ((ssize_t)(t % 3) - 1) * (ssize_t)offset;
+          if(inside || shift == 0)
+          {
+            neighbors[l][t] = in + (ssize_t)j + shift;
+            continue;
+          }
+          // some neighbors are past the left or right edge: collect the nearest pixels instead
+          for(size_t k = 0; k < n; k += 4)
+          {
+            const size_t col = CLAMP((ssize_t)(j + k) + shift, 0, (ssize_t)stride - 4);
+            for(size_t c = 0; c < 4; c++)
+              edge[l][t][k + c] = in[col + c];
+          }
+          neighbors[l][t] = edge[l][t];
+        }
+      const float *const restrict LF = neighbors[0][4];
+      const float *const restrict HF = neighbors[1][4];
+
+      _pde_gradient_t gradient[2];
+      _pde_sums_t sums[2];
+      float DT_ALIGNED_ARRAY variance[PDE_BLOCK] = { 0.f };
+      float DT_ALIGNED_ARRAY acc[PDE_BLOCK] = { 0.f };
+
+      for(size_t l = 0; l < 2; l++)
+      {
+        _find_gradient(neighbors[l], &gradient[l], n);
+        _sum_neighbors(neighbors[l], &sums[l], n);
+      }
+      // the 1st and 2nd order diffuse the low frequencies along the gradient
+      // of the low and of the high ones, the 3rd and 4th the high frequencies
+      for(size_t o = 0; o < 4; o++)
+        _add_derivative(acc, &gradient[o % 2], &sums[o / 2], neighbors[o / 2][4],
+                        isotropy_type[o], anisotropy[o], ABCD[o], n);
+
+      for(size_t t = 0; t < 9; t++)
+      {
+        const float *const restrict in = neighbors[1][t];
+        DT_OMP_SIMD(aligned(variance:64))
+        for(size_t k = 0; k < n; k++)
+          variance[k] += in[k] * in[k];
+      }
+      // update the solution
+      DT_OMP_SIMD(aligned(acc, variance:64))
+      for(size_t k = 0; k < n; k++)
+        acc[k] = MAX(HF[k] * strength + LF[k]
+                     + acc[k] / (variance_threshold + variance[k] * regularization_factor), 0.f);
+
+      if(opaque < n / 4)
+        for(size_t k = 0; k < n; k++)
+          out[k] = mask[(index + k) / 4] ? acc[k] : HF[k] + LF[k];
+      else
+        memcpy(out, acc, n * sizeof(float));
     }
   }
 }
