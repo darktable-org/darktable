@@ -139,6 +139,10 @@ changes (where available).
   memory than expected, which could cause them to be processed on the
   CPU instead.
 
+- Modules needing a large tile overlap, like _diffuse or sharpen_
+  with the local contrast preset, are now processed on the GPU in
+  more cases when GPU memory is limited, instead of on the CPU.
+
 - Fixed visible seams in the output of the _blurs_ module in gaussian
   mode, when the image is processed in tiles because of limited memory.
 
