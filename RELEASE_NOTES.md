@@ -102,8 +102,8 @@ changes (where available).
 - Fixed a crash when opening and selecting the shortcut menu, performing
   a reloading of input devices, and re-opening the shortcut menu again
 
-- Fixed modules like _contrast equalizer_ running out of GPU memory and
-  being processed on the CPU instead when exporting large images.
+- Various fixes for fast internal OpenCL tiling ensuring proper internal
+  tile sizes for better OpenCL performance and avoiding fallbacks to CPU.
 
 - Fixed OpenStreetMap tiles not loading in the Map view on macOS,
   where HTTPS requests failed because the bundled GnuTLS could not
