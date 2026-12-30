@@ -121,6 +121,10 @@ changes (where available).
 
 - Fixed tiling for lens module allowing larger tiles via tiling_callback() variants.
 
+- Fixed slightly wrong pixels at the right and bottom border of the image
+  in the _lens correction_ module with the lensfun method, when the
+  image is processed in tiles because of limited memory.
+
 - Fixed OpenCL tiling using more GPU memory than allowed by the
   resources setting when exporting large images.
 
