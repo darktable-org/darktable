@@ -57,7 +57,9 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Going from the lighttable to the darkroom is faster again: 5.8.0
+  prepared the mask panel of every module each time, now only the
+  focused module's is.
 
 ## Documentation updates
 
