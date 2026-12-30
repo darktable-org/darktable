@@ -6646,6 +6646,98 @@ static void _notebook_button_press_callback(GtkGestureSingle *gesture,
   _reset_all_bauhaus(notebook, gtk_notebook_get_nth_page(notebook, gtk_notebook_get_current_page(notebook)));
 }
 
+#if !GTK_CHECK_VERSION(4, 0, 0)
+// page of a dt_ui_notebook: a vertical box that requests no height unless it
+// is the current page. the GTK3 GtkNotebook requests the height of its tallest
+// page, so this makes the notebook as tall as the page it shows
+typedef struct
+{
+  GtkBox parent;
+} GtkDarktableNotebookPage;
+
+typedef struct
+{
+  GtkBoxClass parent_class;
+} GtkDarktableNotebookPageClass;
+
+G_DEFINE_TYPE(GtkDarktableNotebookPage, _notebook_page, GTK_TYPE_BOX)
+
+static gboolean _notebook_page_is_current(GtkWidget *page)
+{
+  GtkWidget *notebook = gtk_widget_get_parent(page);
+  return !GTK_IS_NOTEBOOK(notebook)
+    || gtk_notebook_page_num(GTK_NOTEBOOK(notebook), page)
+       == gtk_notebook_get_current_page(GTK_NOTEBOOK(notebook));
+}
+
+static void _notebook_page_get_preferred_height(GtkWidget *widget,
+                                                gint *minimum,
+                                                gint *natural)
+{
+  if(_notebook_page_is_current(widget))
+    GTK_WIDGET_CLASS(_notebook_page_parent_class)->get_preferred_height
+      (widget, minimum, natural);
+  else
+    *minimum = *natural = 0;
+}
+
+static void _notebook_page_get_preferred_height_for_width(GtkWidget *widget,
+                                                          gint width,
+                                                          gint *minimum,
+                                                          gint *natural)
+{
+  if(_notebook_page_is_current(widget))
+    GTK_WIDGET_CLASS(_notebook_page_parent_class)->get_preferred_height_for_width
+      (widget, width, minimum, natural);
+  else
+    *minimum = *natural = 0;
+}
+
+static void _notebook_page_get_preferred_height_and_baseline_for_width(GtkWidget *widget,
+                                                                       gint width,
+                                                                       gint *minimum,
+                                                                       gint *natural,
+                                                                       gint *minimum_baseline,
+                                                                       gint *natural_baseline)
+{
+  if(_notebook_page_is_current(widget))
+    GTK_WIDGET_CLASS(_notebook_page_parent_class)->get_preferred_height_and_baseline_for_width
+      (widget, width, minimum, natural, minimum_baseline, natural_baseline);
+  else
+  {
+    *minimum = *natural = 0;
+    if(minimum_baseline) *minimum_baseline = -1;
+    if(natural_baseline) *natural_baseline = -1;
+  }
+}
+
+static void _notebook_page_class_init(GtkDarktableNotebookPageClass *class)
+{
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(class);
+
+  widget_class->get_preferred_height = _notebook_page_get_preferred_height;
+  widget_class->get_preferred_height_for_width
+    = _notebook_page_get_preferred_height_for_width;
+  widget_class->get_preferred_height_and_baseline_for_width
+    = _notebook_page_get_preferred_height_and_baseline_for_width;
+}
+
+static void _notebook_page_init(GtkDarktableNotebookPage *page)
+{
+}
+
+// GTK caches the height each page requested, and switching pages only
+// queues a resize of the notebook, so the pages have to be invalidated too
+static void _notebook_switch_page_callback(GtkNotebook *notebook,
+                                           GtkWidget *page,
+                                           guint page_num,
+                                           gpointer user_data)
+{
+  gtk_container_foreach(GTK_CONTAINER(notebook),
+                        (GtkCallback)gtk_widget_queue_resize, NULL);
+}
+#endif
+
 GtkWidget *dt_ui_notebook_page(GtkNotebook *notebook,
                                const char *text,
                                const char *tooltip)
@@ -6656,13 +6748,25 @@ GtkWidget *dt_ui_notebook_page(GtkNotebook *notebook,
     _current_action_def = 0;
   }
   GtkWidget *label = gtk_label_new(_(text));
+#if GTK_CHECK_VERSION(4, 0, 0)
   GtkWidget *page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+#else
+  GtkWidget *page = g_object_new(_notebook_page_get_type(),
+                                 "orientation", GTK_ORIENTATION_VERTICAL, NULL);
+#endif
   if(strlen(text) > 2)
     gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
   gtk_widget_set_tooltip_text(label, tooltip ? tooltip : _(text));
   gtk_widget_set_has_tooltip(GTK_WIDGET(notebook), FALSE);
 
   const gint page_num = gtk_notebook_append_page(notebook, page, label);
+#if GTK_CHECK_VERSION(4, 0, 0)
+  // the GTK4 GtkNotebook keeps its pages in a GtkStack, which requests the
+  // height of its tallest child unless it is told not to
+  GtkWidget *stack = gtk_widget_get_parent(page);
+  if(GTK_IS_STACK(stack))
+    gtk_stack_set_vhomogeneous(GTK_STACK(stack), FALSE);
+#endif
   gtk_container_child_set(GTK_CONTAINER(notebook), page,
                           "tab-expand", TRUE, "tab-fill", TRUE, NULL);
   if(page_num == 1 &&
@@ -6671,6 +6775,10 @@ GtkWidget *dt_ui_notebook_page(GtkNotebook *notebook,
   {
     g_signal_connect(G_OBJECT(notebook), "size-allocate",
                      G_CALLBACK(_notebook_size_callback), NULL);
+#if !GTK_CHECK_VERSION(4, 0, 0)
+    g_signal_connect_after(G_OBJECT(notebook), "switch-page",
+                           G_CALLBACK(_notebook_switch_page_callback), NULL);
+#endif
     dt_gui_connect_motion(GTK_WIDGET(notebook), _notebook_motion_notify_callback, NULL, NULL, NULL);
     dt_gui_connect_scroll(GTK_WIDGET(notebook),
                           GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES | GTK_EVENT_CONTROLLER_SCROLL_DISCRETE,
