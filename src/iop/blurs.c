@@ -135,7 +135,8 @@ void tiling_callback(dt_iop_module_t *self,
   // Lens/motion need full radius overlap so the convolution neighbourhood is intact.
   const float sigma = (float)(radius - 1) / (2.0f * sqrtf(2.0f));
   tiling->factor = 2.5f;
-  tiling->factor_cl = 3.5f;
+  // in + out, and for gaussian also blurred + 2 temporary buffers in dt_gaussian_init_cl()
+  tiling->factor_cl = (p->type == DT_BLUR_GAUSSIAN) ? 5.0f : 2.0f;
   tiling->maxbuf = 1.0f;
   tiling->overhead = 0;
   tiling->overlap = (p->type == DT_BLUR_GAUSSIAN) ? ceilf(5 * sigma) : radius;
