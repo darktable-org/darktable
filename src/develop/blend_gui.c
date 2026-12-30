@@ -19592,8 +19592,12 @@ void dt_iop_gui_update_blending(dt_iop_module_t *module)
     // for a live mask; with the mask off the list keeps what it last held
     // unless it was never built. An off mask shows the groups switching it on
     // would show, so the toggle never changes the structure the panel displays
+    // Only the focused module shows its panel, and taking the focus builds it
+    // (dt_iop_gui_blend_masks_panel_relocate): building it here for every
+    // module makes opening the darkroom slow
     const gboolean had_list = bd->masks_list_sig != DT_INVALID_HASH;
-    if(mode_flexi || !had_list) dt_masks_gui_build_list(module);
+    if((mode_flexi || !had_list) && darktable.develop->gui_module == module)
+      dt_masks_gui_build_list(module);
     // and nothing of an off mask belongs on canvas
     if(!mask_enabled) _panel_set_edit_mode(module, DT_MASKS_EDIT_OFF);
   }
