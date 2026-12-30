@@ -19,61 +19,49 @@
 #    * and the newest one that is available in *both* the
 #      debian stable *and* the latest ubuntu LTS
 #
-# As of the time of writing (2024-02-14), the next (summer) darktable release
-# will happen in 2024-06 ish. By that time:
-# * debian 12 (Bookworm) is the newest debian stable,
-#   coming with gcc-12 and LLVM16
-# * Ubuntu 24.04 LTS (Noble Numbat) will have been released,
-#   coming with gcc-14 and LLVM18
-# * macOS 13 (Ventura) be the oldest supported macOS version,
-#   with the newest supported Xcode version being 15.2 (LLVM16-based !)
+# As of the time of writing (2026-12-18), the next (winter) darktable release
+# will happen in 2026-12 ish. By that time:
+# * debian 13 (trixie) is the newest debian stable,
+#   coming with gcc-14 and LLVM22
+# * Ubuntu 26.04 LTS (Resolute Raccoo) is the newest ubuntu LTS,
+#   coming with gcc-15 and LLVM22
+# * Ubuntu 24.04 LTS (Noble Numbat) is the previous ubuntu LTS,
+#   coming with gcc-14 and LLVM20
+# * macOS 15 be the oldest supported macOS version,
+#   with the newest supported Xcode version being 26.3 (LLVM19/clang17 based)
 #
-# Therefore, we currently require GCC12, macOS 13.5 + Xcode 15.2, and LLVM16.
+# Therefore, we currently require GCC14, macOS 15 + Xcode 26.3, and LLVM19.
 
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_LESS 12)
-  message(SEND_ERROR "GNU C compiler version ${CMAKE_C_COMPILER_VERSION} is too old and is unsupported. Version 12+ is required.")
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_LESS 14)
+  message(SEND_ERROR "GNU C compiler version ${CMAKE_C_COMPILER_VERSION} is too old and is unsupported. Version 14+ is required.")
 endif()
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 12)
-  message(SEND_ERROR "GNU C++ compiler version ${CMAKE_CXX_COMPILER_VERSION} is too old and is unsupported. Version 12+ is required.")
-endif()
-
-if(NOT TEMPORAIRLY_ALLOW_OLD_TOOCHAIN)
-  unset(FAILURE)
-  if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND CMAKE_C_COMPILER_VERSION VERSION_LESS 16)
-    set(FAILURE ON)
-  endif()
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 16)
-    set(FAILURE ON)
-  endif()
-  if(FAILURE)
-    message(SEND_ERROR "LLVM Clang compiler version ${CMAKE_C_COMPILER_VERSION} is too old and is about to become unsupported. Version 16+ is to be required.")
-    message(SEND_ERROR "If you are seeing this message, please complain before March 4'th on https://github.com/darktable-org/darktable/pull/16374 and this will be temporarily reverted (but will be reinstated after Ubuntu 24.04 has been released, on April 25'th)")
-  endif()
-else()
-  if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND CMAKE_C_COMPILER_VERSION VERSION_LESS 15)
-    message(SEND_ERROR "LLVM Clang C compiler version ${CMAKE_C_COMPILER_VERSION} is too old and is unsupported. Version 15+ is required.")
-  endif()
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 15)
-    message(SEND_ERROR "LLVM Clang C++ compiler version ${CMAKE_CXX_COMPILER_VERSION} is too old and is unsupported. Version 15+ is required.")
-  endif()
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
+  message(SEND_ERROR "GNU C++ compiler version ${CMAKE_CXX_COMPILER_VERSION} is too old and is unsupported. Version 14+ is required.")
 endif()
 
-# XCode 15.2 (apple clang 15.0.0.15000100) is based on LLVM16
-if(CMAKE_C_COMPILER_ID STREQUAL "AppleClang" AND CMAKE_C_COMPILER_VERSION VERSION_LESS 15.0.0.15000100)
-  message(SEND_ERROR "XCode (Apple clang) C compiler version ${CMAKE_C_COMPILER_VERSION} is too old and is unsupported. XCode version 15.2+ is required.")
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND CMAKE_C_COMPILER_VERSION VERSION_LESS 19)
+  message(SEND_ERROR "LLVM Clang C compiler version ${CMAKE_C_COMPILER_VERSION} is too old and is unsupported. Version 19+ is required.")
 endif()
-if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 15.0.0.15000100)
-  message(SEND_ERROR "XCode (Apple clang) C++ compiler version ${CMAKE_CXX_COMPILER_VERSION} is too old and is unsupported. XCode version 15.2+ is required.")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19)
+  message(SEND_ERROR "LLVM Clang C++ compiler version ${CMAKE_CXX_COMPILER_VERSION} is too old and is unsupported. Version 19+ is required.")
 endif()
 
-if(CMAKE_OSX_DEPLOYMENT_TARGET AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS 13.5)
-  message(SEND_ERROR "Targeting OSX version ${CMAKE_OSX_DEPLOYMENT_TARGET} older than 13.5 is unsupported.")
+# XCode 26.3 (apple clang 17.0.0.17000604) is based on LLVM19/clang17
+if(CMAKE_C_COMPILER_ID STREQUAL "AppleClang" AND CMAKE_C_COMPILER_VERSION VERSION_LESS 17.0.0.17000604)
+  message(SEND_ERROR "XCode (Apple clang) C compiler version ${CMAKE_C_COMPILER_VERSION} is too old and is unsupported. XCode version 26.3+ is required.")
+endif()
+if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 17.0.0.17000604)
+  message(SEND_ERROR "XCode (Apple clang) C++ compiler version ${CMAKE_CXX_COMPILER_VERSION} is too old and is unsupported. XCode version 26.3+ is required.")
+endif()
+
+if(CMAKE_OSX_DEPLOYMENT_TARGET AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS 15.0)
+  message(SEND_ERROR "Targeting OSX version ${CMAKE_OSX_DEPLOYMENT_TARGET} older than 15.0 is unsupported.")
 endif()
 
 include(CheckCXXSourceCompiles)
 
-if(NOT DEFINED RAWSPEED_LIBSTDCXX_MIN)
-  set(LIBSTDCXX_MIN 12)
+if(NOT RAWSPEED_LIBSTDCXX_MIN)
+  set(LIBSTDCXX_MIN 14)
   message(STATUS "Performing libstdc++ version check")
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libstdcxx_version_check.cpp"
   "#include <version>
@@ -98,11 +86,11 @@ if(NOT DEFINED RAWSPEED_LIBSTDCXX_MIN)
   endif()
 endif()
 
-if(NOT DEFINED RAWSPEED_LIBCXX_MIN)
+if(NOT RAWSPEED_LIBCXX_MIN)
   if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
-    set(LIBCXX_MIN 160000)
+    set(LIBCXX_MIN 170000)
   else()
-    set(LIBCXX_MIN 16000)
+    set(LIBCXX_MIN 19000)
   endif()
   message(STATUS "Performing libc++ version check")
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libcpp_version_check.cpp"
