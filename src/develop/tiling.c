@@ -1796,7 +1796,8 @@ int process_tiling_cl_fast(dt_dev_pixelpipe_iop_t *piece,
   const int64_t allmem = dt_opencl_get_device_available(devid);
   const int64_t avail = allmem - (int64_t)(ibpp + obpp)*width*height - overhead;
 
-  const int64_t per_line = (ibpp + obpp) * width * tiling->factor_cl;
+  // factor_cl already includes the input and output of the tile
+  const int64_t per_line = MAX(ibpp, obpp) * width * tiling->factor_cl;
   // The full input and output stay on the device, so we want the largest aligned
   // tile_height such that
   //   (ibpp + obpp) * width * height + overhead + per_line * tile_height <= allmem.
