@@ -148,6 +148,7 @@ typedef struct dt_iop_satcurve_gui_data_t
 
   float histogram[DT_IOP_SATCURVE_HIST_RES];
   float histogram_max;
+  dt_imgid_t histogram_imgid; // image the histogram was computed for
   dt_pthread_mutex_t histogram_lock;
 
   gboolean picker_valid;
@@ -467,6 +468,8 @@ static void _commit_sat_histogram(dt_iop_module_t *self, const int *const bins)
   dt_pthread_mutex_lock(&g->histogram_lock);
   memcpy(g->histogram, local_hist, sizeof(local_hist));
   g->histogram_max = MAX(max_val, 1e-6f);
+  // only the preview pipe commits histograms
+  g->histogram_imgid = self->dev->preview_pipe->image.id;
   dt_pthread_mutex_unlock(&g->histogram_lock);
 
   dt_control_queue_redraw_widget(GTK_WIDGET(g->area));
@@ -1520,9 +1523,17 @@ static void _get_graph_geometry(const GtkAllocation *a, float *x0, float *y0, fl
   *h = MAX(1, a->height - 2 * DT_IOP_SATCURVE_INSET - DT_IOP_SATCURVE_GRADIENT_GAP - DT_IOP_SATCURVE_GRADIENT_SIZE);
 }
 
-static void _draw_sat_histogram(cairo_t *cr, dt_iop_satcurve_gui_data_t *g, const int w, const int h)
+static void _draw_sat_histogram(cairo_t *cr, dt_iop_satcurve_gui_data_t *g,
+                                const dt_imgid_t imgid, const int w, const int h)
 {
   dt_pthread_mutex_lock(&g->histogram_lock);
+
+  // never show a histogram that belongs to another image
+  if(g->histogram_imgid != imgid)
+  {
+    dt_pthread_mutex_unlock(&g->histogram_lock);
+    return;
+  }
 
   const float hist_max = g->histogram_max;
   cairo_save(cr);
@@ -1634,7 +1645,7 @@ static gboolean area_draw(GtkWidget *widget, cairo_t *cr, dt_iop_module_t *self)
   for(int ch = 0; ch < DT_IOP_SATCURVE_CHANNELS; ch++)
     _sync_gui_curve(&g->channel[ch], &p->channel[ch]);
 
-  _draw_sat_histogram(cr, g, (int)gw, (int)gh);
+  _draw_sat_histogram(cr, g, self->dev->image_storage.id, (int)gw, (int)gh);
   _draw_sat_picker(cr, self, (int)gw, (int)gh);
 
   cairo_set_source_rgba(cr, 1, 1, 1, .08);
@@ -2109,6 +2120,7 @@ void gui_init(dt_iop_module_t *self)
 
   memset(g->histogram, 0, sizeof(g->histogram));
   g->histogram_max = 1e-6f;
+  g->histogram_imgid = NO_IMGID;
   dt_pthread_mutex_init(&g->histogram_lock);
 
   g->picker_valid = FALSE;
