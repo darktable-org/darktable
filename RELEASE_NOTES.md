@@ -119,6 +119,8 @@ changes (where available).
   folder tree to just the selected folder, instead of showing the
   full tree expanded to it as before.
 
+- Fixed tiling for lens module allowing larger tiles via tiling_callback() variants.
+
 - Fixed OpenCL tiling using more GPU memory than allowed by the
   resources setting when exporting large images.
 
