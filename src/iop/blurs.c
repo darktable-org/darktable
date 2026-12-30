@@ -130,13 +130,15 @@ void tiling_callback(dt_iop_module_t *self,
   const float scale = fmaxf(piece->iscale / roi_in->scale, 1.f);
   const int radius = MAX(roundf(p->radius / scale), 2);
 
-  // Gaussian uses IIR which handles tiling internally (no halo needed).
+  // Gaussian uses a recursive filter with heavier tails than a true Gaussian: on each side,
+  // 0.25% of its weight lies beyond 4 sigma, but only 0.05% beyond 5. Sigma is as in process().
   // Lens/motion need full radius overlap so the convolution neighbourhood is intact.
+  const float sigma = (float)(radius - 1) / (2.0f * sqrtf(2.0f));
   tiling->factor = 2.5f;
   tiling->factor_cl = 3.5f;
   tiling->maxbuf = 1.0f;
   tiling->overhead = 0;
-  tiling->overlap = (p->type == DT_BLUR_GAUSSIAN) ? 0 : radius;
+  tiling->overlap = (p->type == DT_BLUR_GAUSSIAN) ? ceilf(5 * sigma) : radius;
   tiling->align = 1;
 }
 
