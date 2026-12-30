@@ -11,17 +11,17 @@ At build time each `<lang>.po` is compiled into a binary `<lang>.mo` that darkta
 
 ## General setup
 
-French translations are maintained through [Weblate](https://hosted.weblate.org/) (see below), all other translations are maintained by editing locally on your machine and opening a PR against the repository.
+French and Swedish translations are maintained through [Weblate](https://hosted.weblate.org/) (see below), all other translations are maintained by editing locally on your machine and opening a PR against the repository.
 
 ## Before you start
 
-**Coordinate with the existing translators of your language** before doing large amounts of work, so you don't duplicate effort or clash with work in progress. Also this helps to avoid merge conflicts when pushing updated po-files. 
+**Coordinate with the existing translators of your language** before spending a lot of time and potentially clashing with work in progress. Also this helps to avoid merge conflicts when pushing updated po-files. 
 
 When working on the translations take great care to keep the nomenclature consistent within darktable. 
 
 ## Updating an existing translation
 
-*(French is handled via Weblate. See below. The steps below are for the other languages.)*
+*(French and Swedish are handled via Weblate. See below. The steps below are for the other languages.)*
 
 1. Get the two files from the repository and save them in the same directory: your language's [`po/<lang>.po`](https://github.com/darktable-org/darktable/tree/master/po) and the current [`po/darktable.pot`](https://github.com/darktable-org/darktable/blob/master/po/darktable.pot).
 2. Open `<lang>.po` in Poedit.
@@ -62,11 +62,20 @@ PO files carry source-line references that change often and make diffs noisy. Yo
 git config diff.po.textconv "msgcat --no-location --no-wrap --sort-output"
 ```
 
-## Using Weblate (French only)
+## Using Weblate (French + Swedish only)
 
-French translations are maintained through [Weblate](https://hosted.weblate.org/projects/darktable/) to facilitate collaborative translations without merge conflicts. You need to register with weblate to translate there. 
+French and Swedish translations are maintained through [Weblate](https://hosted.weblate.org/projects/darktable/) to facilitate collaborative translations without merge conflicts. You need to register with weblate to translate there. Don't open a PR for these languages, as this can cause conflicts with Weblate.
 
 The workflow for weblate is: Weblate pulls an updated POT automatically, translations happen on weblate and are pushed via PR roughly every 24 hours. 
+
+If you prefer to work offline, you can still edit the PO file locally with Poedit or a similar editor: 
+* Download the current translation files: enter the language you are working on, then under "Files" select "Download original translation files..."
+* Translate on your machine and upload the updated PO file through "Files" / "Upload translation".
+See [Downloading and uploading translations](https://docs.weblate.org/en/latest/user/files.html) in the Weblate documentation for details. 
+* Always start from a fresh download from Weblate rather than the file in the repository, which could lag behind
+* Upload your changes soon to avoid conflicts with other translators. 
+
+To add a language through weblate that was previously translated using poedit/pr add its language code to the Language filter in the [darktable-ui component](https://hosted.weblate.org/settings/darktable/darktable-ui/#files) and trigger a "rescan" from the component's "repository maintenance" section. Weblate will then pull in the already existing PO-file. This requires admin rights for the weblate project. 
 
 ## For maintainers: regenerating the template (`po/darktable.pot`)
 
