@@ -16,12 +16,12 @@ more information.
 
 Before you spend a lot of time working on a new feature, it's always best to
 discuss your proposed changes with us first. The best place to do that is in
-our dev support [matrix channel](https://matrix.to/#/#darktable-dev:matrix.org), 
+our dev support [matrix channel](https://matrix.to/#/#darktable-dev:matrix.org),
 or just create a Github Issue (Make sure to check back to answer follow up questions).
 This will dramatically improve your chances of having your code merged, especially if we think you'll
 hang around to maintain it.
 
-For more places to discuss darktable, [see here for more information](https://www.darktable.org/contact/). 
+For more places to discuss darktable, [see here for more information](https://www.darktable.org/contact/).
 
 ### Coding style
 
@@ -34,9 +34,13 @@ on our GitHub wiki.
 
 ### AI coding agents
 
+**First be sure to read Darktable project AI policy here:**
+
+https://github.com/darktable-org/darktable/wiki/AI-Model-Integration-Policy
+
 If you work with an AI coding agent, [AGENTS.md](AGENTS.md) in the repository root carries
 the project's conventions for it: how to build and test, the coding style, and what we expect
-of commits and pull requests. Most agents read it without being asked. 
+of commits and pull requests. Most agents read it without being asked.
 
 Your own instructions go in `AGENTS.local.md` beside it. That file is untracked, and amends
 `AGENTS.md` rather than replacing it.
