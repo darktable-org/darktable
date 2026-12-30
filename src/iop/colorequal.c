@@ -64,6 +64,7 @@ None;midi:CC24=iop/colorequal/brightness/magenta
 #include "common/interpolation.h"
 #include "common/gaussian.h"
 #include "common/opencl.h"
+#include "common/pixel_blocks.h"
 #include "common/color_picker.h"
 #include "control/conf.h"
 #include "control/control.h"
@@ -972,6 +973,154 @@ static void _prepare_process(const float roi_scale,
   _init_satweights(d->contrast);
 }
 
+__DT_CLONE_TARGETS__
+static void _RGB_to_LUV(const float *const restrict in,
+                        const size_t npixels,
+                        const dt_colormatrix_t input_matrix,
+                        float *const restrict L_out,
+                        float *const restrict UV,
+                        float *const restrict saturation)
+{
+  DT_OMP_FOR()
+  for(size_t k = 0; k < npixels; k += DT_BLOCK)
+  {
+    const size_t n = MIN(DT_BLOCK, npixels - k);
+    dt_block_color_t v = { 0 };
+    for(size_t i = 0; i < n; i++)
+      for(size_t c = 0; c < 3; c++) v.c[c][i] = in[4 * (k + i) + c];
+
+    // calc saturation from input data
+    dt_block_t S, L, U, V;
+    DT_FOR_BLOCK(i)
+    {
+      const float r = v.c[0][i], g = v.c[1][i], b = v.c[2][i];
+      const float max_rg = MAX(r, g), min_rg = MIN(r, g);
+      const float dmax = MAX(max_rg, b), dmin = MIN(min_rg, b);
+      const float delta = dmax - dmin;
+      S[i] = (dmax > NORM_MIN && delta > NORM_MIN) ? delta / dmax : 0.0f;
+    }
+
+    // Convert to XYZ D65, then to dt UCS 22 L and UV
+    dt_block_apply_matrix(&v, input_matrix);
+    dt_block_XYZ_to_dt_UCS_LUV(&v, L, U, V);
+
+    for(size_t i = 0; i < n; i++)
+    {
+      L_out[k + i] = L[i];
+      UV[2 * (k + i)] = U[i];
+      UV[2 * (k + i) + 1] = V[i];
+      saturation[k + i] = S[i];
+    }
+  }
+}
+
+__DT_CLONE_TARGETS__
+static void _LUV_to_HSB(const float *const restrict in,
+                        const size_t npixels,
+                        const float *const restrict L_in,
+                        const float *const restrict UV,
+                        const float white,
+                        const dt_iop_colorequal_data_t *const d,
+                        float *const restrict HSB,
+                        float *const restrict corrections,
+                        float *const restrict b_corrections)
+{
+  const float C_scale = DT_UCS_C_SCALE / white;
+
+  DT_OMP_FOR()
+  for(size_t k = 0; k < npixels; k += DT_BLOCK)
+  {
+    const size_t n = MIN(DT_BLOCK, npixels - k);
+    dt_block_t L = { 0 }, U = { 0 }, V = { 0 };
+    for(size_t i = 0; i < n; i++)
+    {
+      L[i] = L_in[k + i];
+      U[i] = UV[2 * (k + i)];
+      V[i] = UV[2 * (k + i) + 1];
+    }
+
+    dt_block_t C, H, S, B, hue_boost, sat_boost, bright_boost;
+    DT_FOR_BLOCK(i)
+    {
+      const float M2 = U[i] * U[i] + V[i] * V[i];
+      const float c = C_scale * dt_block_pow(L[i], DT_UCS_L_POWER) * dt_block_pow(M2, DT_UCS_M2_POWER);
+      const float b = L[i] / white * (dt_block_pow(c, DT_UCS_C_POWER) + 1.f);
+      C[i] = c;
+      H[i] = dt_block_atan2(V[i], U[i]);
+      S[i] = c / MAX(b, DT_BLOCK_TINY);
+      B[i] = b;
+    }
+
+    // Get the boosts - if chroma = 0, we have a neutral grey so set everything to 0
+    dt_block_lookup_hue(d->LUT_hue, H, hue_boost);
+    dt_block_lookup_hue(d->LUT_saturation, H, sat_boost);
+    dt_block_lookup_hue(d->LUT_brightness, H, bright_boost);
+    DT_FOR_BLOCK(i)
+    {
+      const float chroma = C[i] > NORM_MIN ? 1.f : 0.f;
+      hue_boost[i] *= chroma;
+      sat_boost[i] = 1.f + chroma * (sat_boost[i] - 1.f);
+      bright_boost[i] = chroma * S[i] * (bright_boost[i] - 1.f);
+    }
+
+    for(size_t i = 0; i < n; i++)
+    {
+      corrections[2 * (k + i)] = hue_boost[i];
+      corrections[2 * (k + i) + 1] = sat_boost[i];
+      b_corrections[k + i] = bright_boost[i];
+      HSB[4 * (k + i)] = H[i];
+      HSB[4 * (k + i) + 1] = S[i];
+      HSB[4 * (k + i) + 2] = B[i];
+      HSB[4 * (k + i) + 3] = in[4 * (k + i) + 3]; // copy alpha
+    }
+  }
+}
+
+__DT_CLONE_TARGETS__
+static void _correct_HSB_to_RGB(const float *const restrict corrections,
+                                const float *const restrict b_corrections,
+                                const size_t npixels,
+                                const float *const restrict gamut_LUT,
+                                const float white,
+                                const dt_colormatrix_t output_matrix,
+                                float *const restrict out)
+{
+  DT_OMP_FOR()
+  for(size_t k = 0; k < npixels; k += DT_BLOCK)
+  {
+    const size_t n = MIN(DT_BLOCK, npixels - k);
+    dt_block_t H = { 0 }, S = { 0 }, B = { 0 };
+    for(size_t i = 0; i < n; i++)
+    {
+      const float *const pix = out + 4 * (k + i);
+      // WARNING: hue is an offset, saturation and brightness are gains
+      H[i] = pix[0] + corrections[2 * (k + i)];
+      S[i] = pix[1] * (1.0f + SAT_EFFECT * (corrections[2 * (k + i) + 1] - 1.0f));
+      B[i] = pix[2] * (1.0f + BRIGHT_EFFECT * b_corrections[k + i]);
+    }
+
+    dt_block_t C, max_M2, L, cos_h, sin_h;
+    DT_FOR_BLOCK(i)
+    {
+      B[i] = MAX(B[i], 0.f);
+      C[i] = MAX(S[i], 0.f) * B[i];
+    }
+
+    // Sanitize gamut
+    dt_block_lookup_hue(gamut_LUT, H, max_M2);
+    dt_block_dt_UCS_gamut_map(C, B, max_M2, white, L);
+
+    // Convert back to XYZ D65, and to pipe RGB through XYZ D50
+    dt_block_color_t v;
+    dt_block_sincos(H, cos_h, sin_h);
+    dt_block_dt_UCS_LCH_to_XYZ(L, C, cos_h, sin_h, white, &v);
+    dt_block_apply_matrix(&v, output_matrix);
+
+    for(size_t i = 0; i < n; i++)
+      for(size_t c = 0; c < 3; c++) out[4 * (k + i) + c] = v.c[c][i];
+  }
+}
+
 static void _copy_HSB_cb(void *const user_data,
                          float *const buf,
                          const size_t npixels)
@@ -1056,28 +1205,7 @@ void process(dt_iop_module_t *self,
     &white, &sat_shift, &max_brightness_shift, &corr_max_brightness_shift, &bright_shift, &gradient_amp, &hue_sigma, &par_sigma, &sat_sigma, &scharr_sigma);
 
   // STEP 1: convert image from RGB to darktable UCS LUV and calc saturation
-  DT_OMP_FOR()
-  for(size_t k = 0; k < npixels; k++)
-  {
-    const float *const restrict pix_in = DT_IS_ALIGNED_PIXEL(in + k * 4);
-    float *const restrict uv = UV + k * 2;
-
-    // Convert to XYZ D65
-    dt_aligned_pixel_t XYZ_D65 = { 0.0f, 0.0f, 0.0f, 0.0f };
-    dot_product(pix_in, input_matrix, XYZ_D65);
-    // Convert to dt UCS 22 UV and store UV
-    dt_aligned_pixel_t xyY = { 0.0f, 0.0f, 0.0f, 0.0f };
-    dt_D65_XYZ_to_xyY(XYZ_D65, xyY);
-
-    // calc saturation from input data
-    const float dmin = min3f(pix_in);
-    const float dmax = max3f(pix_in);
-    const float delta = dmax - dmin;
-    saturation[k] = (dmax > NORM_MIN && delta > NORM_MIN) ? delta / dmax : 0.0f;
-
-    xyY_to_dt_UCS_UV(xyY, uv);
-    Lscharr[k] = Y_to_dt_UCS_L_star(xyY[2]);
-  }
+  _RGB_to_LUV(in, npixels, input_matrix, Lscharr, UV, saturation);
 
   dt_gaussian_mean_blur(saturation, width, height, 1, sat_sigma);
 
@@ -1086,51 +1214,22 @@ void process(dt_iop_module_t *self,
     _prefilter_chromaticity(UV, saturation, width, height, hue_sigma, d->chroma_feathering, sat_shift);
 
   // STEP 3 : carry-on with conversion from LUV to HSB
-  DT_OMP_FOR()
-  for(int row = 0; row < height; row++)
+  _LUV_to_HSB(in, npixels, Lscharr, UV, white, d, out, corrections, b_corrections);
+
+  // As Lscharr is not used any longer as L(uminance) we re-use it for the saturation gradient
+  if(d->use_filter)
   {
-    for(int col = 0; col < width; col++)
+    DT_OMP_FOR()
+    for(int row = 0; row < height; row++)
     {
-      const size_t k = (size_t)row * width + col;
-
-      const float *const restrict pix_in = DT_IS_ALIGNED_PIXEL(in + k * 4);
-      float *const restrict pix_out = DT_IS_ALIGNED_PIXEL(out + k * 4);
-      float *const restrict corrections_out = corrections + k * 2;
-
-      const float *const restrict uv = UV + k * 2;
-
-      // Finish the conversion to dt UCS JCH then HSB
-      dt_aligned_pixel_t JCH = { 0.0f, 0.0f, 0.0f, 0.0f };
-      dt_UCS_LUV_to_JCH(Lscharr[k], white, uv, JCH);
-      dt_UCS_JCH_to_HSB(JCH, pix_out);
-
-      // As tmp[k] is not used any longer as L(uminance) we re-use it for the saturation gradient
-      if(d->use_filter)
+      const int vrow = MIN(height - 2, MAX(1, row));
+      for(int col = 0; col < width; col++)
       {
-        const int vrow = MIN(height - 2, MAX(1, row));
         const int vcol = MIN(width - 2, MAX(1, col));
-        const size_t kk = vrow * width + vcol;
-        Lscharr[k] = gradient_amp * sqrf(MAX(0.0f, scharr_gradient(&saturation[kk], width) - 0.02f));
+        const size_t kk = (size_t)vrow * width + vcol;
+        Lscharr[(size_t)row * width + col]
+          = gradient_amp * sqrf(MAX(0.0f, scharr_gradient(&saturation[kk], width) - 0.02f));
       }
-
-      // Get the boosts - if chroma = 0, we have a neutral grey so set everything to 0
-      if(JCH[1] > NORM_MIN)
-      {
-        const float hue = pix_out[0];
-        const float sat = pix_out[1];
-        corrections_out[0] = lookup_gamut(d->LUT_hue, hue);
-        corrections_out[1] = lookup_gamut(d->LUT_saturation, hue);
-        b_corrections[k] = sat * (lookup_gamut(d->LUT_brightness, hue) - 1.0f);
-      }
-      else
-      {
-        corrections_out[0] = 0.0f;
-        corrections_out[1] = 1.0f;
-        b_corrections[k] = 0.0f;
-      }
-
-      // Copy alpha
-      pix_out[3] = pix_in[3];
     }
   }
 
@@ -1158,28 +1257,7 @@ void process(dt_iop_module_t *self,
   if(mask_mode == 0)
   {
     // STEP 5: apply the corrections and convert back to RGB
-    DT_OMP_FOR()
-    for(size_t k = 0; k < npixels; k++)
-    {
-      const float *const restrict corrections_out = corrections + k * 2;
-      float *const restrict pix_out = DT_IS_ALIGNED_PIXEL(out + k * 4);
-
-      // Apply the corrections
-      pix_out[0] += corrections_out[0]; // WARNING: hue is an offset
-      // pix_out[1] (saturation) and pix_out[2] (brightness) are gains
-      pix_out[1] = MAX(0.0f, pix_out[1] * (1.0f + SAT_EFFECT * (corrections_out[1] - 1.0f)));
-      pix_out[2] = MAX(0.0f, pix_out[2] * (1.0f + BRIGHT_EFFECT * b_corrections[k]));
-
-      // Sanitize gamut
-      gamut_map_HSB(pix_out, d->gamut_LUT, white);
-
-      // Convert back to XYZ D65
-      dt_aligned_pixel_t XYZ_D65 = { 0.f };
-      dt_UCS_HSB_to_XYZ(pix_out, white, XYZ_D65);
-
-      // And back to pipe RGB through XYZ D50
-      dot_product(XYZ_D65, output_matrix, pix_out);
-    }
+    _correct_HSB_to_RGB(corrections, b_corrections, npixels, d->gamut_LUT, white, output_matrix, out);
   }
   else
   {
