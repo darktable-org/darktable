@@ -55,6 +55,11 @@ changes (where available).
 
 - N/A
 
+- Resting the pointer on an operator in a mask group's operator menu
+  now shows the mask in the center view as that operator would make
+  it, so operators can be compared before choosing one. It can be
+  turned off in the masks panel options.
+
 ## Performance Improvements
 
 - N/A
