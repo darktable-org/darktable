@@ -57,7 +57,9 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Denoise (profiled) in wavelets mode, its default, is now 2 to 5 times
+  as fast on the CPU. Exports and darkroom updates which use it on the
+  CPU take about 30% less time.
 
 ## Documentation updates
 
