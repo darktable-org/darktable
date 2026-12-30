@@ -3904,7 +3904,8 @@ dt_opencl_tilemode_t dt_opencl_image_fits_device(const int devid,
 
   // how much is available for each fast tile
   const int64_t tilemem = avail - overhead - iplane - oplane;
-  const int64_t perline = (ibpp + obpp) * width * factor;
+  // the factor already includes the input and output of the tile
+  const int64_t perline = MAX(ibpp, obpp) * width * factor;
   const int64_t tlines = tilemem / perline;
   const int64_t vlines = tlines - 2*overlap;
 
