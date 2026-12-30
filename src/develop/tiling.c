@@ -1796,8 +1796,14 @@ int process_tiling_cl_fast(dt_dev_pixelpipe_iop_t *piece,
   const int64_t allmem = dt_opencl_get_device_available(devid);
   const int64_t avail = allmem - (int64_t)(ibpp + obpp)*width*height - overhead;
 
-  const int64_t per_line = (ibpp + obpp) * width * tiling->factor_cl;
-  int tile_height = MIN(_align_up((int)(avail / per_line), aligner), height);
+  // factor_cl already includes the input and output of the tile
+  const int64_t per_line = MAX(ibpp, obpp) * width * tiling->factor_cl;
+  // The full input and output stay on the device, so we want the largest aligned
+  // tile_height such that
+  //   (ibpp + obpp) * width * height + overhead + per_line * tile_height <= allmem.
+  // Compare with height before aligning: a single tile needs no alignment
+  const int max_rows = avail / per_line;
+  int tile_height = max_rows >= height ? height : _align_down(max_rows, aligner);
   int valid_rows = tile_height - 2*border;
   // a single tile covers the whole image and needs no border rows
   if(valid_rows < 1 && tile_height < height) // see dt_opencl_image_fits_device()

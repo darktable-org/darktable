@@ -935,7 +935,8 @@ void tiling_callback(dt_iop_module_t *self,
 
   // Four scalar full-resolution buffers plus one three-channel perceptual
   // guide are allocated in addition to the normal input/output buffers.
-  tiling->factor_cl += 2.0f;
+  // guided_filter_cl() allocates another 19 scalar buffers.
+  tiling->factor_cl += 2.0f + 0.25f * 19;
 
   const float filter_radius = d->gf_radius;
   // the guided filter averages over its window twice

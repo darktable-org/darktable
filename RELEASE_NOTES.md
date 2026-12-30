@@ -64,6 +64,10 @@ changes (where available).
 - OpenCL fast tiling no longer makes tiles taller than needed, which
   speeds up modules like _diffuse or sharpen_ for some image sizes.
 
+- OpenCL fast tiling now uses all of the GPU memory allowed by the
+  resources setting instead of about half of it, which speeds up modules
+  like _contrast equalizer_ and _diffuse or sharpen_ for large images.
+
 ## Documentation updates
 
 - The stable documentation for 5.8 can be found [here](https://docs.darktable.org/usermanual/5.8/en/)
@@ -130,6 +134,10 @@ changes (where available).
 
 - Fixed OpenCL tiling using more GPU memory than allowed by the
   resources setting when exporting large images.
+
+- Fixed _color equalizer_, _blurs_ and other modules using more GPU
+  memory than expected, which could cause them to be processed on the
+  CPU instead.
 
 - Fixed visible seams in the output of the _blurs_ module in gaussian
   mode, when the image is processed in tiles because of limited memory.
