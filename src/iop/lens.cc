@@ -1840,12 +1840,22 @@ static void _tiling_callback_lf(dt_iop_module_t *self,
                                 dt_develop_tiling_t *tiling)
 {
   tiling->factor = 4.5f; // in + out + tmp + tmpbuf
-  tiling->maxbuf = 1.5f;
+  // in + out + tmp, plus the coordinate and vignetting grids. 3.5 is normally enough,
+  // but a fine coordinate grid needs 4.5, and in rare cases a fine vignetting grid
+  // brings it to 5.5.
+  // 4.5 is a fairly safe balance, in the rare case of increased to 5.5 we use
+  // somewhat more than under contract by resource level but still within safe limits.
+  tiling->factor_cl = 4.5f;
+  tiling->maxbuf = 1.0f;
   tiling->overhead = 0;
   tiling->overlap = 4;
   tiling->align = 1;
-  dt_iop_lens_data_t *d = (dt_iop_lens_data_t *)piece->data;
-  if(d->v_strength != 0.0f) tiling->factor += 1.0f;
+  const dt_iop_lens_data_t *d = (dt_iop_lens_data_t *)piece->data;
+  if(d->v_strength != 0.0f)
+  {
+    tiling->factor += 1.0f;
+    tiling->factor_cl += 1.0f;
+  }
 }
 
 static gboolean _distort_transform_lf(dt_iop_module_t *self,
@@ -2951,8 +2961,11 @@ static void _tiling_callback_md(dt_iop_module_t *self,
                                 const dt_iop_roi_t *roi_out,
                                 dt_develop_tiling_t *tiling)
 {
-  tiling->factor = 4.5f; // in + out + tmp + tmpbuf
-  tiling->maxbuf = 1.5f;
+  tiling->factor = 3.5f; // in + out + tmp plus some reserve
+  const dt_iop_lens_data_t *d = (dt_iop_lens_data_t *)piece->data;
+  tiling->factor_cl = 3.0 + (d->v_strength > 0.0f ? 1.0f : 0.0f);
+  tiling->maxbuf = 1.0f;
+  tiling->maxbuf_cl = 1.0f;
   tiling->overhead = 0;
   tiling->overlap = 4;
   tiling->align = 1;
@@ -2964,10 +2977,10 @@ static void _tiling_callback_vg(dt_iop_module_t *self,
                                 const dt_iop_roi_t *roi_out,
                                 dt_develop_tiling_t *tiling)
 {
-  tiling->factor = 2.0f;
+  tiling->factor = 3.0f;
   tiling->maxbuf = 1.0f;
   tiling->overhead = 0;
-  tiling->overlap = 4;
+  tiling->overlap = 0;
   tiling->align = 1;
 }
 
@@ -3445,7 +3458,6 @@ int process_cl(dt_iop_module_t *self,
                const dt_iop_roi_t *const roi_in,
                const dt_iop_roi_t *const roi_out)
 {
-  // process_cl is called only for Lensfun method
   cl_mem data = dev_in;
 
   dt_iop_lens_data_t *d = (dt_iop_lens_data_t *)piece->data;
