@@ -142,35 +142,15 @@ static float compute_center_pixel_norm(const float center_weight, const int radi
 
 // compute the channel-normed squared difference between two pixels
 static inline float pixel_difference(
-        const dt_aligned_pixel_t pix1,
-        const dt_aligned_pixel_t pix2,
-        const dt_aligned_pixel_t norm)
+        const float *const pix1,
+        const float *const pix2,
+        const float *const norm)
 {
-  dt_aligned_pixel_t sum = { 0.f, 0.f, 0.f, 0.f };
-  for_each_channel(i, aligned(sum, pix1, pix2:16))
-  {
-    const float diff = pix1[i] - pix2[i];
-    sum[i] = diff * diff * norm[i];
-  }
-  return sum3f(sum);
-}
-
-// optimized: pixel_difference(pix1, pix2, norm) - pixel_difference(pix3, pix4, norm)
-static inline float diff_of_pixels_diff(
-        const dt_aligned_pixel_t pix1,
-        const dt_aligned_pixel_t pix2,
-        const dt_aligned_pixel_t pix3,
-        const dt_aligned_pixel_t pix4,
-        const dt_aligned_pixel_t norm)
-{
-  dt_aligned_pixel_t sum = { 0.f, 0.f, 0.f, 0.f };
-  for_each_channel(i, aligned(sum, pix1, pix2, pix3, pix4:16))
-  {
-    const float diff1 = pix1[i] - pix2[i];
-    const float diff2 = pix3[i] - pix4[i];
-    sum[i] = (diff1 * diff1 - diff2 * diff2) * norm[i];
-  }
-  return sum3f(sum);
+  // no loop over the channels, so that the compiler vectorizes across the pixels
+  const float diff0 = pix1[0] - pix2[0];
+  const float diff1 = pix1[1] - pix2[1];
+  const float diff2 = pix1[2] - pix2[2];
+  return diff0 * diff0 * norm[0] + diff1 * diff1 * norm[1] + diff2 * diff2 * norm[2];
 }
 
 #if defined(CACHE_PIXDIFFS)
@@ -338,6 +318,7 @@ static void _nlmeans_denoise(
   // define the normalization to convert central pixel differences into central pixel weights
   const float cp_norm = compute_center_pixel_norm(params->center_weight,params->patch_radius);
   const dt_aligned_pixel_t center_norm = { cp_norm, cp_norm, cp_norm, 1.0f };
+  const dt_aligned_pixel_t norm = { params->norm[0], params->norm[1], params->norm[2], 0.0f };
 
   // define the patches to be compared when denoising a pixel
   const size_t stride = 4 * roi_in->width;
@@ -363,6 +344,7 @@ static void _nlmeans_denoise(
       // locate our scratch space within the big buffer allocated above
       // we'll offset by chunk_left so that we don't have to subtract on every access
       float *const restrict tmpbuf = dt_get_perthread(scratch_buf, padded_scratch_size);
+      float DT_ALIGNED_ARRAY weights[SLICE_WIDTH];
       float *const col_sums =  tmpbuf + (radius+1) - chunk_left;
       // determine which horizontal slice of the image to process
       const int chunk_bot = MIN(chunk_top + chk_height, roi_out->height);
@@ -407,39 +389,43 @@ static void _nlmeans_denoise(
           float *const out = outbuf + (size_t)4 * width * row;
           const int offset = patch->offset;
           const float sharpness = params->sharpness;
+          for(int col = col_min; col < col_max; col++)
+          {
+            distortion += (col_sums[col+radius] - col_sums[col-radius-1]);
+            weights[col - chunk_left] = distortion;
+          }
+          // separate loops, so that the compiler can vectorize them across the pixels
+          const float *const restrict pixels = in + 4 * col_min;
+          const float *const restrict others = pixels + offset;
+          float *const restrict wt = weights + col_min - chunk_left;
+          const int cols = col_max - col_min;
           if(params->center_weight < 0.0f)
           {
             // computation as used by denoise(non-local) iop
-            for(int col = col_min; col < col_max; col++)
-            {
-              distortion += (col_sums[col+radius] - col_sums[col-radius-1]);
-              const float wt = gh(distortion * sharpness);
-              const float *const inpx = in+4*col;
-              const dt_aligned_pixel_t pixel = { inpx[offset], inpx[offset+1], inpx[offset+2], 1.0f };
-              for_four_channels(c,aligned(pixel,out:16))
-              {
-                out[4*col+c] += pixel[c] * wt;
-              }
-              DT_PREFETCH_T0(in+4*col+offset+stride);	// try to ensure next row is ready in time
-            }
+            DT_OMP_SIMD()
+            for(int col = 0; col < cols; col++)
+              wt[col] = gh(wt[col] * sharpness);
           }
           else
           {
             // computation as used by denoiseprofiled iop with non-local means
-            for(int col = col_min; col < col_max; col++)
+            const float center_scale = 1.0f / (1.0f + params->center_weight);
+            DT_OMP_SIMD()
+            for(int col = 0; col < cols; col++)
             {
-              distortion += (col_sums[col+radius] - col_sums[col-radius-1]);
-              const float dissimilarity = (distortion + pixel_difference(in+4*col,in+4*col+offset,center_norm))
-                                           / (1.0f + params->center_weight);
-              const float wt = gh(fmaxf(0.0f, dissimilarity * sharpness - 2.0f));
-              const float *const inpx = in + 4*col;
-              const dt_aligned_pixel_t pixel = { inpx[offset], inpx[offset+1], inpx[offset+2], 1.0f };
-              for_four_channels(c,aligned(pixel,out:16))
-              {
-                out[4*col+c] += pixel[c] * wt;
-              }
-              DT_PREFETCH_T0(in+4*col+offset+stride);	// try to ensure next row is ready in time
+              const float diff = pixel_difference(pixels + 4*col, others + 4*col, center_norm);
+              const float dissimilarity = (wt[col] + diff) * center_scale * sharpness - 2.0f;
+              wt[col] = gh(MAX(dissimilarity, 0.0f));
             }
+          }
+          float *const restrict sums = out + 4 * col_min;
+          DT_OMP_SIMD()
+          for(int col = 0; col < cols; col++)
+          {
+            sums[4*col] += others[4*col] * wt[col];
+            sums[4*col+1] += others[4*col+1] * wt[col];
+            sums[4*col+2] += others[4*col+2] * wt[col];
+            sums[4*col+3] += wt[col];
           }
           const int pcol_min = chunk_left - MIN(radius,MIN(chunk_left,chunk_left+scol));
           const int pcol_max = chunk_right + MIN(radius,MIN(width-chunk_right,width-(chunk_right+scol)));
@@ -447,16 +433,15 @@ static void _nlmeans_denoise(
           {
             // top edge of patch was above top of RoI, so it had a value of zero; just add in the new row
             const float *bot_row = inbuf + (row+1+radius)*stride;
+            DT_OMP_SIMD()
             for(int col = pcol_min; col < pcol_max; col++)
             {
               const float *const bot_px = bot_row + 4*col;
-              const float diff = pixel_difference(bot_px,bot_px+offset,params->norm);
-              DT_PREFETCH_T0(bot_px+stride);
+              const float diff = pixel_difference(bot_px,bot_px+offset,norm);
 #ifdef CACHE_PIXDIFFS
               set_pixdiff(col_sums,radius,row+radius+1,col,diff);
 #endif
               col_sums[col] += diff;
-              DT_PREFETCH_T0(bot_px+offset+stride);
             }
           }
           else if(row < row_bot)
@@ -466,22 +451,20 @@ static void _nlmeans_denoise(
 #endif /* !CACHE_PIXDIFFS */
             const float *const bot_row = inbuf + (row+1+radius)*stride ;
             // both prior and new positions are entirely within the RoI, so subtract the old row and add the new one
+            DT_OMP_SIMD()
             for(int col = pcol_min; col < pcol_max; col++)
             {
 #ifdef CACHE_PIXDIFFS
               const float *const bot_px = bot_row + 4*col;
-              const float diff = pixel_difference(bot_px,bot_px+offset,params->norm);
+              const float diff = pixel_difference(bot_px,bot_px+offset,norm);
               col_sums[col] += diff - get_pixdiff(col_sums,radius,row-radius,col);
-              DT_PREFETCH_T0(bot_px+stride);
               set_pixdiff(col_sums,radius,row+1+radius,col,diff);
 #else
               const float *const top_px = top_row + 4*col;
               const float *const bot_px = bot_row + 4*col;
-              const float diff = diff_of_pixels_diff(bot_px,bot_px+offset,top_px,top_px+offset,params->norm);
-              DT_PREFETCH_T0(bot_px+stride);
-              col_sums[col] += diff;
+              col_sums[col] += pixel_difference(bot_px,bot_px+offset,norm)
+                               - pixel_difference(top_px,top_px+offset,norm);
 #endif /* CACHE_PIXDIFFS */
-              DT_PREFETCH_T0(bot_px+offset+stride);
             }
           }
           else if(row >= row_top && row + 1 < row_max) // don't bother updating if last iteration
@@ -490,13 +473,14 @@ static void _nlmeans_denoise(
 #ifndef CACHE_PIXDIFFS
             const float *top_row = inbuf + (row-radius)*stride;
 #endif /* !CACHE_PIXDIFFS */
+            DT_OMP_SIMD()
             for(int col = pcol_min; col < pcol_max; col++)
             {
 #ifdef CACHE_PIXDIFFS
               col_sums[col] -= get_pixdiff(col_sums,radius,row-radius,col);
 #else
               const float *const top_px = top_row + 4*col;
-              col_sums[col] -= pixel_difference(top_px,top_px+offset,params->norm);
+              col_sums[col] -= pixel_difference(top_px,top_px+offset,norm);
 #endif /* CACHE_PIXDIFFS */
             }
           }

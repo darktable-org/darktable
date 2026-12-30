@@ -57,7 +57,8 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Non-local means denoising is now 1.2 to 2.4 times as fast on the CPU,
+  in astrophoto denoise and denoise (profiled).
 
 ## Documentation updates
 
