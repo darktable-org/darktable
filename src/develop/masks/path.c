@@ -26,6 +26,7 @@
 #include "develop/blend.h"
 #include "develop/imageop.h"
 #include "develop/masks.h"
+#include "develop/masks/path.h"
 #include "develop/openmp_maths.h"
 
 #include <assert.h>
@@ -40,9 +41,12 @@
 typedef struct
 {
   GList *baseline;     // deep copy of the original points (offset 0); owns its data
+  GList *displayed;    // last geometry installed by resizing, independent of settings
   GHashTable *results; // key: quantized signed offset px → GList* (deep copy)
   float offset_px;     // signed offset currently applied to the baseline
   guint settings;      // the tracing settings the cached results were made with
+  guint64 revision;    // invalidates worker results after a move or synchronous resize
+  guint64 applied_request; // rejects out-of-order delivery from another editor
 } _resize_state_t;
 
 // Cache key quantization: 1/16 image-pixel buckets (offsets are integer px or a
@@ -51,6 +55,8 @@ typedef struct
 
 // Accessed only from GUI-thread scroll/button/slider events — no mutex needed.
 static GHashTable *_resize_states = NULL;
+static guint64 _resize_revision = 0;
+static guint64 _resize_request = 0;
 
 // Polygon area centroid (shoelace) of `n` points stored with the given stride
 // (number of floats between consecutive points; 2 for a packed x,y array). The
@@ -2124,6 +2130,7 @@ static void _resize_state_free(gpointer data)
 {
   _resize_state_t *st = data;
   g_list_free_full(st->baseline, free);
+  g_list_free_full(st->displayed, free);
   g_hash_table_destroy(st->results);
   free(st);
 }
@@ -2162,7 +2169,9 @@ void dt_masks_path_resize_follow_move(const dt_mask_id_t formid, const float dx,
     _resize_states ? g_hash_table_lookup(_resize_states, GINT_TO_POINTER(formid)) : NULL;
   if(!st) return;
 
+  st->revision = ++_resize_revision;
   _translate_points(st->baseline, dx, dy);
+  _translate_points(st->displayed, dx, dy);
   GHashTableIter it;
   gpointer shape;
   g_hash_table_iter_init(&it, st->results);
@@ -2193,9 +2202,11 @@ static _resize_state_t *_resize_state_get(dt_masks_form_t *form)
   {
     st = calloc(1, sizeof(_resize_state_t));
     st->baseline = _copy_points(form->points);
+    st->displayed = _copy_points(form->points);
     st->results = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, _resize_result_free);
     st->offset_px = 0.0f;
     st->settings = _resize_settings();
+    st->revision = ++_resize_revision;
     g_hash_table_insert(_resize_states, GINT_TO_POINTER(form->formid), st);
   }
   return st;
@@ -3207,19 +3218,39 @@ static GList *_path_revectorize(float *morphed,
   return points;
 }
 
+typedef struct _resize_config_t
+{
+  float width, height;
+  int resolution;
+  gboolean sharp;
+} _resize_config_t;
+
+static _resize_config_t _resize_config(void)
+{
+  _resize_config_t config = { 0 };
+  dt_masks_get_image_size(NULL, NULL, &config.width, &config.height);
+  const char *res = dt_conf_get_string_const("masks/path_resize_resolution");
+  const int value = res ? atoi(res) : 0;
+  config.resolution = value > 0 ? value : 2048;
+  config.sharp = !g_strcmp0(dt_conf_get_string_const("masks/path_resize_curve_smoothing"), "sharp");
+  return config;
+}
+
 // One-shot grow/shrink of form->points by offset_img_px image pixels (up=TRUE
 // grows / outsets, FALSE shrinks / insets): rasterize → EDT offset → re-vectorize
 // → swap in the new points. The caller owns the baseline, the result cache and
 // re-anchoring a clone source. Returns TRUE on success, FALSE on a no-op (too few
 // points, an allocation failure or an empty re-vectorization — form->points is
 // left untouched in that case).
-static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_px, const int up)
+static gboolean _path_morph_core(dt_masks_form_t *form,
+                                 const float offset_img_px,
+                                 const int up,
+                                 const _resize_config_t *config)
 {
   if(g_list_length(form->points) < 3)
     return FALSE;
 
-  float iwidth, iheight, dummy_w, dummy_h;
-  dt_masks_get_image_size(&dummy_w, &dummy_h, &iwidth, &iheight);
+  const float iwidth = config->width, iheight = config->height;
   if(iwidth <= 0.0f || iheight <= 0.0f)
     return FALSE;
 
@@ -3258,9 +3289,7 @@ static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_p
   // Raster resolution and the offset radius (in raster pixels). The tracing
   // resolution applies to the padded canvas, so the raster cost stays constant
   // no matter how far the shape extends beyond the image.
-  const char *res_str = dt_conf_get_string_const("masks/path_resize_resolution");
-  const int res_pref = res_str ? atoi(res_str) : 0;
-  const int trace_res = (res_pref > 0) ? res_pref : 2048;
+  const int trace_res = config->resolution;
   // the canvas is anchored on the shape, so a small shape would be blown up to
   // the full resolution; past two raster pixels per image pixel that only costs
   // time, the outline cannot get more exact than the image it is drawn on
@@ -3294,8 +3323,7 @@ static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_p
   // one. The tolerance is a geometric error expressed in *image* pixels, so it
   // means the same regardless of the internal tracing resolution; it is then
   // converted to raster pixels for the fit.
-  const char *smoothing = dt_conf_get_string_const("masks/path_resize_curve_smoothing");
-  const gboolean sharp = !g_strcmp0(smoothing, "sharp");
+  const gboolean sharp = config->sharp;
   const double alphamax = sharp ? 0.0 : 1.3;
   const double tol_img = sharp ? 0.5 : 2.0;
   // The traced outline itself wanders by about a raster pixel (potrace fits it
@@ -3332,19 +3360,31 @@ static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_p
   return TRUE;
 }
 
-// Set the path to its baseline morphed by a signed absolute offset (image px),
-// reusing or filling the per-form result cache so every distinct offset is
-// computed from the baseline exactly once. A clone source is re-anchored to the
-// shape on screen. Returns TRUE if a usable shape resulted; FALSE if the morph
-// erased it (the baseline is restored in that case).
+// takes ownership of the points after a successful resize
+static void _path_resize_install(dt_masks_form_t *form,
+                                 _resize_state_t *st,
+                                 GList *points,
+                                 const float offset_px,
+                                 const int cache_key)
+{
+  const dt_masks_point_path_t *first = form->points ? form->points->data : NULL;
+  const float old_x = first ? first->corner[0] : 0.0f;
+  const float old_y = first ? first->corner[1] : 0.0f;
+  g_list_free_full(form->points, free);
+  form->points = points;
+  if(cache_key) g_hash_table_insert(st->results, GINT_TO_POINTER(cache_key), _copy_points(points));
+  st->offset_px = offset_px;
+  g_list_free_full(st->displayed, free);
+  st->displayed = _copy_points(points);
+  _path_keep_source(form, old_x, old_y);
+}
+
+// resolve an absolute offset from the baseline, leaving the displayed shape
+// untouched if computing a new outline fails
 static gboolean
 _path_resize_apply(dt_masks_form_t *form, _resize_state_t *st, const float offset_px)
 {
-  // first node of the *currently displayed* shape, to keep a clone source put
-  const dt_masks_point_path_t *disp = form->points ? form->points->data : NULL;
-  const float old_fx = disp ? disp->corner[0] : 0.0f;
-  const float old_fy = disp ? disp->corner[1] : 0.0f;
-
+  st->revision = ++_resize_revision;
   const guint settings = _resize_settings();
   if(settings != st->settings)
   {
@@ -3353,34 +3393,21 @@ _path_resize_apply(dt_masks_form_t *form, _resize_state_t *st, const float offse
   }
 
   const int key = (int)lroundf(offset_px * RESIZE_KEY_Q);
-  const GList *src =
-    (key == 0) ? st->baseline : g_hash_table_lookup(st->results, GINT_TO_POINTER(key));
-
+  const GList *src = key ? g_hash_table_lookup(st->results, GINT_TO_POINTER(key)) : st->baseline;
   if(src)
   {
-    // baseline (offset 0) or a cached result: restore it verbatim, no morph
-    g_list_free_full(form->points, free);
-    form->points = _copy_points(src);
-    _path_keep_source(form, old_fx, old_fy);
-    st->offset_px = offset_px;
+    _path_resize_install(form, st, _copy_points(src), offset_px, 0);
     return TRUE;
   }
 
-  // cache miss: morph a fresh baseline copy, keeping the displayed shape until
-  // the morph succeeds so an over-shrink leaves the current shape (and offset)
-  // untouched instead of snapping back to the baseline.
-  GList *prev = form->points;
-  form->points = _copy_points(st->baseline);
-  if(!_path_morph_core(form, fabsf(offset_px), offset_px > 0.0f))
+  dt_masks_form_t snapshot = { .points = _copy_points(st->baseline) };
+  const _resize_config_t config = _resize_config();
+  if(!_path_morph_core(&snapshot, fabsf(offset_px), offset_px > 0.0f, &config))
   {
-    g_list_free_full(form->points, free);
-    form->points = prev;
+    g_list_free_full(snapshot.points, free);
     return FALSE;
   }
-  g_list_free_full(prev, free);
-  g_hash_table_insert(st->results, GINT_TO_POINTER(key), _copy_points(form->points));
-  _path_keep_source(form, old_fx, old_fy);
-  st->offset_px = offset_px;
+  _path_resize_install(form, st, snapshot.points, offset_px, key);
   return TRUE;
 }
 
@@ -3436,6 +3463,106 @@ _path_resize_amount(dt_masks_form_t *const form, const int amount, const gboolea
     sign * _path_offset_px(st->baseline, iwidth, iheight, abs(amount), use_percent);
 
   return _path_resize_apply(form, st, offset_px);
+}
+
+struct dt_masks_path_resize_request_t
+{
+  dt_masks_form_t snapshot;
+  // identity only: replay moves old forms to allforms, so their addresses
+  // cannot be reused by replacements while this image is open
+  const dt_masks_form_t *original;
+  _resize_config_t config;
+  dt_imgid_t imgid;
+  guint64 revision, sequence;
+  guint settings;
+  float offset;
+  gboolean ready;
+};
+
+static gboolean _points_equal(const GList *a, const GList *b)
+{
+  for(; a && b; a = g_list_next(a), b = g_list_next(b))
+    if(memcmp(a->data, b->data, sizeof(dt_masks_point_path_t))) return FALSE;
+  return !a && !b;
+}
+
+static gboolean _resize_matches(const dt_masks_form_t *form, const _resize_state_t *st)
+{
+  return _points_equal(form->points, st->displayed);
+}
+
+dt_masks_path_resize_request_t *dt_masks_path_resize_prepare(dt_masks_form_t *form,
+                                                            const int amount,
+                                                            const gboolean percent)
+{
+  if(!darktable.develop || !form || !(form->type & DT_MASKS_PATH)
+     || g_list_length(form->points) < 3) return NULL;
+  _resize_state_t *st = _resize_state_get(form);
+  // history replay can replace a form without a canvas edit invalidating its
+  // resize state. Capture that new geometry rather than an obsolete baseline
+  if(!_resize_matches(form, st))
+  {
+    _resize_state_invalidate(form->formid);
+    st = _resize_state_get(form);
+  }
+  const guint settings = _resize_settings();
+  if(settings != st->settings)
+  {
+    g_hash_table_remove_all(st->results);
+    st->settings = settings;
+    st->revision = ++_resize_revision;
+  }
+  dt_masks_path_resize_request_t *request = g_new0(dt_masks_path_resize_request_t, 1);
+  request->config = _resize_config();
+  request->imgid = darktable.develop->image_storage.id;
+  request->revision = st->revision;
+  request->sequence = ++_resize_request;
+  request->settings = settings;
+  request->original = form;
+  request->offset = (amount < 0 ? -1.0f : 1.0f)
+    * _path_offset_px(st->baseline, request->config.width, request->config.height, abs(amount), percent);
+  const int key = (int)lroundf(request->offset * RESIZE_KEY_Q);
+  const GList *cached = key ? g_hash_table_lookup(st->results, GINT_TO_POINTER(key)) : st->baseline;
+  request->ready = cached != NULL;
+  request->snapshot.points = _copy_points(cached ? cached : st->baseline);
+  return request;
+}
+
+void dt_masks_path_resize_compute(dt_masks_path_resize_request_t *request)
+{
+  if(!request->ready)
+    request->ready = _path_morph_core(&request->snapshot, fabsf(request->offset),
+                                     request->offset > 0.0f, &request->config);
+}
+
+dt_masks_path_resize_result_t dt_masks_path_resize_finish(dt_masks_form_t *form,
+                                                        dt_masks_path_resize_request_t *request)
+{
+  if(!form || form != request->original || !darktable.develop)
+    return DT_MASKS_PATH_RESIZE_STALE;
+  _resize_state_t *st = _resize_states
+    ? g_hash_table_lookup(_resize_states, GINT_TO_POINTER(form->formid)) : NULL;
+  const _resize_config_t current = _resize_config();
+  if(!st || darktable.develop->image_storage.id != request->imgid
+     || st->revision != request->revision || request->sequence <= st->applied_request
+     || _resize_settings() != request->settings
+     || current.width != request->config.width || current.height != request->config.height
+     || !_resize_matches(form, st))
+    return DT_MASKS_PATH_RESIZE_STALE;
+  if(!request->ready) return DT_MASKS_PATH_RESIZE_FAILED;
+
+  const int key = (int)lroundf(request->offset * RESIZE_KEY_Q);
+  _path_resize_install(form, st, request->snapshot.points, request->offset, key);
+  request->snapshot.points = NULL;
+  st->applied_request = request->sequence;
+  return DT_MASKS_PATH_RESIZE_APPLIED;
+}
+
+void dt_masks_path_resize_free(dt_masks_path_resize_request_t *request)
+{
+  if(!request) return;
+  g_list_free_full(request->snapshot.points, free);
+  g_free(request);
 }
 
 // Report the resize offset currently applied to a form, in the requested unit,

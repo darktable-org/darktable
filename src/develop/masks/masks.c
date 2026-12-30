@@ -1100,12 +1100,13 @@ int dt_masks_legacy_params(dt_develop_t *dev,
   return res;
 }
 
+// background tracing creates temporary forms alongside GUI edits
 static dt_mask_id_t form_id = 0;
 
 dt_mask_id_t dt_masks_new_marker_id(GList *forms)
 {
-  dt_mask_id_t id = time(NULL) + form_id++;
-  while(_id_taken(forms, id)) id = time(NULL) + form_id++;
+  dt_mask_id_t id = time(NULL) + g_atomic_int_add(&form_id, 1);
+  while(_id_taken(forms, id)) id = time(NULL) + g_atomic_int_add(&form_id, 1);
   return id;
 }
 
@@ -2256,7 +2257,7 @@ dt_masks_form_t *dt_masks_create(const dt_masks_type_t type)
 
   form->type = type;
   form->version = dt_masks_version();
-  form->formid = time(NULL) + form_id++;
+  form->formid = time(NULL) + g_atomic_int_add(&form_id, 1);
 
   if(type & DT_MASKS_CIRCLE)
     form->functions = &dt_masks_functions_circle;

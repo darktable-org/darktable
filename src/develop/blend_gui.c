@@ -31,6 +31,8 @@
 #include "develop/imageop.h"
 #include "develop/imageop_gui.h"
 #include "develop/masks.h"
+#include "develop/masks/async.h"
+#include "develop/masks/path.h"
 #include "develop/tiling.h"
 #include "dtgtk/button.h"
 #include "dtgtk/expander.h"
@@ -1691,7 +1693,7 @@ typedef struct dt_masks_controls_row_editor_t
   // path-only shrink/grow control: NULL for an opacity-only editor, and hidden
   // at runtime for anything but a path
   GtkWidget *resize_widget;
-  guint resize_timer;       // debounce source id (0 = none)
+  dt_masks_async_t *resize_async;
   gboolean resize_updating; // guard: programmatic slider change, don't commit
 } dt_masks_controls_row_editor_t;
 
@@ -5713,6 +5715,7 @@ static gboolean _controls_committing = FALSE;
 
 static guint _controls_commit_timer = 0;
 static dt_iop_module_t *_controls_commit_module = NULL;
+static dt_imgid_t _controls_commit_imgid = NO_IMGID;
 static gint64 _controls_commit_last = 0;
 
 // commit a history item for an edit made in the controls. The commit reaches a
@@ -5748,15 +5751,25 @@ static gboolean _controls_commit_timeout(gpointer data)
   dt_iop_module_t *module = _controls_commit_module;
   _controls_commit_module = NULL;
   // the module may be gone by now (the darkroom left, the module removed)
-  if(module && darktable.develop && g_list_find(darktable.develop->iop, module))
+  if(module && darktable.develop && darktable.develop->image_storage.id == _controls_commit_imgid
+     && g_list_find(darktable.develop->iop, module))
     _controls_commit_now(module);
   return G_SOURCE_REMOVE;
+}
+
+static void _controls_commit_cancel(dt_iop_module_t *module)
+{
+  if(!_controls_commit_timer || _controls_commit_module != module) return;
+  g_source_remove(_controls_commit_timer);
+  _controls_commit_timer = 0;
+  _controls_commit_module = NULL;
 }
 
 static void _controls_commit(dt_iop_module_t *module)
 {
   // another module's edit is waiting: it goes in first, and in order
-  if(_controls_commit_timer && _controls_commit_module != module)
+  const dt_imgid_t imgid = darktable.develop->image_storage.id;
+  if(_controls_commit_timer && (_controls_commit_module != module || _controls_commit_imgid != imgid))
   {
     g_source_remove(_controls_commit_timer);
     _controls_commit_timeout(NULL);
@@ -5768,6 +5781,7 @@ static void _controls_commit(dt_iop_module_t *module)
     return;
   }
   _controls_commit_module = module;
+  _controls_commit_imgid = imgid;
   if(!_controls_commit_timer)
     _controls_commit_timer =
       g_timeout_add(CONTROLS_COMMIT_INTERVAL_MS, _controls_commit_timeout, NULL);
@@ -5953,53 +5967,80 @@ static gboolean _controls_resize_pct(void)
   return !g_strcmp0(dt_conf_get_string_const("masks/path_resize_unit"), "% of path size");
 }
 
-// resize the row's shape to the slider's offset and commit one history item
-static void _controls_resize_commit(dt_masks_controls_row_editor_t *ed)
+typedef struct _controls_resize_request_t
 {
+  dt_masks_path_resize_request_t *path;
+  int amount;
+} _controls_resize_request_t;
+
+static void _controls_resize_run(gpointer data)
+{
+  _controls_resize_request_t *request = data;
+  dt_masks_path_resize_compute(request->path);
+}
+
+static void _controls_resize_request_free(gpointer data)
+{
+  _controls_resize_request_t *request = data;
+  dt_masks_path_resize_free(request->path);
+  g_free(request);
+}
+
+static void _controls_resize_apply(gpointer data, gpointer owner)
+{
+  dt_masks_controls_row_editor_t *ed = owner;
+  _controls_resize_request_t *request = data;
   dt_develop_t *dev = darktable.develop;
+  if(!dev || !g_list_find(dev->iop, ed->module)) return;
   dt_masks_form_gui_t *gui = dev->form_gui;
   dt_masks_form_t *form = dt_masks_get_from_id(dev, ed->formid);
-  if(!form || !gui || !form->functions || !form->functions->resize) return;
+  if(!form || !gui) return;
+  dt_pthread_mutex_lock(&dev->history_mutex);
+  const dt_masks_path_resize_result_t result = dt_masks_path_resize_finish(form, request->path);
+  dt_pthread_mutex_unlock(&dev->history_mutex);
+  if(result != DT_MASKS_PATH_RESIZE_APPLIED)
+  {
+    if(result == DT_MASKS_PATH_RESIZE_FAILED && request->amount < 0)
+      dt_control_log(_("shrink amount too large: the path would disappear"));
+    return;
+  }
 
-  const int amount = (int)roundf(dt_bauhaus_slider_get(ed->resize_widget));
-  const gboolean pct = _controls_resize_pct();
-
-  if(!form->functions->resize(form, amount, pct) && amount < 0)
-    dt_control_log(_("shrink amount too large: the path would disappear"));
-
-  // positions index the canvas's copy of the group (see _canvas_points)
-  GArray *pts = _canvas_points(dt_masks_gui_module_mask_group(ed->module));
-  int pos = 0;
-  for(guint k = 0; k < pts->len; k++)
-    if(g_array_index(pts, _canvas_point_t, k).pt->formid == ed->formid)
+  // the canvas may now show a solo edit or a different selection
+  dt_masks_form_t *visible = dev->form_visible;
+  if(dev->gui_module == ed->module && visible && !gui->creation)
+  {
+    if(visible->type & DT_MASKS_GROUP)
     {
-      pos = g_array_index(pts, _canvas_point_t, k).pos;
-      break;
+      int pos = 0;
+      for(const GList *l = visible->points; l; l = g_list_next(l), pos++)
+      {
+        const dt_masks_point_group_t *point = l->data;
+        if(point->formid == ed->formid)
+          dt_masks_gui_form_create(form, gui, pos, ed->module);
+      }
     }
-  g_array_free(pts, TRUE);
-
-  dt_masks_gui_form_create(form, gui, pos, dev->gui_module);
-  _controls_committing = TRUE;
-  dt_dev_add_masks_history_item(dev, dev->gui_module, TRUE);
-  _controls_committing = FALSE;
+    else if(visible->formid == ed->formid)
+      dt_masks_gui_form_create(form, gui, 0, ed->module);
+  }
+  _controls_commit(ed->module);
   dt_control_queue_redraw_center();
 }
 
-static gboolean _controls_resize_timeout(gpointer data)
-{
-  dt_masks_controls_row_editor_t *ed = data;
-  ed->resize_timer = 0;
-  _controls_resize_commit(ed);
-  return G_SOURCE_REMOVE;
-}
-
-// resizing is expensive: commit 180 ms after the last change, not on every
-// slider tick
 static void _controls_resize_schedule_commit(dt_masks_controls_row_editor_t *ed)
 {
   if(ed->resize_updating) return;
-  if(ed->resize_timer) g_source_remove(ed->resize_timer);
-  ed->resize_timer = g_timeout_add(180, _controls_resize_timeout, ed);
+  dt_masks_form_t *form = dt_masks_get_from_id(darktable.develop, ed->formid);
+  const int amount = (int)roundf(dt_bauhaus_slider_get(ed->resize_widget));
+  dt_masks_path_resize_request_t *path =
+    dt_masks_path_resize_prepare(form, amount, _controls_resize_pct());
+  if(!path) return;
+  if(!ed->resize_async)
+    ed->resize_async = dt_masks_async_new(ed, _controls_resize_run,
+                                         _controls_resize_apply, _controls_resize_request_free);
+  _controls_resize_request_t *request = g_new0(_controls_resize_request_t, 1);
+  request->path = path;
+  request->amount = amount;
+  dt_masks_async_submit(ed->resize_async, request);
 }
 
 static void _controls_resize_amount_changed(GtkWidget *w, dt_masks_controls_row_editor_t *ed)
@@ -6158,6 +6199,7 @@ static void _controls_resize_settings_clicked(GtkWidget *slider, dt_masks_contro
 static void _controls_resize_update(dt_masks_controls_row_editor_t *ed)
 {
   if(!ed->resize_widget) return;
+  dt_masks_async_cancel(ed->resize_async);
   dt_masks_form_t *form = dt_masks_get_from_id(darktable.develop, ed->formid);
   const gboolean is_path = form && form->functions && form->functions->resize_get;
 
@@ -6169,11 +6211,6 @@ static void _controls_resize_update(dt_masks_controls_row_editor_t *ed)
     form->functions->resize_get(form, pct, &amount);
 
     // reflect the current offset without triggering a (re)commit
-    if(ed->resize_timer)
-    {
-      g_source_remove(ed->resize_timer);
-      ed->resize_timer = 0;
-    }
     ed->resize_updating = TRUE;
     dt_bauhaus_slider_set(ed->resize_widget, roundf(amount));
     ed->resize_updating = FALSE;
@@ -6181,14 +6218,11 @@ static void _controls_resize_update(dt_masks_controls_row_editor_t *ed)
   gtk_widget_set_visible(ed->resize_widget, is_path);
 }
 
-// destroy-notify for a controls row editor's "controls-editor" data: cancels any
-// pending debounced resize commit (see _controls_resize_schedule_commit) before
-// freeing, so a row torn down mid-debounce (list rebuild, shape deletion, ...)
-// never fires a commit against a dangling ed pointer.
+// detached workers own their inputs; closing a row only prevents delivery
 static void _controls_row_editor_free(gpointer data)
 {
   dt_masks_controls_row_editor_t *ed = data;
-  if(ed->resize_timer) g_source_remove(ed->resize_timer);
+  dt_masks_async_free(ed->resize_async);
   g_free(ed);
 }
 
@@ -6332,7 +6366,7 @@ static GtkWidget *_build_controls_row_editor(dt_iop_module_t *module,
   }
 
   // the shrink or grow control of a path, with its unit stored in the config
-  // and debounced calls into path.c's resize. Not in an opacity-only editor;
+  // and asynchronous path resizing. Not in an opacity-only editor;
   // _controls_resize_update hides it for anything but a path
   if(!opacity_only)
   {
@@ -6381,8 +6415,7 @@ static GtkWidget *_build_controls_row_editor(dt_iop_module_t *module,
     }
   if(extras) *extras = rest;
 
-  // a pending resize commit (_controls_resize_schedule_commit) must not fire after
-  // the row is gone: _controls_row_editor_free removes it
+  // a worker must not deliver geometry after its row has been destroyed
   g_object_set_data_full(G_OBJECT(box), "controls-editor", ed, _controls_row_editor_free);
 
   _controls_row_populate(ed);
@@ -11569,6 +11602,8 @@ void dt_iop_gui_blend_masks_creation_ended(dt_iop_module_t *module)
 void dt_iop_gui_blend_forms_reloaded(dt_iop_module_t *module)
 {
   if(!module) return;
+  // a pending commit belongs to the forms that history just replaced
+  _controls_commit_cancel(module);
   dt_iop_gui_blend_data_t *bd = module->blend_data;
   if(!bd) return;
   // a reload reaches every module, but only one showing the list has one to
@@ -19283,12 +19318,7 @@ void dt_iop_gui_cleanup_blending(dt_iop_module_t *module)
   _row_hover_cancel(module);
   // a throttled commit (_controls_commit) still waiting for this module would
   // reach its freed blend_data
-  if(_controls_commit_timer && _controls_commit_module == module)
-  {
-    g_source_remove(_controls_commit_timer);
-    _controls_commit_timer = 0;
-    _controls_commit_module = NULL;
-  }
+  _controls_commit_cancel(module);
   // not only on module teardown: the shortcut registration in imageop.c builds
   // and drops blending on a scratch instance
   DT_CONTROL_SIGNAL_DISCONNECT(_consumers_history_changed, module);
@@ -19355,6 +19385,9 @@ gboolean dt_iop_gui_blend_unusable(dt_iop_module_t *module)
 
 void dt_iop_gui_update_blending(dt_iop_module_t *module)
 {
+  if(module->dev && module->dev->history_updating)
+    _controls_commit_cancel(module);
+
   dt_iop_gui_blend_data_t *bd = module->blend_data;
   dt_develop_blend_params_t *bp = module->blend_params;
 

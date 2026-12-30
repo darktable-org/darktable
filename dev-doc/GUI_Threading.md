@@ -968,6 +968,25 @@ beside where it frees `gui_data`, with the in-source note that it does so becaus
 asynchronous work can still be carrying the module (`src/develop/imageop.c`). Keep your
 widget pointers in `gui_data` and the guard stays honest.
 
+## Asynchronous Mask Geometry
+
+`develop/masks/async.h` provides an internal queue for expensive mask geometry.
+Submit owned, immutable requests from the GTK thread. The queue retains one
+running request and replaces its pending request with the latest submission.
+Its run callback executes on a GLib worker; apply and request delivery run on
+the submitting main context. A completed calculation may update the preview
+while a newer request waits, so continuous dragging still shows progress.
+
+Cancel invalidates delivery and drops pending work without waiting for the
+running calculation. Free also detaches the owner, allowing a row or tool to
+close while its worker finishes. Worker inputs must own all of their data;
+they cannot borrow the owner, widgets, live forms, or mutable image buffers.
+Request destruction may run on either thread and must not access GTK.
+Consumers must validate image, form identity, geometry and settings before
+applying results. Live point replacement and GTK updates belong in apply. Path
+resizes use the mask controls throttle for history commits, including a final
+commit after the last applied result.
+
 ## The Callback Must Not Outlive the Module or the Image
 
 The framework guarantees one thing here: **on all four darkroom teardown paths, no module
