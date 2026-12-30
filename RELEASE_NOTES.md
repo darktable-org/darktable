@@ -127,6 +127,9 @@ changes (where available).
 - Fixed visible seams in the output of the _blurs_ module in gaussian
   mode, when the image is processed in tiles because of limited memory.
 
+- Fixed visible seams in the output of the _saturation curve_ module
+  with the guided filter, when OpenCL processes the image in tiles.
+
 - Fixed the size, hardness, fade-out border and compression sliders of
   a mask shape being drawn, which made small values hard to set. They
   are logarithmic again and no longer round to whole percents.
