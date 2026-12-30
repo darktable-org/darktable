@@ -79,6 +79,9 @@ changes (where available).
   than 6 GB of memory is available to it, as on other systems. Until
   now it did so below 2 GB only.
 
+- Fixed the missing crash backtrace on Windows. A crash closed
+  darktable without the message that says where the backtrace file is.
+
 - Fixed rare crash inside calculation of tiling requirements.
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
