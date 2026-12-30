@@ -2118,8 +2118,10 @@ DT_OMP_PRAGMA(barrier)
     const dt_interpolation_t *interpolation = dt_interpolation_new(DT_INTERPOLATION_USERPREF_WARP);
     roi_in->x = MAX(0.0f, xm - interpolation->width);
     roi_in->y = MAX(0.0f, ym - interpolation->width);
-    roi_in->width = MIN(orig_w - roi_in->x,  xM - roi_in->x + interpolation->width);
-    roi_in->height = MIN(orig_h - roi_in->y, yM - roi_in->y + interpolation->width);
+    // interpolating at xM reads the pixels up to floor(xM) + width, and the
+    // region has to include that last one
+    roi_in->width = MIN(orig_w - roi_in->x, xM - roi_in->x + interpolation->width + 1);
+    roi_in->height = MIN(orig_h - roi_in->y, yM - roi_in->y + interpolation->width + 1);
 
     // sanity check.
     roi_in->x = CLAMP(roi_in->x, 0, (int)floorf(orig_w - 2.0f));
