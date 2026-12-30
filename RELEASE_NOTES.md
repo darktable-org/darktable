@@ -61,6 +61,9 @@ changes (where available).
   prepared the mask panel of every module each time, now only the
   focused module's is.
 
+- OpenCL fast tiling no longer makes tiles taller than needed, which
+  speeds up modules like _diffuse or sharpen_ for some image sizes.
+
 ## Documentation updates
 
 - The stable documentation for 5.8 can be found [here](https://docs.darktable.org/usermanual/5.8/en/)
