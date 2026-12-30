@@ -532,7 +532,7 @@ void tiling_callback(dt_iop_module_t *self,
                      dt_develop_tiling_t *tiling)
 {
   tiling->factor = 2.0f;
-  tiling->factor_cl = 3.0f;
+  tiling->factor_cl = 2.0f;
   tiling->maxbuf = 1.0f;
   tiling->maxbuf_cl = 1.0f;
   tiling->overhead = 0;

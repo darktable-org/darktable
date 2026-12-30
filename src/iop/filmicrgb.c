@@ -2076,7 +2076,9 @@ void tiling_callback(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece,
   // with HQ reconstruction: in + out + reconst + inpaint + tmp + 2 * scales + temp + ratios + 1ch_mask + 1ch_norms
   const float hq = d->high_quality_reconstruction > 0 ? 1.25f : 0.0f;
   tiling->factor = run_fast ? 2.25f : (7.25f + hq);
-  tiling->factor_cl = run_fast ? 2.25f : 10.25 ;
+  // in OpenCL, ratios takes the place of inpaint, so only 1ch_norms is extra
+  const float hq_cl = d->high_quality_reconstruction > 0 ? 0.25f : 0.0f;
+  tiling->factor_cl = run_fast ? 2.25f : (10.25f + hq_cl);
 
   tiling->maxbuf = 1.0f;
   tiling->maxbuf_cl = 1.0f;

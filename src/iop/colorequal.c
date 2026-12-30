@@ -385,6 +385,23 @@ void tiling_callback(dt_iop_module_t *self,
                       ? 3.0f
                       : (1.0f + 4.0f / sqrf(scaling));
   }
+
+  // in + out + pixout + 7 single channel buffers
+  tiling->factor_cl = 4.75f;
+  if(data->use_filter)
+  {
+    // the peak is in the blurs, which need two temporary buffers of the size of
+    // their input, or with downsampling, where a and b are upsampled again.
+    // The sigmas are as in _prepare_process()
+    const float roi_scale = roi_in->scale / piece->iscale;
+    const float hue_scaling = _get_scaling(0.5f * data->chroma_size * roi_scale);
+    const float par_scaling = _get_scaling(0.5f * data->param_size * roi_scale);
+    const float prefilter = hue_scaling == 1.0f ? 3.5f : 1.5f + 1.5f / sqrf(hue_scaling);
+    const float guide = par_scaling == 1.0f ? 4.0f : 1.5f + 1.5f / sqrf(par_scaling);
+    tiling->factor_cl += MAX(prefilter, guide);
+  }
+  else
+    tiling->factor_cl += 0.5f; // blurring one of the single channel buffers
 }
 
 
