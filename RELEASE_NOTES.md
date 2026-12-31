@@ -75,6 +75,11 @@ changes (where available).
 
 - N/A
 
+- Fixed export with geo tags disabled still embedding location data:
+  GPS coordinates stored outside the standard Exif GPS tags, such as
+  DJI drones' XMP position and altitude or the ones in the image's
+  sidecar, and the other Exif GPS tags (direction, time stamp, ...).
+
 ## Lua
 
 ### API Version
