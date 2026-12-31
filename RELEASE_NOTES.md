@@ -61,12 +61,9 @@ changes (where available).
   prepared the mask panel of every module each time, now only the
   focused module's is.
 
-- OpenCL fast tiling no longer makes tiles taller than needed, which
-  speeds up modules like _diffuse or sharpen_ for some image sizes.
-
-- OpenCL fast tiling now uses all of the GPU memory allowed by the
-  resources setting instead of about half of it, which speeds up modules
-  like _contrast equalizer_ and _diffuse or sharpen_ for large images.
+- Large images that have to be split into tiles are processed faster
+  with OpenCL. This is most visible in modules like _contrast
+  equalizer_ and _diffuse or sharpen_.
 
 ## Documentation updates
 
@@ -86,12 +83,20 @@ changes (where available).
   than 6 GB of memory is available to it, as on other systems. Until
   now it did so below 2 GB only.
 
-- Fixed rare crash inside calculation of tiling requirements.
+- Fixed the memory use when large images are processed in tiles. OpenCL
+  now stays closer to the limit of the resources setting, and modules
+  like _contrast equalizer_, _color equalizer_, _blurs_ and _diffuse or
+  sharpen_ are processed on the GPU in more cases, instead of on the
+  CPU. This also fixes rare crashes when little memory is available, in
+  the calculation of the tile size and in the AMaZE demosaic on the CPU.
+
+- Fixed visible seams or slightly wrong pixels when an image is
+  processed in tiles, in the _blurs_ module in gaussian mode, the
+  _saturation curve_ module with the guided filter, the _lens
+  correction_ module with the lensfun method and the AMaZE demosaic on
+  the CPU.
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
-
-- Fixed a possible crash and wrong pixels at the bottom of the image
-  with the AMaZE demosaic on the CPU when little memory is available.
 
 - Fixed crash when opening presets from Quick Access Panel.
 
@@ -111,9 +116,6 @@ changes (where available).
 - Fixed a crash when opening and selecting the shortcut menu, performing
   a reloading of input devices, and re-opening the shortcut menu again
 
-- Fixed modules like _contrast equalizer_ running out of GPU memory and
-  being processed on the CPU instead when exporting large images.
-
 - Fixed OpenStreetMap tiles not loading in the Map view on macOS,
   where HTTPS requests failed because the bundled GnuTLS could not
   find any trusted certificates on machines without Homebrew.
@@ -125,29 +127,6 @@ changes (where available).
 - Fixed applying a collections preset for a folder collapsing the
   folder tree to just the selected folder, instead of showing the
   full tree expanded to it as before.
-
-- Fixed tiling for lens module allowing larger tiles via tiling_callback() variants.
-
-- Fixed slightly wrong pixels at the right and bottom border of the image
-  in the _lens correction_ module with the lensfun method, when the
-  image is processed in tiles because of limited memory.
-
-- Fixed OpenCL tiling using more GPU memory than allowed by the
-  resources setting when exporting large images.
-
-- Fixed _color equalizer_, _blurs_ and other modules using more GPU
-  memory than expected, which could cause them to be processed on the
-  CPU instead.
-
-- Modules needing a large tile overlap, like _diffuse or sharpen_
-  with the local contrast preset, are now processed on the GPU in
-  more cases when GPU memory is limited, instead of on the CPU.
-
-- Fixed visible seams in the output of the _blurs_ module in gaussian
-  mode, when the image is processed in tiles because of limited memory.
-
-- Fixed visible seams in the output of the _saturation curve_ module
-  with the guided filter, when OpenCL processes the image in tiles.
 
 - Fixed the size, hardness, fade-out border and compression sliders of
   a mask shape being drawn, which made small values hard to set. They
