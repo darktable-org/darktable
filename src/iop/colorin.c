@@ -147,7 +147,6 @@ typedef struct dt_iop_colorin_data_t
   float look_exposure;           // linear gain of the DNG BaselineExposure, at which the look table is looked up
   dt_dng_gain_table_map_t *gtm;
   float gtm_area[4];             // top, left, height, width of the map's image area in raw pixels
-  float gtm_exposure;            // linear gain of the DNG BaselineExposure, included in the map input
 } dt_iop_colorin_data_t;
 
 // spacing in output pixels of the grid of map positions that is
@@ -351,6 +350,19 @@ static inline gboolean _has_dng_look(const dt_iop_colorin_data_t *d)
   return d->hsm || d->gtm || d->look;
 }
 
+// Pipe value of the white that the DNG SDK scales to 1: a neutral whose channel
+// with the smallest white balance multiplier reaches sensor saturation. The
+// processed maximum has the largest multiplier instead.
+static inline float _dng_white(const dt_dev_pixelpipe_iop_t *piece)
+{
+  const dt_iop_buffer_dsc_t *dsc = &piece->pipe->dsc;
+  const float white = max3f(dsc->processed_maximum);
+  const float wb_min = min3f(dsc->temperature.coeffs);
+  return dsc->temperature.enabled && wb_min > 0.0f
+    ? white * wb_min / max3f(dsc->temperature.coeffs)
+    : white;
+}
+
 // Positions in the gain table map, as (row, column) in map points, of a grid
 // of output pixels GTM_GRID_STEP apart. The map is defined on the raw image,
 // so the grid is transformed back through all geometric modules before this
@@ -456,7 +468,7 @@ static inline void _gtm_position(const float *grid,
 
 // the DNG profile applies ProfileHueSatMap, then ProfileGainTableMap and
 // ProfileLookTable on the result. As in the DNG SDK, the input of the gain
-// table map includes BaselineExposure.
+// table map is clipped at white and its weights include BaselineExposure.
 static void _process_dng_look(dt_iop_module_t *self,
                               dt_dev_pixelpipe_iop_t *piece,
                               float *data,
@@ -475,7 +487,7 @@ static void _process_dng_look(dt_iop_module_t *self,
     if(!grid)
       dt_print(DT_DEBUG_PIPE, "[colorin] ProfileGainTableMap skipped, positions unavailable");
   }
-  const float gtm_scale = exposure / d->gtm_exposure;
+  const float white = _dng_white(piece);
 
   DT_OMP_FOR(collapse(2))
   for(size_t row = 0; row < height; row++)
@@ -494,14 +506,15 @@ static void _process_dng_look(dt_iop_module_t *self,
         float mv, mh;
         _gtm_position(grid, grid_w, col, row, &mv, &mh);
         dt_aligned_pixel_t map_in;
-        dt_vector_div1(map_in, prophoto_rgb, gtm_scale);
+        dt_vector_div1(map_in, prophoto_rgb, white);
+        dt_vector_clip(map_in);
         const float gain = _gtm_gain(d->gtm, mv, mh, map_in);
         dt_vector_mul1(prophoto_rgb, prophoto_rgb, gain);
       }
       if(d->look)
         _apply_dng_table(prophoto_rgb, d->look,
                          d->look_hue_div, d->look_sat_div, d->look_val_div, d->look_encode,
-                         exposure / d->look_exposure);
+                         white / d->look_exposure);
       _dng_from_prophoto(d, prophoto_rgb, &data[k]);
     }
   }
@@ -605,7 +618,8 @@ static void _commit_gain_table_map(dt_iop_colorin_data_t *d, const dt_imgid_t im
     {
       d->gtm = g_malloc(img->profile_gtm_size);
       memcpy(d->gtm, src, img->profile_gtm_size);
-      d->gtm_exposure = exp2f(img->dng_baseline_exposure);
+      for(int i = 0; i < 5; i++)
+        d->gtm->weights[i] *= exp2f(img->dng_baseline_exposure);
       if(src->area[2] > src->area[0] && src->area[3] > src->area[1])
       {
         d->gtm_area[0] = src->area[0];
@@ -1283,7 +1297,8 @@ int process_cl(dt_iop_module_t *self,
   if(dev_hsm == NULL) goto error;
 
   const int use_look = d->look != NULL;
-  const float look_scale = use_look ? scale / d->look_exposure : scale;
+  const float white = _dng_white(piece);
+  const float look_scale = white / d->look_exposure;
   float dummy_look = 0.0f;
   const size_t look_len =
     use_look ? (size_t)d->look_hue_div * d->look_sat_div * d->look_val_div * 3 : 1;
@@ -1301,7 +1316,7 @@ int process_cl(dt_iop_module_t *self,
   const int use_gtm = gtm_grid != NULL;
   float dummy_gtm = 0.0f;
   // points v, h, n, the five input weights, gamma, grid width, grid step and
-  // the scale of the map input
+  // the white of the map input
   const float gtm_params[12] =
     { use_gtm ? (float)d->gtm->points_v : 1.0f, use_gtm ? (float)d->gtm->points_h : 1.0f,
       use_gtm ? (float)d->gtm->points_n : 1.0f,
@@ -1309,7 +1324,7 @@ int process_cl(dt_iop_module_t *self,
       use_gtm ? d->gtm->weights[2] : 0.0f, use_gtm ? d->gtm->weights[3] : 0.0f,
       use_gtm ? d->gtm->weights[4] : 0.0f, use_gtm ? d->gtm->gamma : 1.0f,
       (float)gtm_grid_w, (float)GTM_GRID_STEP,
-      use_gtm ? scale / d->gtm_exposure : scale };
+      white };
   const size_t gtm_len =
     use_gtm ? (size_t)d->gtm->points_v * d->gtm->points_h * d->gtm->points_n : 1;
   dev_gtm = dt_opencl_copy_host_to_device_constant(devid, sizeof(float) * gtm_len,
@@ -2006,7 +2021,6 @@ void commit_params(dt_iop_module_t *self,
   d->look_exposure = 1.0f;
   g_free(d->gtm);
   d->gtm = NULL;
-  d->gtm_exposure = 1.0f;
 
   d->blue_mapping = p->blue_mapping;
 
@@ -2389,7 +2403,6 @@ void init_pipe(dt_iop_module_t *self,
   d->look = NULL;
   d->look_exposure = 1.0f;
   d->gtm = NULL;
-  d->gtm_exposure = 1.0f;
 }
 
 void cleanup_pipe(dt_iop_module_t *self,

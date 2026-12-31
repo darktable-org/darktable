@@ -1513,7 +1513,7 @@ static float4 _apply_dng_table(float4 prophoto_rgb,
 // gain of a DNG ProfileGainTableMap for linear ProPhoto RGB at output position
 // (x, y); grid holds the map position (row, column) of every grid_step-th
 // pixel and params the points v, h, n, the five input weights, gamma, grid
-// width, grid step and the scale of the map input
+// width, grid step and the white of the map input
 static float4 _apply_dng_gain_table_map(float4 prophoto_rgb,
                                         const int x,
                                         const int y,
@@ -1536,7 +1536,7 @@ static float4 _apply_dng_gain_table_map(float4 prophoto_rgb,
   const float mh = (1.0f - ay) * ((1.0f - ax) * grid[i00 + 1] + ax * grid[i00 + 3])
                  + ay * ((1.0f - ax) * grid[i10 + 1] + ax * grid[i10 + 3]);
 
-  const float4 rgb = prophoto_rgb / (float4)params[11];
+  const float4 rgb = clip4(prophoto_rgb / (float4)params[11]);
   const float mn = fmin(rgb.x, fmin(rgb.y, rgb.z));
   const float mx = fmax(rgb.x, fmax(rgb.y, rgb.z));
   float in = params[3] * rgb.x + params[4] * rgb.y + params[5] * rgb.z
