@@ -132,6 +132,10 @@ changes (where available).
   a mask shape being drawn, which made small values hard to set. They
   are logarithmic again and no longer round to whole percents.
 
+- Fixed feathered masks reaching further in the darkroom when zoomed
+  out than in the exported image, a change made in 5.8.0. The feathering
+  radius follows the zoom level again.
+
 ## Lua
 
 ### API Version
