@@ -63,6 +63,29 @@ static void _indicator_colors(dt_iop_module_t *self,
   dt_ioppr_device_to_output(self->dev, pipe, colors[0], 2, 1);
 }
 
+// the upper threshold is a fraction of the output's peak: on an HDR screen
+// that is the headroom, not 1.0, or all of the EDR range shows as clipped.
+// channels compare encoded, luminance in linear light. a PQ or HLG signal
+// still ends at 1.0
+static void _upper_thresholds(const dt_dev_pixelpipe_t *pipe,
+                              const dt_iop_order_iccprofile_info_t *const scope_profile,
+                              const float upper,
+                              float *const upper_rgb,
+                              float *const upper_luminance)
+{
+  const float headroom = dt_colorspaces_hdr_transfer(pipe->output_encoding.type)
+    ? 1.0f
+    : fmaxf(1.0f, pipe->output_headroom);
+  dt_aligned_pixel_t peak = { 1.0f, 1.0f, 1.0f, 1.0f };
+  if(headroom > 1.0f && scope_profile)
+  {
+    const dt_aligned_pixel_t linear = { headroom, headroom, headroom, 1.0f };
+    dt_ioppr_encode_rgb(linear, peak, scope_profile);
+  }
+  *upper_rgb = upper * fmaxf(1.0f, peak[1]);
+  *upper_luminance = upper * headroom;
+}
+
 typedef struct dt_iop_overexposed_global_data_t
 {
   int kernel_overexposed;
@@ -159,6 +182,9 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     dt_control_log(_("module overexposed failed in color conversion"));
     goto process_finish;
   }
+  float upper_rgb, upper_luminance;
+  _upper_thresholds(piece->pipe, work_profile, upper, &upper_rgb, &upper_luminance);
+
   // flush denormals to zero to avoid performance penalty if there are a lot of near-zero values
   const unsigned int oldMode = dt_mm_enable_flush_zero();
 
@@ -168,7 +194,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     DT_OMP_FOR()
     for(size_t k = 0; k < (size_t)ch * roi_out->width * roi_out->height; k += ch)
     {
-      if(img_tmp[k + 0] >= upper || img_tmp[k + 1] >= upper || img_tmp[k + 2] >= upper)
+      if(img_tmp[k + 0] >= upper_rgb || img_tmp[k + 1] >= upper_rgb || img_tmp[k + 2] >= upper_rgb)
       {
         copy_pixel(out + k, upper_color);
       }
@@ -192,7 +218,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
       const float luminance = dt_ioppr_rgb_luminance(img_tmp + k, work_profile);
 
       // luminance is out of bounds
-      if(luminance >= upper)
+      if(luminance >= upper_luminance)
       {
         copy_pixel(out + k, upper_color);
       }
@@ -213,7 +239,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
 
         // we got over-saturation, relatively to luminance or absolutely over RGB
         if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper ||
-          img_tmp[k + 0] >= upper || img_tmp[k + 1] >= upper || img_tmp[k + 2] >= upper)
+          img_tmp[k + 0] >= upper_rgb || img_tmp[k + 1] >= upper_rgb || img_tmp[k + 2] >= upper_rgb)
         {
           copy_pixel(out + k, upper_color);
         }
@@ -241,7 +267,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     {
       const float luminance = dt_ioppr_rgb_luminance(img_tmp + k, work_profile);
 
-      if(luminance >= upper)
+      if(luminance >= upper_luminance)
       {
         copy_pixel(out + k, upper_color);
       }
@@ -264,7 +290,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
     for(size_t k = 0; k < (size_t)ch * roi_out->width * roi_out->height; k += ch)
     {
       const float luminance = dt_ioppr_rgb_luminance(img_tmp + k, work_profile);
-      if(luminance < upper && luminance > lower)
+      if(luminance < upper_luminance && luminance > lower)
       {
         dt_aligned_pixel_t saturation = { 0.f };
 
@@ -276,7 +302,7 @@ void process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *c
 
         // we got over-saturation, relatively to luminance or absolutely over RGB
         if(saturation[0] > upper || saturation[1] > upper || saturation[2] > upper ||
-           img_tmp[k + 0] >= upper || img_tmp[k + 1] >= upper || img_tmp[k + 2] >= upper)
+           img_tmp[k + 0] >= upper_rgb || img_tmp[k + 1] >= upper_rgb || img_tmp[k + 2] >= upper_rgb)
         {
           copy_pixel(out + k, upper_color);
         }
@@ -361,6 +387,8 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
 
   const float lower = exp2f(fminf(dev->overexposed.lower, -4.f));   // in EV
   const float upper = dev->overexposed.upper / 100.0f;              // in %
+  float upper_rgb, upper_luminance;
+  _upper_thresholds(piece->pipe, work_profile, upper, &upper_rgb, &upper_luminance);
   dt_aligned_pixel_t colors[2];
   _indicator_colors(self, piece->pipe, colors);
   const float *upper_color = colors[0];
@@ -369,6 +397,7 @@ int process_cl(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, cl_mem dev_
 
   err = dt_opencl_enqueue_kernel_2d_args(devid, gd->kernel_overexposed, width, height,
     CLARG(dev_in), CLARG(dev_out), CLARG(dev_tmp), CLARG(width), CLARG(height), CLARG(lower), CLARG(upper),
+    CLARG(upper_rgb), CLARG(upper_luminance),
     CLARRAY(4, lower_color), CLARRAY(4, upper_color),
     CLARG(dev_profile_info), CLARG(dev_profile_lut), CLARG(use_work_profile), CLARG(mode));
 
