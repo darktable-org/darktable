@@ -682,8 +682,14 @@ static inline void prepare_guided_filter_control(const dt_iop_satcurve_data_t *d
     }
   }
 
-  guided_filter(guide, raw, filtered, width, height, 3, MAX(1, radius),
-                MAX(0.01f, d->gf_feathering * 0.01f), 1.0f, 0.0f, 1.0f);
+  if(!guided_filter(guide, raw, filtered, width, height, 3, MAX(1, radius),
+                    MAX(0.01f, d->gf_feathering * 0.01f), 1.0f, 0.0f, 1.0f))
+  {
+    memcpy(filtered, raw, npixels * sizeof(float));
+    memset(noise_confidence, 0, npixels * sizeof(float));
+    dt_free_align(guide);
+    return;
+  }
 
   DT_OMP_FOR()
   for(int row = 0; row < height; row++)

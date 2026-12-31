@@ -353,7 +353,7 @@ static float *_alloc_scratch_space(const size_t N,
 }
 
 template <size_t N, bool compensated = false>
-static void _box_mean(float *const buf,
+static bool _box_mean(float *const buf,
                       const size_t height,
                       const size_t width,
                       const size_t radius,
@@ -365,7 +365,7 @@ static void _box_mean(float *const buf,
 
   size_t padded_size;
   float *const __restrict__ scanlines = _alloc_scratch_space(N, height, width, radius, &padded_size);
-  if(scanlines == NULL) return;
+  if(scanlines == NULL) return false;
 
   for(uint32_t iteration = 0; iteration < iterations; iteration++)
   {
@@ -379,6 +379,7 @@ static void _box_mean(float *const buf,
     _blur_vertical_1ch<compensated>(buf, height, N*width, radius, scanlines, padded_size);
   }
   dt_free_align(scanlines);
+  return true;
 }
 
 static inline float _window_max(const float *x, int n)
@@ -595,7 +596,7 @@ static void _box_min_1ch(float *const buf,
   dt_free_align(scratch_buffers);
 }
 
-void dt_box_mean(float *const buf,
+bool dt_box_mean(float *const buf,
                  const size_t height,
                  const size_t width,
                  const uint32_t ch,
@@ -604,26 +605,27 @@ void dt_box_mean(float *const buf,
 {
   if(ch == 1)
   {
-    _box_mean<1>(buf,height,width,radius,iterations);
+    return _box_mean<1>(buf,height,width,radius,iterations);
   }
   else if(ch == 2) // used by fast_guided_filter.h
   {
-    _box_mean<2>(buf,height,width,radius,iterations);
+    return _box_mean<2>(buf,height,width,radius,iterations);
   }
   else if(ch == 4)
   {
-    _box_mean<4>(buf,height,width,radius,iterations);
+    return _box_mean<4>(buf,height,width,radius,iterations);
   }
   else if(ch == (2|BOXFILTER_KAHAN_SUM))
   {
-    _box_mean<2,true>(buf,height,width,radius,iterations);
+    return _box_mean<2,true>(buf,height,width,radius,iterations);
   }
   else if(ch == (4|BOXFILTER_KAHAN_SUM))
   {
-    _box_mean<4,true>(buf,height,width,radius,iterations);
+    return _box_mean<4,true>(buf,height,width,radius,iterations);
   }
   else
     dt_unreachable_codepath();
+  return false;
 }
 
 void dt_box_mean_horizontal(float *const __restrict__ buf,
@@ -662,7 +664,7 @@ void dt_box_mean_horizontal(float *const __restrict__ buf,
     dt_unreachable_codepath();
 }
 
-void dt_box_mean_vertical(float *const buf,
+bool dt_box_mean_vertical(float *const buf,
     const size_t height,
     const size_t width,
     const uint32_t ch,
@@ -673,13 +675,15 @@ void dt_box_mean_vertical(float *const buf,
     size_t channels = ch & ~BOXFILTER_KAHAN_SUM;
     size_t padded_size;
     float *const __restrict__ scratch_buf = _alloc_scratch_space(channels, height, width, radius, &padded_size);
-    if(scratch_buf == NULL) return;
+    if(scratch_buf == NULL) return false;
 
     _blur_vertical_1ch<true>(buf, height, channels*width, radius, scratch_buf, padded_size);
     dt_free_align(scratch_buf);
+    return true;
   }
   else
     dt_unreachable_codepath();
+  return false;
 }
 
 // in-place calculate the two-dimensional moving minimum over a box of size (2*radius+1) x (2*radius+1)

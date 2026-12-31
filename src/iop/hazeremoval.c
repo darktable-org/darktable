@@ -687,8 +687,9 @@ void process(dt_iop_module_t *self,
   dt_box_min(trans_map.data, trans_map.height, trans_map.width, 1, w1);
   gray_image trans_map_filtered = new_gray_image(width, height);
   // apply guided filter with no clipping
-  guided_filter(img_in.data, trans_map.data, trans_map_filtered.data,
-                width, height, 4, w2, eps, 1.f, -FLT_MAX, FLT_MAX);
+  if(!guided_filter(img_in.data, trans_map.data, trans_map_filtered.data,
+                    width, height, 4, w2, eps, 1.f, -FLT_MAX, FLT_MAX))
+    copy_gray_image(trans_map, trans_map_filtered);
 
   // finally, calculate the haze-free image, minimum allowed value for transition map
   const float t_min = CLAMP(expf(-distance * distance_max), 1.0f / 1024.0f, 1.0f);
