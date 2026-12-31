@@ -586,12 +586,12 @@ static size_t _get_post_operations(const dt_develop_blend_params_t *const bp,
 
 /** Restrict the maximum window width to size of provided data.
     Anything larger is just more maths without output difference.
-    Using sqrtf(scale) is a better approach to decrease perceived
-    differences (both in darkroom and when exporting in non HQ mode.
+    The window follows the scale, so that the mask covers the same part of
+    the image in the darkroom, in a downscaled export and at full size.
 */
 static inline int _required_w(const float radius, const float scale, const int maxdim)
 {
-  return MIN(maxdim, MAX(1, (int)ceilf(2.0f * radius * sqrtf(scale))));
+  return MIN(maxdim, MAX(1, (int)ceilf(2.0f * radius * scale)));
 }
 
 /* Reminder: stability of the feathering guide filter depends on input data range
