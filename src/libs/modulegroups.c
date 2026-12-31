@@ -1134,8 +1134,10 @@ static void _lib_modulegroups_switch_to(dt_lib_module_t *self, const int group)
     gtk_entry_set_text(GTK_ENTRY(d->text_entry), "");
 
 update_group:
-  /* update visibility, this must be reached even if we don't switch */
-  d->force_show_module = NULL;
+  /* update visibility, this must be reached even if we don't switch.
+   * DT_MODULEGROUP_INVALID comes from _lib_modulegroups_switch_group() for a
+   * module that is in no group: keep that module forced shown */
+  if(group != DT_MODULEGROUP_INVALID) d->force_show_module = NULL;
   _lib_modulegroups_update_iop_visibility(self);
 }
 
