@@ -69,7 +69,9 @@ changes (where available).
 
 ## Other Changes
 
-- N/A
+- Sony ARW 4.0/5.0 downsized lossless ("M" and "S") files, which
+  RawSpeed can't decode, are now loaded with LibRaw if darktable is
+  built with LibRaw 0.23 (snapshot 202611) or newer.
 
 ## Bug Fixes
 
@@ -161,6 +163,7 @@ changes (where available).
   with LibRaw 0.23 or newer
 - Phase One other than IIQ L
 - Sony ARW 4.0/5.0 downsized lossless ("M" for full-frame, "S" for full-frame & APS-C)
+  with LibRaw older than 0.23
 - Sony ARW 6.0 compressed and compressed (HQ) with LibRaw older than 0.23
 
 ### Suspended Support
