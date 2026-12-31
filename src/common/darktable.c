@@ -1113,7 +1113,9 @@ char *version = g_strdup_printf(
                "  ImageMagick            -> DISABLED\n"
 #endif
 
-#ifdef HAVE_LIBAVIF
+#ifdef HAVE_LIBAVIF_GAIN_MAP
+               "  libavif                -> ENABLED  - HDR gain maps supported\n"
+#elif defined(HAVE_LIBAVIF)
                "  libavif                -> ENABLED\n"
 #else
                "  libavif                -> DISABLED\n"
@@ -1129,6 +1131,12 @@ char *version = g_strdup_printf(
                "  libjxl                 -> ENABLED\n"
 #else
                "  libjxl                 -> DISABLED\n"
+#endif
+
+#ifdef HAVE_LIBULTRAHDR
+               "  libultrahdr            -> ENABLED\n"
+#else
+               "  libultrahdr            -> DISABLED\n"
 #endif
 
 #ifdef HAVE_LIBRAW
@@ -2692,6 +2700,10 @@ int dt_init(int argc,
   // gates the HDR alignment preferences: without OpenCV the whole merge
   // auto-alignment path is compiled out, so those prefs are shown greyed out
   dt_capabilities_add("opencv");
+#endif
+
+#if defined(HAVE_LIBULTRAHDR) || defined(HAVE_LIBAVIF_GAIN_MAP)
+  dt_capabilities_add("gainmap");
 #endif
 
   dt_print(DT_DEBUG_CONTROL,

@@ -64,6 +64,13 @@ gboolean dt_imageio_is_ldr(const char *filename);
 gboolean dt_imageio_has_mono_preview(const char *filename);
 // Set the darktable/mode/hdr tag
 void dt_imageio_set_hdr_tag(dt_image_t *img);
+// TRUE if HDR gain maps (ISO 21496-1) should be applied when loading
+// JPEG and AVIF files, instead of loading the SDR base image only
+gboolean dt_imageio_decode_gain_maps(void);
+// record linear RGB with the given CICP color primaries and a D65 white
+// as the image's input matrix, as colorin's embedded matrix uses it.
+// returns FALSE for primaries that are not handled
+gboolean dt_imageio_set_cicp_primaries_matrix(dt_image_t *img, const int primaries);
 // HDR10 content light levels in nits of a PQ encoded RGBA float buffer:
 // MaxCLL is the brightest RGB component, MaxFALL the mean of each pixel's
 // brightest component (for a still, the only frame is the brightest one)

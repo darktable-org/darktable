@@ -22,6 +22,7 @@
 #include "common/debug.h"
 #include "common/exif.h"
 #include "common/image_cache.h"
+#include "common/matrices.h"
 #include "common/mipmap_cache.h"
 #include "common/styles.h"
 #include "control/conf.h"
@@ -1605,6 +1606,46 @@ void dt_imageio_set_hdr_tag(dt_image_t *img)
   dt_tag_attach(tagid, img->id, FALSE, FALSE);
   img->flags |= DT_IMAGE_HDR;
   img->flags &= ~DT_IMAGE_LDR;
+}
+
+gboolean dt_imageio_decode_gain_maps(void)
+{
+  return dt_conf_get_bool("plugins/imageio/decode_gain_maps");
+}
+
+gboolean dt_imageio_set_cicp_primaries_matrix(dt_image_t *img, const int primaries)
+{
+  // chromaticities from ITU-T H.273
+  static const float rec709[3][2] = { { 0.640f, 0.330f }, { 0.300f, 0.600f }, { 0.150f, 0.060f } };
+  static const float p3[3][2] = { { 0.680f, 0.320f }, { 0.265f, 0.690f }, { 0.150f, 0.060f } };
+  static const float rec2020[3][2] = { { 0.708f, 0.292f }, { 0.170f, 0.797f }, { 0.131f, 0.046f } };
+  static const float d65[2] = { 0.3127f, 0.3290f };
+
+  const float(*xy)[2] = NULL;
+  switch(primaries)
+  {
+    case DT_CICP_COLOR_PRIMARIES_REC709:
+      xy = rec709;
+      break;
+    case DT_CICP_COLOR_PRIMARIES_P3:
+      xy = p3;
+      break;
+    case DT_CICP_COLOR_PRIMARIES_REC2020:
+      xy = rec2020;
+      break;
+    default:
+      return FALSE;
+  }
+
+  dt_colormatrix_t RGB_to_XYZ_transposed;
+  dt_make_transposed_matrices_from_primaries_and_whitepoint(xy, d65, RGB_to_XYZ_transposed);
+  float RGB_to_XYZ[9];
+  for(int i = 0; i < 3; i++)
+    for(int j = 0; j < 3; j++)
+      RGB_to_XYZ[3 * i + j] = RGB_to_XYZ_transposed[j][i];
+
+  // d65_color_matrix is XYZ -> RGB, as colorin inverts it again
+  return mat3inv(img->d65_color_matrix, RGB_to_XYZ) == 0;
 }
 
 // =================================================

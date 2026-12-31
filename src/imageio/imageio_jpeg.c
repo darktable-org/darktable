@@ -19,6 +19,9 @@
 #include "common/exif.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_jpeg.h"
+#ifdef HAVE_LIBULTRAHDR
+#include "imageio/imageio_ultrahdr.h"
+#endif
 
 #include <setjmp.h>
 
@@ -754,6 +757,15 @@ dt_imageio_retval_t dt_imageio_open_jpeg(dt_image_t *img,
   // So please don't add the file extension check here,
   // even if you thought it was a good idea.
 
+#ifdef HAVE_LIBULTRAHDR
+  if(dt_imageio_decode_gain_maps())
+  {
+    const dt_imageio_retval_t ret = dt_imageio_open_ultrahdr(img, filename, mbuf);
+    if(ret != DT_IMAGEIO_UNSUPPORTED_FORMAT)
+      return ret;
+  }
+#endif
+
   if(!img->exif_inited)
     (void)dt_exif_read(img, filename);
 
@@ -804,6 +816,9 @@ dt_imageio_retval_t dt_imageio_open_jpeg(dt_image_t *img,
   img->flags &= ~DT_IMAGE_S_RAW;
   img->flags &= ~DT_IMAGE_HDR;
   img->flags |= DT_IMAGE_LDR;
+  // drop the matrix of an earlier gain map decode, so that colorin goes
+  // back to the embedded ICC profile
+  dt_mark_colormatrix_invalid(&img->d65_color_matrix[0]);
   img->loader = LOADER_JPEG;
 
   return DT_IMAGEIO_OK;

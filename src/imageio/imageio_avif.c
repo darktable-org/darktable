@@ -25,10 +25,98 @@
 #include "control/control.h"
 #include "common/image.h"
 #include "common/exif.h"
+#include "common/hdr-transfer.h"
 #include "control/conf.h"
 #include "develop/imageop.h"  // for IOP_CS_RGB
 #include "imageio_common.h"
 #include "imageio_avif.h"
+
+#ifdef HAVE_LIBAVIF_GAIN_MAP
+static float _headroom(const avifUnsignedFraction f)
+{
+  return f.d ? (float)f.n / (float)f.d : 0.0f;
+}
+
+// applies the ISO 21496-1 gain map at full weight to get the HDR
+// rendition, as linear Rec. 2020 with 1.0 at SDR white. returns
+// DT_IMAGEIO_UNSUPPORTED_FORMAT when libavif cannot apply it, so the
+// caller falls back to the base image
+static dt_imageio_retval_t _open_gain_map(dt_image_t *img,
+                                          const avifImage *avif_image,
+                                          avifDecoder *decoder,
+                                          const char *filename,
+                                          dt_mipmap_buffer_t *mbuf)
+{
+  const avifGainMap *gain_map = avif_image->gainMap;
+  // whichever of base and alternate has more headroom is the HDR
+  // rendition; at its headroom libavif returns exactly that rendition
+  const float headroom = fmaxf(_headroom(gain_map->baseHdrHeadroom),
+                               _headroom(gain_map->alternateHdrHeadroom));
+
+  // libavif clamps its output to [0, 1] after the transfer function,
+  // so linear output would clip at SDR white: ask for PQ, which holds
+  // 10000 nits, in 16 bit and decode it below
+  avifRGBImage hdr;
+  avifRGBImageSetDefaults(&hdr, avif_image);
+  hdr.format = AVIF_RGB_FORMAT_RGB;
+  hdr.depth = 16;
+  hdr.isFloat = AVIF_FALSE;
+
+  const avifResult result =
+    avifImageApplyGainMap(avif_image, gain_map, headroom,
+                          AVIF_COLOR_PRIMARIES_BT2020,
+                          AVIF_TRANSFER_CHARACTERISTICS_PQ,
+                          &hdr, NULL, &decoder->diag);
+  if(result != AVIF_RESULT_OK)
+  {
+    dt_print(DT_DEBUG_IMAGEIO,
+             "[avif_open] cannot apply the gain map of '%s', loading the base image: %s (%s)",
+             filename, avifResultToString(result), decoder->diag.error);
+    avifRGBImageFreePixels(&hdr);
+    return DT_IMAGEIO_UNSUPPORTED_FORMAT;
+  }
+
+  const size_t width = hdr.width;
+  const size_t height = hdr.height;
+  img->width = width;
+  img->height = height;
+  img->buf_dsc.channels = 4;
+  img->buf_dsc.datatype = TYPE_FLOAT;
+  img->buf_dsc.cst = IOP_CS_RGB;
+  img->buf_dsc.filters = 0u;
+
+  float *mipbuf = (float *)dt_mipmap_cache_alloc(mbuf, img);
+  if(!mipbuf)
+  {
+    avifRGBImageFreePixels(&hdr);
+    return DT_IMAGEIO_CACHE_FULL;
+  }
+
+  const uint8_t *const restrict in = hdr.pixels;
+  const size_t rowbytes = hdr.rowBytes;
+  DT_OMP_FOR(collapse(2))
+  for(size_t y = 0; y < height; y++)
+    for(size_t x = 0; x < width; x++)
+    {
+      const uint16_t *pixel = (const uint16_t *)(in + y * rowbytes) + 3 * x;
+      float *out = mipbuf + 4 * (y * width + x);
+      out[0] = dt_hdr_pq_decode(pixel[0] / 65535.0f);
+      out[1] = dt_hdr_pq_decode(pixel[1] / 65535.0f);
+      out[2] = dt_hdr_pq_decode(pixel[2] / 65535.0f);
+      out[3] = 0.0f;
+    }
+  avifRGBImageFreePixels(&hdr);
+
+  // the ICC profile or CICP of the file describes the base image only:
+  // colorin takes the primaries of the decoded data from this matrix
+  dt_imageio_set_cicp_primaries_matrix(img, DT_CICP_COLOR_PRIMARIES_REC2020);
+
+  img->flags &= ~(DT_IMAGE_RAW | DT_IMAGE_S_RAW | DT_IMAGE_LDR);
+  img->flags |= DT_IMAGE_HDR;
+  img->loader = LOADER_AVIF;
+  return DT_IMAGEIO_OK;
+}
+#endif
 
 dt_imageio_retval_t dt_imageio_open_avif(dt_image_t *img,
                                          const char *filename,
@@ -51,6 +139,10 @@ dt_imageio_retval_t dt_imageio_open_avif(dt_image_t *img,
 
   // Be permissive so we can load even slightly-offspec files
   decoder->strictFlags = AVIF_STRICT_DISABLED;
+#ifdef HAVE_LIBAVIF_GAIN_MAP
+  if(dt_imageio_decode_gain_maps())
+    decoder->imageContentToDecode |= AVIF_IMAGE_CONTENT_GAIN_MAP;
+#endif
 
   result = avifDecoderReadFile(decoder, avif_image, filename);
   if(result != AVIF_RESULT_OK)
@@ -106,6 +198,15 @@ dt_imageio_retval_t dt_imageio_open_avif(dt_image_t *img,
 #endif
                    : -1;
   img->orientation = dt_image_transformation_to_flip_bits(angle, flip);
+
+#ifdef HAVE_LIBAVIF_GAIN_MAP
+  if(avif_image->gainMap && avif_image->gainMap->image)
+  {
+    ret = _open_gain_map(img, avif_image, decoder, filename, mbuf);
+    if(ret != DT_IMAGEIO_UNSUPPORTED_FORMAT)
+      goto out;
+  }
+#endif
 
   avifRGBImageSetDefaults(&rgb, avif_image);
 
@@ -239,6 +340,9 @@ dt_imageio_retval_t dt_imageio_open_avif(dt_image_t *img,
     }
   }
 
+  // drop the matrix of an earlier gain map decode, so that colorin goes
+  // back to the file's ICC profile or CICP
+  dt_mark_colormatrix_invalid(&img->d65_color_matrix[0]);
   img->loader = LOADER_AVIF;
   ret = DT_IMAGEIO_OK;
 
