@@ -473,8 +473,7 @@ static void _process_dng_look(dt_iop_module_t *self,
                               dt_dev_pixelpipe_iop_t *piece,
                               float *data,
                               const dt_iop_roi_t *roi,
-                              const dt_iop_colorin_data_t *d,
-                              const float exposure)
+                              const dt_iop_colorin_data_t *d)
 {
   const size_t width = roi->width;
   const size_t height = roi->height;
@@ -500,7 +499,7 @@ static void _process_dng_look(dt_iop_module_t *self,
       _dng_to_prophoto(d, &data[k], prophoto_rgb);
       if(d->hsm)
         _apply_dng_table(prophoto_rgb, d->hsm,
-                         d->hue_div, d->sat_div, d->val_div, d->hsm_encode, exposure);
+                         d->hue_div, d->sat_div, d->val_div, d->hsm_encode, white);
       if(grid)
       {
         float mv, mh;
@@ -1288,7 +1287,6 @@ int process_cl(dt_iop_module_t *self,
                                            (float *)d->unbounded_coeffs);
   if(dev_coeffs == NULL) goto error;
 
-  const float scale = dt_iop_get_processed_maximum(piece);
   const int use_hsm = d->hsm != NULL;
   float dummy_hsm = 0.0f;
   const size_t len = use_hsm ? (size_t)d->hue_div * d->sat_div * d->val_div * 3 : 1;
@@ -1350,7 +1348,7 @@ int process_cl(dt_iop_module_t *self,
                                          CLARG(dev_m), CLARG(dev_l), CLARG(dev_r),
                                          CLARG(dev_g), CLARG(dev_b),
                                          CLARG(blue_mapping), CLARG(dev_coeffs), CLARG(dev_corr),
-                                         CLARG(scale), CLARG(d->hue_div), CLARG(d->sat_div), CLARG(d->val_div),
+                                         CLARG(white), CLARG(d->hue_div), CLARG(d->sat_div), CLARG(d->val_div),
                                          CLARG(dev_hsm), CLARG(d->hsm_encode), CLARG(use_hsm), CLARG(d->hdr_transfer),
                                          CLARG(clipping), CLARG(dev_work), CLARG(dev_work_lut), CLARG(lab_input),
                                          CLARG(d->look_hue_div), CLARG(d->look_sat_div), CLARG(d->look_val_div),
@@ -1367,7 +1365,7 @@ int process_cl(dt_iop_module_t *self,
                                          CLARG(dev_m), CLARG(dev_l), CLARG(dev_r),
                                          CLARG(dev_g), CLARG(dev_b),
                                          CLARG(blue_mapping), CLARG(dev_coeffs), CLARG(dev_corr),
-                                         CLARG(scale), CLARG(d->hue_div), CLARG(d->sat_div), CLARG(d->val_div),
+                                         CLARG(white), CLARG(d->hue_div), CLARG(d->sat_div), CLARG(d->val_div),
                                          CLARG(dev_hsm), CLARG(d->hsm_encode), CLARG(use_hsm), CLARG(d->hdr_transfer),
                                          CLARG(d->look_hue_div), CLARG(d->look_sat_div), CLARG(d->look_val_div),
                                          CLARG(dev_look), CLARG(d->look_encode), CLARG(use_look),
@@ -1972,7 +1970,7 @@ void process(dt_iop_module_t *self,
 
   if(_has_dng_look(d))
   {
-    _process_dng_look(self, piece, (float *)ovoid, roi_out, d, dt_iop_get_processed_maximum(piece));
+    _process_dng_look(self, piece, (float *)ovoid, roi_out, d);
   }
 }
 
