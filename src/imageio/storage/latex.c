@@ -271,6 +271,8 @@ int store(dt_imageio_module_storage_t *self, dt_imageio_module_data_t *sdata, co
     gchar *result_filename = dt_variables_expand_path(d->vp, d->filename, TRUE);
     if(!result_filename)
     {
+      dt_control_log(_("filename pattern `%s' leads outside of its directory"),
+                     d->filename);
       return 1;
     }
     g_strlcpy(filename, result_filename, sizeof(filename));
