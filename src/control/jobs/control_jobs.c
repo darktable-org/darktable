@@ -977,6 +977,13 @@ static int32_t _control_flip_images_job_run(dt_job_t *job)
     const dt_imgid_t imgid = GPOINTER_TO_INT(t->data);
     dt_image_flip(imgid, cw);
     dt_image_set_aspect_ratio(imgid, FALSE);
+
+    if(cw < 2)  // only rotation - not resetting
+    {
+      guint tagid = 0;
+      dt_tag_new("darktable|changed", &tagid);
+      dt_tag_attach(tagid, imgid, FALSE, FALSE);
+    }
     fraction += 1.0 / total;
     _update_progress(job, fraction, &prev_time);
   }
