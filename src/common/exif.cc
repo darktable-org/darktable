@@ -64,6 +64,7 @@ using namespace std;
 #include "common/dng_opcode.h"
 #include "common/image_cache.h"
 #include "common/exif.h"
+#include "common/math.h"
 #include "common/matrices.h"
 #include "common/metadata.h"
 #include "common/ratings.h"
@@ -1725,6 +1726,11 @@ static uint32_t _dng_u32(const uint8_t *p, const Exiv2::ByteOrder order)
     : ((uint32_t)p[3] << 24) | ((uint32_t)p[2] << 16) | ((uint32_t)p[1] << 8) | p[0];
 }
 
+static uint16_t _dng_u16(const uint8_t *p, const Exiv2::ByteOrder order)
+{
+  return order == Exiv2::bigEndian ? (p[0] << 8) | p[1] : (p[1] << 8) | p[0];
+}
+
 static float _dng_f32(const uint8_t *p, const Exiv2::ByteOrder order)
 {
   const uint32_t u = _dng_u32(p, order);
@@ -1746,16 +1752,30 @@ static double _dng_f64(const uint8_t *p, const Exiv2::ByteOrder order)
 // ProfileGainTableMap (DNG 1.6, tag 0xcd2d): MapPointsV, MapPointsH (uint32),
 // MapSpacingV, MapSpacingH, MapOriginV, MapOriginH (double), MapPointsN
 // (uint32), MapInputWeights (5 floats) and the float gains, in the byte order
-// of the file
+// of the file. ProfileGainTableMap2 (DNG 1.7.1, tag 0xcd40) has DataType
+// (uint32), Gamma, GainMin and GainMax (float) ahead of the gains, which are
+// stored as DataType says.
 #define DNG_GTM_TAG 0xcd2d
+#define DNG_GTM2_TAG 0xcd40
 #define DNG_GTM_HEADER_SIZE 64
+#define DNG_GTM2_HEADER_SIZE 80
+
+typedef enum dt_dng_gtm_type_t
+{
+  DNG_GTM_UINT8 = 0,  // 0 to 255 for GainMin to GainMax
+  DNG_GTM_UINT16 = 1, // 0 to 65535 for GainMin to GainMax
+  DNG_GTM_HALF = 2,
+  DNG_GTM_FLOAT = 3
+} dt_dng_gtm_type_t;
 
 static dt_dng_gain_table_map_t *_parse_gain_table_map(const uint8_t *buf,
                                                       const size_t size,
                                                       const Exiv2::ByteOrder order,
+                                                      const gboolean version2,
                                                       size_t *alloc_size)
 {
-  if(size < DNG_GTM_HEADER_SIZE)
+  const size_t header_size = version2 ? DNG_GTM2_HEADER_SIZE : DNG_GTM_HEADER_SIZE;
+  if(size < header_size)
     return NULL;
 
   const uint32_t pv = _dng_u32(buf, order);
@@ -1764,8 +1784,16 @@ static dt_dng_gain_table_map_t *_parse_gain_table_map(const uint8_t *buf,
   if(pv == 0 || ph == 0 || pn == 0 || pv > 65536 || ph > 65536 || pn > 65536)
     return NULL;
 
+  const uint32_t type = version2 ? _dng_u32(buf + 64, order) : DNG_GTM_FLOAT;
+  const float gamma = version2 ? _dng_f32(buf + 68, order) : 1.0f;
+  const float gain_min = version2 ? _dng_f32(buf + 72, order) : 0.0f;
+  const float gain_max = version2 ? _dng_f32(buf + 76, order) : 0.0f;
+  if(type > DNG_GTM_FLOAT || !(gamma > 0.0f && std::isfinite(gamma)))
+    return NULL;
+
   const uint64_t count = (uint64_t)pv * ph * pn;
-  if((size - DNG_GTM_HEADER_SIZE) / 4 != count || (size - DNG_GTM_HEADER_SIZE) % 4)
+  const size_t gain_size = type == DNG_GTM_UINT8 ? 1 : type == DNG_GTM_FLOAT ? 4 : 2;
+  if((size - header_size) / gain_size < count)
     return NULL;
 
   const double sv = _dng_f64(buf + 8, order);
@@ -1789,7 +1817,7 @@ static dt_dng_gain_table_map_t *_parse_gain_table_map(const uint8_t *buf,
   gtm->spacing_h = ph > 1 ? sh : 1.0f;
   gtm->origin_v = ov;
   gtm->origin_h = oh;
-  gtm->gamma = 1.0f;
+  gtm->gamma = gamma;
   for(int i = 0; i < 4; i++) gtm->area[i] = 0.0f;
   for(int i = 0; i < 5; i++)
   {
@@ -1802,7 +1830,12 @@ static dt_dng_gain_table_map_t *_parse_gain_table_map(const uint8_t *buf,
   }
   for(uint64_t i = 0; i < count; i++)
   {
-    const float g = _dng_f32(buf + DNG_GTM_HEADER_SIZE + 4 * i, order);
+    const uint8_t *p = buf + header_size + gain_size * i;
+    const float g =
+      type == DNG_GTM_UINT8 ? gain_min + p[0] / 255.0f * (gain_max - gain_min)
+      : type == DNG_GTM_UINT16 ? gain_min + _dng_u16(p, order) / 65535.0f * (gain_max - gain_min)
+      : type == DNG_GTM_HALF ? dt_half_to_float(_dng_u16(p, order))
+      : _dng_f32(p, order);
     if(!std::isfinite(g) || g < 0.0f)
     {
       g_free(gtm);
@@ -1810,6 +1843,51 @@ static dt_dng_gain_table_map_t *_parse_gain_table_map(const uint8_t *buf,
     }
     gtm->gains[i] = g;
   }
+  return gtm;
+}
+
+static dt_dng_gain_table_map_t *_read_gain_table_map(Exiv2::ExifData &exifData,
+                                                     const uint16_t tag,
+                                                     const Exiv2::ByteOrder file_order,
+                                                     const char *filename,
+                                                     size_t *alloc_size)
+{
+  // the raw IFD takes precedence over IFD0
+  Exiv2::ExifData::const_iterator found = exifData.end();
+  for(Exiv2::ExifData::const_iterator it = exifData.begin(); it != exifData.end(); ++it)
+  {
+    if(it->tag() != tag) continue;
+    if(it->groupName() == "SubImage1")
+    {
+      found = it;
+      break;
+    }
+    if(it->groupName() == "Image" && found == exifData.end())
+      found = it;
+  }
+  if(found == exifData.end())
+    return NULL;
+
+  const size_t size = found->size();
+  uint8_t *buf = (uint8_t *)g_try_malloc(size);
+  if(!buf)
+    return NULL;
+  found->copy(buf, Exiv2::invalidByteOrder);
+
+  // the tag is stored in the byte order of the file; the other order is
+  // tried when that does not give a consistent header
+  const Exiv2::ByteOrder other =
+    file_order == Exiv2::bigEndian ? Exiv2::littleEndian : Exiv2::bigEndian;
+  const gboolean version2 = tag == DNG_GTM2_TAG;
+  dt_dng_gain_table_map_t *gtm =
+    _parse_gain_table_map(buf, size, file_order, version2, alloc_size);
+  if(!gtm)
+    gtm = _parse_gain_table_map(buf, size, other, version2, alloc_size);
+  g_free(buf);
+
+  if(!gtm)
+    dt_print(DT_DEBUG_IMAGEIO, "[exif] `%s` has an invalid ProfileGainTableMap%s",
+             filename, version2 ? "2" : "");
   return gtm;
 }
 
@@ -1821,43 +1899,14 @@ static void _check_profile_gain_table_map(Exiv2::ExifData &exifData,
   img->profile_gtm = NULL;
   img->profile_gtm_size = 0;
 
-  // the raw IFD takes precedence over IFD0
-  Exiv2::ExifData::const_iterator found = exifData.end();
-  for(Exiv2::ExifData::const_iterator it = exifData.begin(); it != exifData.end(); ++it)
-  {
-    if(it->tag() != DNG_GTM_TAG) continue;
-    if(it->groupName() == "SubImage1")
-    {
-      found = it;
-      break;
-    }
-    if(it->groupName() == "Image" && found == exifData.end())
-      found = it;
-  }
-  if(found == exifData.end())
-    return;
-
-  const size_t size = found->size();
-  uint8_t *buf = (uint8_t *)g_try_malloc(size);
-  if(!buf)
-    return;
-  found->copy(buf, Exiv2::invalidByteOrder);
-
-  // the tag is stored in the byte order of the file; the other order is
-  // tried when that does not give a consistent header
-  const Exiv2::ByteOrder other =
-    file_order == Exiv2::bigEndian ? Exiv2::littleEndian : Exiv2::bigEndian;
+  // ProfileGainTableMap2 supersedes ProfileGainTableMap
   size_t alloc_size = 0;
-  dt_dng_gain_table_map_t *gtm = _parse_gain_table_map(buf, size, file_order, &alloc_size);
+  dt_dng_gain_table_map_t *gtm =
+    _read_gain_table_map(exifData, DNG_GTM2_TAG, file_order, img->filename, &alloc_size);
   if(!gtm)
-    gtm = _parse_gain_table_map(buf, size, other, &alloc_size);
-  g_free(buf);
-
+    gtm = _read_gain_table_map(exifData, DNG_GTM_TAG, file_order, img->filename, &alloc_size);
   if(!gtm)
-  {
-    dt_print(DT_DEBUG_IMAGEIO, "[exif] `%s` has an invalid ProfileGainTableMap", img->filename);
     return;
-  }
 
   // map coordinates are relative to the active area, the full image when absent
   Exiv2::ExifData::const_iterator area =
@@ -1871,8 +1920,8 @@ static void _check_profile_gain_table_map(Exiv2::ExifData &exifData,
   img->profile_gtm = gtm;
   img->profile_gtm_size = alloc_size;
   dt_print(DT_DEBUG_IMAGEIO,
-           "[exif] `%s` has ProfileGainTableMap %ux%u points, %u table entries",
-           img->filename, gtm->points_v, gtm->points_h, gtm->points_n);
+           "[exif] `%s` has ProfileGainTableMap %ux%u points, %u table entries, gamma %.3f",
+           img->filename, gtm->points_v, gtm->points_h, gtm->points_n, gtm->gamma);
 }
 
 static void _check_profile_tone_curve(Exiv2::ExifData &exifData,

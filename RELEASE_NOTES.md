@@ -71,8 +71,9 @@ changes (where available).
 
 - Improved DNG support:
   - The DNG input profiles apply 'ProfileLookTable' and
-    'ProfileGainTableMap', the local tone mapping of the camera. Images
-    carrying a gain table map use the DNG input profile by default.
+    'ProfileGainTableMap' or 'ProfileGainTableMap2', the local tone
+    mapping of the camera. Images carrying a gain table map use the DNG
+    input profile by default.
   - The DNG profile tables no longer clip highlights.
   - In the display-referred workflow, base curve defaults to the
     'ProfileToneCurve' of the DNG.

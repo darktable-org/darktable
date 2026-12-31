@@ -267,7 +267,7 @@ struct dt_cache_entry_t;
 
 // TODO: add color labels and such as cacheable
 // __attribute__ ((aligned (128)))
-/* DNG ProfileGainTableMap: a grid of tables of gains, looked up by position
+/* DNG ProfileGainTableMap or ProfileGainTableMap2: a grid of tables of gains, looked up by position
    and by a weighted combination of the linear ProPhoto RGB values */
 typedef struct dt_dng_gain_table_map_t
 {
