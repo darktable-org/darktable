@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: darktable 5.8\n"
+"Project-Id-Version: darktable 5.8.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 12:06-0600\n"
-"PO-Revision-Date: 2026-12-22 16:23-0600\n"
+"POT-Creation-Date: 2026-12-24 05:27-0600\n"
+"PO-Revision-Date: 2026-12-28 01:39-0600\n"
 "Last-Translator: Edgar Lux <edgarlux@disroot.org>\n"
 "Language-Team: Edgar Lux\n"
 "Language: es_ES\n"
@@ -2018,16 +2018,16 @@ msgid ""
 "requires auto-align and an OpenCV build."
 msgstr ""
 "Antes de fusionar, examine cada horquillado y alinee respecto al más rico en "
-"detalle en lugar del primer fotograma.\n"
-"La alineación mejora cuando el primer fotograma es una plantilla "
-"insuficiente, a costa de una pasada adicional de decodificación sobre los "
+"detalle en lugar solo del primer fotograma.\n"
+"Así, la alineación mejora aun cuando el primer fotograma sea una mala "
+"referencia, a costa de una pasada adicional de decodificación sobre los "
 "fotogramas.\n"
 "Requiere la alineación automática y una compilación con OpenCV."
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3772
 msgid "alignment detail (proxy scale)"
-msgstr "Detalle de alineación (escala proxy)"
+msgstr "Detalle de alineación en escala reducida (proxy)"
 
 # dt•v5.8
 #: ../build/bin/preferences_gen.h:3785 ../build/bin/preferences_gen.h:3813
@@ -11084,11 +11084,11 @@ msgstr "Sincronizar archivos asociados"
 
 #: ../src/develop/blend.c:303
 msgid "detail mask blending error"
-msgstr "Error de mezcla de la máscara de detalle"
+msgstr "Error de fusión de la máscara de detalle"
 
 #: ../src/develop/blend.c:1481
 msgid "detail mask CL blending problem"
-msgstr "Problema de mezcla en la máscara de detalle CL"
+msgstr "Problema de fusión en la máscara de detalle CL"
 
 #: ../src/develop/blend_gui.c:60 ../src/libs/live_view.c:397
 msgctxt "blendmode"
@@ -27935,7 +27935,7 @@ msgid ""
 msgstr ""
 "Pulsado Doble para reestablecer la curva.\n"
 "Pulse Botón Medio para mostrar/ocultar los controles deslizantes.\n"
-"Use Alt+Desplazamiento para cambiar de pági."
+"Use Alt+Desplazamiento para cambiar de pestaña."
 
 #: ../src/iop/colorequal.c:3828
 msgid "shift nodes to lower or higher hue"
@@ -28702,7 +28702,7 @@ msgid "the hue tone which should be given precedence over other hue tones"
 msgstr "Elegir el tono que debería tener mayor prioridad sobre los demás"
 
 #: ../src/iop/colorreconstruction.c:1241 ../src/iop/demosaic.c:2215
-#: ../src/iop/highlights.c:1441
+#: ../src/iop/highlights.c:1440
 msgid "not applicable"
 msgstr "no es aplicable"
 
@@ -31110,7 +31110,7 @@ msgstr "Intenta recuperar el color y evitar los tonos magentas en las luces"
 msgid "reconstruction, raw"
 msgstr "Reconstrucción, negativo digital"
 
-#: ../src/iop/highlights.c:1242
+#: ../src/iop/highlights.c:1241
 msgid ""
 "highlights: mode not available for this type of image. falling back to "
 "inpaint opposed."
@@ -31118,11 +31118,11 @@ msgstr ""
 "Luces: modo no disponible para este tipo de imagen. Volviendo a restauración "
 "contrapuesta."
 
-#: ../src/iop/highlights.c:1384
+#: ../src/iop/highlights.c:1383
 msgid "highlight reconstruction method"
 msgstr "Método de reconstrucción de luces"
 
-#: ../src/iop/highlights.c:1389
+#: ../src/iop/highlights.c:1388
 msgid ""
 "manually adjust the clipping threshold mostly used against magenta "
 "highlights.\n"
@@ -31136,7 +31136,7 @@ msgstr ""
 "especialmente si el punto blanco de la cámara es incorrecto.\n"
 "El ícono de la máscara muestra el área recortada."
 
-#: ../src/iop/highlights.c:1393
+#: ../src/iop/highlights.c:1392
 msgid ""
 "visualize clipped highlights in a false color representation.\n"
 "the effective clipping level also depends on the reconstruction method."
@@ -31144,7 +31144,7 @@ msgstr ""
 "Visualizar las luces recortadas representados con falso color.\n"
 "El nivel de recorte efectivo también depende del método de reconstrucción."
 
-#: ../src/iop/highlights.c:1398
+#: ../src/iop/highlights.c:1397
 msgid ""
 "combine closely related clipped segments by morphological operations.\n"
 "this often leads to improved color reconstruction for tiny segments before "
@@ -31155,11 +31155,11 @@ msgstr ""
 "lo que suele conducir a una mejor reconstrucción de color en segmentos "
 "pequeños ante un fondo oscuro."
 
-#: ../src/iop/highlights.c:1401
+#: ../src/iop/highlights.c:1400
 msgid "visualize the combined segments in a false color representation."
 msgstr "Visualizar los segmentos combinados representados con falso color."
 
-#: ../src/iop/highlights.c:1404
+#: ../src/iop/highlights.c:1403
 msgid ""
 "select inpainting after segmentation analysis.\n"
 "increase to favor candidates found in segmentation analysis, decrease for "
@@ -31171,7 +31171,7 @@ msgstr ""
 "segmentación. Disminuya para priorizar los valores medios análogos de "
 "restauración."
 
-#: ../src/iop/highlights.c:1409
+#: ../src/iop/highlights.c:1408
 msgid ""
 "visualize segments that are considered to have a good candidate in a false "
 "color representation."
@@ -31179,7 +31179,7 @@ msgstr ""
 "Visualizar segmentos que se considera que tienen un buen candidato "
 "representados con falso color."
 
-#: ../src/iop/highlights.c:1412
+#: ../src/iop/highlights.c:1411
 msgid ""
 "approximate lost data in regions with all photosites clipped, the effect "
 "depends on segment size and border gradients.\n"
@@ -31200,17 +31200,17 @@ msgstr ""
 "Los modos planos ignoran las estructuras estrechas no recortadas (como las "
 "líneas eléctricas) para que al reconstruir las luces se eviten los degradados."
 
-#: ../src/iop/highlights.c:1418
+#: ../src/iop/highlights.c:1417
 msgid "set strength of rebuilding in regions with all photosites clipped."
 msgstr ""
 "Ajusta la intensidad de la reconstrucción en regiones con todos las fotositos "
 "recortados."
 
-#: ../src/iop/highlights.c:1422
+#: ../src/iop/highlights.c:1421
 msgid "show the effect that is added to already reconstructed data."
 msgstr "Presenta el efecto de reconstrucción que se añade a los datos."
 
-#: ../src/iop/highlights.c:1425
+#: ../src/iop/highlights.c:1424
 msgid ""
 "add noise to visually blend the reconstructed areas\n"
 "into the rest of the noisy image. useful at high ISO."
@@ -31218,7 +31218,7 @@ msgstr ""
 "Añadir ruido para mezclar virtualmente las áreas reconstruidas\n"
 "en el resto de la imagen ruidosa, lo que resulta muy útil cuando hay ISO alto."
 
-#: ../src/iop/highlights.c:1429
+#: ../src/iop/highlights.c:1428
 msgid ""
 "increase if magenta highlights don't get fully corrected\n"
 "each new iteration brings a performance penalty."
@@ -31226,7 +31226,7 @@ msgstr ""
 "Incremente el valor si las luces magenta no se han corregido totalmente.\n"
 "Tenga en cuenta que con cada nueva iteración, el rendimiento se verá afectado."
 
-#: ../src/iop/highlights.c:1434
+#: ../src/iop/highlights.c:1433
 msgid ""
 "increase if magenta highlights don't get fully corrected.\n"
 "this may produce non-smooth boundaries between valid and clipped regions."
@@ -31235,7 +31235,7 @@ msgstr ""
 "teniendo en cuenta de que se puede provocar que las delimitaciones sean "
 "abruptas entre las regiones válidas y las recortadas."
 
-#: ../src/iop/highlights.c:1438
+#: ../src/iop/highlights.c:1437
 msgid ""
 "increase to correct larger clipped areas.\n"
 "large values bring huge performance penalties"
@@ -31244,7 +31244,7 @@ msgstr ""
 "Entre más altos sean los valores, mayor será la penalización en el "
 "rendimiento."
 
-#: ../src/iop/highlights.c:1442
+#: ../src/iop/highlights.c:1441
 msgid "this module does not work with monochrome RAW files"
 msgstr "Este módulo no funciona con formatos RAW monocromáticos"
 
@@ -34183,10 +34183,10 @@ msgid ""
 "film format preset; sets the frame long edge slider below.\n"
 "presets name the film gauge (35mm), the slider the frame's long edge (36mm)."
 msgstr ""
-"Preajuste de formato de película. Ajusta el control deslizante del lado largo "
-"del fotograma.\n"
+"Preajuste de formato de película. Ajusta el control deslizante del borde "
+"largo del fotograma.\n"
 "Los preajustes indican el paso de película (35 mm) y el control deslizante "
-"del lado largo del fotograma (36 mm)."
+"del borde largo del fotograma (36 mm)."
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6285
@@ -34199,7 +34199,7 @@ msgid ""
 "long edge of the film frame. a smaller format shows grain,\n"
 "halation and diffusion larger at the same print size."
 msgstr ""
-"Lado largo del fotograma de la película. Un formato más pequeño muestra el "
+"Borde largo del fotograma de la película. Un formato más pequeño muestra el "
 "grano,\n"
 "el efecto halo y la difusión más grandes del mismo tamaño de positivado."
 
@@ -34229,7 +34229,7 @@ msgstr ""
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6320
 msgid " stops"
-msgstr "pasos"
+msgstr " pasos"
 
 # dt•v5.8
 #: ../src/iop/spektrafilm.c:6323
@@ -36827,7 +36827,7 @@ msgstr "valor máximo de PQ"
 # dt•v5.8
 #: ../src/libs/export.c:1685
 msgid " nits"
-msgstr "nits"
+msgstr " nits"
 
 # dt•v5.8
 #: ../src/libs/export.c:1690
