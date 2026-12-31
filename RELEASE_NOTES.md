@@ -75,6 +75,10 @@ changes (where available).
 
 - N/A
 
+- Fixed clicking a thumbnail in the filmstrip of the tethering view,
+  which did nothing: the image is now selected and shown in the
+  center view.
+
 ## Lua
 
 ### API Version
