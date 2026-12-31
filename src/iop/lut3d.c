@@ -1259,17 +1259,23 @@ static int _calculate_clut(dt_iop_lut3d_params_t *const p, float **clut)
     if(filepath[0] && lutfolder[0])
     {
       char *fullpath = g_build_filename(lutfolder, filepath, NULL);
-      if(g_str_has_suffix (filepath, ".png") || g_str_has_suffix (filepath, ".PNG"))
+      if(dt_util_strcase_ends_with_extension(filepath, "png"))
       {
         level = _calculate_clut_haldclut(p, fullpath, clut);
       }
-      else if(g_str_has_suffix (filepath, ".cube") || g_str_has_suffix (filepath, ".CUBE"))
+      else if(dt_util_strcase_ends_with_extension(filepath, "cube"))
       {
         level = _calculate_clut_cube(fullpath, clut);
       }
-      else if(g_str_has_suffix (filepath, ".3dl") || g_str_has_suffix (filepath, ".3DL"))
+      else if(dt_util_strcase_ends_with_extension(filepath, "3dl"))
       {
         level = _calculate_clut_3dl(fullpath, clut);
+      }
+      else if(!dt_util_strcase_ends_with_extension(filepath, "gmz"))
+      {
+        // a gmz file without a selected LUT has nothing to load yet
+        dt_print(DT_DEBUG_ALWAYS, "[lut3d] unsupported LUT file type: %s", filepath);
+        dt_control_log(_("error - unsupported LUT file type: %s"), filepath);
       }
       g_free(fullpath);
     }
@@ -1393,7 +1399,7 @@ static void _get_compressed_clut(dt_iop_module_t *self, gboolean newlutname)
   char *lutfolder = dt_conf_get_string("plugins/darkroom/lut3d/def_path");
   if(p->filepath[0] && lutfolder[0] && _filepath_is_safe(p->filepath))
   {
-    if(g_str_has_suffix (p->filepath, ".gmz") || g_str_has_suffix (p->filepath, ".GMZ"))
+    if(dt_util_strcase_ends_with_extension(p->filepath, "gmz"))
     {
       char *fullpath = g_build_filename(lutfolder, p->filepath, NULL);
       // the path goes into a quoted G'MIC command; convert Windows separators
@@ -1513,7 +1519,7 @@ static void _filepath_callback(GtkWidget *widget, dt_iop_module_t *self)
     filepath_set_unix_separator(filepath);
 #ifdef HAVE_GMIC
     dt_iop_lut3d_gui_data_t *g = self->gui_data;
-    if(strcmp(filepath, p->filepath) != 0 && !(g_str_has_suffix(filepath, ".gmz") || g_str_has_suffix(filepath, ".GMZ")))
+    if(strcmp(filepath, p->filepath) != 0 && !dt_util_strcase_ends_with_extension(filepath, "gmz"))
     {
       // if new file is gmz we try to keep the same lut
       p->nb_keypoints = 0;
@@ -1599,19 +1605,12 @@ static void _remove_root_from_path(const char *const lutfolder, char *const file
 static int _check_extension(const struct dirent *namestruct)
 {
   const char *filename = namestruct->d_name;
-  int res = 0;
-  if(!filename || !filename[0]) return res;
-  char *p = g_strrstr(filename,".");
-  if(!p) return res;
-  char *fext = g_ascii_strdown(g_strdup(p), -1);
+  return dt_util_strcase_ends_with_extension(filename, "png")
+    || dt_util_strcase_ends_with_extension(filename, "cube")
 #ifdef HAVE_GMIC
-  if(!g_strcmp0(fext, ".png") || !g_strcmp0(fext, ".cube") || !g_strcmp0(fext, ".3dl")
-      || !g_strcmp0(fext, ".gmz")) res = 1;
-#else
-  if(!g_strcmp0(fext, ".png") || !g_strcmp0(fext, ".cube") || !g_strcmp0(fext, ".3dl") ) res = 1;
+    || dt_util_strcase_ends_with_extension(filename, "gmz")
 #endif // HAVE_GMIC
-  g_free(fext);
-  return res;
+    || dt_util_strcase_ends_with_extension(filename, "3dl");
 }
 
 // update filepath combobox with all files in the current folder

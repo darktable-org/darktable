@@ -73,7 +73,8 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fixed the LUT 3D module silently ignoring files whose extension is in
+  mixed case, such as `film.Cube`. Unsupported file types now show a message.
 
 ## Lua
 
