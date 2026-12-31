@@ -132,6 +132,11 @@ changes (where available).
   a mask shape being drawn, which made small values hard to set. They
   are logarithmic again and no longer round to whole percents.
 
+- Fixed the darkroom sometimes using an outdated details mask after a
+  change to an early module like _highlight reconstruction_. The first
+  change after opening an image that uses a details mask is also much
+  faster, as it no longer processes everything again.
+
 ## Lua
 
 ### API Version
