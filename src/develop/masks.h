@@ -28,7 +28,7 @@
 
 #include <assert.h>
 
-#define DEVELOP_MASKS_VERSION (7)
+#define DEVELOP_MASKS_VERSION (8)
 
 G_BEGIN_DECLS
 
@@ -304,9 +304,9 @@ typedef enum dt_masks_refine_scope_t
   DT_MASKS_REFINE_GROUP = 2,   // on a group's marker: the group's folded mask
 } dt_masks_refine_scope_t;
 
-/** an optional mask refinement (since masks v7). The fields mirror the
-    refinement controls of dt_develop_blend_params_t, which refine the
-    module's finished mask */
+/** an optional mask refinement (since masks v7, morphology since v8). The
+    fields mirror the refinement controls of dt_develop_blend_params_t, which
+    refine the module's finished mask */
 typedef struct dt_masks_refinement_t
 {
   int32_t enabled;           // dt_masks_refine_scope_t
@@ -316,12 +316,15 @@ typedef struct dt_masks_refinement_t
   float blur_radius;         // gaussian blur radius, [0..]
   float contrast;            // mask contrast, [-1..1]
   float brightness;          // mask brightness, [-1..1]
+  float morphology;          // erode (< 0) or dilate (> 0), full-resolution pixels
 } dt_masks_refinement_t;
 
 /** structure used to store all forms's id for a group.
     The fields after opacity were added in masks v7. A point stored before
     stops where they start (see dt_masks_point_stride) and is read with them
-    zero-filled, which is neutral for all but group_opacity */
+    zero-filled, which is neutral for all but group_opacity. v8 grew the
+    refinement, which moved the fields after it: a v7 point is read through
+    dt_masks_point_group_from_stored() */
 typedef struct dt_masks_point_group_t
 {
   dt_mask_id_t formid;
@@ -1015,6 +1018,12 @@ int dt_masks_version(void);
 size_t dt_masks_point_stride(const dt_masks_type_t type,
                              const int version,
                              const size_t point_size);
+/** `pt`, zeroed by the caller, from one group point stored at masks
+    `version`, dt_masks_point_stride() bytes long. The fields that version
+    lacks are left zero */
+void dt_masks_point_group_from_stored(dt_masks_point_group_t *pt,
+                                      const void *stored,
+                                      const int version);
 int dt_masks_legacy_params(dt_develop_t *dev,
                            void *params,
                            const int old_version,

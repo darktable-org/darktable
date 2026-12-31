@@ -35,6 +35,7 @@
 
 #include "flexi_fixture.h"
 #include "develop/masks/group_internal.h"
+#include "develop/pixelpipe_hb.h"
 
 #include <setjmp.h>
 #include <stdarg.h>
@@ -462,9 +463,89 @@ static void test_double_invert_is_identity(void **state)
   }
 }
 
+// ---------------------------------------------------------------------------
+// an element's own erode/dilate (dt_develop_blend_refine_form_mask)
+// ---------------------------------------------------------------------------
+
+#define MW 9
+
+// `amount` of erode/dilate alone on `mask`, at full resolution. With no
+// details threshold, feathering or blur the refinement reads nothing of
+// the pipe but the piece's scale, channel count and blend params
+static void _morph(float *mask, const float amount)
+{
+  // the passes are parallel loops, which a zero thread count would fail
+  darktable.num_openmp_threads = 1;
+  dt_develop_blend_params_t bp = { 0 };
+  dt_dev_pixelpipe_iop_t piece = { 0 };
+  piece.colors = 1;
+  piece.iscale = 1.0f;
+  piece.blendop_data = &bp;
+  const dt_iop_roi_t roi = { .width = MW, .height = MW, .scale = 1.0f };
+  const dt_masks_refinement_t r = { .enabled = DT_MASKS_REFINE_ELEMENT,
+                                    .morphology = amount };
+  dt_develop_blend_refine_form_mask(NULL, &piece, mask, &roi, &r);
+}
+
+static int _covered(const float *mask)
+{
+  int n = 0;
+  for(int i = 0; i < MW * MW; i++) n += mask[i] > 0.5f;
+  return n;
+}
+
+// a cleared mask, aligned as the pipe's are: the passes assume it
+static float *_mask_new(void)
+{
+  float *mask = dt_alloc_align_float(MW * MW);
+  assert_non_null(mask);
+  memset(mask, 0, sizeof(float) * MW * MW);
+  return mask;
+}
+
+// dilating grows a single pixel as an octagon: the first iteration is a
+// cross, the second the 3x3 square around it
+static void test_element_dilate_grows_an_octagon(void **state)
+{
+  float *mask = _mask_new();
+  mask[4 * MW + 4] = 1.0f;
+  _morph(mask, 1.0f);
+  assert_int_equal(_covered(mask), 5);
+
+  memset(mask, 0, sizeof(float) * MW * MW);
+  mask[4 * MW + 4] = 1.0f;
+  _morph(mask, 2.0f);
+  assert_int_equal(_covered(mask), 21); // 5x5 less its four corners
+  assert_true(mask[2 * MW + 2] == 0.0f);
+  assert_true(mask[2 * MW + 3] == 1.0f);
+  dt_free_align(mask);
+}
+
+// eroding by one pixel takes the edge off a block, and a neutral amount
+// leaves the mask as it is
+static void test_element_erode_shrinks_a_block(void **state)
+{
+  float *mask = _mask_new();
+  for(int y = 2; y < 7; y++)
+    for(int x = 2; x < 7; x++) mask[y * MW + x] = 1.0f;
+  float before[MW * MW];
+  memcpy(before, mask, sizeof(before));
+
+  _morph(mask, 0.0f);
+  assert_memory_equal(mask, before, sizeof(before));
+
+  _morph(mask, -1.0f);
+  assert_int_equal(_covered(mask), 9);
+  assert_true(mask[3 * MW + 3] == 1.0f);
+  assert_true(mask[2 * MW + 4] == 0.0f);
+  dt_free_align(mask);
+}
+
 int main(void)
 {
   const struct CMUnitTest tests[] = {
+    cmocka_unit_test(test_element_dilate_grows_an_octagon),
+    cmocka_unit_test(test_element_erode_shrinks_a_block),
     cmocka_unit_test(test_maximum_is_max),
     cmocka_unit_test(test_minimum_is_min),
     cmocka_unit_test(test_difference_subtracts),

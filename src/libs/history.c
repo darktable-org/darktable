@@ -1138,6 +1138,7 @@ static gboolean _changes_tooltip_callback(GtkWidget *widget,
     add_blend_history_change_enum(feathering_guide, _("feathering guide"),
                                   dt_develop_feathering_guide_names);
     add_blend_history_change(blur_radius, "%.4f", _("mask blur"));
+    add_blend_history_change(morphology, "%.0f", _("mask erode / dilate"));
     add_blend_history_change(contrast, "%.4f", _("mask contrast"));
     add_blend_history_change(brightness, "%.4f", _("brightness"));
     add_blend_history_change(raster_mask_instance, "%d", _("raster mask instance"));

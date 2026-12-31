@@ -218,6 +218,16 @@ static void test_shape_refinement_blur_invalidates(void **state)
   }));
 }
 
+static void test_shape_refinement_morphology_invalidates(void **state)
+{
+  dt_masks_form_t *grp = flexi_build("u{1,2}");
+  assert_invalidates("per-shape refinement (erode/dilate)", ({
+    dt_masks_point_group_t *pt = dt_masks_gui_group_point(grp, 1);
+    pt->refinement.enabled = 1;
+    pt->refinement.morphology = -2.0f;
+  }));
+}
+
 // a group's refinement is held by its marker, and setting it must move the
 // hash exactly as a per-shape one does
 static void test_group_refinement_invalidates(void **state)
@@ -370,6 +380,7 @@ int main(void)
     cmocka_unit_test_teardown(test_bypass_invalidates, _teardown),
     cmocka_unit_test_teardown(test_shape_refinement_invalidates, _teardown),
     cmocka_unit_test_teardown(test_shape_refinement_blur_invalidates, _teardown),
+    cmocka_unit_test_teardown(test_shape_refinement_morphology_invalidates, _teardown),
     cmocka_unit_test_teardown(test_group_refinement_invalidates, _teardown),
     cmocka_unit_test_teardown(test_refinement_disable_invalidates, _teardown),
     cmocka_unit_test_teardown(test_group_opacity_invalidates, _teardown),

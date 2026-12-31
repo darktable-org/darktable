@@ -17,10 +17,10 @@ yields a 0-1 value per pixel and combines the same way.
 
 ## Storage
 
-### Masks version 7
+### Masks versions 7 and 8
 
-`DEVELOP_MASKS_VERSION` is 7. Besides the AI object's reference to its stored
-pixels, the v6 to v7 step appends fields to the group point
+`DEVELOP_MASKS_VERSION` is 8. Besides the AI object's reference to its stored
+pixels, the v6 to v7 step appended fields to the group point
 `dt_masks_point_group_t`, which grows from 16 to 240 bytes:
 
 | Field | Meaning | Read from a v6 blob |
@@ -36,7 +36,13 @@ format 2 importer in `common/exif.cc`) step through it with
 `dt_masks_point_stride` and zero-fill what an older point does not have. A
 v6 group point is therefore a prefix of a v7 one.
 
-Older darktable versions cannot read a v7 group blob. Nor can this one read
+Version 8 adds `morphology` to `dt_masks_refinement_t`, growing the group
+point from 240 to 244 bytes. It shifts `name`, `group_opacity` and
+`preset_note`, so a v7 group point is not a prefix of the current layout.
+`dt_masks_point_group_from_stored()` maps those fields into their current
+positions and leaves morphology zero, which preserves the old mask.
+
+Older darktable versions cannot read a newer group layout. Nor can this one read
 the group blobs of development builds made before the group point grew, which
 already wrote v7 with 16-byte group points; no release did.
 
@@ -108,8 +114,14 @@ Blend parameters v15 have the same layout as v14. The version bump routes
 every older edit through `dt_develop_blend_legacy_params_ext`, which runs
 the migration. `mask_lock` and `blend_mask_id` take over the two reserved
 fields: a locked mask survives reset, presets, styles and paste. Every
-legacy conversion clears both, since the reserved fields were never
+conversion from before v15 clears both, since the reserved fields were never
 guaranteed to be zero.
+
+Blend parameters v16 append `morphology`, preserving the offsets of all v15
+fields. Reading a v15 blob sets morphology to zero and preserves the mask
+lock and group id. Presets and styles may also carry forms after that older
+prefix: `dt_develop_blend_blob_from_v15()` widens the prefix and keeps the
+tail, whose forms are then read at their own masks versions.
 
 ## The tree
 
@@ -137,7 +149,10 @@ kind of element, a drawn one.
 - **Refinement scopes.** Element scope applies to one member's mask before
   it is folded in, group scope to a group's folded mask, and the module's
   own refinement controls (blend parameters) to the whole mask, as for a
-  classic mask.
+  classic mask. Each scope applies details, erode/dilate, feathering and
+  blur (in their selected order), then the tone curve. Compose and Simplify
+  transfer the complete refinement only where no inversion or other
+  intervening operation would change the result.
 
 ## Operators
 
@@ -178,5 +193,5 @@ A group's settings need somewhere to live. The alternatives were:
   same operator need a boundary, and an empty group cannot be stored.
 
 Markers, the new form types and the new fields all fit in the points blob,
-which is versioned per form, and an old blob reads as a prefix of the new
-struct.
+which is versioned per form. Readers use the stored stride and explicitly
+map older layouts when fields have moved.

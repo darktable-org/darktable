@@ -76,12 +76,13 @@ static gchar *_snapshot(dt_develop_t *dev)
     if(!bp || bp->mask_mode == DEVELOP_MASK_DISABLED) continue;
     g_string_append_printf(s,
       "module %s.%d enabled=%d mask_mode=%u mask_id=%d combine=%u opacity=%.6f\n"
-      "  blendif=%u feather=%.6f/%u blur=%.6f contrast=%.6f brightness=%.6f details=%.6f\n"
+      "  blendif=%u feather=%.6f/%u blur=%.6f morphology=%.6f contrast=%.6f brightness=%.6f"
+      " details=%.6f\n"
       "  raster=%s.%d id=%d inv=%d\n",
       h->op_name, h->multi_priority, h->enabled ? 1 : 0,
       bp->mask_mode, bp->mask_id, bp->mask_combine, bp->opacity,
       bp->blendif, bp->feathering_radius, bp->feathering_guide, bp->blur_radius,
-      bp->contrast, bp->brightness, bp->details,
+      bp->morphology, bp->contrast, bp->brightness, bp->details,
       bp->raster_mask_source, bp->raster_mask_instance,
       bp->raster_mask_id, bp->raster_mask_invert ? 1 : 0);
   }

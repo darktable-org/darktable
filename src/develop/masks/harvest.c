@@ -267,6 +267,7 @@ static void _emit_point(json_t *j,
       _j_float(j, "contrast", g->refinement.contrast);
       _j_float(j, "brightness", g->refinement.brightness);
       _j_float(j, "details", g->refinement.details);
+      _j_float(j, "morphology", g->refinement.morphology);
       _j_close(j, '}');
       _j_float(j, "group_opacity", g->group_opacity);
     }
@@ -412,7 +413,11 @@ static void _emit_one_form(json_t *j,
         // reader would give it rather than with uninitialized memory.
         char point[sizeof(dt_masks_point_group_t)];
         memset(point, 0, sizeof(point));
-        memcpy(point, (const char *)pts + stride * (size_t)i, stride);
+        if(type & DT_MASKS_GROUP)
+          dt_masks_point_group_from_stored((dt_masks_point_group_t *)point,
+                                           (const char *)pts + stride * (size_t)i, version);
+        else
+          memcpy(point, (const char *)pts + stride * (size_t)i, stride);
         _emit_point(j, type, version, point);
 
         if(type & DT_MASKS_GROUP)
@@ -499,6 +504,7 @@ static void _emit_blend_params(json_t *j, const dt_develop_blend_params_t *b)
   _j_float(j, "feathering_radius", b->feathering_radius);
   _j_int(j, "feathering_guide", b->feathering_guide);
   _j_float(j, "blur_radius", b->blur_radius);
+  _j_float(j, "morphology", b->morphology);
   _j_float(j, "contrast", b->contrast);
   _j_float(j, "brightness", b->brightness);
   _j_float(j, "details", b->details);
@@ -1057,15 +1063,14 @@ gboolean dt_masks_harvest_xmp_dir(const char *dir, const char *output_path)
       scanned++;
 
       // same rule as the library harvest: only blobs this build's struct can
-      // decode field by field, counted rather than silently dropped
-      if(!h->blendop || h->blendop_bytes != (int)sizeof(dt_develop_blend_params_t))
+      // decode field by field, or version 15 ones, counted rather than
+      // silently dropped
+      dt_develop_blend_params_t blend;
+      if(!dt_develop_blend_params_decode(h->blendop, h->blendop_bytes, &blend))
       {
         if(h->blendop) skipped_size++;
         continue;
       }
-
-      dt_develop_blend_params_t blend;
-      memcpy(&blend, h->blendop, sizeof(blend));
 
       const uint32_t interesting = DEVELOP_MASK_MASK | DEVELOP_MASK_CONDITIONAL
                                  | DEVELOP_MASK_RASTER | DEVELOP_MASK_FLEXI;
@@ -1228,18 +1233,17 @@ gboolean dt_masks_harvest_library(const char *library_path,
       counted_this_image = FALSE;
     }
 
-    // only a blob of this build's size can be decoded field by field: an older
-    // one needs dt_develop_blend_legacy_params(), which needs a module. They
-    // are counted and reported, so that a library of them does not look like
-    // one without masks
-    if(!bp || bp_bytes != (int)sizeof(dt_develop_blend_params_t))
+    // only a blob of this build's layout can be decoded field by field, or a
+    // version 15 one, which lacks only the trailing morphology: an older one
+    // needs dt_develop_blend_legacy_params(), which needs a module. They are
+    // counted and reported, so that a library of them does not look like one
+    // without masks
+    dt_develop_blend_params_t blend;
+    if(!dt_develop_blend_params_decode(bp, bp_bytes, &blend))
     {
       skipped_size++;
       continue;
     }
-
-    dt_develop_blend_params_t blend;
-    memcpy(&blend, bp, sizeof(blend));
 
     // without a mask there is nothing to migrate or verify
     const uint32_t interesting = DEVELOP_MASK_MASK | DEVELOP_MASK_CONDITIONAL
