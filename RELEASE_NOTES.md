@@ -82,6 +82,8 @@ changes (where available).
 
 ## Bug Fixes
 
+- Keep export paths inside their base directory when using variables
+
 - On Windows, darktable now frees its image buffers earlier when less
   than 6 GB of memory is available to it, as on other systems. Until
   now it did so below 2 GB only.
