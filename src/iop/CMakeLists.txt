@@ -198,5 +198,38 @@ if(APPLE)
   set_target_properties(demosaic PROPERTIES LINKER_LANGUAGE C)
 endif(APPLE)
 
+# build every module a second time for CPUs with AVX2 and FMA, from the same
+# sources and with the same options. dt_module_load_modules() picks the set
+# that fits the CPU
+if(CPU_LEVEL_MODULES)
+  set(_level x86-64-v3)
+  foreach(_lib ${_iop_list})
+    get_target_property(_sources ${_lib} SOURCES)
+    add_library(${_lib}_${_level} MODULE ${_sources})
+    # the generated introspection source is made only once
+    add_dependencies(${_lib}_${_level} ${_lib})
+    foreach(_prop COMPILE_OPTIONS COMPILE_DEFINITIONS INCLUDE_DIRECTORIES LINKER_LANGUAGE)
+      get_target_property(_value ${_lib} ${_prop})
+      if(_value)
+        set_property(TARGET ${_lib}_${_level} PROPERTY ${_prop} ${_value})
+      endif()
+    endforeach()
+    target_compile_options(${_lib}_${_level} PRIVATE ${CPU_LEVEL_FLAGS})
+    # listed first, so that it wins over lib_darktable
+    set_property(TARGET ${_lib}_${_level} PROPERTY
+      LINK_LIBRARIES pixel_code_${_level} "$<TARGET_PROPERTY:${_lib},LINK_LIBRARIES>")
+    set_target_properties(${_lib}_${_level} PROPERTIES
+      OUTPUT_NAME ${_lib}
+      LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${_level}
+      INSTALL_RPATH ${RPATH_ORIGIN}/../..)
+    install(TARGETS ${_lib}_${_level}
+            DESTINATION ${CMAKE_INSTALL_LIBDIR}/darktable/plugins/${_level}
+            COMPONENT DTApplication)
+    if(WIN32)
+      _detach_debuginfo(${_lib}_${_level} ${CMAKE_INSTALL_LIBDIR}/darktable/plugins/${_level})
+    endif()
+  endforeach()
+endif()
+
 set_property(GLOBAL PROPERTY DT_PLUGIN_IOPS ${_iop_list})
 set_property(GLOBAL PROPERTY DT_PLUGIN_IOPS_VISIBLE_BY_DEFAULT ${_iop_default_visible_list})

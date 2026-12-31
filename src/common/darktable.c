@@ -55,6 +55,7 @@
 #include "common/iop_order.h"
 #include "common/l10n.h"
 #include "common/mipmap_cache.h"
+#include "common/module.h"
 #include "common/noiseprofiles.h"
 #include "common/opencl.h"
 #include "common/points.h"
@@ -1032,7 +1033,7 @@ static char *_get_version_string(void)
 #endif
 
 char *version = g_strdup_printf(
-               "darktable %s [%s %s %s]\n"
+               "darktable %s [%s %s%s %s]\n"
                "Copyright (C) 2012-%s Johannes Hanika and other contributors.\n\n"
                "Compile options:\n"
                "%s%s%s%s%s%s%s%s%s\n"
@@ -1041,6 +1042,7 @@ char *version = g_strdup_printf(
                darktable_package_version,
                system_name,
                platform_name,
+               dt_module_cpu_level() ? " avx2" : "",
                build_name,
                darktable_last_commit_year,
 

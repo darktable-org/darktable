@@ -37,7 +37,7 @@ typedef struct local_laplacian_boundary_t
 }
 local_laplacian_boundary_t;
 
-void local_laplacian_boundary_free(
+static inline void local_laplacian_boundary_free(
     local_laplacian_boundary_t *b)
 {
   dt_free_align(b->pad0);
@@ -57,7 +57,7 @@ void local_laplacian_internal(
     // the following is just needed for clipped roi with boundary conditions from coarse buffer (can be 0)
     local_laplacian_boundary_t *b);
 
-void local_laplacian(
+static inline void local_laplacian(
     const float *const input,   // input buffer in some Labx or yuvx format
     float *const out,           // output buffer with colour
     const int wd,               // width and

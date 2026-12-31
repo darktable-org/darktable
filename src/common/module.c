@@ -24,6 +24,15 @@
 #include "common/file_location.h"
 #include "common/module.h"
 
+const char *dt_module_cpu_level(void)
+{
+#ifdef CPU_LEVEL_MODULES
+  if(__builtin_cpu_supports("x86-64-v3"))
+    return "x86-64-v3";
+#endif
+  return NULL;
+}
+
 GList *dt_module_load_modules(const char *subdir,
                               const size_t module_size,
                               int (*load_module_so)(void *module,
@@ -39,6 +48,8 @@ GList *dt_module_load_modules(const char *subdir,
   g_strlcat(plugindir, subdir, sizeof(plugindir));
   GDir *dir = g_dir_open(plugindir, 0, NULL);
   if(!dir) return NULL;
+  const char *level = dt_module_cpu_level();
+  gchar *level_dir = level ? g_build_filename(plugindir, level, NULL) : NULL;
   const int name_offset = strlen(SHARED_MODULE_PREFIX),
             name_end = strlen(SHARED_MODULE_PREFIX) + strlen(SHARED_MODULE_SUFFIX);
   while((dir_name = g_dir_read_name(dir)))
@@ -50,7 +61,12 @@ GList *dt_module_load_modules(const char *subdir,
       continue;
     char *plugin_name = g_strndup(dir_name + name_offset, strlen(dir_name) - name_end);
     void *module = calloc(1, module_size);
-    gchar *libname = g_module_build_path(plugindir, plugin_name);
+    gchar *libname = level_dir ? g_module_build_path(level_dir, plugin_name) : NULL;
+    if(!libname || !g_file_test(libname, G_FILE_TEST_EXISTS))
+    {
+      g_free(libname);
+      libname = g_module_build_path(plugindir, plugin_name);
+    }
     const int res = load_module_so(module, libname, plugin_name);
     g_free(libname);
     g_free(plugin_name);
@@ -65,6 +81,7 @@ GList *dt_module_load_modules(const char *subdir,
       init_module(module);
   }
   g_dir_close(dir);
+  g_free(level_dir);
 
   if(sort_modules)
     plugin_list = g_list_sort(plugin_list, sort_modules);
