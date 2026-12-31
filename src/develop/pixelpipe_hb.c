@@ -2327,6 +2327,20 @@ static inline gboolean _dev_pixelpipe_early_exit(const dt_develop_t *dev,
       || (pipe->changed != DT_DEV_PIPE_UNCHANGED && pipe->changed != DT_DEV_PIPE_ZOOMED);
 }
 
+#ifdef HAVE_OPENCL
+// drop input that is only on the GPU: its cacheline was reserved but never
+// filled, so the next run must not find it
+static void _release_unread_cl_input(dt_dev_pixelpipe_t *pipe,
+                                     const void *input,
+                                     cl_mem cl_mem_input)
+{
+  if(cl_mem_input == NULL) return;
+
+  dt_dev_pixelpipe_invalidate_cacheline(pipe, input, "unread GPU only input");
+  dt_opencl_release_mem_object(cl_mem_input);
+}
+#endif
+
 // recursive helper for process, returns TRUE in case of unfinished work or error
 static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
                                            dt_develop_t *dev,
@@ -2616,7 +2630,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
       pipe, module, pipe->devid, &roi_in, roi_out, "%s",
       dt_dev_pixelpipe_shutdown_to_str(dt_atomic_get_int(&pipe->shutdown)));
 #ifdef HAVE_OPENCL
-      dt_opencl_release_mem_object(cl_mem_input);
+      _release_unread_cl_input(pipe, input, cl_mem_input);
       cl_mem_input = NULL;
 #endif
     return TRUE;
