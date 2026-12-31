@@ -2341,6 +2341,41 @@ static void _release_unread_cl_input(dt_dev_pixelpipe_t *pipe,
 }
 #endif
 
+/* Give the output of the module that has just written the detail mask its new key.
+   WARNING: this is safe only there, as the content really belongs to the new key.
+   Any other use risks wrong output from the cache that is hard to track down.
+
+   If an earlier run with the same settings has left the same output, we keep that
+   and invalidate our cacheline. The next module can still read it, as the latest
+   cacheline is never reused for the next output, see _get_oldest_cacheline().
+*/
+static void _rehash_mask_writer_cacheline(dt_dev_pixelpipe_t *pipe,
+                                          const void *data,
+                                          const dt_hash_t hash)
+{
+  dt_dev_pixelpipe_cache_t *cache = &pipe->cache;
+  int line = -1;
+  int earlier = -1;
+  for(int k = DT_PIPECACHE_MIN; k < cache->entries; k++)
+  {
+    if(cache->hash[k] == DT_INVALID_HASH) continue;
+
+    if(cache->data[k] == data)
+      line = k;
+    else if(cache->hash[k] == hash)
+      earlier = k;
+  }
+  if(line < 0) return;
+
+  if(earlier < 0)
+    cache->hash[line] = hash;
+  else
+  {
+    cache->hash[line] = DT_INVALID_HASH;
+    cache->used[earlier] = -cache->entries; // as for a cache hit
+  }
+}
+
 // recursive helper for process, returns TRUE in case of unfinished work or error
 static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
                                            dt_develop_t *dev,
@@ -2397,6 +2432,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
   const size_t bufsize = (size_t)bpp * roi_out->width * roi_out->height;
 
   // 1) if cached buffer is still available, return data
+  const dt_hash_t scharr_hash = pipe->scharr.hash;
   dt_hash_t hash = dt_dev_pixelpipe_cache_hash(roi_out, pipe, pos);
 
   // we do not want data from the preview pixelpipe cache
@@ -2408,10 +2444,12 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
 
   // we also never want any cached data if in masking mode or nocache is active
   // otherwise we check for a valid cacheline
-  const gboolean cache_available =
+  const gboolean cache_allowed =
       !gamma_preview
       && dt_pipe_no_mask_display(pipe)
-      && !pipe->nocache
+      && !pipe->nocache;
+  const gboolean cache_available =
+      cache_allowed
       && dt_dev_pixelpipe_cache_available(pipe, hash, bufsize);
 
   if(cache_available)
@@ -2635,6 +2673,31 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
 #endif
     return TRUE;
   }
+
+  /* The cache key includes the hash of the detail mask, which has changed if the
+     mask was written while we got the input. The output must be stored with the
+     new key, or the next run would not find it. There might also be a cacheline
+     from an earlier run with the same mask.
+  */
+  if(pipe->scharr.hash != scharr_hash)
+  {
+    hash = dt_dev_pixelpipe_cache_hash(roi_out, pipe, pos);
+    if(cache_allowed
+       && !pipe->nocache
+       && dt_dev_pixelpipe_cache_available(pipe, hash, bufsize))
+    {
+      dt_dev_pixelpipe_cache_get(pipe, hash, bufsize,
+                                 output, out_format, module, TRUE);
+      dt_print_pipe(DT_DEBUG_PIPE,
+                    "pipe data: cache HIT",
+                    pipe, module, DT_DEVICE_NONE, &roi_in, NULL, "new detail mask");
+#ifdef HAVE_OPENCL
+      _release_unread_cl_input(pipe, input, cl_mem_input);
+#endif
+      return FALSE;
+    }
+  }
+  const dt_hash_t scharr_hash_in = pipe->scharr.hash;
 
   const size_t in_bpp = dt_iop_buffer_dsc_to_bpp(input_format);
   piece->dsc_out = piece->dsc_in = *input_format;
@@ -3593,6 +3656,11 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
 
   // in case we get this buffer from the cache in the future, cache some stuff:
   **out_format = piece->dsc_out = pipe->dsc;
+
+  // this module has written the detail mask, so the key of its output has changed
+  if(pipe->scharr.hash != scharr_hash_in)
+    _rehash_mask_writer_cacheline(pipe, *output,
+                                  dt_dev_pixelpipe_cache_hash(roi_out, pipe, pos));
 
   // special cases for active modules with available gui
   if(module
@@ -4602,6 +4670,17 @@ void dt_dev_clear_scharr_mask(dt_dev_pixelpipe_t *pipe)
   }
 }
 
+/* Identifies the content of the mask, not only its roi: the output of the module
+   that writes it can come from the cache while the mask is from a later run with
+   other parameters. dt_dev_clear_scharr_mask() must have been called before, as
+   the piece hash includes the old scharr.hash.
+*/
+static dt_hash_t _scharr_mask_hash(dt_dev_pixelpipe_iop_t *piece,
+                                   const dt_iop_roi_t *const roi)
+{
+  return dt_dev_pixelpipe_piece_hash(piece, roi, TRUE);
+}
+
 gboolean dt_dev_write_scharr_mask(dt_dev_pixelpipe_iop_t *piece,
                                   float *const restrict src,
                                   const dt_iop_roi_t *const roi,
@@ -4618,7 +4697,7 @@ gboolean dt_dev_write_scharr_mask(dt_dev_pixelpipe_iop_t *piece,
   p->scharr.size = sizeof(float) * roi->width * roi->height;
   memcpy(&p->scharr.roi, roi, sizeof(dt_iop_roi_t));
 
-  p->scharr.hash = dt_hash(DT_INITHASH, &p->scharr.roi, sizeof(dt_iop_roi_t));
+  p->scharr.hash = _scharr_mask_hash(piece, roi);
 
   dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_VERBOSE, "write scharr mask CPU",
                 p, NULL, DT_DEVICE_CPU, roi, NULL);
@@ -4681,7 +4760,7 @@ int dt_dev_write_scharr_mask_cl(dt_dev_pixelpipe_iop_t *piece,
   p->scharr.size = sizeof(float) * width * height;
   memcpy(&p->scharr.roi, roi, sizeof(dt_iop_roi_t));
 
-  p->scharr.hash = dt_hash(DT_INITHASH, &p->scharr.roi, sizeof(dt_iop_roi_t));
+  p->scharr.hash = _scharr_mask_hash(piece, roi);
 
   dt_print_pipe(DT_DEBUG_PIPE | DT_DEBUG_VERBOSE, "write scharr mask CL",
                 p, NULL, devid, roi, NULL);
