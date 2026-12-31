@@ -57,7 +57,8 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- Color balance rgb is now 3 to 12 times as fast on the CPU,
+  or up to 1.7 times with the older JzAzBz saturation formula.
 
 ## Documentation updates
 
