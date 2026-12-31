@@ -278,6 +278,7 @@ void init(dt_view_t *self)
 {
   self->data = darktable.develop;
   darktable.view_manager->proxy.darkroom.view = self;
+  darktable.view_manager->proxy.darkroom.pending_imgid = NO_IMGID;
 
 #ifdef USE_LUA
   lua_State *L = darktable.lua_state.state;
@@ -1295,7 +1296,12 @@ void reset(dt_view_t *self)
 
 gboolean try_enter(dt_view_t *self)
 {
-  dt_imgid_t imgid = dt_act_on_get_main_image();
+  // consume one-shot target image requested by single-image import
+  dt_imgid_t imgid = darktable.view_manager->proxy.darkroom.pending_imgid;
+  darktable.view_manager->proxy.darkroom.pending_imgid = NO_IMGID;
+
+  if(!dt_is_valid_imgid(imgid))
+    imgid = dt_act_on_get_main_image();
 
   // nothing hovered/active/selected: fall back to the first image
   // of the current lighttable collection, so switching to darkroom

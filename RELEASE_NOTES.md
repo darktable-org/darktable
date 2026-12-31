@@ -75,6 +75,12 @@ changes (where available).
 
 - N/A
 
+- Fixed single-image "add to library" failing to open the newly
+  imported photo in darkroom when "prioritize the hovered image over
+  the selected images" is disabled. Depending on the selection and
+  version, darkroom opened a previously selected image, the first
+  image in the collection, or did not open at all.
+
 ## Lua
 
 ### API Version
