@@ -19,6 +19,7 @@
  * cmocka unit tests for the checks iop/lut3d.c applies to stored params
  * before they reach G'MIC or the file system: the keypoint count, the
  * cache file name derived from the LUT name, and the relative LUT path.
+ * Also covers selecting the LUT reader from the file extension.
  */
 
 #include <setjmp.h>
@@ -134,6 +135,76 @@ static void test_filepath_parent_components(void **state)
   assert_false(_filepath_is_safe("sub\\..\\..\\film.gmz"));
 }
 
+static void _write_file(const char *const folder, const char *const name, const char *const content)
+{
+  gchar *path = g_build_filename(folder, name, NULL);
+  assert_true(g_file_set_contents(path, content, -1, NULL));
+  g_free(path);
+}
+
+static void _remove_file(const char *const folder, const char *const name)
+{
+  gchar *path = g_build_filename(folder, name, NULL);
+  g_unlink(path);
+  g_free(path);
+}
+
+static void test_extension_case(void **state)
+{
+  const char *const cube = "LUT_3D_SIZE 2\n"
+                           "0 0 0\n1 0 0\n0 1 0\n1 1 0\n"
+                           "0 0 1\n1 0 1\n0 1 1\n1 1 1\n";
+  const char *const names[] = { "a.cube", "b.CUBE", "c.Cube", "d.cUbE" };
+
+  gchar *folder = g_dir_make_tmp("dt_lut3d_XXXXXX", NULL);
+  assert_non_null(folder);
+
+  dt_conf_t conf = { 0 };
+  dt_conf_t *const saved_conf = darktable.conf;
+  darktable.conf = &conf;
+  gchar *rc = g_build_filename(folder, "darktablerc", NULL);
+  dt_conf_init(darktable.conf, rc, FALSE, NULL);
+  dt_conf_set_string("plugins/darkroom/lut3d/def_path", folder);
+
+  dt_iop_lut3d_params_t *p = calloc(1, sizeof(dt_iop_lut3d_params_t));
+  for(size_t i = 0; i < G_N_ELEMENTS(names); i++)
+  {
+    _write_file(folder, names[i], cube);
+
+    // what the file list offers must also load
+    struct dirent entry = { 0 };
+    g_strlcpy(entry.d_name, names[i], sizeof(entry.d_name));
+    assert_true(_check_extension(&entry));
+
+    float *clut = NULL;
+    g_strlcpy(p->filepath, names[i], sizeof(p->filepath));
+    assert_int_equal(_calculate_clut(p, &clut), 2);
+    assert_non_null(clut);
+    assert_float_equal(clut[3], 1.0f, 1e-6f);
+    assert_float_equal(clut[4], 0.0f, 1e-6f);
+    dt_free_align(clut);
+    _remove_file(folder, names[i]);
+  }
+
+  // other files are neither listed nor loaded
+  struct dirent entry = { 0 };
+  g_strlcpy(entry.d_name, "film.cube.txt", sizeof(entry.d_name));
+  assert_false(_check_extension(&entry));
+  float *clut = NULL;
+  g_strlcpy(p->filepath, "film.cube.txt", sizeof(p->filepath));
+  assert_int_equal(_calculate_clut(p, &clut), 0);
+  assert_null(clut);
+
+  free(p);
+  darktable.conf = saved_conf;
+  g_hash_table_destroy(conf.table);
+  g_hash_table_destroy(conf.override_entries);
+  _remove_file(folder, "darktablerc");
+  g_free(rc);
+  g_rmdir(folder);
+  g_free(folder);
+}
+
 int main(int argc, char *argv[])
 {
   const struct CMUnitTest tests[] = {
@@ -143,6 +214,7 @@ int main(int argc, char *argv[])
     cmocka_unit_test(test_gmic_arg_rejects_command_syntax),
 #endif
     cmocka_unit_test(test_filepath_parent_components),
+    cmocka_unit_test(test_extension_case),
   };
 
   return cmocka_run_group_tests(tests, NULL, NULL);
