@@ -63,6 +63,7 @@ typedef struct dt_bauhaus_slider_data_t
   int is_dragging : 1;  // indicates is mouse is dragging slider
   int is_changed : 1;   // indicates new data
   guint timeout_handle; // used to store id of timeout routine
+  guint64 drag_id, change_drag_id;
   float (*curve)(float, dt_bauhaus_curve_t); // callback function
 } dt_bauhaus_slider_data_t;
 
@@ -1718,6 +1719,7 @@ GtkWidget *dt_bauhaus_slider_from_widget(dt_bauhaus_widget_t* w,
 
   d->is_dragging = 0;
   d->is_changed = 0;
+  d->drag_id = d->change_drag_id = 0;
   d->timeout_handle = 0;
   d->curve = _default_linear_curve;
 
@@ -3676,6 +3678,12 @@ float dt_bauhaus_slider_get(GtkWidget *widget)
   return d->min + rawval * (d->max - d->min);
 }
 
+guint64 dt_bauhaus_slider_get_change_drag_id(GtkWidget *widget)
+{
+  const dt_bauhaus_widget_t *w = DT_BAUHAUS_WIDGET(widget);
+  return w->type == DT_BAUHAUS_SLIDER ? w->slider.change_drag_id : 0;
+}
+
 float dt_bauhaus_slider_get_val(GtkWidget *widget)
 {
   const dt_bauhaus_slider_data_t *d = &DT_BAUHAUS_WIDGET(widget)->slider;
@@ -3969,6 +3977,8 @@ static void _slider_set_normalized(dt_bauhaus_widget_t *w, float pos)
     gtk_widget_queue_draw(darktable.bauhaus->popup.area);
   if(!DT_IN_GUI_UPDATE())
   {
+    // an idle may emit the last change after the mouse button is released
+    d->change_drag_id = d->is_dragging ? d->drag_id : 0;
     d->is_changed = -1;
     _slider_value_change(w);
   }
@@ -4172,6 +4182,8 @@ static void _widget_button_press(GtkGestureSingle *gesture,
   else
   {
     dt_bauhaus_slider_data_t *d = &w->slider;
+    static guint64 next_drag_id;
+    d->drag_id = button == GDK_BUTTON_PRIMARY ? ++next_drag_id : 0;
     d->is_dragging = -1;
     if(!dt_modifier_eq(gesture, 0) || passthrough_from_histogram)
       bh->mouse_x = x;
@@ -4199,8 +4211,11 @@ static void _widget_button_release(GtkGestureSingle *gesture,
   if(w->type != DT_BAUHAUS_SLIDER) return;
 
   dt_bauhaus_slider_data_t *d = &w->slider;
-  if(gtk_gesture_single_get_current_button(gesture) == GDK_BUTTON_PRIMARY)
+  if(d->drag_id || gtk_gesture_single_get_current_button(gesture) == GDK_BUTTON_PRIMARY)
+  {
     d->is_dragging = 0;
+    d->drag_id = 0;
+  }
 }
 
 static void _widget_button_stopped(GtkGestureSingle *gesture,

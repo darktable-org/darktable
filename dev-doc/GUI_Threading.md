@@ -984,8 +984,8 @@ they cannot borrow the owner, widgets, live forms, or mutable image buffers.
 Request destruction may run on either thread and must not access GTK.
 Consumers must validate image, form identity, geometry and settings before
 applying results. Live point replacement and GTK updates belong in apply. Path
-resizes use the mask controls throttle for history commits, including a final
-commit after the last applied result.
+resizes record each applied result before returning to the main loop. Results
+from the same pointer drag share an undo record until another edit intervenes.
 
 ## The Callback Must Not Outlive the Module or the Image
 

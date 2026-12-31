@@ -22,8 +22,19 @@
 
 G_BEGIN_DECLS
 
+// translate both the path and its resize baseline in normalized coordinates
+void dt_masks_path_translate(dt_masks_form_t *form, const float dx, const float dy);
+struct dt_masks_path_resize_snapshot_t *dt_masks_path_resize_snapshot_ref(
+    struct dt_masks_path_resize_snapshot_t *snapshot);
+void dt_masks_path_resize_snapshot_unref(struct dt_masks_path_resize_snapshot_t *snapshot);
+void dt_masks_path_resize_restore(dt_masks_form_t *form, const dt_masks_form_t *saved);
+void dt_masks_path_resize_restore_unchanged(dt_masks_form_t *form,
+                                           const dt_masks_form_t *active,
+                                           const GPtrArray *versions);
+
 // internal asynchronous resize adapter; the existing form vtable stays
 // synchronous. Only compute may run off the GTK thread, on owned snapshots
+// prepare and finish hold the live form lock through their caller
 
 typedef struct dt_masks_path_resize_request_t dt_masks_path_resize_request_t;
 typedef enum dt_masks_path_resize_result_t

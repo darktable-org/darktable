@@ -5722,7 +5722,7 @@ static gint64 _controls_commit_last = 0;
 // rebuild of the list (the header update relocates the panel), which would
 // destroy the slider being dragged: it is held off, and what the list shows
 // follows the edit in place, as for a parametric row (_param_form_commit)
-static void _controls_commit_edit(dt_iop_module_t *module)
+static void _controls_commit_edit(dt_iop_module_t *module, const guint64 drag_id)
 {
   dt_iop_gui_blend_data_t *bd = module ? module->blend_data : NULL;
   const gboolean was_on =
@@ -5730,7 +5730,10 @@ static void _controls_commit_edit(dt_iop_module_t *module)
                & (DEVELOP_MASK_MASK | DEVELOP_MASK_FLEXI | DEVELOP_MASK_RASTER));
   if(bd) bd->masks_param_committing = TRUE;
   _controls_committing = TRUE;
-  dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
+  if(drag_id)
+    dt_dev_add_masks_history_item_for_drag(darktable.develop, module, drag_id);
+  else
+    dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
   _controls_committing = FALSE;
   if(bd)
   {
@@ -5741,7 +5744,7 @@ static void _controls_commit_edit(dt_iop_module_t *module)
 
 static void _controls_commit_now(dt_iop_module_t *module)
 {
-  _controls_commit_edit(module);
+  _controls_commit_edit(module, 0);
   _controls_commit_last = g_get_monotonic_time();
 }
 
@@ -5757,6 +5760,13 @@ static gboolean _controls_commit_timeout(gpointer data)
   return G_SOURCE_REMOVE;
 }
 
+static void _controls_commit_flush(void)
+{
+  if(!_controls_commit_timer) return;
+  g_source_remove(_controls_commit_timer);
+  _controls_commit_timeout(NULL);
+}
+
 static void _controls_commit_cancel(dt_iop_module_t *module)
 {
   if(!_controls_commit_timer || _controls_commit_module != module) return;
@@ -5769,11 +5779,8 @@ static void _controls_commit(dt_iop_module_t *module)
 {
   // another module's edit is waiting: it goes in first, and in order
   const dt_imgid_t imgid = darktable.develop->image_storage.id;
-  if(_controls_commit_timer && (_controls_commit_module != module || _controls_commit_imgid != imgid))
-  {
-    g_source_remove(_controls_commit_timer);
-    _controls_commit_timeout(NULL);
-  }
+  if(_controls_commit_module != module || _controls_commit_imgid != imgid)
+    _controls_commit_flush();
   if(!_controls_commit_timer
      && g_get_monotonic_time() - _controls_commit_last > CONTROLS_COMMIT_INTERVAL_MS * 1000)
   {
@@ -5890,8 +5897,11 @@ static void _controls_row_apply(dt_iop_module_t *module,
       }
       reshaped = g_list_prepend(reshaped, GINT_TO_POINTER(fpt->formid));
       const int saved_count = count;
+      // serialize geometry and resize snapshot changes with the pipe's form copy
+      dt_pthread_mutex_lock(&dev->history_mutex);
       sel->functions->modify_property(sel, prop, old_value, value, &sum, &count, &min,
                                       &max);
+      dt_pthread_mutex_unlock(&dev->history_mutex);
       if(count != saved_count && value != old_value)
         dt_masks_gui_form_create(sel, gui, fpos, dev->gui_module);
     }
@@ -5971,6 +5981,7 @@ typedef struct _controls_resize_request_t
 {
   dt_masks_path_resize_request_t *path;
   int amount;
+  guint64 drag_id;
 } _controls_resize_request_t;
 
 static void _controls_resize_run(gpointer data)
@@ -5988,12 +5999,34 @@ static void _controls_resize_request_free(gpointer data)
 
 static void _controls_resize_apply(gpointer data, gpointer owner)
 {
-  dt_masks_controls_row_editor_t *ed = owner;
+  const dt_masks_controls_row_editor_t *ed = owner;
+  dt_iop_module_t *module = ed->module;
+  const dt_mask_id_t formid = ed->formid;
   _controls_resize_request_t *request = data;
   dt_develop_t *dev = darktable.develop;
-  if(!dev || !g_list_find(dev->iop, ed->module)) return;
+  if(!dev || dev->gui_leaving || dev->requested_id != dev->image_storage.id
+     || !g_list_find(dev->iop, module)) return;
+
+  if(_controls_commit_timer)
+  {
+    // an earlier control edit must enter history before we replace any points
+    GWeakRef slider;
+    g_weak_ref_init(&slider, G_OBJECT(ed->widget[DT_MASKS_PROPERTY_OPACITY]));
+    _controls_commit_flush();
+    GtkWidget *widget = g_weak_ref_get(&slider);
+    g_weak_ref_clear(&slider);
+    if(!widget) return;
+    // the opacity control's parent owns the editor
+    GtkWidget *box = gtk_widget_get_parent(widget);
+    const gboolean attached = box && g_object_get_data(G_OBJECT(box), "controls-editor") == owner;
+    g_object_unref(widget);
+    if(!attached || dev != darktable.develop || dev->gui_leaving
+       || dev->requested_id != dev->image_storage.id
+       || !g_list_find(dev->iop, module)) return;
+  }
+
   dt_masks_form_gui_t *gui = dev->form_gui;
-  dt_masks_form_t *form = dt_masks_get_from_id(dev, ed->formid);
+  dt_masks_form_t *form = dt_masks_get_from_id(dev, formid);
   if(!form || !gui) return;
   dt_pthread_mutex_lock(&dev->history_mutex);
   const dt_masks_path_resize_result_t result = dt_masks_path_resize_finish(form, request->path);
@@ -6007,7 +6040,7 @@ static void _controls_resize_apply(gpointer data, gpointer owner)
 
   // the canvas may now show a solo edit or a different selection
   dt_masks_form_t *visible = dev->form_visible;
-  if(dev->gui_module == ed->module && visible && !gui->creation)
+  if(dev->gui_module == module && visible && !gui->creation)
   {
     if(visible->type & DT_MASKS_GROUP)
     {
@@ -6015,24 +6048,28 @@ static void _controls_resize_apply(gpointer data, gpointer owner)
       for(const GList *l = visible->points; l; l = g_list_next(l), pos++)
       {
         const dt_masks_point_group_t *point = l->data;
-        if(point->formid == ed->formid)
-          dt_masks_gui_form_create(form, gui, pos, ed->module);
+        if(point->formid == formid)
+          dt_masks_gui_form_create(form, gui, pos, module);
       }
     }
-    else if(visible->formid == ed->formid)
-      dt_masks_gui_form_create(form, gui, 0, ed->module);
+    else if(visible->formid == formid)
+      dt_masks_gui_form_create(form, gui, 0, module);
   }
-  _controls_commit(ed->module);
+  // record installed geometry before the user can leave or replay history
+  _controls_commit_edit(module, request->drag_id);
   dt_control_queue_redraw_center();
 }
 
 static void _controls_resize_schedule_commit(dt_masks_controls_row_editor_t *ed)
 {
   if(ed->resize_updating) return;
-  dt_masks_form_t *form = dt_masks_get_from_id(darktable.develop, ed->formid);
+  dt_develop_t *dev = darktable.develop;
   const int amount = (int)roundf(dt_bauhaus_slider_get(ed->resize_widget));
+  dt_pthread_mutex_lock(&dev->history_mutex);
+  dt_masks_form_t *form = dt_masks_get_from_id(dev, ed->formid);
   dt_masks_path_resize_request_t *path =
     dt_masks_path_resize_prepare(form, amount, _controls_resize_pct());
+  dt_pthread_mutex_unlock(&dev->history_mutex);
   if(!path) return;
   if(!ed->resize_async)
     ed->resize_async = dt_masks_async_new(ed, _controls_resize_run,
@@ -6040,6 +6077,7 @@ static void _controls_resize_schedule_commit(dt_masks_controls_row_editor_t *ed)
   _controls_resize_request_t *request = g_new0(_controls_resize_request_t, 1);
   request->path = path;
   request->amount = amount;
+  request->drag_id = dt_bauhaus_slider_get_change_drag_id(ed->resize_widget);
   dt_masks_async_submit(ed->resize_async, request);
 }
 
@@ -12678,7 +12716,7 @@ static void _group_opacity_changed(GtkWidget *w, dt_iop_module_t *module)
   const float value = dt_bauhaus_slider_get(w);
   marker->group_opacity = value;
   _group_opacity_update_tooltip(w, value);
-  _controls_commit_edit(module);
+  _controls_commit_edit(module, 0);
   dt_control_queue_redraw_center();
   // an opacity change can push this group -- or, since it scales every
   // member's own effective opacity too, any of its members -- across the
@@ -14648,7 +14686,7 @@ static void _update_param_row_display(dt_masks_param_row_editor_t *ed)
 static void _param_form_commit(dt_iop_module_t *module, const dt_mask_id_t formid)
 {
   dt_print(DT_DEBUG_MASKS, "[masks] parametric form %d: blendif edit committed", formid);
-  _controls_commit_edit(module);
+  _controls_commit_edit(module, 0);
 }
 
 // the toggle of the controls header, for the selected parametric element: the

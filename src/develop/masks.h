@@ -525,6 +525,8 @@ typedef struct dt_masks_form_t
   dt_mask_id_t formid;
   // version of the form
   int version;
+  // session-local grow/shrink state, shared with history copies
+  struct dt_masks_path_resize_snapshot_t *path_resize;
 } dt_masks_form_t;
 
 // a flexi group's marker: the first point of its list. NULL for a classic
@@ -678,9 +680,6 @@ extern const dt_masks_functions_t dt_masks_functions_gradient;
 extern const dt_masks_functions_t dt_masks_functions_group;
 extern const dt_masks_functions_t dt_masks_functions_parametric;
 extern const dt_masks_functions_t dt_masks_functions_raster;
-/** a path was moved by (dx, dy), in normalized coordinates: what it keeps for
-    its shrink or grow moves with it */
-void dt_masks_path_resize_follow_move(const dt_mask_id_t formid, const float dx, const float dy);
 /** the darkroom module a raster form reads its mask from, or NULL when it is
     gone. Resolved by operation and instance, as the form stores them */
 struct dt_iop_module_t *dt_masks_raster_source(const dt_masks_form_t *form);
@@ -1064,7 +1063,7 @@ void dt_masks_finish_flexi_migrations(dt_develop_t *dev);
 /** convert to flexi groups every classic group a migration kept
     (dev->pending_flexi_group_splits), in the live tree and every history
     snapshot, for the caller to write back. Call it after
-    dt_masks_read_masks_history(), which replaces dev->forms */
+    the reloaded forms have been installed in dev->forms */
 void dt_masks_normalize_flexi_groups(dt_develop_t *dev);
 
 /** we create a completely new form. */
@@ -1152,8 +1151,15 @@ void dt_masks_blend_blob_remap(GList *forms,
                                GList *taken,
                                GHashTable *taken_ids);
 
-/** read the forms from the db */
-void dt_masks_read_masks_history(dt_develop_t *dev, const dt_imgid_t imgid);
+/** read forms into history and return the active item's borrowed forms list */
+GList *dt_masks_read_masks_history(dt_develop_t *dev, const dt_imgid_t imgid);
+void dt_masks_restore_path_resize_after_undo(dt_develop_t *dev,
+                                             const GList *saved_history,
+                                             const int first_num);
+void dt_masks_restore_path_resize_after_reload(dt_develop_t *dev,
+                                              const GList *saved_history,
+                                              int saved_history_end,
+                                              const GList *active_forms);
 /** write the forms into the db */
 void dt_masks_write_masks_history_item(const dt_imgid_t imgid,
                                        const int num,

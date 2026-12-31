@@ -32,6 +32,7 @@
 //     between steps (nodes appearing and vanishing as the wheel turns)
 
 #include "flexi_fixture.h"
+#include "develop/masks/path.h"
 #include "test_path_resize_ai_mask.h"
 
 #include <math.h>
@@ -462,17 +463,7 @@ static void test_moving_a_path_keeps_its_original_outline(void **state)
   GArray *grown = _resized(form, 40);
 
   const float dx = 0.05f, dy = -0.03f;
-  for(GList *l = form->points; l; l = g_list_next(l))
-  {
-    dt_masks_point_path_t *pt = l->data;
-    pt->corner[0] += dx;
-    pt->corner[1] += dy;
-    pt->ctrl1[0] += dx;
-    pt->ctrl1[1] += dy;
-    pt->ctrl2[0] += dx;
-    pt->ctrl2[1] += dy;
-  }
-  dt_masks_path_resize_follow_move(form->formid, dx, dy);
+  dt_masks_path_translate(form, dx, dy);
 
   GArray *back = _resized(form, 0);
   GArray *grown_again = _resized(form, 40);
@@ -545,6 +536,102 @@ static void test_an_ai_mask_follows_its_offset(void **state)
   _free_form(form);
 }
 
+static void _resize_async(dt_masks_form_t *form, const int amount)
+{
+  dt_masks_path_resize_request_t *request = dt_masks_path_resize_prepare(form, amount, FALSE);
+  assert_non_null(request);
+  dt_masks_path_resize_compute(request);
+  assert_int_equal(dt_masks_path_resize_finish(form, request), DT_MASKS_PATH_RESIZE_APPLIED);
+  dt_masks_path_resize_free(request);
+}
+
+static dt_masks_form_t *_read_stored_path(const dt_masks_form_t *saved)
+{
+  const guint count = g_list_length(saved->points);
+  dt_masks_point_path_t *points = g_new(dt_masks_point_path_t, count);
+  guint i = 0;
+  for(const GList *l = saved->points; l; l = g_list_next(l))
+    memcpy(&points[i++], l->data, sizeof(*points));
+
+  dt_masks_form_t *form = dt_masks_form_from_stored(
+    &_dev, _dev.image_storage.id, saved->formid, saved->type, saved->name, saved->version,
+    points, count * sizeof(*points), count, saved->source, sizeof(saved->source));
+  g_free(points);
+  assert_non_null(form);
+  return form;
+}
+
+static void test_async_resize_survives_undo_and_redo(void **state)
+{
+  dt_masks_form_t *form = _ellipse_path(2200, 1100, 12);
+  GArray *original = _outline(form);
+  _dev.forms = g_list_append(NULL, form);
+
+  _resize_async(form, 1);
+  const dt_dev_history_item_t undone = { .forms = dt_masks_dup_forms_deep(_dev.forms, NULL) };
+
+  // the next resize evicts the old cached result
+  dt_conf_set_string("masks/path_resize_resolution", "1024");
+  _resize_async(form, 40);
+  const dt_dev_history_item_t redone = { .forms = dt_masks_dup_forms_deep(_dev.forms, NULL) };
+
+  // a live move must leave the baseline shared by the saved steps intact
+  dt_masks_path_translate(form, 0.05f, -0.03f);
+
+  GList recent = { .data = (gpointer)&redone };
+  GList earlier = { .data = (gpointer)&undone, .next = &recent };
+  const struct
+  {
+    const char *name;
+    const dt_dev_history_item_t *saved;
+    gboolean undo_reload;
+    float expected_offset;
+  } cases[] = {
+    { "undo to the earlier outline", &undone, TRUE, 1.0f },
+    { "redo to the later outline", &redone, TRUE, 40.0f },
+    { "reload the active outline at a new row number", &redone, FALSE, 40.0f },
+    { "reload a retained earlier outline at a new row number", &undone, FALSE, 1.0f },
+  };
+  for(size_t i = 0; i < G_N_ELEMENTS(cases); i++)
+  {
+    print_message("  %s\n", cases[i].name);
+    dt_dev_history_item_t reloaded = {
+      .num = cases[i].undo_reload ? 0 : 4,
+      .forms = g_list_append(NULL, _read_stored_path(cases[i].saved->forms->data))
+    };
+    GList before = { .data = (gpointer)cases[i].saved };
+    GList after = { .data = &reloaded };
+    _dev.history = &after;
+    _dev.history_end = reloaded.num + 1;
+    if(cases[i].undo_reload)
+      dt_masks_restore_path_resize_after_undo(&_dev, &before, 0);
+    else
+      dt_masks_restore_path_resize_after_reload(&_dev, &earlier, 2, reloaded.forms);
+    dt_masks_replace_current_forms(&_dev, reloaded.forms);
+
+    dt_masks_form_t *restored = _dev.forms->data;
+    float sum = 0.0f, min = -INFINITY, max = INFINITY, amount;
+    int count = 0;
+    restored->functions->modify_property(restored, DT_MASKS_PROPERTY_SIZE,
+                                        1.0f, 1.0f, &sum, &count, &min, &max);
+    assert_true(restored->functions->resize_get(restored, FALSE, &amount));
+    assert_float_equal(amount, cases[i].expected_offset, 0.01f);
+
+    _resize_async(restored, 0);
+    GArray *reset = _outline(restored);
+    assert_true(_hausdorff(reset, original) < 0.01);
+    g_array_free(reset, TRUE);
+    g_list_free_full(reloaded.forms, (GDestroyNotify)dt_masks_free_form);
+  }
+
+  g_array_free(original, TRUE);
+  g_list_free_full(undone.forms, (GDestroyNotify)dt_masks_free_form);
+  g_list_free_full(redone.forms, (GDestroyNotify)dt_masks_free_form);
+  g_list_free_full(_dev.forms, (GDestroyNotify)dt_masks_free_form);
+  g_list_free_full(_dev.allforms, (GDestroyNotify)dt_masks_free_form);
+  _dev.forms = _dev.allforms = _dev.history = NULL;
+}
+
 int main(void)
 {
   const struct CMUnitTest tests[] = {
@@ -565,6 +652,7 @@ int main(void)
     cmocka_unit_test(test_changing_a_setting_is_not_answered_from_the_cache),
     cmocka_unit_test(test_moving_a_path_keeps_its_original_outline),
     cmocka_unit_test(test_an_ai_mask_follows_its_offset),
+    cmocka_unit_test(test_async_resize_survives_undo_and_redo),
   };
   return cmocka_run_group_tests(tests, _setup, _teardown);
 }
