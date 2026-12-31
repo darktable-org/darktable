@@ -1552,11 +1552,11 @@ static float4 _apply_dng_gain_table_map(float4 prophoto_rgb,
   const int v1 = min(v0 + 1, pv - 1), h1 = min(h0 + 1, ph - 1), n1 = min(n0 + 1, pn - 1);
   const float av = fv - v0, ah = fh - h0, an = fn - n0;
 
-  const float g00 = mix(gains[(v0 * ph + h0) * pn + n0], gains[(v0 * ph + h0) * pn + n1], an);
-  const float g01 = mix(gains[(v0 * ph + h1) * pn + n0], gains[(v0 * ph + h1) * pn + n1], an);
-  const float g10 = mix(gains[(v1 * ph + h0) * pn + n0], gains[(v1 * ph + h0) * pn + n1], an);
-  const float g11 = mix(gains[(v1 * ph + h1) * pn + n0], gains[(v1 * ph + h1) * pn + n1], an);
-  const float gain = mix(mix(g00, g01, ah), mix(g10, g11, ah), av);
+  const float g00 = dt_mix(gains[(v0 * ph + h0) * pn + n0], gains[(v0 * ph + h0) * pn + n1], an);
+  const float g01 = dt_mix(gains[(v0 * ph + h1) * pn + n0], gains[(v0 * ph + h1) * pn + n1], an);
+  const float g10 = dt_mix(gains[(v1 * ph + h0) * pn + n0], gains[(v1 * ph + h0) * pn + n1], an);
+  const float g11 = dt_mix(gains[(v1 * ph + h1) * pn + n0], gains[(v1 * ph + h1) * pn + n1], an);
+  const float gain = dt_mix(dt_mix(g00, g01, ah), dt_mix(g10, g11, ah), av);
 
   return prophoto_rgb * (float4)gain;
 }
