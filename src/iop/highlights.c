@@ -932,7 +932,7 @@ void process(dt_iop_module_t *self,
     if(dmode == DT_IOP_HIGHLIGHTS_CLIP)
     {
       process_clip(self, piece, ivoid, ovoid, roi_in, roi_out, clipper);
-      const float m = dt_iop_get_processed_minimum(piece);
+      const float m = dt_iop_get_processed_maximum(piece);
       for_three_channels(k) pipe->dsc.processed_maximum[k] = m;
     }
     else
