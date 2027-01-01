@@ -28,6 +28,11 @@
 #include "gui/gtk.h"
 #include "gui/guides.h"
 #include "gui/presets.h"
+
+#ifdef USE_LUA
+#include "lua/call.h"
+#endif
+
 #include <glib-2.0/gio/gio.h>
 #include <glib-2.0/gio/gmenu.h>
 #include <glib-2.0/glib-object.h>
@@ -1007,6 +1012,16 @@ void dt_gui_presets_apply_preset(const gchar* name,
     dt_gui_presets_apply_blend_params(module, blendop_params, blendop_version, bl_length);
 
     DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_PRESET_APPLIED, module);
+
+#ifdef USE_LUA
+    dt_lua_async_call_alien(dt_lua_event_trigger_wrapper,
+        0, NULL, NULL,
+        LUA_ASYNC_TYPENAME, "const char*", "preset-applied",
+        LUA_ASYNC_TYPENAME, "const char*", module->name(),
+        LUA_ASYNC_TYPENAME, "const char*", dt_util_localize_segmented_name(name, FALSE),
+        LUA_ASYNC_DONE);
+#endif
+
 
     if(!writeprotect) dt_gui_store_last_preset(name);
   }
