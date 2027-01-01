@@ -1686,13 +1686,30 @@ colorin_clipping (read_only image2d_t in, write_only image2d_t out, const int wi
 
 /* kernel for input profile conversion directly to working RGB */
 kernel void
-colorin_rgb (read_only image2d_t in, write_only image2d_t out, const int width, const int height,
-                 global float *cmat, global float *lmat,
-                 read_only image2d_t lutr, read_only image2d_t lutg, read_only image2d_t lutb,
-                 const int blue_mapping, global const float (*const a)[3], global const float *corr,
-                 const float scale, const int hue_div, const int sat_div, const int val_div, global const float *dev_hsm, const int encoding, const int use_hsm, const int hdr_transfer,
-                 const int clipping, constant dt_colorspaces_iccprofile_info_cl_t *work,
-                 read_only image2d_t work_lut, const int lab_input)
+colorin_rgb(read_only image2d_t in,
+            write_only image2d_t out,
+            const int width,
+            const int height,
+            global const float *cmat,
+            global const float *lmat,
+            read_only image2d_t lutr,
+            read_only image2d_t lutg,
+            read_only image2d_t lutb,
+            const int blue_mapping,
+            global const float (*const a)[3],
+            global const float *corr,
+            const float scale,
+            const int hue_div,
+            const int sat_div,
+            const int val_div,
+            global const float *dev_hsm,
+            const int encoding,
+            const int use_hsm,
+            const int hdr_transfer,
+            const int clipping,
+            constant dt_colorspaces_iccprofile_info_cl_t *work,
+            read_only image2d_t work_lut,
+            const int lab_input)
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
@@ -1750,17 +1767,17 @@ colorin_rgb (read_only image2d_t in, write_only image2d_t out, const int width, 
   }
 
   // the first matrix maps directly to working RGB, or to the clipping gamut
-  float4 linear = (float4)(0.0f);
+  float linear[3] = { 0.0f, 0.0f, 0.0f };
   for(int j = 0; j < 3; j++)
     for(int i = 0; i < 3; i++) linear[j] += cmat[3*j+i] * cam[i];
   if(clipping)
   {
-    float4 clipped = clip4(linear);
-    linear = (float4)(0.0f);
+    const float clipped[3] = { clipf(linear[0]), clipf(linear[1]), clipf(linear[2]) };
+    linear[0] = linear[1] = linear[2] = 0.0f;
     for(int j = 0; j < 3; j++)
       for(int i = 0; i < 3; i++) linear[j] += lmat[3*j+i] * clipped[i];
   }
-  pixel = linear;
+  pixel = (float4){ linear[0],  linear[1],  linear[2], 0.0f };
   if(use_hsm)
   {
     float4 prophoto_rgb = XYZ_to_prophotorgb(matrix_product(pixel, work->matrix_in)) / (float4)scale;
