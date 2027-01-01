@@ -431,9 +431,9 @@ int store(dt_imageio_module_storage_t *self,
     {
       // a list variable multiplied out to more files than we will produce
       dt_print(DT_DEBUG_ALWAYS,
-               "[imageio_storage_disk] pattern `%s' expands to too many files",
+               "[imageio_storage_disk] pattern `%s' expands to too many files or leaves its directory",
                d->filename);
-      dt_control_log(_("filename pattern `%s' expands to too many files"),
+      dt_control_log(_("filename pattern `%s' expands to too many files or leaves its directory"),
                      d->filename);
       fail = TRUE;
     }
