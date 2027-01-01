@@ -134,6 +134,10 @@ changes (where available).
   a mask shape being drawn, which made small values hard to set. They
   are logarithmic again and no longer round to whole percents.
 
+- Fixed the gamut boundary used by the color balance rgb, color equalizer,
+  color harmonizer and saturation curve modules, which was off in hue by
+  up to 0.7°. Saturated colors close to the boundary can change slightly.
+
 ## Lua
 
 ### API Version
