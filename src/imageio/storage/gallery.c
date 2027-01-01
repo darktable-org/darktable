@@ -297,7 +297,7 @@ int store(dt_imageio_module_storage_t *self,
   d->vp->export_extension = format->extension(fdata);
 
   gchar *result_tmp_dir = dt_variables_expand_path(d->vp, d->filename, TRUE);
-  g_strlcpy(tmp_dir, result_tmp_dir, sizeof(tmp_dir));
+  if(result_tmp_dir) g_strlcpy(tmp_dir, result_tmp_dir, sizeof(tmp_dir));
   g_free(result_tmp_dir);
 
   // if filenamepattern is a directory just add ${FILE.NAME} as default..
@@ -319,6 +319,10 @@ int store(dt_imageio_module_storage_t *self,
   g_free(fixed_path);
 
   gchar *result_filename = dt_variables_expand_path(d->vp, d->filename, TRUE);
+  if(!result_filename)
+  {
+    return 1;
+  }
   g_strlcpy(filename, result_filename, sizeof(filename));
   g_free(result_filename);
 

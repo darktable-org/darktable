@@ -1542,6 +1542,141 @@ static gchar *_normalize_separators(const gchar *source)
   return result;
 }
 
+static gboolean _is_path_sep(const char c)
+{
+  return c == '/' || c == G_DIR_SEPARATOR;
+}
+
+// lexically normalize a path into its components, resolving "." and "..".
+// *absolute is set for a rooted path (a Windows drive letter is kept as the
+// first component). ".." can't climb above the root of an absolute path
+static GPtrArray *_split_path(const char *path, gboolean *absolute)
+{
+  GPtrArray *comps = g_ptr_array_new_with_free_func(g_free);
+  *absolute = FALSE;
+  gboolean drive = FALSE;
+
+  if(_is_path_sep(path[0]))
+    *absolute = TRUE;
+  else if(G_DIR_SEPARATOR == '\\' && g_ascii_isalpha(path[0]) && path[1] == ':')
+  {
+    *absolute = drive = TRUE;
+    g_ptr_array_add(comps, g_strndup(path, 2));
+    path += 2;
+  }
+
+  const char *start = path;
+  for(const char *c = path;; c++)
+  {
+    if(*c && !_is_path_sep(*c)) continue;
+
+    const size_t len = c - start;
+    if(len == 2 && start[0] == '.' && start[1] == '.')
+    {
+      const guint keep = drive ? 1 : 0;
+      if(comps->len > keep
+         && g_strcmp0(g_ptr_array_index(comps, comps->len - 1), ".."))
+        g_ptr_array_remove_index(comps, comps->len - 1);
+      else if(!*absolute)
+        g_ptr_array_add(comps, g_strdup(".."));
+    }
+    else if(len > 0 && !(len == 1 && start[0] == '.'))
+      g_ptr_array_add(comps, g_strndup(start, len));
+
+    if(!*c) break;
+    start = c + 1;
+  }
+  return comps;
+}
+
+// is `path` the directory `base` or located below it? purely lexical
+static gboolean _path_is_within(const char *path, const char *base)
+{
+  gboolean path_abs, base_abs;
+  GPtrArray *pc = _split_path(path, &path_abs);
+  GPtrArray *bc = _split_path(base, &base_abs);
+
+  gboolean within = path_abs == base_abs && pc->len >= bc->len;
+  for(guint i = 0; within && i < bc->len; i++)
+  {
+    const char *a = g_ptr_array_index(pc, i);
+    const char *b = g_ptr_array_index(bc, i);
+    within = (G_DIR_SEPARATOR == '\\') ? !g_ascii_strcasecmp(a, b) : !strcmp(a, b);
+  }
+
+  g_ptr_array_free(pc, TRUE);
+  g_ptr_array_free(bc, TRUE);
+  return within;
+}
+
+// does the path component starting at `c` contain a variable?
+static gboolean _component_has_variable(const gchar *c)
+{
+  int depth = 0;
+  gboolean found = FALSE;
+  for(; *c && !(depth == 0 && _is_path_sep(*c)); c++)
+  {
+    if(*c == '\\' && c[1] && G_DIR_SEPARATOR != '\\')
+      c++;
+    else if(*c == '$' && c[1] == '(')
+    {
+      found = TRUE;
+      depth++;
+      c++;
+    }
+    else if(*c == ')' && depth > 0)
+      depth--;
+  }
+  return found;
+}
+
+// the directory the user fixed at the start of a pattern: the leading
+// components up to the first one, after the very first, that contains a
+// variable. a variable can carry image controlled text (tags, titles, ...)
+// and so must not be able to leave that directory. returns NULL if there is
+// no such later variable, as then nothing in the pattern can escape
+static gchar *_pattern_base(const gchar *pattern)
+{
+  int depth = 0;
+  for(const gchar *c = pattern; *c; c++)
+  {
+    if(*c == '\\' && c[1] && G_DIR_SEPARATOR != '\\')
+      c++;
+    else if(*c == '$' && c[1] == '(')
+    {
+      depth++;
+      c++;
+    }
+    else if(*c == ')' && depth > 0)
+      depth--;
+    else if(depth == 0 && _is_path_sep(*c) && _component_has_variable(c + 1))
+      return g_strndup(pattern, c - pattern + 1);
+  }
+  return NULL;
+}
+
+// expand the fixed base of the pattern, to compare the results against
+static gchar *_expand_base(dt_variables_params_t *params, const gchar *pattern)
+{
+  gchar *base_pattern = _pattern_base(pattern);
+  if(!base_pattern) return NULL;
+  gchar *base = _expand_once(params, base_pattern, FALSE);
+  g_free(base_pattern);
+  return base;
+}
+
+static gboolean _check_within_base(const gchar *base,
+                                   const gchar *path,
+                                   const gchar *pattern)
+{
+  if(!base || _path_is_within(path, base)) return TRUE;
+
+  dt_print(DT_DEBUG_ALWAYS,
+           "[variables] `%s' expands to `%s', outside of its base directory `%s'",
+           pattern, path, base);
+  return FALSE;
+}
+
 char *dt_variables_expand_path(dt_variables_params_t *params,
                                gchar *source,
                                const gboolean iterate)
@@ -1552,9 +1687,17 @@ char *dt_variables_expand_path(dt_variables_params_t *params,
     ? _normalize_separators(source)
     : NULL;
 
-  char *result = dt_variables_expand(params,
-                                     normalized ? normalized : source,
-                                     iterate);
+  gchar *pattern = normalized ? normalized : source;
+  char *result = dt_variables_expand(params, pattern, iterate);
+
+  // image controlled text must not lead out of the directory the pattern starts with
+  gchar *base = _expand_base(params, pattern);
+  if(!_check_within_base(base, result, pattern))
+  {
+    g_free(result);
+    result = NULL;
+  }
+  g_free(base);
   g_free(normalized);
   return result;
 }
@@ -1696,6 +1839,14 @@ GList *dt_variables_expand_path_multi(dt_variables_params_t *params,
   }
 
   params->data->lists_mode = saved_mode;
+
+  // as in dt_variables_expand_path(), refuse any path leaving the base directory
+  gchar *base = params->data->list_error ? NULL : _expand_base(params, pattern);
+  for(GList *l = results; l && !params->data->list_error; l = g_list_next(l))
+    if(!_check_within_base(base, l->data, pattern))
+      params->data->list_error = TRUE;
+  g_free(base);
+
   if(params->data->list_error)
   {
     g_list_free_full(results, g_free);

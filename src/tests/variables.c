@@ -471,6 +471,56 @@ static int test_category_each(void)
     g_list_free_full(paths, g_free);
   }
 
+  // image controlled text must not lead out of the directory the pattern names
+  {
+    failed += _sql_exec("INSERT INTO data.tags (id, name) VALUES (20, 'Esc|../../etc')");
+    failed += _sql_exec("INSERT INTO main.tagged_images (imgid, tagid, position) "
+                        "VALUES (4242, 20, 0)");
+
+    GList *paths = dt_variables_expand_path_multi(
+      params, g_strdup("/out/$(CATEGORY_EACH[0,Esc])/img"), FALSE);
+    if(paths)
+    {
+      printf("  [FAIL] traversal rejected (multi): got '%s'\n", (char *)paths->data);
+      failed++;
+      g_list_free_full(paths, g_free);
+    }
+    else printf("  [OK] traversal rejected (multi)\n");
+
+    char *path = dt_variables_expand_path(
+      params, g_strdup("/out/$(CATEGORY_EACH[0,Esc])/img"), FALSE);
+    if(path)
+    {
+      printf("  [FAIL] traversal rejected: got '%s'\n", path);
+      failed++;
+      g_free(path);
+    }
+    else printf("  [OK] traversal rejected\n");
+
+    // staying below the base is fine, also with a user written ".." in it
+    path = dt_variables_expand_path(
+      params, g_strdup("/out/a/../$(CATEGORY_EACH[0,Person])/img"), FALSE);
+    if(g_strcmp0(path, "/out/a/../Jane,John/img"))
+    {
+      printf("  [FAIL] contained path: got '%s'\n", path);
+      failed++;
+    }
+    else printf("  [OK] contained path\n");
+    g_free(path);
+
+    // a leading variable names the base, a user written ".." before the
+    // first image controlled component belongs to the base
+    path = dt_variables_expand_path(
+      params, g_strdup("/out/../x/$(CATEGORY_EACH[0,Person])"), FALSE);
+    if(g_strcmp0(path, "/out/../x/Jane,John"))
+    {
+      printf("  [FAIL] user written dotdot in base: got '%s'\n", path);
+      failed++;
+    }
+    else printf("  [OK] user written dotdot in base\n");
+    g_free(path);
+  }
+
   // too many combinations must fail rather than flood the filesystem
   {
     failed += _sql_exec(

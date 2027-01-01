@@ -269,6 +269,10 @@ int store(dt_imageio_module_storage_t *self, dt_imageio_module_data_t *sdata, co
     d->vp->export_extension = format->extension(fdata);
 
     gchar *result_filename = dt_variables_expand_path(d->vp, d->filename, TRUE);
+    if(!result_filename)
+    {
+      return 1;
+    }
     g_strlcpy(filename, result_filename, sizeof(filename));
     g_free(result_filename);
 
