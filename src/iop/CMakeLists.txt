@@ -170,7 +170,8 @@ add_iop(negadoctor "negadoctor.c")
 add_iop(channelmixerrgb "channelmixerrgb.c" "../chart/common.c")
 # The OpenCL kernels follow the CPU loop operation by operation, which the
 # Release -ffast-math would reassociate and contract to fma.
-target_compile_options(channelmixerrgb PRIVATE -fno-fast-math -ffp-contract=off)
+# The last two flags don't change results, GCC needs them to vectorize the loop.
+target_compile_options(channelmixerrgb PRIVATE -fno-fast-math -ffp-contract=off -fno-math-errno -fno-trapping-math)
 add_iop(censorize "censorize.c")
 add_iop(colorbalancergb "colorbalancergb.c")
 add_iop(cacorrectrgb "cacorrectrgb.c")
