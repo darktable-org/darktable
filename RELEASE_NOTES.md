@@ -57,7 +57,7 @@ changes (where available).
 
 ## Performance Improvements
 
-- N/A
+- AgX takes about half the time on the CPU.
 
 ## Documentation updates
 

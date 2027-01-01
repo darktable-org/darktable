@@ -23,6 +23,7 @@
 #include "common/iop_profile.h"
 #include "common/math.h"
 #include "common/matrices.h"
+#include "common/pixel_blocks.h"
 #include "control/control.h"
 #include "develop/develop.h"
 #include "develop/imageop.h"
@@ -540,13 +541,6 @@ static inline float _luminance_from_profile(dt_aligned_pixel_t pixel,
 }
 
 
-static inline float _line(const float x,
-                          const float slope,
-                          const float intercept)
-{
-  return slope * x + intercept;
-}
-
 /*
  * s_t, s_t at https://www.desmos.com/calculator/yrysofmx8h
  * The maths has been rewritten for symmetry, but is equivalent.
@@ -614,51 +608,88 @@ static inline float _scaled_sigmoid(const float x,
   return scale * _sigmoid(slope * (x - transition_x) / scale, power) + transition_y;
 }
 
-// Fallback toe/shoulder, so we can always reach black and white.
-// See https://www.desmos.com/calculator/gijzff3wlv
-static inline float _fallback_toe(const float x,
-                                  const tone_mapping_params_t *params)
+// One end of the curve, the toe or the shoulder, as
+// scale * z / (1 + z^power)^inv_power + offset, with z = slope * x + intercept.
+// The fallback, so we can always reach black and white, has inv_power = 0 and
+// is scale * z^power + offset, see https://www.desmos.com/calculator/gijzff3wlv
+typedef struct curve_end_t
 {
-  return x < 0.f
-           ? params->target_black
-           : params->target_black
-             + fmaxf(0.f, params->toe_fallback_coefficient * powf(x, params->toe_fallback_power));
+  float slope, intercept, power, inv_power, scale, offset;
+} curve_end_t;
+
+static inline curve_end_t _curve_end(const float curve_slope,
+                                     const float scale,
+                                     const float power,
+                                     const float transition_x,
+                                     const float transition_y)
+{
+  // as in _scaled_sigmoid()
+  const float slope = curve_slope / scale;
+  return (curve_end_t){ slope, -slope * transition_x, power, 1.f / power, scale, transition_y };
 }
 
-static inline float _fallback_shoulder(const float x,
-                                       const tone_mapping_params_t *params)
+#define CURVE_BLOCK (4 * DT_BLOCK)
+
+// the curve for values from 0 to 1, in place. One loop per power function:
+// GCC does not vectorize a loop with several of them
+DT_BLOCK_STEP void _apply_curve_block(float *const restrict values,
+                                      const tone_mapping_params_t *params)
 {
-  return x >= 1.f
-           ? params->target_white
-           : params->target_white
-             - fmaxf(0.f, params->shoulder_fallback_coefficient
-                          * powf(1.f - x, params->shoulder_fallback_power));
+  const float toe_x = params->toe_transition_x;
+  const float shoulder_x = params->shoulder_transition_x;
+  const float slope = params->slope;
+  const float intercept = params->intercept;
+  const float black = params->target_black;
+  const float white = params->target_white;
+  const curve_end_t toe = params->need_convex_toe
+    ? (curve_end_t){ 1.f, 0.f, params->toe_fallback_power, 0.f,
+                     fmaxf(0.f, params->toe_fallback_coefficient), black }
+    : _curve_end(slope, params->toe_scale, params->toe_power, toe_x, params->toe_transition_y);
+  const curve_end_t shoulder = params->need_concave_shoulder
+    ? (curve_end_t){ -1.f, 1.f, params->shoulder_fallback_power, 0.f,
+                     -fmaxf(0.f, params->shoulder_fallback_coefficient), white }
+    : _curve_end(slope, params->shoulder_scale, params->shoulder_power, shoulder_x,
+                 params->shoulder_transition_y);
+
+  float DT_ALIGNED_ARRAY z[CURVE_BLOCK];
+  float DT_ALIGNED_ARRAY z_to_power[CURVE_BLOCK];
+  float DT_ALIGNED_ARRAY divisor[CURVE_BLOCK];
+
+  DT_OMP_SIMD(aligned(values, z : 64))
+  for(size_t k = 0; k < CURVE_BLOCK; k++)
+  {
+    const float x = values[k];
+    const float end = (x < toe_x ? toe.slope : shoulder.slope) * x
+                      + (x < toe_x ? toe.intercept : shoulder.intercept);
+    z[k] = MAX(end, 0.f);
+  }
+  DT_OMP_SIMD(aligned(values, z, z_to_power : 64))
+  for(size_t k = 0; k < CURVE_BLOCK; k++)
+    z_to_power[k] = dt_block_pow(z[k], values[k] < toe_x ? toe.power : shoulder.power);
+  DT_OMP_SIMD(aligned(values, z_to_power, divisor : 64))
+  for(size_t k = 0; k < CURVE_BLOCK; k++)
+    divisor[k] = dt_block_pow(1.f + z_to_power[k], values[k] < toe_x ? toe.inv_power : shoulder.inv_power);
+  DT_OMP_SIMD(aligned(values, z, z_to_power, divisor : 64))
+  for(size_t k = 0; k < CURVE_BLOCK; k++)
+  {
+    const float x = values[k];
+    const float inv_power = x < toe_x ? toe.inv_power : shoulder.inv_power;
+    const float shape = inv_power > 0.f ? z[k] / divisor[k] : z_to_power[k];
+    const float end = (x < toe_x ? toe.scale : shoulder.scale) * shape
+                      + (x < toe_x ? toe.offset : shoulder.offset);
+    const float line = slope * x + intercept;
+    const float y = (x < toe_x || x > shoulder_x) ? end : line;
+    const float above_black = MAX(y, black);
+    values[k] = MIN(above_black, white);
+  }
 }
 
-static inline float _apply_curve(const float x,
-                                 const tone_mapping_params_t *params)
+static float _apply_curve(const float x,
+                          const tone_mapping_params_t *params)
 {
-  float result = 0.f;
-
-  if(x < params->toe_transition_x)
-  {
-    result = params->need_convex_toe
-               ? _fallback_toe(x, params)
-               : _scaled_sigmoid(x, params->toe_scale, params->slope, params->toe_power,
-                                 params->toe_transition_x, params->toe_transition_y);
-  }
-  else if(x <= params->shoulder_transition_x)
-  {
-    result = _line(x, params->slope, params->intercept);
-  }
-  else
-  {
-    result = params->need_concave_shoulder
-               ? _fallback_shoulder(x, params)
-               : _scaled_sigmoid(x, params->shoulder_scale, params->slope, params->shoulder_power,
-                                 params->shoulder_transition_x, params->shoulder_transition_y);
-  }
-  return CLAMPF(result, params->target_black, params->target_white);
+  float DT_ALIGNED_ARRAY values[CURVE_BLOCK] = { x };
+  _apply_curve_block(values, params);
+  return values[0];
 }
 
 // 'lerp', but take care of the boundary: hue wraps around 1->0
@@ -681,55 +712,51 @@ static inline float _lerp_hue(const float original_hue,
   return mixed_hue - floorf(mixed_hue);
 }
 
-static inline float _apply_slope_lift(const float x,
-                                        const float slope,
-                                        const float lift)
+// all channels of a block, in place
+DT_BLOCK_STEP void _agx_look_block(float *const restrict rgb,
+                                   const tone_mapping_params_t *params,
+                                   const dt_colormatrix_t rendering_to_xyz_transposed)
 {
   // https://www.desmos.com/calculator/8a26bc7eb8
-  const float m = slope / (1.f + lift);
-  const float b = lift * m;
-  return fmaf(m, x, b);
-}
-
-DT_OMP_DECLARE_SIMD(aligned(pixel_in_out : 16))
-static inline void _agx_look(dt_aligned_pixel_t pixel_in_out,
-                             const tone_mapping_params_t *params,
-                             const dt_colormatrix_t rendering_to_xyz_transposed)
-{
-  const float slope = params->look_slope;
-  const float lift = params->look_lift;
+  const float slope = params->look_slope / (1.f + params->look_lift);
+  const float lift = params->look_lift * slope;
   const float power = params->look_power;
   const float sat = params->look_saturation;
 
-  for_three_channels(k, aligned(pixel_in_out : 16))
+  DT_OMP_SIMD(aligned(rgb : 64))
+  for(size_t k = 0; k < CURVE_BLOCK; k++)
   {
-    const float value_with_slope_and_lift = _apply_slope_lift(pixel_in_out[k], slope, lift);
-    pixel_in_out[k] =
-      value_with_slope_and_lift > 0.f
-      ? powf(value_with_slope_and_lift, power)
-      : value_with_slope_and_lift;
+    const float value = slope * rgb[k] + lift;
+    const float raised = dt_block_pow(MAX(value, 0.f), power);
+    rgb[k] = value > 0.f ? raised : value;
   }
 
-  const float luma = _luminance_from_matrix(pixel_in_out, rendering_to_xyz_transposed);
-
-  // saturation
-  for_three_channels(k, aligned(pixel_in_out : 16))
+  for(size_t k = 0; k < CURVE_BLOCK; k += 4)
   {
-    pixel_in_out[k] = luma + sat * (pixel_in_out[k] - luma);
+    const float luma = _luminance_from_matrix(rgb + k, rendering_to_xyz_transposed);
+
+    // saturation
+    for_each_channel(c)
+      rgb[k + c] = luma + sat * (rgb[k + c] - luma);
   }
 }
 
-static inline float _apply_log_encoding(const float x,
-                                        const float range_in_ev,
-                                        const float black_relative_ev)
+// linear RGB to the input of the curve, from 0 to 1, in place
+DT_BLOCK_STEP void _apply_log_encoding_block(float *const restrict rgb,
+                                             const float range_in_ev,
+                                             const float black_relative_ev)
 {
-  // Assume input is linear RGB relative to 0.18 mid-gray
-  // Ensure value > 0 before log
-  const float x_relative = fmaxf(_epsilon, x / 0.18f);
-  // normalise to [0, 1] based on black_relative_ev and range_in_ev
-  const float mapped = (log2f(fmaxf(x_relative, 0.f)) - black_relative_ev) / range_in_ev;
-  // Clamp result to [0, 1] - this is the input domain for the curve
-  return CLIP(mapped);
+  DT_OMP_SIMD(aligned(rgb : 64))
+  for(size_t k = 0; k < CURVE_BLOCK; k++)
+  {
+    // Assume input is linear RGB relative to 0.18 mid-gray
+    // Ensure value > 0 before log
+    const float x_relative = MAX(rgb[k] / 0.18f, _epsilon);
+    // normalise to [0, 1] based on black_relative_ev and range_in_ev
+    const float mapped = (dt_block_log2(x_relative) - black_relative_ev) / range_in_ev;
+    const float positive = MAX(mapped, 0.f);
+    rgb[k] = MIN(positive, 1.f);
+  }
 }
 
 // see https://www.desmos.com/calculator/gijzff3wlv
@@ -1185,53 +1212,45 @@ static inline void _agx_hdr(dt_aligned_pixel_t pixel_in_out,
     pixel_in_out[k] = hdr->headroom * darkened[k];
 }
 
-static void _agx_tone_mapping(dt_aligned_pixel_t rgb_in_out,
-                              const tone_mapping_params_t *params,
-                              const dt_colormatrix_t rendering_to_xyz_transposed)
+DT_BLOCK_STEP void _agx_tone_mapping_block(float *const restrict rgb,
+                                           const tone_mapping_params_t *params,
+                                           const dt_colormatrix_t rendering_to_xyz_transposed)
 {
   // record current chromaticity angle
-  dt_aligned_pixel_t hsv_pixel = { 0.f };
+  float h_before[DT_BLOCK] = { 0.f };
   if(params->restore_hue)
-    dt_RGB_2_HSV(rgb_in_out, hsv_pixel);
-  const float h_before = hsv_pixel[0];
+    for(size_t i = 0; i < DT_BLOCK; i++)
+    {
+      dt_aligned_pixel_t hsv_pixel;
+      dt_RGB_2_HSV(rgb + 4 * i, hsv_pixel);
+      h_before[i] = hsv_pixel[0];
+    }
 
-  dt_aligned_pixel_t transformed_pixel = { 0.f };
-
-  for_three_channels(k, aligned(rgb_in_out, transformed_pixel : 16))
-  {
-    const float log_value = _apply_log_encoding(rgb_in_out[k], params->range_in_ev, params->black_relative_ev);
-    transformed_pixel[k] = _apply_curve(log_value, params);
-  }
+  _apply_log_encoding_block(rgb, params->range_in_ev, params->black_relative_ev);
+  _apply_curve_block(rgb, params);
 
   if(params->look_tuned)
-    _agx_look(transformed_pixel, params, rendering_to_xyz_transposed);
+    _agx_look_block(rgb, params, rendering_to_xyz_transposed);
 
   // Linearize
-  for_three_channels(k, aligned(transformed_pixel : 16))
-  {
-    transformed_pixel[k] = powf(fmaxf(0.f, transformed_pixel[k]), params->curve_gamma);
-  }
+  const float gamma = params->curve_gamma;
+  DT_OMP_SIMD(aligned(rgb : 64))
+  for(size_t k = 0; k < CURVE_BLOCK; k++)
+    rgb[k] = dt_block_pow(MAX(rgb[k], 0.f), gamma);
 
   if(params->hdr.enabled)
-    _agx_hdr(transformed_pixel, &params->hdr);
+    for(size_t k = 0; k < CURVE_BLOCK; k += 4)
+      _agx_hdr(rgb + k, &params->hdr);
 
-  // get post-curve chroma angle
+  // Mix hue back if requested
   if(params->restore_hue)
-  {
-    dt_RGB_2_HSV(transformed_pixel, hsv_pixel);
-
-    float h_after = hsv_pixel[0];
-
-    // Mix hue back if requested
-    h_after = _lerp_hue(h_before, h_after, params->look_original_hue_mix_ratio);
-
-    hsv_pixel[0] = h_after;
-    dt_HSV_2_RGB(hsv_pixel, rgb_in_out);
-  }
-  else
-  {
-    copy_pixel(rgb_in_out, transformed_pixel);
-  }
+    for(size_t i = 0; i < DT_BLOCK; i++)
+    {
+      dt_aligned_pixel_t hsv_pixel;
+      dt_RGB_2_HSV(rgb + 4 * i, hsv_pixel);
+      hsv_pixel[0] = _lerp_hue(h_before[i], hsv_pixel[0], params->look_original_hue_mix_ratio);
+      dt_HSV_2_RGB(hsv_pixel, rgb + 4 * i);
+    }
 }
 
 // the curve, plus the darkening of HDR output, gamma-encoded and relative to the peak
@@ -1473,6 +1492,7 @@ static void _create_matrices(const primaries_params_t *params,
                      base_to_pipe_transposed);
 }
 
+__DT_CLONE_TARGETS__
 void process(dt_iop_module_t *self,
              dt_dev_pixelpipe_iop_t *piece,
              const void *const ivoid,
@@ -1526,43 +1546,54 @@ void process(dt_iop_module_t *self,
     : d->tone_mapping_params;
 
   DT_OMP_FOR()
-  for(size_t k = 0; k < 4 * n_pixels; k += 4)
+  for(size_t start = 0; start < n_pixels; start += DT_BLOCK)
   {
-    const float *const restrict pix_in = in + k;
-    dt_aligned_pixel_t sanitised_in = { 0.f };
-    for_each_channel(c)
-    {
-      const float component = pix_in[c];
-      // allow about 22.5 EV above mid-gray, including out-of-gamut pixels, getting rid of NaNs
-      sanitised_in[c] = isnan(component) ? 0.f : CLAMPF(component, -1e6f, 1e6f);
-    }
-    float *const restrict pix_out = out + k;
+    const size_t pixels = MIN(DT_BLOCK, n_pixels - start);
+    const float *const restrict pix_in = in + 4 * start;
+    float *const restrict pix_out = out + 4 * start;
+    float DT_ALIGNED_ARRAY rendering_rgb[CURVE_BLOCK] = { 0.f };
 
-    // Convert from pipe working space to base space
-    dt_aligned_pixel_t base_rgb = { 0.f };
-    if(base_working_same_profile)
+    for(size_t k = 0; k < 4 * pixels; k += 4)
     {
-      copy_pixel(base_rgb, sanitised_in);
-    }
-    else
-    {
-      dt_apply_transposed_color_matrix(sanitised_in, pipe_to_base_transposed, base_rgb);
-    }
+      dt_aligned_pixel_t sanitised_in = { 0.f };
+      for_each_channel(c)
+      {
+        const float component = pix_in[k + c];
+        // allow about 22.5 EV above mid-gray, including out-of-gamut pixels, getting rid of NaNs
+        sanitised_in[c] = isnan(component) ? 0.f : CLAMPF(component, -1e6f, 1e6f);
+      }
 
-    _compress_into_gamut(base_rgb);
+      // Convert from pipe working space to base space
+      dt_aligned_pixel_t base_rgb = { 0.f };
+      if(base_working_same_profile)
+      {
+        copy_pixel(base_rgb, sanitised_in);
+      }
+      else
+      {
+        dt_apply_transposed_color_matrix(sanitised_in, pipe_to_base_transposed, base_rgb);
+      }
 
-    dt_aligned_pixel_t rendering_rgb = { 0.f };
-    dt_apply_transposed_color_matrix(base_rgb, base_to_rendering_transposed, rendering_rgb);
+      _compress_into_gamut(base_rgb);
+
+      dt_apply_transposed_color_matrix(base_rgb, base_to_rendering_transposed, rendering_rgb + k);
+    }
 
     // Apply the tone mapping curve and look adjustments
-    _agx_tone_mapping(rendering_rgb, &tone_mapping_params,
-                      rendering_profile.matrix_in_transposed);
+    _agx_tone_mapping_block(rendering_rgb, &tone_mapping_params,
+                            rendering_profile.matrix_in_transposed);
 
-    // Convert from internal rendering space back to pipe working space
-    dt_apply_transposed_color_matrix(rendering_rgb, rendering_to_pipe_transposed, pix_out);
+    for(size_t k = 0; k < 4 * pixels; k += 4)
+    {
+      // Convert from internal rendering space back to pipe working space
+      dt_aligned_pixel_t result;
+      dt_apply_transposed_color_matrix(rendering_rgb + k, rendering_to_pipe_transposed, result);
 
-    // Copy over the alpha channel
-    pix_out[3] = sanitised_in[3];
+      // Copy over the alpha channel
+      const float alpha = pix_in[k + 3];
+      result[3] = isnan(alpha) ? 0.f : CLAMPF(alpha, -1e6f, 1e6f);
+      copy_pixel(pix_out + k, result);
+    }
   }
 }
 
