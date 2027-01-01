@@ -31,7 +31,7 @@
 #define CIE_Y_1931_to_CIE_Y_2006(x) (1.05785528f * (x))
 
 
-static inline float _clip_chroma_white_raw(const float coeffs[3], const float target_white, const float Y,
+static inline __attribute__((always_inline)) float _clip_chroma_white_raw(const float coeffs[3], const float target_white, const float Y,
                                            const float cos_h, const float sin_h)
 {
   const float denominator_Y_coeff = coeffs[0] * (0.979381443298969f * cos_h + 0.391752577319588f * sin_h)
@@ -61,7 +61,7 @@ static inline float _clip_chroma_white_raw(const float coeffs[3], const float ta
 }
 
 
-static inline float _clip_chroma_white(const float coeffs[3], const float target_white, const float Y,
+static inline __attribute__((always_inline)) float _clip_chroma_white(const float coeffs[3], const float target_white, const float Y,
                                        const float cos_h, const float sin_h)
 {
   // Due to slight numerical inaccuracies in color matrices,
@@ -84,7 +84,7 @@ static inline float _clip_chroma_white(const float coeffs[3], const float target
 }
 
 
-static inline float _clip_chroma_black(const float coeffs[3], const float cos_h, const float sin_h)
+static inline __attribute__((always_inline)) float _clip_chroma_black(const float coeffs[3], const float cos_h, const float sin_h)
 {
   // N.B. this is the same as clip_chroma_white_raw() but with target value = 0.
   // This allows eliminating some computation.
@@ -106,51 +106,13 @@ static inline float _clip_chroma_black(const float coeffs[3], const float cos_h,
 }
 
 
-static inline float Ych_max_chroma_without_negatives(const dt_colormatrix_t matrix_out,
+static inline __attribute__((always_inline)) float Ych_max_chroma_without_negatives(const dt_colormatrix_t matrix_out,
                                                      const float cos_h, const float sin_h)
 {
   const float chroma_R_black = _clip_chroma_black(matrix_out[0], cos_h, sin_h);
   const float chroma_G_black = _clip_chroma_black(matrix_out[1], cos_h, sin_h);
   const float chroma_B_black = _clip_chroma_black(matrix_out[2], cos_h, sin_h);
   return MIN(MIN(chroma_R_black, chroma_G_black), chroma_B_black);
-}
-
-
-DT_OMP_DECLARE_SIMD(uniform(matrix_trans) aligned(in, out:16) aligned(matrix_trans:64))
-static inline void RGB_to_Ych(const dt_aligned_pixel_t in,
-                              const dt_colormatrix_t matrix_trans,
-                              dt_aligned_pixel_t out)
-{
-  dt_aligned_pixel_t LMS = { 0.f };
-  dt_aligned_pixel_t Yrg = { 0.f };
-
-  // go from pipeline RGB to CIE 2006 LMS D65
-  dt_apply_transposed_color_matrix(in, matrix_trans, LMS);
-
-  // go from CIE LMS 2006 to Kirk/Filmlight Yrg
-  LMS_to_Yrg(LMS, Yrg);
-
-  // rewrite in polar coordinates
-  Yrg_to_Ych(Yrg, out);
-}
-
-
-DT_OMP_DECLARE_SIMD(uniform(matrix_trans) aligned(in, out:16) aligned(matrix_trans:64))
-static inline void Ych_to_RGB(const dt_aligned_pixel_t in,
-                              const dt_colormatrix_t matrix_trans,
-                              dt_aligned_pixel_t out)
-{
-  dt_aligned_pixel_t LMS = { 0.f };
-  dt_aligned_pixel_t Yrg = { 0.f };
-
-  // rewrite in cartesian coordinates
-  Ych_to_Yrg(in, Yrg);
-
-  // go from Kirk/Filmlight Yrg to CIE LMS 2006
-  Yrg_to_LMS(Yrg, LMS);
-
-  // go from CIE LMS 2006 to pipeline RGB
-  dt_apply_transposed_color_matrix(LMS, matrix_trans, out);
 }
 
 
@@ -169,7 +131,7 @@ static inline void prepare_RGB_Yrg_matrices(const dt_iop_order_iccprofile_info_t
 }
 
 
-static inline float Ych_max_chroma(const dt_colormatrix_t matrix_out, const float target_white, const float Y,
+static inline __attribute__((always_inline)) float Ych_max_chroma(const dt_colormatrix_t matrix_out, const float target_white, const float Y,
                                    const float cos_h, const float sin_h)
 {
   // Note: ideally we should figure out in advance which channel is going to clip first
