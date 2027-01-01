@@ -37,6 +37,8 @@ typedef struct dt_gaussian_t
   float *max;
   float *min;
   float *buf;
+  float *lines;       // per thread, some lines side by side
+  size_t lines_size;  // per thread, padded
 } dt_gaussian_t;
 
 dt_gaussian_t *dt_gaussian_init(const int width, const int height, const int channels, const float *max,
