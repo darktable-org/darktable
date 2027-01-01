@@ -1229,7 +1229,7 @@ void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_
             saturation = (Jch[0] > 0.f) ? Jch[1] / Jch[0] : 0.f;
             hue = Jch[2];
 
-            int index = roundf((LUT_ELEM - 1) * (hue + M_PI_F) / DT_2PI_F);
+            int index = roundf((float)LUT_ELEM * (hue + M_PI_F) / DT_2PI_F);
             index += (index < 0) ? LUT_ELEM : 0;
             index -= (index >= LUT_ELEM) ? LUT_ELEM : 0;
             sampler[index] = fmaxf(sampler[index], saturation);
