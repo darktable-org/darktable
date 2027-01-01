@@ -21,6 +21,7 @@
 #include "common/collection.h"
 #include "common/undo.h"
 #include "common/grouping.h"
+#include "common/datetime.h"
 #include "control/conf.h"
 #include "views/view.h"
 #include "control/signal.h"
@@ -993,23 +994,78 @@ void dt_metadata_set_list_id(const GList *img,
   }
 }
 
+// The import id stored at copy-import time is "<filename>-<file mtime>". The
+// mtime as read back from a memory card is not stable over time:
+//  - exFAT/FAT store local time; when the timezone offset is not recorded
+//    (or not honoured by the driver), files read back shifted by exactly one
+//    hour once the host switches between daylight-saving and standard time.
+//  - the FAT/exFAT base timestamp has 2-second resolution plus an optional
+//    10ms increment field; drivers (e.g. macOS before/after FSKit) differ in
+//    how they apply it, producing drifts of a few seconds.
+// So we accept a stored id with the same filename whose timestamp is within
+// a few seconds of the given one, optionally shifted by exactly one hour.
+// File names within a burst are unique, so this tolerance only matters for
+// identical file names, e.g. after a counter rollover.
+#define DT_IMPORT_ID_DRIFT_TOLERANCE (3 * G_TIME_SPAN_SECOND)
+#define DT_IMPORT_ID_TZ_SHIFT (G_TIME_SPAN_HOUR)
+
 gboolean dt_metadata_already_imported(const char *filename, const char *datetime)
 {
   if(!filename || !datetime)
     return FALSE;
-  char *id = g_strconcat(filename, "-", datetime, NULL);
+
+  const GTimeSpan wanted = dt_datetime_exif_to_gtimespan(datetime);
+
+  // all ids starting with "<filename>-": the range ["<filename>-", "<filename>.")
+  // is exactly that prefix since '.' follows '-' in ASCII, and it can use the
+  // index on value.
+  char *lower = g_strconcat(filename, "-", NULL);
+  char *upper = g_strconcat(filename, ".", NULL);
+  const size_t prefix_len = strlen(lower);
+
   sqlite3_stmt *stmt;
   DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
-                              "SELECT COUNT(*) FROM main.meta_data WHERE value=?1",
+                              "SELECT value FROM main.meta_data"
+                              " WHERE value >= ?1 AND value < ?2",
                               -1, &stmt, NULL);
-  DT_DEBUG_SQLITE3_BIND_TEXT(stmt, 1, id, -1, SQLITE_TRANSIENT);
+  DT_DEBUG_SQLITE3_BIND_TEXT(stmt, 1, lower, -1, SQLITE_TRANSIENT);
+  DT_DEBUG_SQLITE3_BIND_TEXT(stmt, 2, upper, -1, SQLITE_TRANSIENT);
+
   gboolean res = FALSE;
-  if(sqlite3_step(stmt) == SQLITE_ROW && sqlite3_column_int(stmt, 0) != 0)
-    res = TRUE;
+  while(!res && sqlite3_step(stmt) == SQLITE_ROW)
+  {
+    const char *value = (const char *)sqlite3_column_text(stmt, 0);
+    if(!value || strlen(value) <= prefix_len)
+      continue;
+    const char *stored_dt = value + prefix_len;
+
+    if(!strcmp(stored_dt, datetime))
+    {
+      res = TRUE; // exact match
+      break;
+    }
+
+    if(wanted == 0)
+      continue; // given datetime could not be parsed, only exact match possible
+
+    const GTimeSpan stored = dt_datetime_exif_to_gtimespan(stored_dt);
+    if(stored == 0)
+      continue;
+
+    const GTimeSpan diff = stored - wanted;
+    if(ABS(diff) <= DT_IMPORT_ID_DRIFT_TOLERANCE
+       || ABS(diff - DT_IMPORT_ID_TZ_SHIFT) <= DT_IMPORT_ID_DRIFT_TOLERANCE
+       || ABS(diff + DT_IMPORT_ID_TZ_SHIFT) <= DT_IMPORT_ID_DRIFT_TOLERANCE)
+      res = TRUE;
+  }
   sqlite3_finalize(stmt);
-  g_free(id);
+  g_free(lower);
+  g_free(upper);
   return res;
 }
+
+#undef DT_IMPORT_ID_DRIFT_TOLERANCE
+#undef DT_IMPORT_ID_TZ_SHIFT
 
 // clang-format off
 // modelines: These editor modelines have been set for all relevant files by tools/update_modelines.py
