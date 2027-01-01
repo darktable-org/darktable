@@ -73,7 +73,7 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fix a crash when loading an image whose history contains an enabled auto-initialized orientation module without parameters.
 
 ## Lua
 
