@@ -95,7 +95,7 @@ typedef enum dt_iop_denoiseprofile_channel_t
 
 // this is the version of the modules parameters,
 // and includes version information about compile-time dt
-DT_MODULE_INTROSPECTION(12, dt_iop_denoiseprofile_params_t)
+DT_MODULE_INTROSPECTION(13, dt_iop_denoiseprofile_params_t)
 
 typedef struct dt_iop_denoiseprofile_params_t
 {
@@ -127,6 +127,7 @@ typedef struct dt_iop_denoiseprofile_params_t
   dt_iop_denoiseprofile_wavelet_mode_t wavelet_color_mode; /* switch between RGB and Y0U0V0 modes.
                                                               $DEFAULT: MODE_Y0U0V0 $DESCRIPTION: "color mode"*/
   gboolean compensate_hilite_pres; // $DEFAULT: TRUE $DESCRIPTION: "compensate highlight preservation"
+  gboolean fix_y0u0v0; // $DEFAULT: TRUE $DESCRIPTION: "fix Y0U0V0 conversion" backward compatibility options
 } dt_iop_denoiseprofile_params_t;
 
 typedef struct dt_iop_denoiseprofile_gui_data_t
@@ -172,6 +173,7 @@ typedef struct dt_iop_denoiseprofile_gui_data_t
   // backward compatibility options
   GtkWidget *fix_anscombe_and_nlmeans_norm;
   GtkWidget *use_new_vst;
+  GtkWidget *fix_y0u0v0;
 } dt_iop_denoiseprofile_gui_data_t;
 
 typedef struct dt_iop_denoiseprofile_data_t
@@ -193,6 +195,7 @@ typedef struct dt_iop_denoiseprofile_data_t
   gboolean fix_anscombe_and_nlmeans_norm; // backward compatibility options
   gboolean use_new_vst;                   // backward compatibility options
   dt_iop_denoiseprofile_wavelet_mode_t wavelet_color_mode; // switch between RGB and Y0U0V0 modes.
+  gboolean fix_y0u0v0;                    // backward compatibility options
 } dt_iop_denoiseprofile_data_t;
 
 typedef struct dt_iop_denoiseprofile_global_data_t
@@ -739,6 +742,28 @@ int legacy_params(dt_iop_module_t *self,
     gboolean compensate_hilite_pres;
   } dt_iop_denoiseprofile_params_v12_t;
 
+  typedef struct dt_iop_denoiseprofile_params_v13_t
+  {
+    float radius;
+    float nbhood;
+    float strength;
+    float shadows;
+    float bias;
+    float scattering;
+    float central_pixel_weight;
+    float overshooting;
+    float a[3], b[3];
+    dt_iop_denoiseprofile_mode_t mode;
+    float x[DT_DENOISE_PROFILE_NONE][DT_IOP_DENOISE_PROFILE_BANDS];
+    float y[DT_DENOISE_PROFILE_NONE][DT_IOP_DENOISE_PROFILE_BANDS];
+    gboolean wb_adaptive_anscombe;
+    gboolean fix_anscombe_and_nlmeans_norm;
+    gboolean use_new_vst;
+    dt_iop_denoiseprofile_wavelet_mode_t wavelet_color_mode;
+    gboolean compensate_hilite_pres;
+    gboolean fix_y0u0v0;
+  } dt_iop_denoiseprofile_params_v13_t;
+
   if(old_version < 11)
   {
     *new_params = (dt_iop_denoiseprofile_params_v11_t *)
@@ -767,6 +792,22 @@ int legacy_params(dt_iop_module_t *self,
     *new_params = n;
     *new_params_size = sizeof(dt_iop_denoiseprofile_params_v12_t);
     *new_version = 12;
+    return 0;
+  }
+  if(old_version == 12)
+  {
+    const dt_iop_denoiseprofile_params_v12_t *o = (dt_iop_denoiseprofile_params_v12_t *)old_params;
+    dt_iop_denoiseprofile_params_v13_t *n = calloc(1, sizeof(dt_iop_denoiseprofile_params_v13_t));
+
+    // layout is the same except for the addition of a new field. edits made
+    // before v13 keep the old Y0U0V0 luma row, strength compensation and
+    // per-channel transform exponents, so that they render as they did
+    memcpy(n, o, sizeof(dt_iop_denoiseprofile_params_v12_t));
+    n->fix_y0u0v0 = FALSE;
+
+    *new_params = n;
+    *new_params_size = sizeof(dt_iop_denoiseprofile_params_v13_t);
+    *new_version = 13;
     return 0;
   }
 
@@ -799,6 +840,7 @@ void init_presets(dt_iop_module_so_t *self)
   p.overshooting = 1.0f;
   p.compensate_hilite_pres = FALSE;
   p.fix_anscombe_and_nlmeans_norm = TRUE;
+  p.fix_y0u0v0 = TRUE;
   for(int b = 0; b < DT_IOP_DENOISE_PROFILE_BANDS; b++)
   {
     for(int c = 0; c < DT_DENOISE_PROFILE_NONE; c++)
@@ -809,7 +851,7 @@ void init_presets(dt_iop_module_so_t *self)
     p.x[DT_DENOISE_PROFILE_Y0][b] = b / (DT_IOP_DENOISE_PROFILE_BANDS - 1.0f);
     p.y[DT_DENOISE_PROFILE_Y0][b] = 0.0f;
   }
-  dt_gui_presets_add_generic(_("wavelets: chroma only"), self->op, 12, &p,
+  dt_gui_presets_add_generic(_("wavelets: chroma only"), self->op, self->version(), &p,
                              sizeof(p), TRUE, DEVELOP_BLEND_CS_RGB_SCENE);
 }
 
@@ -1288,7 +1330,8 @@ static gboolean invert_matrix(const dt_colormatrix_t in,
 // supposes toY0U0V0 already contains the "normal" conversion matrix
 static void set_up_conversion_matrices(dt_colormatrix_t toY0U0V0,
                                        dt_colormatrix_t toRGB,
-                                       const dt_aligned_pixel_t wb)
+                                       const dt_aligned_pixel_t wb,
+                                       const gboolean fix_y0u0v0)
 {
   // for an explanation of the spirit of the choice of the coefficients of the
   // Y0U0V0 conversion matrix, see part 12.3.3 page 190 of
@@ -1296,7 +1339,6 @@ static void set_up_conversion_matrices(dt_colormatrix_t toY0U0V0,
   // https://hal.archives-ouvertes.fr/tel-01114299
   // we adapt a bit the coefficients, in a way that follows the same spirit.
 
-  float sum_invwb = 1.0f/wb[0] + 1.0f/wb[1] + 1.0f/wb[2];
   // we change the coefs to Y0, but keeping the goal of making SNR higher:
   // these were all equal to 1/3 to get the Y0 the least noisy possible, assuming
   // that all channels have equal noise variance.
@@ -1306,10 +1348,23 @@ static void set_up_conversion_matrices(dt_colormatrix_t toY0U0V0,
   // we then normalize the line so that variance becomes equal to 1:
   // var(Y0) = 1/9 * (var(R) + var(G) + var(B)) = 1/3
   // var(sqrt(3)Y0) = 1
-  sum_invwb *= sqrtf(3);
-  toY0U0V0[0][0] = sum_invwb / wb[0];
-  toY0U0V0[0][1] = sum_invwb / wb[1];
-  toY0U0V0[0][2] = sum_invwb / wb[2];
+  if(fix_y0u0v0)
+  {
+    for(int c = 0; c < 3; c++)
+      toY0U0V0[0][c] = 1.0f / (sqrtf(3.0f) * wb[c]);
+  }
+  else
+  {
+    // before params v13 the row was multiplied by the sum of 1/wb instead,
+    // which leaves Y0 with a standard deviation of 3 * sum(1/wb) instead of 1.
+    // kept for edits made before the fix, which also get the 2.5 strength
+    // compensation that was tuned around it
+    float sum_invwb = 1.0f/wb[0] + 1.0f/wb[1] + 1.0f/wb[2];
+    sum_invwb *= sqrtf(3);
+    toY0U0V0[0][0] = sum_invwb / wb[0];
+    toY0U0V0[0][1] = sum_invwb / wb[1];
+    toY0U0V0[0][2] = sum_invwb / wb[2];
+  }
   toY0U0V0[0][3] = 0.0f;
   // we also normalize the other line in a way that should give a variance of 1
   // if var(B/wb[B]) == 1, then var(B) = wb[B]^2
@@ -1341,6 +1396,31 @@ static void set_up_conversion_matrices(dt_colormatrix_t toY0U0V0,
     toY0U0V0[0][3] = 0.0f;
     invert_matrix(toY0U0V0, toRGB);
   }
+}
+
+// extra strength in Y0U0V0 mode for edits made before params v13: their
+// luma row is too large (see set_up_conversion_matrices()), and without
+// the factor that mode was much less denoised than RGB mode
+static inline float _wavelets_compensate_strength(const dt_iop_denoiseprofile_data_t *const d)
+{
+  return (d->wavelet_color_mode == MODE_RGB || d->fix_y0u0v0) ? 1.0f : 2.5f;
+}
+
+// white balance coefficients that set the wavelets' transform exponents.
+// in Y0U0V0 mode since params v13, all channels take the exponent of the
+// mean coefficient, as with the white balance adaptive transform off: with
+// one exponent per channel, a gray texture comes out of the transform
+// unequal in R, G and B and leaks into U0 and V0, whose rows are meant to
+// cancel it. the conversion matrices still use the per-channel coefficients
+static inline void _wavelets_exponent_wb(dt_aligned_pixel_t wb_p,
+                                         const dt_iop_denoiseprofile_data_t *const d,
+                                         const dt_aligned_pixel_t wb)
+{
+  const gboolean one_exponent = d->wavelet_color_mode == MODE_Y0U0V0 && d->fix_y0u0v0;
+  const float wb_mean = mean3f(wb);
+  for(int c = 0; c < 3; c++)
+    wb_p[c] = one_exponent ? wb_mean : wb[c];
+  wb_p[3] = 0.0f;
 }
 
 static void variance_stabilizing_xform(dt_aligned_pixel_t thrs,
@@ -1486,9 +1566,11 @@ static void process_wavelets(dt_iop_module_t *self,
 
   // adaptive p depending on white balance (the "unused" fourth
   // element enables vectorization
-  const dt_aligned_pixel_t p = { MAX(d->shadows + 0.1 * logf(in_scale / wb[0]), 0.0f),
-                                 MAX(d->shadows + 0.1 * logf(in_scale / wb[1]), 0.0f),
-                                 MAX(d->shadows + 0.1 * logf(in_scale / wb[2]), 0.0f),
+  dt_aligned_pixel_t wb_p;
+  _wavelets_exponent_wb(wb_p, d, wb);
+  const dt_aligned_pixel_t p = { MAX(d->shadows + 0.1 * logf(in_scale / wb_p[0]), 0.0f),
+                                 MAX(d->shadows + 0.1 * logf(in_scale / wb_p[1]), 0.0f),
+                                 MAX(d->shadows + 0.1 * logf(in_scale / wb_p[2]), 0.0f),
                                  0.0f };
 
   const float compensate_p =
@@ -1505,11 +1587,9 @@ static void process_wavelets(dt_iop_module_t *self,
                              { 0.0f, 0.0f, 0.0f, 0.0f },
                              { 0.0f, 0.0f, 0.0f, 0.0f },
                              { 0.0f, 0.0f, 0.0f, 0.0f }};
-  set_up_conversion_matrices(toY0U0V0, toRGB, wb);
+  set_up_conversion_matrices(toY0U0V0, toRGB, wb, d->fix_y0u0v0);
 
-  // more strength in Y0U0V0 in order to get a similar smoothing as in other modes
-  // otherwise, result was much less denoised in Y0U0V0 mode.
-  const float compensate_strength = (d->wavelet_color_mode == MODE_RGB) ? 1.0f : 2.5f;
+  const float compensate_strength = _wavelets_compensate_strength(d);
   // update the coeffs with strength and scale
   for(size_t k = 0; k < 3; k++)
     for_each_channel(c)
@@ -2313,9 +2393,11 @@ static int process_wavelets_cl(dt_iop_module_t *self,
   wb[3] = 0.0f;
 
   // adaptive p depending on white balance
-  const dt_aligned_pixel_t p = { MAX(d->shadows + 0.1 * logf(scale / wb[0]), 0.0f),
-                                 MAX(d->shadows + 0.1 * logf(scale / wb[1]), 0.0f),
-                                 MAX(d->shadows + 0.1 * logf(scale / wb[2]), 0.0f),
+  dt_aligned_pixel_t wb_p;
+  _wavelets_exponent_wb(wb_p, d, wb);
+  const dt_aligned_pixel_t p = { MAX(d->shadows + 0.1 * logf(scale / wb_p[0]), 0.0f),
+                                 MAX(d->shadows + 0.1 * logf(scale / wb_p[1]), 0.0f),
+                                 MAX(d->shadows + 0.1 * logf(scale / wb_p[2]), 0.0f),
                                  1.0f};
 
   // conversion to Y0U0V0 space as defined in Secrets of image denoising cuisine
@@ -2327,11 +2409,9 @@ static int process_wavelets_cl(dt_iop_module_t *self,
   dt_colormatrix_t toRGB_tmp = { { 0.0f, 0.0f, 0.0f },
                                  { 0.0f, 0.0f, 0.0f },
                                  { 0.0f, 0.0f, 0.0f } };
-  set_up_conversion_matrices(toY0U0V0_tmp, toRGB_tmp, wb);
+  set_up_conversion_matrices(toY0U0V0_tmp, toRGB_tmp, wb, d->fix_y0u0v0);
 
-  // more strength in Y0U0V0 in order to get a similar smoothing as in other modes
-  // otherwise, result was much less denoised in Y0U0V0 mode.
-  const float compensate_strength = (d->wavelet_color_mode == MODE_RGB) ? 1.0f : 2.5f;
+  const float compensate_strength = _wavelets_compensate_strength(d);
 
   // update the coeffs with strength and scale
   float toY0U0V0[9]; //TODO: change OpenCL kernels to use 3x4 matrices
@@ -2701,6 +2781,7 @@ void reload_defaults(dt_iop_module_t *self)
   d->fix_anscombe_and_nlmeans_norm = TRUE;
   d->use_new_vst = TRUE;
   d->wavelet_color_mode = MODE_Y0U0V0;
+  d->fix_y0u0v0 = TRUE;
 
   const int iso_shift = _get_iso_highlight_preservation_shift(&self->dev->image_storage);
   d->compensate_hilite_pres = iso_shift > 0;
@@ -3004,6 +3085,7 @@ void commit_params(dt_iop_module_t *self,
   d->wb_adaptive_anscombe = p->wb_adaptive_anscombe;
   d->fix_anscombe_and_nlmeans_norm = p->fix_anscombe_and_nlmeans_norm;
   d->use_new_vst = p->use_new_vst;
+  d->fix_y0u0v0 = p->fix_y0u0v0;
 }
 
 void init_pipe(dt_iop_module_t *self,
@@ -3052,6 +3134,10 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
 {
   dt_iop_denoiseprofile_params_t *p = self->params;
   dt_iop_denoiseprofile_gui_data_t *g = self->gui_data;
+
+  // the fix is one-way: once enabled, the toggle goes away
+  if(!w || w == g->fix_y0u0v0)
+    gtk_widget_set_visible(g->fix_y0u0v0, !p->fix_y0u0v0);
 
   if(!w || w == g->mode)
   {
@@ -3173,6 +3259,8 @@ void gui_update(dt_iop_module_t *self)
                          !p->fix_anscombe_and_nlmeans_norm);
   dt_bauhaus_toggle_set(g->use_new_vst, p->use_new_vst);
   gtk_widget_set_visible(g->use_new_vst, !p->use_new_vst);
+  dt_bauhaus_toggle_set(g->fix_y0u0v0, p->fix_y0u0v0);
+  gtk_widget_set_visible(g->fix_y0u0v0, !p->fix_y0u0v0);
 
   const int iso_shift = _get_iso_highlight_preservation_shift(&self->dev->image_storage);
   gtk_widget_set_visible(g->compensate_hilite_pres, iso_shift > 0);
@@ -3210,6 +3298,7 @@ void gui_reset(dt_iop_module_t *self)
   gtk_widget_set_visible(g->fix_anscombe_and_nlmeans_norm,
                          !p->fix_anscombe_and_nlmeans_norm);
   gtk_widget_set_visible(g->use_new_vst, !p->use_new_vst);
+  gtk_widget_set_visible(g->fix_y0u0v0, !p->fix_y0u0v0);
 }
 
 static void dt_iop_denoiseprofile_get_params(dt_iop_denoiseprofile_params_t *p,
@@ -3765,6 +3854,8 @@ void gui_init(dt_iop_module_t *self)
 
   g->use_new_vst = dt_bauhaus_toggle_from_params(self, "use_new_vst");
 
+  g->fix_y0u0v0 = dt_bauhaus_toggle_from_params(self, "fix_y0u0v0");
+
   gtk_widget_set_tooltip_text(g->wb_adaptive_anscombe,
                               _("adapt denoising according to the\n"
                                 "white balance coefficients.\n"
@@ -3837,6 +3928,15 @@ void gui_init(dt_iop_module_t *self)
                                 "new algorithm extends the current one.\n"
                                 "it is more flexible but could give small\n"
                                 "differences in the images already processed."));
+  gtk_widget_set_tooltip_text(g->fix_y0u0v0,
+                              _("fix the Y0U0V0 color mode: correct the luma\n"
+                                "normalization that made the module denoise luma\n"
+                                "much less than intended, and use one transform\n"
+                                "exponent for all channels, so that gray texture\n"
+                                "no longer leaks into chroma.\n"
+                                "enabling this option will change the denoising\n"
+                                "you get. once enabled, you won't be able to\n"
+                                "return to the old algorithm"));
 
 }
 
