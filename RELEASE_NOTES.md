@@ -97,6 +97,8 @@ changes (where available).
   the CPU.
 
 - Fixed missing `darktable-mcp` executable in the macOS bundle.
+- Fixed the dither module clipping highlights to SDR white in the
+  darkroom on an HDR screen, which undid the HDR rendering.
 
 - Fixed crash when opening presets from Quick Access Panel.
 

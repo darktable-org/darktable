@@ -308,7 +308,7 @@ tpdf(unsigned int urandom)
 // its position as in _process_random()
 __kernel void
 dither_random(read_only image2d_t in, write_only image2d_t out, const int width, const int height,
-              const float dither)
+              const float dither, const float ceiling)
 {
   const int x = get_global_id(0);
   const int y = get_global_id(1);
@@ -319,12 +319,12 @@ dither_random(read_only image2d_t in, write_only image2d_t out, const int width,
   encrypt_tea(tea_state);
   const float dith = dither * tpdf(tea_state[0]);
 
-  // CLIP() of the CPU code, which also maps NaN to 0
+  // CLAMPF() of the CPU code, which also maps NaN to 0
   const float4 v = readpixel(in, x, y) + dith;
-  const float4 pixel = (float4)(v.x >= 0.0f ? fmin(v.x, 1.0f) : 0.0f,
-                                v.y >= 0.0f ? fmin(v.y, 1.0f) : 0.0f,
-                                v.z >= 0.0f ? fmin(v.z, 1.0f) : 0.0f,
-                                v.w >= 0.0f ? fmin(v.w, 1.0f) : 0.0f);
+  const float4 pixel = (float4)(v.x >= 0.0f ? fmin(v.x, ceiling) : 0.0f,
+                                v.y >= 0.0f ? fmin(v.y, ceiling) : 0.0f,
+                                v.z >= 0.0f ? fmin(v.z, ceiling) : 0.0f,
+                                v.w >= 0.0f ? fmin(v.w, ceiling) : 0.0f);
   write_imagef(out, (int2)(x, y), pixel);
 }
 
