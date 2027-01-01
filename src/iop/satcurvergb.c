@@ -1351,7 +1351,7 @@ static void build_jzazbz_gamut_lut(dt_iop_satcurve_data_t *d,
         dt_XYZ_2_JzAzBz(xyz, jab);
 
         const float sat = jab[0] > 1e-6f ? dt_fast_hypotf(jab[1], jab[2]) / jab[0] : 0.f;
-        int index = roundf((LUT_ELEM - 1) * (atan2f(jab[2], jab[1]) + M_PI_F) / DT_2PI_F);
+        int index = roundf((float)LUT_ELEM * (atan2f(jab[2], jab[1]) + M_PI_F) / DT_2PI_F);
         index = index < 0 ? LUT_ELEM - 1 : (index >= LUT_ELEM ? 0 : index);
         sampler[index] = MAX(sampler[index], sat);
       }

@@ -104,3 +104,10 @@ endif(WIN32)
 add_cmocka_test(test_presets_menu
                 SOURCES test_presets_menu.c
                 LINK_LIBRARIES lib_darktable cmocka)
+
+add_cmocka_test(test_gamut_lut
+                SOURCES test_gamut_lut.c
+                LINK_LIBRARIES lib_darktable cmocka)
+if(WIN32)
+    _copy_required_library(test_gamut_lut lib_darktable)
+endif(WIN32)
