@@ -73,7 +73,14 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fixed random crashes while starting up, mostly seen while the splash
+  screen was still showing, where a Lua script or a background task
+  could build and rearrange interface elements from its own thread
+  while the main window was still being assembled.
+
+- Fixed darktable sometimes hanging on quit while a background job,
+  such as an export, was still running a Lua script that updated the
+  interface.
 
 ## Lua
 
