@@ -31,6 +31,11 @@
 #include "develop/develop.h"
 #include "gui/accelerators.h"
 #include "gui/styles.h"
+
+#ifdef USE_LUA
+#include "lua/call.h"
+#endif
+
 #include "imageio/imageio_common.h"
 
 #include <libxml/encoding.h>
@@ -1169,6 +1174,15 @@ static void _styles_apply_to_image_ext(const char *name,
     g_snprintf(ntag, sizeof(ntag), "darktable|style|%s", local_name);
     g_free(local_name);
 
+#ifdef USE_LUA
+    dt_lua_async_call_alien(dt_lua_event_trigger_wrapper,
+      0, NULL, NULL,
+      LUA_ASYNC_TYPENAME, "const char*", "style-applied",
+      LUA_ASYNC_TYPENAME, "const char*", dt_util_localize_segmented_name(name, FALSE),
+      LUA_ASYNC_TYPENAME, "dt_lua_image_t", GINT_TO_POINTER(imgid),
+      LUA_ASYNC_DONE);
+#endif
+
     if(dt_tag_new(ntag, &tagid)) dt_tag_attach(tagid, newimgid, FALSE, FALSE);
     if(dt_tag_new("darktable|changed", &tagid))
     {
@@ -1230,6 +1244,15 @@ void dt_styles_apply_to_dev(const char *name, const dt_imgid_t imgid)
 
   /* record current history state : after change (needed for undo) */
   dt_dev_undo_end_record(darktable.develop);
+
+#ifdef USE_LUA
+  dt_lua_async_call_alien(dt_lua_event_trigger_wrapper,
+    0, NULL, NULL,
+    LUA_ASYNC_TYPENAME, "const char*", "style-applied",
+    LUA_ASYNC_TYPENAME, "const char*", dt_util_localize_segmented_name(name, FALSE),
+    LUA_ASYNC_TYPENAME, "dt_lua_image_t", GINT_TO_POINTER(imgid),
+    LUA_ASYNC_DONE);
+#endif
 
   // rebuild the accelerators (style might have changed order)
   dt_iop_connect_accels_all();
