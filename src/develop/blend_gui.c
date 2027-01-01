@@ -1798,7 +1798,9 @@ void dt_iop_gui_blend_mask_header_sync(dt_iop_gui_blend_data_t *data)
     // we can't visualize rawspace modules as there is no free alpha channel
     const gboolean valid_alpha = module->blend_colorspace(module, NULL, NULL) != IOP_CS_RAW;
     gtk_widget_set_sensitive(data->showmask, (mask_on || !locked) && valid_alpha);
-    gtk_widget_set_has_tooltip(data->showmask, valid_alpha);
+    gtk_widget_set_tooltip_text(data->showmask,
+                                valid_alpha ? dt_iop_gui_blend_showmask_tooltip()
+                                            : _("can't visualize mask for rawspace modules"));
   }
   if(data->suppress)
   {
