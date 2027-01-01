@@ -20,6 +20,7 @@
 #include "common/custom_primaries.h"
 #include "common/math.h"
 #include "common/matrices.h"
+#include "common/pixel_blocks.h"
 #include "common/dttypes.h"
 #include "develop/imageop.h"
 #include "develop/imageop_gui.h"
@@ -750,6 +751,7 @@ static inline void _preserve_hue_and_energy(const dt_aligned_pixel_t pix_in,
   }
 }
 
+__DT_CLONE_TARGETS__
 void process_loglogistic_per_channel(dt_develop_t *dev,
                                      const dt_dev_pixelpipe_iop_t *piece,
                                      const dt_iop_sigmoid_data_t *d,
@@ -775,38 +777,53 @@ void process_loglogistic_per_channel(dt_develop_t *dev,
   _calculate_adjusted_primaries(d, pipe_work_profile, base_profile, pipe_to_base, base_to_rendering, rendering_to_pipe);
 
   DT_OMP_FOR()
-  for(size_t k = 0; k < 4 * npixels; k += 4)
+  for(size_t start = 0; start < npixels; start += DT_BLOCK)
   {
-    const float *const restrict pix_in = in + k;
-    float *const restrict pix_out = out + k;
-    dt_aligned_pixel_t pix_in_base, pix_in_strict_positive;
-    dt_aligned_pixel_t per_channel;
+    const size_t pixels = MIN(DT_BLOCK, npixels - start);
+    const float *const restrict pix_in = in + 4 * start;
+    float *const restrict pix_out = out + 4 * start;
+    float DT_ALIGNED_ARRAY rendering_RGB[4 * DT_BLOCK] = { 0.0f };
+    float DT_ALIGNED_ARRAY film_response[4 * DT_BLOCK];
+    float DT_ALIGNED_ARRAY per_channel[4 * DT_BLOCK];
 
-    // Convert to "base primaries"
-    dt_apply_transposed_color_matrix(pix_in, pipe_to_base, pix_in_base);
-
-    // Force negative values to zero
-    _desaturate_negative_values(pix_in_base, pix_in_strict_positive);
-
-    dt_aligned_pixel_t rendering_RGB;
-    dt_apply_transposed_color_matrix(pix_in_strict_positive, base_to_rendering, rendering_RGB);
-
-    for_each_channel(c, aligned(rendering_RGB, per_channel))
+    for(size_t k = 0; k < 4 * pixels; k += 4)
     {
-      per_channel[c] = _generalized_loglogistic_sigmoid(rendering_RGB[c], white_target, paper_exp, film_fog,
-                                                        contrast_power, skew_power);
+      dt_aligned_pixel_t pix_in_base, pix_in_strict_positive;
+
+      // Convert to "base primaries"
+      dt_apply_transposed_color_matrix(pix_in + k, pipe_to_base, pix_in_base);
+
+      // Force negative values to zero
+      _desaturate_negative_values(pix_in_base, pix_in_strict_positive);
+
+      dt_apply_transposed_color_matrix(pix_in_strict_positive, base_to_rendering, rendering_RGB + k);
     }
 
-    // Hue correction by scaling the middle value relative to the max and min values.
-    dt_iop_sigmoid_value_order_t pixel_value_order;
-    dt_aligned_pixel_t per_channel_hue_corrected;
-    _pixel_channel_order(rendering_RGB, &pixel_value_order);
-    _preserve_hue_and_energy(rendering_RGB, per_channel, per_channel_hue_corrected, pixel_value_order,
-                             hue_preservation);
-    dt_apply_transposed_color_matrix(per_channel_hue_corrected, rendering_to_pipe, pix_out);
+    // _generalized_loglogistic_sigmoid() for the whole block. One loop per
+    // power function: GCC does not vectorize a loop with both
+    DT_OMP_SIMD(aligned(rendering_RGB, film_response : 64))
+    for(size_t k = 0; k < 4 * DT_BLOCK; k++)
+      film_response[k] = dt_block_pow(film_fog + MAX(rendering_RGB[k], 0.0f), contrast_power);
+    DT_OMP_SIMD(aligned(film_response, per_channel : 64))
+    for(size_t k = 0; k < 4 * DT_BLOCK; k++)
+      per_channel[k] = white_target
+                       * dt_block_pow(film_response[k] / (paper_exp + film_response[k]), skew_power);
 
-    // Copy over the alpha channel
-    pix_out[3] = pix_in[3];
+    for(size_t k = 0; k < 4 * pixels; k += 4)
+    {
+      // Hue correction by scaling the middle value relative to the max and min values.
+      dt_iop_sigmoid_value_order_t pixel_value_order;
+      dt_aligned_pixel_t per_channel_hue_corrected;
+      _pixel_channel_order(rendering_RGB + k, &pixel_value_order);
+      _preserve_hue_and_energy(rendering_RGB + k, per_channel + k, per_channel_hue_corrected, pixel_value_order,
+                               hue_preservation);
+      dt_aligned_pixel_t result;
+      dt_apply_transposed_color_matrix(per_channel_hue_corrected, rendering_to_pipe, result);
+
+      // Copy over the alpha channel
+      result[3] = pix_in[k + 3];
+      copy_pixel(pix_out + k, result);
+    }
   }
 }
 
