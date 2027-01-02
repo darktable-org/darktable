@@ -73,6 +73,10 @@ typedef struct dt_lib_metadata_info_t
   char *tooltip;      // tooltip
   gboolean visible;
   uint32_t key;       // metadata db-key
+  // the row's widgets; the grid owns them, the entry points at them, so
+  // values and names cannot be addressed through two row coordinate systems
+  GtkWidget *name_label;
+  GtkWidget *value_label;
 } dt_lib_metadata_info_t;
 
 enum
@@ -296,10 +300,11 @@ static void _metadata_update_markup(const gint32 i,
                                     dt_lib_module_t *self)
 {
   dt_lib_metadata_info_t *m = _get_metadata_per_index(i, self);
-  dt_lib_metadata_view_t *d = self->data;
+  if(!m || !m->value_label) return;
 
-  GtkLabel *label = GTK_LABEL(gtk_grid_get_child_at(GTK_GRID(d->grid), 1, m->order));
-  char *markup = g_markup_printf_escaped(format, gtk_label_get_text(label));
+  GtkLabel *label = GTK_LABEL(m->value_label);
+  const char *text = gtk_label_get_text(label);
+  char *markup = g_markup_printf_escaped(format, text ? text : "");
   gtk_label_set_markup(label, markup);
   g_free(markup);
 }
@@ -309,7 +314,6 @@ static void _metadata_update_value(const int i,
                                    const char *value,
                                    dt_lib_module_t *self)
 {
-  dt_lib_metadata_view_t *d = self->data;
   gboolean validated = g_utf8_validate(value, -1, NULL);
   const gchar *str = validated ? value : NODATA_STRING;
   dt_lib_metadata_info_t *m = _get_metadata_per_index(i, self);
@@ -317,10 +321,14 @@ static void _metadata_update_value(const int i,
   {
     if(m->value) g_free(m->value);
     m->value = g_strdup(str);
-    GtkWidget *w_value = gtk_grid_get_child_at(GTK_GRID(d->grid), 1, m->order);
-    gtk_label_set_text(GTK_LABEL(w_value), str);
-    const char *tooltip = m->tooltip ? m->tooltip : m->value;
-    gtk_widget_set_tooltip_text(GTK_WIDGET(w_value), tooltip);
+    // address the entry's own widget: the grid row of an entry changes with
+    // every reorder, its widget does not
+    if(m->value_label)
+    {
+      gtk_label_set_text(GTK_LABEL(m->value_label), str);
+      const char *tooltip = m->tooltip ? m->tooltip : m->value;
+      gtk_widget_set_tooltip_text(m->value_label, tooltip);
+    }
   }
 }
 
@@ -1166,41 +1174,82 @@ static char *_get_current_configuration(dt_lib_module_t *self)
   return pref;
 }
 
+// gtk_grid_attach() refuses a child that already has a parent, so moving a
+// widget that is already in the grid goes through its child properties
+static void _grid_place_child(dt_lib_metadata_view_t *d, GtkWidget *child,
+                              const int col, const int row)
+{
+  if(!child) return;
+  if(gtk_widget_get_parent(child) == GTK_WIDGET(d->grid))
+    gtk_container_child_set(GTK_CONTAINER(d->grid), child,
+                            "left-attach", col, "top-attach", row,
+                            "width", 1, "height", 1, NULL);
+  else
+    gtk_grid_attach(GTK_GRID(d->grid), child, col, row, 1, 1);
+}
+
+// remove the entry's own widgets, not a row: a row may hold another entry
+static void _grid_remove_entry_widgets(dt_lib_metadata_view_t *d,
+                                       dt_lib_metadata_info_t *m)
+{
+  if(d->filmroll_event == G_OBJECT(m->value_label)) d->filmroll_event = NULL;
+  if(m->name_label && gtk_widget_get_parent(m->name_label) == GTK_WIDGET(d->grid))
+    gtk_container_remove(GTK_CONTAINER(d->grid), m->name_label);
+  if(m->value_label && gtk_widget_get_parent(m->value_label) == GTK_WIDGET(d->grid))
+    gtk_container_remove(GTK_CONTAINER(d->grid), m->value_label);
+  m->name_label = m->value_label = NULL;
+}
+
 static void _lib_metadata_refill_grid(dt_lib_module_t *self)
 {
   dt_lib_metadata_view_t *d = self->data;
   d->metadata = g_list_sort(d->metadata, _lib_metadata_sort_order);
 
   int j = 0;
-  // initialize the grid with metadata queue content
+  // the entries own their widgets; placing them at the sorted position
+  // keeps the visual order and m->order in one coordinate system
   for(GList *meta = d->metadata; meta; meta = g_list_next(meta))
   {
     dt_lib_metadata_info_t *m = meta->data;
     m->order = j;
-    GtkWidget *w_name = gtk_grid_get_child_at(GTK_GRID(d->grid), 0, j);
-    gtk_label_set_text(GTK_LABEL(w_name), _(m->name));
-    gtk_widget_set_tooltip_text(w_name, _(m->name));
-    GtkWidget *w_value = gtk_grid_get_child_at(GTK_GRID(d->grid), 1, j);
-    gtk_label_set_text(GTK_LABEL(w_value), m->value);
-    const char *tooltip = m->tooltip ? m->tooltip : m->value;
-    gtk_widget_set_tooltip_text(w_value, tooltip);
-
-    const int i = m->index;
-    gtk_label_set_ellipsize(GTK_LABEL(w_value),
-                            i == md_exif_model || i == md_exif_lens || i == md_exif_maker
-                            ? PANGO_ELLIPSIZE_END : PANGO_ELLIPSIZE_MIDDLE);
-    if(i == md_internal_filmroll)
+    GtkWidget *w_name = m->name_label;
+    GtkWidget *w_value = m->value_label;
+    if(!w_name && !w_value)
     {
-      // film roll jump to:
-      if(d->filmroll_event && GTK_IS_WIDGET(d->filmroll_event))
-        g_signal_handlers_disconnect_by_func(d->filmroll_event,
-                                             G_CALLBACK(_filmroll_clicked), NULL);
-      dt_gui_connect_click(w_value, _filmroll_clicked, NULL, NULL);
-      d->filmroll_event = G_OBJECT(w_value);
+      j++;
+      continue;
+    }
+    _grid_place_child(d, w_name, 0, j);
+    _grid_place_child(d, w_value, 1, j);
+    const char *value_text = m->value ? m->value : NODATA_STRING;
+    if(w_name)
+    {
+      gtk_label_set_text(GTK_LABEL(w_name), _(m->name));
+      gtk_widget_set_tooltip_text(w_name, _(m->name));
+    }
+    if(w_value)
+    {
+      gtk_label_set_text(GTK_LABEL(w_value), value_text);
+      const char *tooltip = m->tooltip ? m->tooltip : value_text;
+      gtk_widget_set_tooltip_text(w_value, tooltip);
+
+      const int i = m->index;
+      gtk_label_set_ellipsize(GTK_LABEL(w_value),
+                              i == md_exif_model || i == md_exif_lens || i == md_exif_maker
+                              ? PANGO_ELLIPSIZE_END : PANGO_ELLIPSIZE_MIDDLE);
+      if(i == md_internal_filmroll)
+      {
+        // film roll jump to:
+        if(d->filmroll_event && GTK_IS_WIDGET(d->filmroll_event))
+          g_signal_handlers_disconnect_by_func(d->filmroll_event,
+                                               G_CALLBACK(_filmroll_clicked), NULL);
+        dt_gui_connect_click(w_value, _filmroll_clicked, NULL, NULL);
+        d->filmroll_event = G_OBJECT(w_value);
+      }
     }
 
-    gtk_widget_set_visible(w_name, m->visible);
-    gtk_widget_set_visible(w_value, m->visible);
+    if(w_name) gtk_widget_set_visible(w_name, m->visible);
+    if(w_value) gtk_widget_set_visible(w_value, m->visible);
     j++;
   }
 }
@@ -1226,6 +1275,9 @@ static void _add_grid_row(dt_lib_metadata_info_t *m,
   gtk_grid_insert_row(GTK_GRID(d->grid), row);
   gtk_grid_attach(GTK_GRID(d->grid), w_name, 0, row, 1, 1);
   gtk_grid_attach(GTK_GRID(d->grid), w_value, 1, row, 1, 1);
+
+  m->name_label = w_name;
+  m->value_label = w_value;
 }
 
 static void _lib_metadata_setup_grid(dt_lib_module_t *self)
@@ -1320,7 +1372,9 @@ static void _metadata_changed(gpointer instance,
         m->key = metadata->key;
         d->metadata = g_list_prepend(d->metadata, m);
 
-        _add_grid_row(m, 0, self);
+        // the visual row is fixed by the next refill; append the widgets so
+        // the existing rows do not shift underneath their entries
+        _add_grid_row(m, (int)g_list_length(d->metadata) - 1, self);
         d->metadata_count++;
         needs_update = TRUE;
       }
@@ -1342,7 +1396,7 @@ static void _metadata_changed(gpointer instance,
       const dt_metadata_t *metadata = dt_metadata_get_metadata_by_keyid(m->key);
       if(!metadata)
       {
-        gtk_grid_remove_row(GTK_GRID(d->grid), m->order);
+        _grid_remove_entry_widgets(d, m);
         d->metadata = g_list_remove_link(d->metadata, md_iter);
         _free_metadata_queue(m);
         order--;
@@ -1738,7 +1792,9 @@ static int lua_register_info(lua_State *L)
     m->visible = TRUE;
 
     d->metadata = g_list_append(d->metadata, m);
-    _add_grid_row(m, 0, self);
+    // the visual row is fixed by the next refill; append the widgets so the
+    // existing rows do not shift underneath their entries
+    _add_grid_row(m, (int)g_list_length(d->metadata) - 1, self);
 
     {
       lua_getfield(L, -1, "indexes");
@@ -1818,6 +1874,7 @@ static int lua_destroy_info(lua_State *L)
     if(tbr)
     {
       dt_lib_metadata_info_t *m = tbr->data;
+      _grid_remove_entry_widgets(d, m);
       d->metadata = g_list_remove_link(d->metadata, tbr);
       g_free(m->name);
       g_free(m->value);
@@ -1825,7 +1882,6 @@ static int lua_destroy_info(lua_State *L)
       if(m->tooltip) g_free(m->tooltip);
       g_free(m);
       g_list_free(tbr);
-      gtk_grid_remove_row(GTK_GRID(d->grid), 0);
       _lib_metadata_refill_grid(self);
     }
   }

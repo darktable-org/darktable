@@ -138,6 +138,9 @@ changes (where available).
   color harmonizer and saturation curve modules, which was off in hue by
   up to 0.7°. Saturated colors close to the boundary can change slightly.
 
+- Fixed the image information panel pairing one metadata tag's name
+  with another tag's value after a row reorder or a newly added tag.
+
 ## Lua
 
 ### API Version
