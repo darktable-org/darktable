@@ -27,8 +27,10 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/control.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
+#include "imageio/format/avif.h"
 #include "imageio/format/imageio_format_api.h"
 
 #include <avif/avif.h>
@@ -37,7 +39,7 @@
 #define AVIF_MAX_TILE_SIZE 3072
 #define AVIF_DEFAULT_TILE_SIZE (AVIF_MIN_TILE_SIZE * 2)
 
-DT_MODULE(2)
+DT_MODULE(3)
 
 enum avif_compression_type_e
 {
@@ -65,17 +67,6 @@ enum avif_color_mode_e
   AVIF_COLOR_MODE_GRAYSCALE,
 };
 
-typedef struct dt_imageio_avif_t
-{
-  dt_imageio_module_data_t global;
-  uint32_t bit_depth;
-  uint32_t color_mode;
-  uint32_t compression_type;
-  uint32_t quality;
-  uint32_t tiling;
-  uint32_t subsample;
-} dt_imageio_avif_t;
-
 typedef struct dt_imageio_avif_gui_t
 {
   GtkWidget *bit_depth;
@@ -84,6 +75,9 @@ typedef struct dt_imageio_avif_gui_t
   GtkWidget *quality;
   GtkWidget *tiling;
   GtkWidget *subsample;
+#ifdef HAVE_AVIF_GAIN_MAP
+  GtkWidget *gainmap;
+#endif
 } dt_imageio_avif_gui_t;
 
 static const struct
@@ -239,12 +233,76 @@ void init(dt_imageio_module_format_t *self)
                                 dt_imageio_avif_t,
                                 subsample,
                                 enum avif_subsample_e);
+#ifdef HAVE_AVIF_GAIN_MAP
+  dt_lua_register_module_member(darktable.lua_state.state, self, dt_imageio_avif_t, gainmap, bool);
+#endif
 #endif
 }
 
 void cleanup(dt_imageio_module_format_t *self)
 {
 }
+
+#if AVIF_VERSION >= 1000000
+static avifContentLightLevelInformationBox _clli(const float max_cll, const float max_fall)
+{
+  return (avifContentLightLevelInformationBox){
+    .maxCLL = (uint16_t)CLAMP(roundf(max_cll), 0.0f, UINT16_MAX),
+    .maxPALL = (uint16_t)CLAMP(roundf(max_fall), 0.0f, UINT16_MAX)
+  };
+}
+#endif
+
+#ifdef HAVE_AVIF_GAIN_MAP
+static avifResult _add_gain_map(avifImage *image,
+                                const avifRGBImage *base,
+                                const dt_imageio_hdr_rgb_t *hdr)
+{
+  if(!hdr || !hdr->pixels || base->width > UINT32_MAX / (3 * sizeof(uint16_t)))
+    return AVIF_RESULT_INVALID_ARGUMENT;
+
+  avifRGBImage alt = *base;
+  alt.depth = DT_IMAGEIO_HDR_RGB_DEPTH;
+  alt.pixels = (uint8_t *)hdr->pixels;
+  alt.rowBytes = alt.width * 3 * sizeof(uint16_t);
+
+  // the base image owns the gain map and its image, including error paths
+  image->gainMap = avifGainMapCreate();
+  avifGainMap *const map = image->gainMap;
+  if(!map) return AVIF_RESULT_OUT_OF_MEMORY;
+
+  const gboolean gray = image->yuvFormat == AVIF_PIXEL_FORMAT_YUV400;
+  // keep libavif's YUV conversion. identity gain maps produce blown highlights in macOS ImageIO
+  map->image = avifImageCreate(base->width, base->height, alt.depth,
+                               gray ? AVIF_PIXEL_FORMAT_YUV400 : AVIF_PIXEL_FORMAT_YUV444);
+  if(!map->image) return AVIF_RESULT_OUT_OF_MEMORY;
+
+  map->altColorPrimaries = AVIF_COLOR_PRIMARIES_BT2020;
+  map->altTransferCharacteristics = AVIF_TRANSFER_CHARACTERISTICS_SMPTE2084;
+  map->altMatrixCoefficients = AVIF_MATRIX_COEFFICIENTS_BT2020_NCL;
+  map->altYUVRange = AVIF_RANGE_FULL;
+  map->altDepth = alt.depth;
+  map->altPlaneCount = gray ? 1 : 3;
+  map->altCLLI = _clli(hdr->max_cll, hdr->max_fall);
+
+  avifDiagnostics diag = { 0 };
+  const avifResult result =
+    avifRGBImageComputeGainMap(base, image->colorPrimaries, image->transferCharacteristics,
+                               &alt, map->altColorPrimaries, map->altTransferCharacteristics,
+                               map, &diag);
+  if(result != AVIF_RESULT_OK)
+    dt_print(DT_DEBUG_IMAGEIO, "[avif] gain map computation failed: %s", diag.error);
+  return result;
+}
+#else
+static int _gainmap_unavailable(void)
+{
+  const char *message = _("exporting AVIF gain maps requires libavif 1.2 or newer");
+  dt_print(DT_DEBUG_ALWAYS, "[avif export] %s", message);
+  dt_control_log("%s", message);
+  return 1;
+}
+#endif
 
 int write_image(struct dt_imageio_module_data_t *data,
                 const char *filename,
@@ -260,6 +318,9 @@ int write_image(struct dt_imageio_module_data_t *data,
                 const gboolean export_masks)
 {
   dt_imageio_avif_t *d = (dt_imageio_avif_t *)data;
+#ifndef HAVE_AVIF_GAIN_MAP
+  if(d->gainmap) return _gainmap_unavailable();
+#endif
 
   avifPixelFormat format = AVIF_PIXEL_FORMAT_NONE;
   avifImage *image = NULL;
@@ -272,7 +333,11 @@ int write_image(struct dt_imageio_module_data_t *data,
 
   const size_t width = d->global.width;
   const size_t height = d->global.height;
-  const size_t bit_depth = d->bit_depth > 0 ? d->bit_depth : 0;
+  const dt_colorspaces_color_profile_t *cp =
+    dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+  if(!cp || d->global.width <= 0 || d->global.height <= 0) return 1;
+  const size_t bit_depth = dt_imageio_hdr_depth(cp->type, d->bit_depth);
+  if(bit_depth != 8 && bit_depth != 10 && bit_depth != 12) return 1;
 
   switch(d->color_mode)
   {
@@ -336,9 +401,6 @@ int write_image(struct dt_imageio_module_data_t *data,
            bit_depth,
            avif_get_compression_string(d->compression_type),
            d->quality);
-
-  /* Determine the actual (export vs colorout) color profile used */
-  const dt_colorspaces_color_profile_t *cp = dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
 
   /*
    * Set these in advance so any upcoming RGB -> YUV use the proper
@@ -425,8 +487,7 @@ int write_image(struct dt_imageio_module_data_t *data,
     float max_cll = 0.0f, max_fall = 0.0f;
     dt_imageio_pq_light_level((const float *)in, (size_t)width * height, &max_cll, &max_fall);
 
-    image->clli.maxCLL  = (uint16_t)CLAMP(roundf(max_cll),  0.0f, 65535.0f);
-    image->clli.maxPALL = (uint16_t)CLAMP(roundf(max_fall), 0.0f, 65535.0f);
+    image->clli = _clli(max_cll, max_fall);
 
     dt_print(DT_DEBUG_IMAGEIO, "[avif HDR10 clli: MaxCLL=%u nits, MaxFALL=%u nits]",
              image->clli.maxCLL, image->clli.maxPALL);
@@ -436,31 +497,30 @@ int write_image(struct dt_imageio_module_data_t *data,
 
   if(!have_nclx)
   {
-    /* If we didn't manage to write the color encoding natively we need to fallback to ICC */
-    uint32_t icc_profile_len;
-    cmsSaveProfileToMem(cp->profile, NULL, &icc_profile_len);
-    if(icc_profile_len > 0)
+    uint32_t icc_profile_len = 0;
+    if(!cmsSaveProfileToMem(cp->profile, NULL, &icc_profile_len) || !icc_profile_len)
     {
-      icc_profile_data = malloc(sizeof(uint8_t) * icc_profile_len);
-      if(icc_profile_data == NULL)
-      {
-        dt_print(DT_DEBUG_IMAGEIO, "Failed to allocate ICC profile");
-        rc = 1;
-        goto out;
-      }
-      cmsSaveProfileToMem(cp->profile, icc_profile_data, &icc_profile_len);
-#if AVIF_VERSION > 110100
-      result = avifImageSetProfileICC(image, icc_profile_data, icc_profile_len);
-      if(result != AVIF_RESULT_OK)
-      {
-        dt_print(DT_DEBUG_IMAGEIO, "avifImageSetProfileICC failed");
-        rc = 1;
-        goto out;
-      }
-#else
-      avifImageSetProfileICC(image, icc_profile_data, icc_profile_len);
-#endif
+      dt_print(DT_DEBUG_IMAGEIO, "[avif] invalid ICC profile");
+      rc = 1;
+      goto out;
     }
+    icc_profile_data = malloc(icc_profile_len);
+    if(!icc_profile_data || !cmsSaveProfileToMem(cp->profile, icc_profile_data, &icc_profile_len))
+    {
+      dt_print(DT_DEBUG_IMAGEIO, "[avif] failed to write ICC profile");
+      rc = 1;
+      goto out;
+    }
+#if AVIF_VERSION > 110100
+    result = avifImageSetProfileICC(image, icc_profile_data, icc_profile_len);
+    if(result != AVIF_RESULT_OK)
+    {
+      rc = 1;
+      goto out;
+    }
+#else
+    avifImageSetProfileICC(image, icc_profile_data, icc_profile_len);
+#endif
   }
 
   /*
@@ -500,57 +560,27 @@ int write_image(struct dt_imageio_module_data_t *data,
   }
 #endif
 
-  const float max_channel_f = (float)((1 << bit_depth) - 1);
-
-  const size_t rowbytes = rgb.rowBytes;
-
-  const float *const restrict in_data = (const float *)in;
-  uint8_t *const restrict out = (uint8_t *)rgb.pixels;
-
-  switch(bit_depth)
+  if(!dt_imageio_pack_rgb(in, rgb.pixels, rgb.rowBytes, width, height, bit_depth))
   {
-    case 12:
-    case 10:
-    {
-    DT_OMP_FOR_SIMD(collapse(2))
-    for(size_t y = 0; y < height; y++)
-    {
-      for(size_t x = 0; x < width; x++)
-      {
-          const float *in_pixel = &in_data[(size_t)4 * ((y * width) + x)];
-          uint16_t *out_pixel = (uint16_t *)&out[(y * rowbytes) + (3 * sizeof(uint16_t) * x)];
-
-          out_pixel[0] = (uint16_t)roundf(CLAMP(in_pixel[0] * max_channel_f, 0, max_channel_f));
-          out_pixel[1] = (uint16_t)roundf(CLAMP(in_pixel[1] * max_channel_f, 0, max_channel_f));
-          out_pixel[2] = (uint16_t)roundf(CLAMP(in_pixel[2] * max_channel_f, 0, max_channel_f));
-      }
-    }
-    break;
-    }
-    case 8:
-    {
-    DT_OMP_FOR_SIMD(collapse(2))
-    for(size_t y = 0; y < height; y++)
-    {
-      for(size_t x = 0; x < width; x++)
-      {
-          const float *in_pixel = &in_data[(size_t)4 * ((y * width) + x)];
-          uint8_t *out_pixel = (uint8_t *)&out[(y * rowbytes) + (3 * sizeof(uint8_t) * x)];
-
-          out_pixel[0] = (uint8_t)roundf(CLAMP(in_pixel[0] * max_channel_f, 0, max_channel_f));
-          out_pixel[1] = (uint8_t)roundf(CLAMP(in_pixel[1] * max_channel_f, 0, max_channel_f));
-          out_pixel[2] = (uint8_t)roundf(CLAMP(in_pixel[2] * max_channel_f, 0, max_channel_f));
-      }
-    }
-    break;
-    }
-    default:
-      result = AVIF_RESULT_UNSUPPORTED_DEPTH;
-      rc = 1;
-      goto out;
+    result = AVIF_RESULT_UNSUPPORTED_DEPTH;
+    rc = 1;
+    goto out;
   }
 
+#ifdef HAVE_AVIF_GAIN_MAP
+  if(d->gainmap)
+  {
+    result = _add_gain_map(image, &rgb, d->hdr);
+    if(result != AVIF_RESULT_OK)
+    {
+      rc = 1;
+      goto out;
+    }
+  }
+#endif
+
   result = avifImageRGBToYUV(image, &rgb);
+  avifRGBImageFreePixels(&rgb);
   if(result != AVIF_RESULT_OK)
   {
     dt_print(DT_DEBUG_IMAGEIO, "avifImageRGBToYUV failed");
@@ -559,40 +589,35 @@ int write_image(struct dt_imageio_module_data_t *data,
   }
 
 
-  /* TODO: workaround; remove when exiv2 implements AVIF write support and use dt_exif_write_blob() at the end */
+  // the export pipeline only supplies EXIF when all metadata was requested
   if(exif && exif_len > 0)
   {
 #if AVIF_VERSION > 110100
     result = avifImageSetMetadataExif(image, exif, exif_len);
     if(result != AVIF_RESULT_OK)
     {
-      dt_print(DT_DEBUG_IMAGEIO, "avifImageSetMetadataExif failed");
-      // as this error does not lead to invalid files keep going
+      rc = 1;
+      goto out;
     }
 #else
     avifImageSetMetadataExif(image, exif, exif_len);
 #endif
-  }
 
-  /* TODO: workaround; remove when exiv2 implements AVIF write support and update flags() */
-  /* TODO: workaround; uses valid exif as a way to indicate ALL metadata was requested */
-  if(exif && exif_len > 0)
-  {
     char *xmp_string = dt_exif_xmp_read_string(imgid);
-    size_t xmp_len;
-    if(xmp_string && (xmp_len = strlen(xmp_string)) > 0)
+    const size_t xmp_len = xmp_string ? strlen(xmp_string) : 0;
+    if(xmp_len)
     {
 #if AVIF_VERSION > 110100
       result = avifImageSetMetadataXMP(image, (const uint8_t *)xmp_string, xmp_len);
-      g_free(xmp_string);
-      if(result != AVIF_RESULT_OK)
-      {
-        dt_print(DT_DEBUG_IMAGEIO, "avifImageSetMetadataXMP failed");
-        // as this error does not lead to invalid files keep going
-      }
 #else
       avifImageSetMetadataXMP(image, (const uint8_t *)xmp_string, xmp_len);
 #endif
+    }
+    g_free(xmp_string);
+    if(result != AVIF_RESULT_OK)
+    {
+      rc = 1;
+      goto out;
     }
   }
 
@@ -692,6 +717,10 @@ int write_image(struct dt_imageio_module_data_t *data,
            encoder->tileRowsLog2,
            encoder->maxThreads);
 
+#ifdef HAVE_AVIF_GAIN_MAP
+  if(image->gainMap) encoder->qualityGainMap = encoder->quality;
+#endif
+
   result = avifEncoderWrite(encoder, image, &output);
   if(result != AVIF_RESULT_OK)
   {
@@ -722,8 +751,7 @@ int write_image(struct dt_imageio_module_data_t *data,
   }
 
   cnt = fwrite(output.data, 1, output.size, f);
-  fclose(f);
-  if(cnt != output.size)
+  if(fclose(f) != 0 || cnt != output.size)
   {
     g_unlink(filename);
     rc = 1;
@@ -741,9 +769,9 @@ out:
         result    ? " error: " : "",
         result    ? avifResultToString(result) : "");
 
-  avifRGBImageFreePixels(&rgb);
-  avifImageDestroy(image);
-  avifEncoderDestroy(encoder);
+  if(rgb.pixels) avifRGBImageFreePixels(&rgb);
+  if(image) avifImageDestroy(image);
+  if(encoder) avifEncoderDestroy(encoder);
   avifRWDataFree(&output);
   free(icc_profile_data);
 
@@ -753,7 +781,7 @@ out:
 
 size_t params_size(dt_imageio_module_format_t *self)
 {
-  return sizeof(dt_imageio_avif_t);
+  return offsetof(dt_imageio_avif_t, hdr);
 }
 
 void *legacy_params(dt_imageio_module_format_t *self,
@@ -763,39 +791,19 @@ void *legacy_params(dt_imageio_module_format_t *self,
                     int *new_version,
                     size_t *new_size)
 {
-  if(old_version == 1)
-  {
-    typedef struct dt_imageio_avif_v1_t
-    {
-      dt_imageio_module_data_t global;
-      uint32_t bit_depth;
-      uint32_t color_mode;
-      uint32_t compression_type;
-      uint32_t quality;
-      uint32_t tiling;
-    } dt_imageio_avif_v1_t;
+  if(!old_params || (old_version != 1 && old_version != 2)) return NULL;
+  const size_t size = old_version == 1 ? offsetof(dt_imageio_avif_t, subsample)
+                                       : offsetof(dt_imageio_avif_t, gainmap);
+  if(old_params_size != size) return NULL;
 
-    if(old_params_size != sizeof(dt_imageio_avif_v1_t)) return NULL;
+  dt_imageio_avif_t *n = calloc(1, sizeof(*n));
+  if(!n) return NULL;
+  memcpy(n, old_params, size);
+  if(old_version == 1) n->subsample = AVIF_SUBSAMPLE_AUTO;
 
-    const dt_imageio_avif_v1_t *o = (dt_imageio_avif_v1_t *)old_params;
-    dt_imageio_avif_t *n = (dt_imageio_avif_t *)malloc(sizeof(dt_imageio_avif_t));
-    
-    if(!n) return NULL;
-
-    n->global = o->global;
-    n->bit_depth = o->bit_depth;
-    n->color_mode = o->color_mode;
-    n->compression_type = o->compression_type;
-    n->quality = o->quality;
-    n->tiling = o->tiling;
-    n->subsample = AVIF_SUBSAMPLE_AUTO; // Default to auto mode for old presets
-
-    *new_version = 2;
-    *new_size = sizeof(dt_imageio_avif_t);
-    return n;
-  }
-
-  return NULL;
+  *new_version = 3;
+  *new_size = params_size(self);
+  return n;
 }
 
 void *get_params(dt_imageio_module_format_t *self)
@@ -826,6 +834,7 @@ void *get_params(dt_imageio_module_format_t *self)
 
   d->tiling = !dt_conf_get_bool("plugins/imageio/format/avif/tiling");
   d->subsample = dt_conf_get_int("plugins/imageio/format/avif/subsample");
+  d->gainmap = dt_conf_get_bool("plugins/imageio/format/avif/gainmap");
 
   return d;
 }
@@ -834,9 +843,11 @@ int set_params(dt_imageio_module_format_t *self,
                const void *params,
                const int size)
 {
-  if(size != self->params_size(self))
-    return 1;
+  if(!params || size < 0 || (size_t)size != self->params_size(self)) return 1;
   const dt_imageio_avif_t *d = (dt_imageio_avif_t *)params;
+#ifndef HAVE_AVIF_GAIN_MAP
+  if(d->gainmap) return _gainmap_unavailable();
+#endif
 
   dt_imageio_avif_gui_t *g = self->gui_data;
   dt_bauhaus_combobox_set_from_value(g->bit_depth, d->bit_depth);
@@ -845,6 +856,9 @@ int set_params(dt_imageio_module_format_t *self,
   dt_bauhaus_combobox_set(g->compression_type, d->compression_type);
   dt_bauhaus_slider_set(g->quality, d->quality);
   dt_bauhaus_combobox_set(g->subsample, d->subsample);
+#ifdef HAVE_AVIF_GAIN_MAP
+  dt_bauhaus_toggle_set(g->gainmap, d->gainmap);
+#endif
 
   return 0;
 }
@@ -949,6 +963,13 @@ static void subsample_changed(GtkWidget *widget, gpointer user_data)
   dt_conf_set_int("plugins/imageio/format/avif/subsample", subsample);
 }
 
+#ifdef HAVE_AVIF_GAIN_MAP
+static void _gainmap_changed(GtkWidget *widget, gpointer user_data)
+{
+  dt_conf_set_bool("plugins/imageio/format/avif/gainmap", dt_bauhaus_toggle_get(widget));
+}
+#endif
+
 void gui_init(dt_imageio_module_format_t *self)
 {
   dt_imageio_avif_gui_t *gui = malloc(sizeof(dt_imageio_avif_gui_t));
@@ -982,7 +1003,8 @@ void gui_init(dt_imageio_module_format_t *self)
   dt_bauhaus_combobox_set(gui->bit_depth, idx);
 
   gtk_widget_set_tooltip_text(gui->bit_depth,
-          _("color information stored in an image, higher is better"));
+          _("color information stored in an image, higher is better.\n"
+            "PQ and HLG output use at least 10 bits"));
 
   /*
    * Color mode combo box
@@ -1078,6 +1100,20 @@ void gui_init(dt_imageio_module_format_t *self)
 
   self->widget = dt_gui_vbox(gui->bit_depth, gui->color_mode, gui->tiling,
                              gui->compression_type, gui->quality, gui->subsample);
+#ifdef HAVE_AVIF_GAIN_MAP
+  gui->gainmap = dt_bauhaus_toggle_new((dt_iop_module_t *)self);
+  dt_bauhaus_widget_set_label(gui->gainmap, NULL, N_("add HDR gain map"));
+  gtk_widget_set_tooltip_text(gui->gainmap,
+                              _("render the same edit for SDR and HDR in one AVIF.\n"
+                                "choose sRGB or Display P3 for SDR. a PQ profile selects sRGB for SDR.\n"
+                                "the HDR render uses PQ Rec2020"));
+  dt_bauhaus_toggle_set_default(gui->gainmap,
+                               dt_confgen_get_bool("plugins/imageio/format/avif/gainmap", DT_DEFAULT));
+  dt_bauhaus_toggle_set(gui->gainmap, dt_conf_get_bool("plugins/imageio/format/avif/gainmap"));
+  g_object_set_data(G_OBJECT(self->widget), "dt-hdr-gainmap", gui->gainmap);
+  dt_gui_box_add(self->widget, gui->gainmap);
+  g_signal_connect(G_OBJECT(gui->gainmap), "value-changed", G_CALLBACK(_gainmap_changed), NULL);
+#endif
 }
 
 void gui_cleanup(dt_imageio_module_format_t *self)
@@ -1111,6 +1147,9 @@ void gui_reset(dt_imageio_module_format_t *self)
   dt_bauhaus_combobox_set(gui->compression_type, compression_type);
   dt_bauhaus_slider_set(gui->quality, quality);
   dt_bauhaus_combobox_set(gui->subsample, subsample);
+#ifdef HAVE_AVIF_GAIN_MAP
+  dt_bauhaus_widget_reset(gui->gainmap);
+#endif
 }
 
 // clang-format off

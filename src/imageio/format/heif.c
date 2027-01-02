@@ -20,19 +20,25 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/control.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
+#include "imageio/format/heif.h"
+#ifdef HAVE_HEIF_GAIN_MAP
+#include "imageio/format/heif_apple.h"
+#endif
 #include "imageio/format/imageio_format_api.h"
 
 #include <glib/gstdio.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include <libheif/heif.h>
 
-DT_MODULE(1)
+DT_MODULE(2)
 
 typedef enum
 {
@@ -48,22 +54,15 @@ typedef enum dt_imageio_heif_subsample_t
   DT_SUBSAMPLE_420
 } dt_imageio_heif_subsample_t;
 
-
-typedef struct dt_imageio_heif_t
-{
-  dt_imageio_module_data_t global;
-  int bit_depth;
-  int quality;
-  int compression_type;
-  dt_imageio_heif_subsample_t subsample;
-} dt_imageio_heif_t;
-
 typedef struct dt_imageio_heif_gui_t
 {
   GtkWidget *bit_depth;
   GtkWidget *quality;
   GtkWidget *compression_type;
   GtkWidget *subsample;
+#ifdef HAVE_HEIF_GAIN_MAP
+  GtkWidget *gainmap;
+#endif
 } dt_imageio_heif_gui_t;
 
 void init(dt_imageio_module_format_t *self)
@@ -173,6 +172,9 @@ void init(dt_imageio_module_format_t *self)
                                 dt_imageio_heif_t,
                                 subsample,
                                 enum dt_imageio_heif_subsample_t);
+#ifdef HAVE_HEIF_GAIN_MAP
+  dt_lua_register_module_member(darktable.lua_state.state, self, dt_imageio_heif_t, gainmap, bool);
+#endif
 #endif
 }
 
@@ -180,137 +182,10 @@ void cleanup(dt_imageio_module_format_t *self)
 {
 }
 
-int write_image(dt_imageio_module_data_t *data,
-                const char *filename,
-                const void *in_tmp, // ptr to input image buf
-                dt_colorspaces_color_profile_type_t icc_type,
-                const char *icc_filename,
-                void *exif,
-                int exif_len,
-                dt_imgid_t imgid,
-                int num,
-                int total,
-                struct dt_dev_pixelpipe_t *pipe,
-                const gboolean export_masks)
+static gboolean _set_nclx_profile(struct heif_color_profile_nclx *nclx_profile,
+                                  const dt_colorspaces_color_profile_type_t type)
 {
-  dt_imageio_heif_t *d = (dt_imageio_heif_t *)data;
-
-  const size_t width = d->global.width;
-  const size_t height = d->global.height;
-  const int bit_depth = d->bit_depth;
-  const int subsample = d->subsample;
-
-  char* subsample_string = "";
-
-  struct heif_image* image = NULL;
-  struct heif_error err;
-  uint8_t *icc_profile_data = NULL;
-
-
-  switch(bit_depth)
-  {
-    case 8:
-      err = heif_image_create(width, height,
-                              heif_colorspace_RGB,
-                              heif_chroma_interleaved_RGB,
-                              &image);
-      break;
-    case 10:
-    case 12:
-      err = heif_image_create(width, height,
-                              heif_colorspace_RGB,
-                              heif_chroma_interleaved_RRGGBB_LE,
-                              &image);
-      break;
-    default:
-      dt_print(DT_DEBUG_ALWAYS,
-               "[heif export] Unsupported bit depth: %d",
-               bit_depth);
-      return 1; // failure
-
-  } // end switch
-
-  if(err.code != heif_error_Ok)
-  {
-    dt_print(DT_DEBUG_ALWAYS,
-             "[heif export] Failed in heif_image_create for %s",
-             filename);
-    return 1; // failure
-  }
-
-  err = heif_image_add_plane(image, heif_channel_interleaved, width, height, bit_depth);
-  if(err.code != heif_error_Ok)
-  {
-    dt_print(DT_DEBUG_ALWAYS,
-             "[heif export] Failed in heif_image_add_plane for %s",
-             filename);
-    heif_image_release(image);
-    return 1; // failure
-  }
-
-  int rowbytes;
-
-  // Get a pointer to the actual pixel data.
-  // The function may return NULL in certain cases, but this is not related to
-  // memory allocation. If we give valid arguments, the function will not
-  // return NULL and therefore we do not check for it.
-  uint8_t* pixels = heif_image_get_plane(image, heif_channel_interleaved, &rowbytes);
-
-  const float max_channel_f = (float)((1 << bit_depth) - 1);
-  const float *const restrict in_data = (const float *)in_tmp;
-  uint8_t *const restrict out = (uint8_t *)pixels;
-
-  switch(bit_depth)
-  {
-    case 8:
-    DT_OMP_FOR(collapse(2))
-      for(size_t row = 0; row < height; row++)
-      {
-        for(size_t x = 0; x < width; x++)
-        {
-            const float *in_pixel = &in_data[(size_t)4 * ((row * width) + x)];
-            uint8_t *out_pixel = (uint8_t *)&out[(row * rowbytes) + (3 * sizeof(uint8_t) * x)];
-
-            out_pixel[0] = (uint8_t)roundf(CLAMP(in_pixel[0] * max_channel_f, 0, max_channel_f));
-            out_pixel[1] = (uint8_t)roundf(CLAMP(in_pixel[1] * max_channel_f, 0, max_channel_f));
-            out_pixel[2] = (uint8_t)roundf(CLAMP(in_pixel[2] * max_channel_f, 0, max_channel_f));
-        }
-      }
-      break;
-    case 10:
-    case 12:
-    DT_OMP_FOR(collapse(2))
-      for(size_t row = 0; row < height; row++)
-      {
-        for(size_t x = 0; x < width; x++)
-        {
-            const float *in_pixel = &in_data[(size_t)4 * ((row * width) + x)];
-            uint16_t *out_pixel = (uint16_t *)&out[(row * rowbytes) + (3 * sizeof(uint16_t) * x)];
-
-            out_pixel[0] = (uint16_t)roundf(CLAMP(in_pixel[0] * max_channel_f, 0, max_channel_f));
-            out_pixel[1] = (uint16_t)roundf(CLAMP(in_pixel[1] * max_channel_f, 0, max_channel_f));
-            out_pixel[2] = (uint16_t)roundf(CLAMP(in_pixel[2] * max_channel_f, 0, max_channel_f));
-        }
-      }
-  }
-
-
-  // Determine the actual color profile used
-  const dt_colorspaces_color_profile_t *cp = dt_colorspaces_get_output_profile(imgid, icc_type, icc_filename);
-  dt_print(DT_DEBUG_IMAGEIO,
-           "[heif colorprofile profile: %s]",
-           dt_colorspaces_get_name(cp->type, filename));
-
-  struct heif_color_profile_nclx* nclx_profile = heif_nclx_color_profile_alloc();
-  if(!nclx_profile)
-  {
-    heif_image_release(image);
-    return 1; // failure
-  }
-
-  // !! Matrix coefficient may be overriden later if we save lossless (so as RGB, not YUV)
-  gboolean need_to_embed_icc = FALSE;
-  switch(cp->type)
+  switch(type)
   {
   case DT_COLORSPACE_SRGB:
     nclx_profile->color_primaries = heif_color_primaries_ITU_R_BT_709_5; // 1
@@ -358,32 +233,169 @@ int write_image(dt_imageio_module_data_t *data,
     nclx_profile->matrix_coefficients = heif_matrix_coefficients_chromaticity_derived_non_constant_luminance; // 12
     break;
   default:
-    need_to_embed_icc = TRUE;
-    break;
+    return FALSE;
+  }
+  return TRUE;
+}
+
+static struct heif_error _configure_encoder(struct heif_encoder *encoder,
+                                            const dt_imageio_heif_t *d)
+{
+  const gboolean lossless = d->compression_type == HEIF_LOSSLESS;
+  struct heif_error err = heif_encoder_set_lossless(encoder, lossless);
+  if(err.code != heif_error_Ok) return err;
+
+  if(!lossless)
+  {
+    err = heif_encoder_set_lossy_quality(encoder, d->quality);
+    if(err.code != heif_error_Ok) return err;
   }
 
-  if(!need_to_embed_icc)
-    heif_image_set_nclx_color_profile(image, nclx_profile);
+  // lossless RGB needs all three channels at full resolution
+  const char *chroma = "444";
+  switch(lossless ? DT_SUBSAMPLE_444 : d->subsample)
+  {
+    case DT_SUBSAMPLE_AUTO:
+      // ImageIO on macOS decodes 12-bit 4:2:2 and 4:4:4 HEIC to black
+      chroma = d->bit_depth == 12 ? "420" : d->quality > 90 ? "444" : d->quality > 80 ? "422" : "420";
+      break;
+    case DT_SUBSAMPLE_444:
+      break;
+    case DT_SUBSAMPLE_422:
+      chroma = "422";
+      break;
+    case DT_SUBSAMPLE_420:
+      chroma = "420";
+      break;
+  }
+  return heif_encoder_set_parameter_string(encoder, "chroma", chroma);
+}
 
+static int _gainmap_error(const char *message)
+{
+  dt_print(DT_DEBUG_ALWAYS, "[heif export] %s", message);
+  dt_control_log("%s", message);
+  return 1;
+}
+
+static const char *_gainmap_unavailable(const int compression_type, const int bit_depth)
+{
+#ifdef HAVE_HEIF_GAIN_MAP
+  if(dt_heif_gainmap_supported())
+  {
+    if(compression_type == HEIF_LOSSY && (bit_depth == 8 || bit_depth == 10))
+      return NULL;
+    return _("choose lossy compression and 8 or 10 bits for an HEIC gain map");
+  }
+#endif
+  return _("this system cannot export HEIC with a gain map");
+}
+
+int write_image(dt_imageio_module_data_t *data,
+                const char *filename,
+                const void *in_tmp, // ptr to input image buf
+                dt_colorspaces_color_profile_type_t icc_type,
+                const char *icc_filename,
+                void *exif,
+                int exif_len,
+                dt_imgid_t imgid,
+                int num,
+                int total,
+                struct dt_dev_pixelpipe_t *pipe,
+                const gboolean export_masks)
+{
+  const dt_imageio_heif_t *d = (const dt_imageio_heif_t *)data;
+  const int width = d->global.width;
+  const int height = d->global.height;
+  const dt_colorspaces_color_profile_t *cp =
+    dt_colorspaces_get_output_profile(imgid, icc_type, icc_filename);
+  if(!cp || width <= 0 || height <= 0) return 1;
+  if(d->gainmap)
+  {
+    const char *reason = _gainmap_unavailable(d->compression_type, d->bit_depth);
+    if(reason) return _gainmap_error(reason);
+#ifdef HAVE_HEIF_GAIN_MAP
+    if(cp->type != DT_COLORSPACE_SRGB && cp->type != DT_COLORSPACE_DISPLAY_P3)
+      return _gainmap_error(_("choose sRGB or Display P3 for the gain map base image"));
+    if(!in_tmp || !d->hdr || !d->hdr->pixels)
+      return _gainmap_error(_("missing image data for the HEIC gain map"));
+
+    const gboolean metadata = exif && exif_len > 0;
+    char *xmp = metadata ? dt_exif_xmp_read_string(imgid) : NULL;
+    const float headroom = fmaxf(1.0f, d->hdr->max_cll / DT_HDR_REFERENCE_WHITE_NITS);
+    const bool written = dt_heif_write_gainmap(filename, in_tmp, d->hdr->pixels, headroom,
+                                               width, height, d->bit_depth, d->quality,
+                                               cp->type == DT_COLORSPACE_DISPLAY_P3,
+                                               metadata ? exif : NULL, metadata ? exif_len : 0, xmp);
+    g_free(xmp);
+    return written ? 0 : _gainmap_error(_("could not write the HEIC gain map"));
+#endif
+  }
+  if(d->bit_depth != 8 && d->bit_depth != 10 && d->bit_depth != 12)
+  {
+    dt_print(DT_DEBUG_ALWAYS, "[heif export] unsupported bit depth: %d", d->bit_depth);
+    return 1;
+  }
+  const int bit_depth = dt_imageio_hdr_depth(cp->type, d->bit_depth);
+  dt_print(DT_DEBUG_IMAGEIO, "[heif export] %s, %d bit",
+           dt_colorspaces_get_name(cp->type, icc_filename), bit_depth);
+
+  int rc = 1;
+  struct heif_context *context = NULL;
+  struct heif_encoder *encoder = NULL;
+  struct heif_image *image = NULL;
+  struct heif_color_profile_nclx *nclx_profile = NULL;
+  struct heif_encoding_options *options = NULL;
+  struct heif_image_handle *handle = NULL;
+  uint8_t *icc_profile_data = NULL;
+
+  const enum heif_chroma chroma = bit_depth == 8 ? heif_chroma_interleaved_RGB
+    : G_BYTE_ORDER == G_LITTLE_ENDIAN ? heif_chroma_interleaved_RRGGBB_LE
+                                      : heif_chroma_interleaved_RRGGBB_BE;
+  struct heif_error err = heif_image_create(width, height, heif_colorspace_RGB, chroma, &image);
+  if(err.code != heif_error_Ok) goto cleanup;
+
+  err = heif_image_add_plane(image, heif_channel_interleaved, width, height, bit_depth);
+  if(err.code != heif_error_Ok) goto cleanup;
+
+  int stride = 0;
+  uint8_t *pixels = heif_image_get_plane(image, heif_channel_interleaved, &stride);
+  if(stride <= 0 || !dt_imageio_pack_rgb(in_tmp, pixels, stride, width, height, bit_depth))
+  {
+    dt_print(DT_DEBUG_ALWAYS, "[heif export] invalid RGB buffer for %s", filename);
+    goto cleanup;
+  }
+
+  nclx_profile = heif_nclx_color_profile_alloc();
+  if(!nclx_profile) goto allocation_failed;
+
+  const gboolean need_to_embed_icc = !_set_nclx_profile(nclx_profile, cp->type);
   if(need_to_embed_icc)
   {
-    uint32_t icc_profile_len;
-    cmsSaveProfileToMem(cp->profile, NULL, &icc_profile_len);
-    if(icc_profile_len > 0)
+    uint32_t icc_profile_len = 0;
+    if(!cmsSaveProfileToMem(cp->profile, NULL, &icc_profile_len) || !icc_profile_len)
     {
-      icc_profile_data = malloc(icc_profile_len);
-      if(icc_profile_data == NULL)
-      {
-        dt_print(DT_DEBUG_ALWAYS,
-                 "[heif export] failed to allocate ICC profile");
-        heif_image_release(image);
-        heif_nclx_color_profile_free(nclx_profile);
-        return 1; // failure
-      }
-      cmsSaveProfileToMem(cp->profile, icc_profile_data, &icc_profile_len);
-      heif_image_set_raw_color_profile(image, "prof", icc_profile_data, icc_profile_len);
-      free(icc_profile_data);
+      dt_print(DT_DEBUG_ALWAYS, "[heif export] invalid ICC profile");
+      goto cleanup;
     }
+    icc_profile_data = malloc(icc_profile_len);
+    if(!icc_profile_data) goto allocation_failed;
+    if(!cmsSaveProfileToMem(cp->profile, icc_profile_data, &icc_profile_len))
+    {
+      dt_print(DT_DEBUG_ALWAYS, "[heif export] failed to write ICC profile");
+      goto cleanup;
+    }
+    err = heif_image_set_raw_color_profile(image, "prof", icc_profile_data, icc_profile_len);
+    if(err.code != heif_error_Ok) goto cleanup;
+  }
+
+  // keep RGB samples unchanged in lossless mode, including with a custom ICC profile
+  if(d->compression_type == HEIF_LOSSLESS)
+    nclx_profile->matrix_coefficients = heif_matrix_coefficients_RGB_GBR;
+  if(!need_to_embed_icc || d->compression_type == HEIF_LOSSLESS)
+  {
+    err = heif_image_set_nclx_color_profile(image, nclx_profile);
+    if(err.code != heif_error_Ok) goto cleanup;
   }
 
 #if LIBHEIF_HAVE_VERSION(1, 15, 0)
@@ -401,7 +413,7 @@ int write_image(dt_imageio_module_data_t *data,
      && nclx_profile->transfer_characteristics == heif_transfer_characteristic_ITU_R_BT_2100_0_PQ)
   {
     float max_cll = 0.0f, max_fall = 0.0f;
-    dt_imageio_pq_light_level(in_data, (size_t)width * height, &max_cll, &max_fall);
+    dt_imageio_pq_light_level(in_tmp, (size_t)width * height, &max_cll, &max_fall);
 
     const struct heif_content_light_level cll = {
       .max_content_light_level     = (uint16_t)CLAMP(roundf(max_cll),  0.0f, 65535.0f),
@@ -414,194 +426,90 @@ int write_image(dt_imageio_module_data_t *data,
   }
 #endif
 
-  struct heif_context* context = heif_context_alloc();
-  if(!context)
-  {
-    dt_print(DT_DEBUG_ALWAYS, "[heif export] failed to allocate context");
-    heif_image_release(image);
-    heif_nclx_color_profile_free(nclx_profile);
-    return 1; // failure
-  }
-
-  struct heif_encoder* encoder;
-  // we will use HEVC compression as the most commonly supported
+  context = heif_context_alloc();
+  if(!context) goto allocation_failed;
   err = heif_context_get_encoder_for_format(context, heif_compression_HEVC, &encoder);
-  if (err.code != heif_error_Ok)
-  {
-    dt_print(DT_DEBUG_ALWAYS,
-             "[heif export] error getting HEVC encoder: %s (%d)",
-             err.message, err.code);
-    heif_context_free(context);
-    heif_image_release(image);
-    heif_nclx_color_profile_free(nclx_profile);
-    return 1; // failure
-  }
+  if(err.code != heif_error_Ok) goto cleanup;
 
-  switch(subsample)
-  {
-    case DT_SUBSAMPLE_AUTO:
-      if(d->quality > 90)
-        subsample_string = "444";
-      else if(d->quality > 80)
-        subsample_string = "422";
-      else
-        subsample_string = "420";
-      break;
-    case DT_SUBSAMPLE_444:
-      subsample_string = "444";
-      break;
-    case DT_SUBSAMPLE_422:
-      subsample_string = "422";
-      break;
-    case DT_SUBSAMPLE_420:
-      subsample_string = "420";
-      break;
-  }
-  err = heif_encoder_set_parameter_string(encoder, "chroma", subsample_string);
-
-  if (err.code != heif_error_Ok)
-  {
-    dt_print(DT_DEBUG_ALWAYS,
-             "[heif export] failed to set chrome subsampling %s: %s",
-             subsample_string, err.message);
-    heif_encoder_release(encoder);
-    heif_context_free(context);
-    heif_image_release(image);
-    heif_nclx_color_profile_free(nclx_profile);
-    return 1; // failure
-  }
-
-  if(d->compression_type == HEIF_LOSSLESS)
-  {
-    // When choosing lossless, the user's intention is obviously to preserve
-    // all image information as much as the format allows.
-    // In the case of HEIF, it is not enough to simply switch the encoder to
-    // lossless mode. It is also necessary to disable color subsampling and
-    // ensure RGB recording so that information is not lost during
-    // the conversion to YCbCr.
-    heif_encoder_set_lossless(encoder, TRUE);
-    nclx_profile->matrix_coefficients = heif_matrix_coefficients_RGB_GBR;
-    nclx_profile->version = 1;
-    heif_image_set_nclx_color_profile(image, nclx_profile);
-    heif_encoder_set_parameter_string(encoder, "chroma", "444");
-  }
-  else
-  {
-    heif_encoder_set_lossless(encoder, FALSE);
-    heif_encoder_set_lossy_quality(encoder, d->quality);
-  }
-
+  err = _configure_encoder(encoder, d);
+  if(err.code != heif_error_Ok) goto cleanup;
   heif_encoder_set_logging_level(encoder, 0);
 
-  struct heif_encoding_options* options = heif_encoding_options_alloc();
-  if(!options)
-  {
-    dt_print(DT_DEBUG_ALWAYS,
-             "[heif export] Failed in heif_encoding_options_alloc for %s",
-             filename);
-    heif_encoder_release(encoder);
-    heif_context_free(context);
-    heif_image_release(image);
-    heif_nclx_color_profile_free(nclx_profile);
-    return 1; // failure
-  }
+  options = heif_encoding_options_alloc();
+  if(!options) goto allocation_failed;
+  // older libheif versions omit the color profile by default, losing PQ and HLG signaling
+  if(!need_to_embed_icc)
+    options->macOS_compatibility_workaround_no_nclx_profile = FALSE;
 
 #if defined(HAVE_LIBSHARPYUV) && LIBHEIF_HAVE_VERSION(1, 16, 0)
   options->color_conversion_options.preferred_chroma_downsampling_algorithm = heif_chroma_downsampling_sharp_yuv;
   options->color_conversion_options.only_use_preferred_chroma_algorithm = FALSE;
 #endif
 
-  struct heif_image_handle* handle;
-  err = heif_context_encode_image(context,
-                                  image,
-                                  encoder,
-                                  options,    // options
-                                  &handle);
+  err = heif_context_encode_image(context, image, encoder, options, &handle);
+  if(err.code != heif_error_Ok) goto cleanup;
 
-  if (err.code != heif_error_Ok)
-  {
-    dt_print(DT_DEBUG_ALWAYS,
-             "[heif export] error encoding image: %s (%d)",
-             err.message, err.code);
-    heif_encoder_release(encoder);
-    heif_context_free(context);
-    heif_image_release(image);
-    heif_encoding_options_free(options);
-    heif_nclx_color_profile_free(nclx_profile);
-    return 1; // failure
-  }
-
-  // Workaround; remove when exiv2 implements HEIF write support and use dt_exif_write_blob() at the end
+  // use libheif until exiv2 supports writing metadata to HEIF
   if(exif && exif_len > 0)
   {
     err = heif_context_add_exif_metadata(context, handle, exif, exif_len);
-    if(err.code != heif_error_Ok)
-    {
-      dt_print(DT_DEBUG_ALWAYS,
-               "[heif export] failed to save EXIF metadata: %s (%d)",
-               err.message, err.code);
-      heif_image_handle_release(handle);
-      heif_context_free(context);
-      heif_image_release(image);
-      heif_encoder_release(encoder);
-      heif_encoding_options_free(options);
-      heif_nclx_color_profile_free(nclx_profile);
-      return 1; // failure
-    }
-  }
+    if(err.code != heif_error_Ok) goto cleanup;
 
-  if(exif && exif_len > 0)
-  {
     char *xmp_string = dt_exif_xmp_read_string(imgid);
-    size_t xmp_len;
-    if(xmp_string && (xmp_len = strlen(xmp_string)) > 0)
+    const size_t xmp_len = xmp_string ? strlen(xmp_string) : 0;
+    if(xmp_len > INT_MAX)
     {
-      err = heif_context_add_XMP_metadata(context, handle, xmp_string, xmp_len);
       g_free(xmp_string);
-      if(err.code != heif_error_Ok)
-      {
-        dt_print(DT_DEBUG_ALWAYS,
-                 "[heif export] failed to save XMP metadata: %s (%d)",
-                 err.message, err.code);
-        heif_image_handle_release(handle);
-        heif_context_free(context);
-        heif_image_release(image);
-        heif_encoder_release(encoder);
-        heif_encoding_options_free(options);
-        heif_nclx_color_profile_free(nclx_profile);
-        return 1; // failure
-      }
+      dt_print(DT_DEBUG_ALWAYS, "[heif export] XMP metadata too large");
+      goto cleanup;
     }
+    if(xmp_len)
+      err = heif_context_add_XMP_metadata(context, handle, xmp_string, xmp_len);
+    g_free(xmp_string);
+    if(err.code != heif_error_Ok) goto cleanup;
   }
-
-  heif_image_handle_release(handle);
 
   err = heif_context_write_to_file(context, filename);
-  if (err.code != heif_error_Ok)
-  {
-    dt_print(DT_DEBUG_ALWAYS,
-             "[heif export] error writing image to file: %s (%d)",
-             err.message, err.code);
-    heif_encoder_release(encoder);
-    heif_context_free(context);
-    heif_image_release(image);
-    heif_encoding_options_free(options);
-    heif_nclx_color_profile_free(nclx_profile);
-    return 1; // failure
-  }
+  if(err.code == heif_error_Ok) rc = 0;
+  goto cleanup;
 
-  heif_context_free(context);
-  heif_image_release(image);
-  heif_encoder_release(encoder);
-  heif_encoding_options_free(options);
-  heif_nclx_color_profile_free(nclx_profile);
-
-  return 0; // success
+allocation_failed:
+  dt_print(DT_DEBUG_ALWAYS, "[heif export] allocation failed for %s", filename);
+cleanup:
+  if(err.code != heif_error_Ok)
+    dt_print(DT_DEBUG_ALWAYS, "[heif export] %s: %s (%d, %d)",
+             filename, err.message, err.code, err.subcode);
+  if(handle) heif_image_handle_release(handle);
+  if(options) heif_encoding_options_free(options);
+  if(encoder) heif_encoder_release(encoder);
+  if(context) heif_context_free(context);
+  if(image) heif_image_release(image);
+  if(nclx_profile) heif_nclx_color_profile_free(nclx_profile);
+  free(icc_profile_data);
+  return rc;
 }
 
 size_t params_size(dt_imageio_module_format_t *self)
 {
-  return sizeof(dt_imageio_heif_t);
+  return offsetof(dt_imageio_heif_t, hdr);
+}
+
+void *legacy_params(dt_imageio_module_format_t *self,
+                    const void *const old_params,
+                    const size_t old_params_size,
+                    const int old_version,
+                    int *new_version,
+                    size_t *new_size)
+{
+  if(!old_params || old_version != 1 || old_params_size != offsetof(dt_imageio_heif_t, gainmap))
+    return NULL;
+
+  dt_imageio_heif_t *n = calloc(1, sizeof(*n));
+  if(!n) return NULL;
+  memcpy(n, old_params, old_params_size);
+  *new_version = 2;
+  *new_size = params_size(self);
+  return n;
 }
 
 void *get_params(dt_imageio_module_format_t *self)
@@ -613,6 +521,7 @@ void *get_params(dt_imageio_module_format_t *self)
   d->compression_type = dt_conf_get_int("plugins/imageio/format/heif/compression_type");
   d->bit_depth = dt_conf_get_int("plugins/imageio/format/heif/bitdepth");
   d->subsample = dt_conf_get_int("plugins/imageio/format/heif/subsample");
+  d->gainmap = dt_conf_get_bool("plugins/imageio/format/heif/gainmap");
 
   switch(d->compression_type)
   {
@@ -632,16 +541,61 @@ void free_params(dt_imageio_module_format_t *self, dt_imageio_module_data_t *par
   free(params);
 }
 
+static const int _bit_depths[] = { 8, 10, 12 };
+
+static int _bit_depth_to_pos(const int bit_depth)
+{
+  for(size_t i = 0; i < G_N_ELEMENTS(_bit_depths); i++)
+    if(_bit_depths[i] == bit_depth) return i;
+  return 0;
+}
+
+static int _bit_depth(GtkWidget *widget)
+{
+  const size_t pos = dt_bauhaus_combobox_get(widget);
+  return _bit_depths[pos < G_N_ELEMENTS(_bit_depths) ? pos : 0];
+}
+
+static void _update_controls(dt_imageio_heif_gui_t *gui)
+{
+  const int compression_type = dt_bauhaus_combobox_get(gui->compression_type);
+  const gboolean lossy = compression_type == HEIF_LOSSY;
+  gboolean gainmap = FALSE;
+#ifdef HAVE_HEIF_GAIN_MAP
+  const char *reason = _gainmap_unavailable(compression_type, _bit_depth(gui->bit_depth));
+  gtk_widget_set_sensitive(gui->gainmap, !reason);
+  gtk_widget_set_tooltip_text(gui->gainmap, reason ? reason :
+    _("render the same edit for SDR and HDR in one HEIC.\n"
+      "choose sRGB or Display P3 for SDR. a PQ profile selects sRGB for SDR.\n"
+      "the HDR render uses PQ Rec2020.\n"
+      "requires lossy compression at 8 or 10 bits. macOS selects chroma subsampling.\n"
+      "XMP history and maker notes may be omitted"));
+  if(reason) dt_bauhaus_toggle_set(gui->gainmap, FALSE);
+  gainmap = dt_bauhaus_toggle_get(gui->gainmap);
+#endif
+  gtk_widget_set_visible(gui->quality, lossy);
+  gtk_widget_set_visible(gui->subsample, lossy && !gainmap);
+}
+
 int set_params(dt_imageio_module_format_t *self, const void *params, const int size)
 {
-  if(size != self->params_size(self)) return 1;
+  if(!params || size < 0 || (size_t)size != self->params_size(self)) return 1;
 
   const dt_imageio_heif_t *d = (dt_imageio_heif_t *)params;
   dt_imageio_heif_gui_t *g = self->gui_data;
-  dt_bauhaus_combobox_set_from_value(g->bit_depth, d->bit_depth);
+  if(d->gainmap)
+  {
+    const char *reason = _gainmap_unavailable(d->compression_type, d->bit_depth);
+    if(reason) return _gainmap_error(reason);
+  }
+  dt_bauhaus_combobox_set(g->bit_depth, _bit_depth_to_pos(d->bit_depth));
   dt_bauhaus_combobox_set(g->compression_type, d->compression_type);
   dt_bauhaus_slider_set(g->quality, d->quality);
   dt_bauhaus_combobox_set(g->subsample, d->subsample);
+#ifdef HAVE_HEIF_GAIN_MAP
+  dt_bauhaus_toggle_set(g->gainmap, d->gainmap);
+#endif
+  _update_controls(g);
   return 0;
 }
 
@@ -696,42 +650,11 @@ const char *name()
   return _("HEIF");
 }
 
-static inline int _bit_depth_to_pos(int bit_depth)
-{
-  switch(bit_depth)
-  {
-    case 12:
-      return 2;
-    case 10:
-      return 1;
-    case 8:
-      return 0;
-    default:
-      break;
-  }
-  return 0; // 8 bpc
-}
-
 static void bit_depth_changed(GtkWidget *widget, gpointer user_data)
 {
-  const int bit_depth_pos = (int)dt_bauhaus_combobox_get(widget);
-  int bit_depth;
-  switch(bit_depth_pos)
-  {
-    case 0:
-      bit_depth = 8;
-      break;
-    case 1:
-      bit_depth = 10;
-      break;
-    case 2:
-      bit_depth = 12;
-      break;
-    default:
-      bit_depth = 8;
-      break;
-  }
-  dt_conf_set_int("plugins/imageio/format/heif/bitdepth", bit_depth);
+  dt_imageio_module_format_t *self = user_data;
+  dt_conf_set_int("plugins/imageio/format/heif/bitdepth", _bit_depth(widget));
+  _update_controls(self->gui_data);
 }
 
 static void quality_changed(GtkWidget *slider, gpointer user_data)
@@ -748,11 +671,17 @@ static void compression_type_changed(GtkWidget *widget, gpointer user_data)
 
   dt_conf_set_int("plugins/imageio/format/heif/compression_type", compression_type);
 
-  // lossless mode is incompatible with reduced encoding quality or data loss
-  // due to subsampling, so we hide these controls
-  gtk_widget_set_visible(gui->quality, compression_type != HEIF_LOSSLESS);
-  gtk_widget_set_visible(gui->subsample, compression_type != HEIF_LOSSLESS);
+  _update_controls(gui);
 }
+
+#ifdef HAVE_HEIF_GAIN_MAP
+static void _gainmap_changed(GtkWidget *widget, gpointer user_data)
+{
+  dt_imageio_module_format_t *self = user_data;
+  dt_conf_set_bool("plugins/imageio/format/heif/gainmap", dt_bauhaus_toggle_get(widget));
+  _update_controls(self->gui_data);
+}
+#endif
 
 static void subsample_combobox_changed(GtkWidget *widget,
                                        gpointer user_data)
@@ -782,7 +711,8 @@ void gui_init(dt_imageio_module_format_t *self)
   self->gui_data = (void *)gui;
 
   DT_BAUHAUS_COMBOBOX_NEW_FULL(gui->bit_depth, self, NULL, N_("bit depth"),
-                               NULL, bit_depth_pos, bit_depth_changed, self,
+                               _("bit depth per channel. PQ and HLG use at least 10 bits"),
+                               bit_depth_pos, bit_depth_changed, self,
                                N_("8 bit"), N_("10 bit"), N_("12 bit"));
 
   DT_BAUHAUS_COMBOBOX_NEW_FULL(gui->compression_type, self, NULL, N_("compression"), NULL,
@@ -818,7 +748,7 @@ void gui_init(dt_imageio_module_format_t *self)
      NULL,
      N_("chroma subsampling"),
      _("chroma subsampling setting for HEIF encoder.\n"
-       "auto - use subsampling determined by the quality value\n"
+       "auto - follow quality, using 4:2:0 at 12 bits for compatibility\n"
        "4:4:4 - no chroma subsampling\n"
        "4:2:2 - color sampling rate halved horizontally\n"
        "4:2:0 - color sampling rate halved horizontally and vertically"),
@@ -827,9 +757,6 @@ void gui_init(dt_imageio_module_format_t *self)
      self,
      N_("auto"), N_("4:4:4"), N_("4:2:2"), N_("4:2:0"));
 
-  // control conditional visibility
-  gtk_widget_set_visible(gui->quality, compression_type != HEIF_LOSSLESS);
-  gtk_widget_set_visible(gui->subsample, compression_type != HEIF_LOSSLESS);
   gtk_widget_set_no_show_all(gui->quality, TRUE);
   gtk_widget_set_no_show_all(gui->subsample, TRUE);
 
@@ -837,6 +764,17 @@ void gui_init(dt_imageio_module_format_t *self)
                              gui->compression_type,
                              gui->quality,
                              gui->subsample);
+#ifdef HAVE_HEIF_GAIN_MAP
+  gui->gainmap = dt_bauhaus_toggle_new((dt_iop_module_t *)self);
+  dt_bauhaus_widget_set_label(gui->gainmap, NULL, N_("add HDR gain map"));
+  dt_bauhaus_toggle_set_default(gui->gainmap,
+                               dt_confgen_get_bool("plugins/imageio/format/heif/gainmap", DT_DEFAULT));
+  dt_bauhaus_toggle_set(gui->gainmap, dt_conf_get_bool("plugins/imageio/format/heif/gainmap"));
+  g_object_set_data(G_OBJECT(self->widget), "dt-hdr-gainmap", gui->gainmap);
+  dt_gui_box_add(self->widget, gui->gainmap);
+  g_signal_connect(G_OBJECT(gui->gainmap), "value-changed", G_CALLBACK(_gainmap_changed), self);
+#endif
+  _update_controls(gui);
 }
 
 void gui_cleanup(dt_imageio_module_format_t *self)
@@ -861,6 +799,10 @@ void gui_reset(dt_imageio_module_format_t *self)
   dt_bauhaus_combobox_set(gui->compression_type, compression_type);
   dt_bauhaus_combobox_set(gui->bit_depth, _bit_depth_to_pos(bit_depth));
   dt_bauhaus_combobox_set(gui->subsample, subsample);
+#ifdef HAVE_HEIF_GAIN_MAP
+  dt_bauhaus_widget_reset(gui->gainmap);
+#endif
+  _update_controls(gui);
 }
 
 // clang-format off
