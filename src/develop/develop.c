@@ -68,6 +68,17 @@
 
 // Forward declaration
 static inline void _dt_dev_load_raw(dt_develop_t *dev, const dt_imgid_t imgid);
+typedef struct
+{
+  GList *history;
+  int history_end;
+  gboolean undo;
+} _history_reload_t;
+
+static void _dev_read_history(dt_develop_t *dev,
+                              const dt_imgid_t imgid,
+                              const gboolean no_image,
+                              const _history_reload_t *reload);
 
 void dt_dev_init(dt_develop_t *dev,
                  const gboolean gui_attached)
@@ -1735,18 +1746,28 @@ void dt_dev_pipe_synch_all(dt_develop_t *dev)
     dev->preview2.pipe->changed |= DT_DEV_PIPE_SYNCH;
 }
 
-void dt_dev_add_masks_history_item(dt_develop_t *dev,
-                                   dt_iop_module_t *module,
-                                   const gboolean enable)
+static void _dev_add_masks_history_item(dt_develop_t *dev,
+                                        dt_iop_module_t *module,
+                                        const gboolean enable,
+                                        const guint64 drag_id)
 {
   gpointer target = NULL;
 
   const dt_masks_form_t *form = dev->form_visible;
   const dt_masks_form_gui_t *gui = dev->form_gui;
-  if(form && gui)
+  if(form && gui && (form->type & DT_MASKS_GROUP))
   {
     dt_masks_point_group_t *fpt = g_list_nth_data(form->points, gui->group_edited);
     if(fpt) target = GINT_TO_POINTER(fpt->formid);
+  }
+
+  // bracket just this update so auto-enabling a mask joins the same undo step
+  const gboolean first_in_drag = drag_id && drag_id != dev->gui_masks_drag;
+  if(first_in_drag)
+  {
+    dt_pthread_mutex_lock(&dev->history_mutex);
+    dt_dev_undo_start_record(dev);
+    dt_pthread_mutex_unlock(&dev->history_mutex);
   }
 
   // editing a mask, in the panel or on the canvas, switches the mask on, as
@@ -1760,7 +1781,7 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   dt_pthread_mutex_lock(&dev->history_mutex);
 
   const gboolean need_end_record =
-    _dev_undo_start_record_target(dev, target);
+    drag_id ? first_in_drag : _dev_undo_start_record_target(dev, target);
 
   gboolean need_header_update = FALSE;
   if(dev->gui_attached)
@@ -1778,6 +1799,7 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   dt_dev_pipe_synch_all(dev);
   dt_dev_invalidate_all(dev);
 
+  dev->gui_masks_drag = drag_id;
   dt_pthread_mutex_unlock(&dev->history_mutex);
 
   if(need_header_update)
@@ -1797,6 +1819,20 @@ void dt_dev_add_masks_history_item(dt_develop_t *dev,
   }
 }
 
+void dt_dev_add_masks_history_item(dt_develop_t *dev,
+                                   dt_iop_module_t *module,
+                                   const gboolean enable)
+{
+  _dev_add_masks_history_item(dev, module, enable, 0);
+}
+
+void dt_dev_add_masks_history_item_for_drag(dt_develop_t *dev,
+                                            dt_iop_module_t *module,
+                                            const guint64 drag_id)
+{
+  _dev_add_masks_history_item(dev, module, TRUE, drag_id);
+}
+
 void dt_dev_free_history_item(gpointer data)
 {
   dt_dev_history_item_t *item = (dt_dev_history_item_t *)data;
@@ -1806,28 +1842,31 @@ void dt_dev_free_history_item(gpointer data)
   free(item);
 }
 
-void dt_dev_reload_history_items(dt_develop_t *dev)
+static void _dev_reload_history_items(dt_develop_t *dev, const gboolean undo)
 {
   dev->focus_hash = FALSE;
   dev->history_sealed = FALSE;
 
   dt_lock_image(dev->image_storage.id);
 
+  const _history_reload_t reload = {
+    .history = dev->history,
+    .history_end = dev->history_end,
+    .undo = undo,
+  };
   dt_dev_pop_history_items(dev, 0);
 
-  // remove unused history items:
-  GList *history = g_list_nth(dev->history, dev->history_end);
-  while(history)
+  // keep the previous snapshots until the reloaded paths can be matched
+  dev->history = NULL;
+  for(const GList *l = reload.history; l; l = g_list_next(l))
   {
-    GList *next = g_list_next(history);
-    dt_dev_history_item_t *hist = history->data;
+    const dt_dev_history_item_t *hist = l->data;
     hist->module->multi_name_hand_edited = FALSE;
     g_strlcpy(hist->module->multi_name, "", sizeof(hist->module->multi_name));
-    dt_dev_free_history_item(hist);
-    dev->history = g_list_delete_link(dev->history, history);
-    history = next;
   }
-  dt_dev_read_history(dev);
+
+  _dev_read_history(dev, dev->image_storage.id, FALSE, &reload);
+  g_list_free_full(reload.history, dt_dev_free_history_item);
   dt_ioppr_set_default_iop_order(dev, dev->image_storage.id);
 
   // we have to add new module instances first
@@ -1874,6 +1913,16 @@ void dt_dev_reload_history_items(dt_develop_t *dev)
     dt_iop_gui_blend_forms_reloaded((dt_iop_module_t *)modules->data);
 
   dt_unlock_image(dev->image_storage.id);
+}
+
+void dt_dev_reload_history_items(dt_develop_t *dev)
+{
+  _dev_reload_history_items(dev, FALSE);
+}
+
+void dt_dev_reload_history_items_undo(dt_develop_t *dev)
+{
+  _dev_reload_history_items(dev, TRUE);
 }
 
 void dt_dev_pop_history_items_ext(dt_develop_t *dev, const int32_t cnt)
@@ -2385,7 +2434,7 @@ static void _dev_add_default_modules(dt_develop_t *dev,
   }
 }
 
-static void _dev_merge_history(dt_develop_t *dev,
+static int _dev_merge_history(dt_develop_t *dev,
                                const dt_imgid_t imgid)
 {
   sqlite3_stmt *stmt;
@@ -2485,9 +2534,11 @@ static void _dev_merge_history(dt_develop_t *dev,
           sqlite3_step(stmt);
           sqlite3_finalize(stmt);
         }
+        return cnt;
       }
     }
   }
+  return 0;
 }
 
 static void _dev_write_history(dt_develop_t *dev,
@@ -2513,9 +2564,10 @@ char *_print_validity(const gboolean state)
     return "WRONG";
 }
 
-void dt_dev_read_history_ext(dt_develop_t *dev,
-                             const dt_imgid_t imgid,
-                             const gboolean no_image)
+static void _dev_read_history(dt_develop_t *dev,
+                              const dt_imgid_t imgid,
+                              const gboolean no_image,
+                              const _history_reload_t *reload)
 {
   if(!dt_is_valid_imgid(imgid)) return;
   if(!dev->iop) return;
@@ -2525,6 +2577,7 @@ void dt_dev_read_history_ext(dt_develop_t *dev,
   dt_dev_undo_start_record(dev);
 
   int auto_apply_modules_count = 0;
+  int prepended_history_items = 0;
   gboolean first_run = FALSE;
   gboolean legacy_params = FALSE;
 
@@ -2564,7 +2617,7 @@ void dt_dev_read_history_ext(dt_develop_t *dev,
 
     // Now merge memory.history into main.history
 
-    _dev_merge_history(dev, imgid);
+    prepended_history_items = _dev_merge_history(dev, imgid);
 
     dt_print(DT_DEBUG_PARAMS,
              "[dt_dev_read_history_ext] temporary history merged with image history");
@@ -2942,10 +2995,17 @@ void dt_dev_read_history_ext(dt_develop_t *dev,
   // the read below to pick up
   dt_masks_finish_flexi_migrations(dev);
 
-  dt_masks_read_masks_history(dev, imgid);
+  // publish the forms and their resize state together to the pixelpipe
+  dt_pthread_mutex_lock(&dev->history_mutex);
+  GList *active_forms = dt_masks_read_masks_history(dev, imgid);
+  if(reload && reload->undo)
+    dt_masks_restore_path_resize_after_undo(dev, reload->history, prepended_history_items);
+  else if(reload)
+    dt_masks_restore_path_resize_after_reload(dev, reload->history, reload->history_end, active_forms);
+  dt_masks_replace_current_forms(dev, active_forms);
+  dt_pthread_mutex_unlock(&dev->history_mutex);
 
-  // after the read, which replaces dev->forms: this converts groups already in
-  // the database
+  // convert the groups read from the database
   dt_masks_normalize_flexi_groups(dev);
 
   // FIXME : this probably needs to capture dev thread lock
@@ -3004,6 +3064,13 @@ void dt_dev_read_history_ext(dt_develop_t *dev,
 
   end_rh:
   dt_unlock_image(imgid);
+}
+
+void dt_dev_read_history_ext(dt_develop_t *dev,
+                             const dt_imgid_t imgid,
+                             const gboolean no_image)
+{
+  _dev_read_history(dev, imgid, no_image, NULL);
 }
 
 void dt_dev_read_history(dt_develop_t *dev)
@@ -4429,6 +4496,7 @@ void dt_dev_undo_start_record(dt_develop_t *dev)
     DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_DEVELOP_HISTORY_WILL_CHANGE);
 
   dev->gui_previous_target = NULL;
+  dev->gui_masks_drag = 0;
 }
 
 void dt_dev_undo_end_record(dt_develop_t *dev)

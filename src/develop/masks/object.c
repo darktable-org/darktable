@@ -23,6 +23,7 @@
 #include "develop/blend.h"
 #include "develop/imageop.h"
 #include "develop/masks.h"
+#include "develop/masks/async.h"
 #include "develop/openmp_maths.h"
 #include "develop/pixelpipe_hb.h"
 #include "dtgtk/paint.h"
@@ -104,9 +105,6 @@ typedef enum _encode_state_t
 // minimum drag distance (preview pipe pixels) to distinguish click from drag
 #define DRAG_THRESHOLD 5.0f
 
-// how long input has to settle before the outline is traced again
-#define OUTLINE_TRACE_DELAY_MS 150
-
 typedef struct _object_data_t
 {
   dt_ai_environment_t *env; // AI environment for model registry
@@ -132,7 +130,9 @@ typedef struct _object_data_t
   // outline of the paths a commit would trace, kept while applying as paths
   GList *outline_forms;             // GList of dt_masks_form_t* (mask-space pixel coords)
   GList *outline_signs;             // parallel GList of sign values ('+' or '-')
-  guint outline_trace_id;           // pending trace of the outline, 0 if none
+  dt_masks_async_t *outline_async;
+  GBytes *outline_pixels;           // immutable snapshot, shared until the selection changes
+  gboolean closing;
   // editing a committed object: its stored mask and prompts were restored
   gboolean restored;
   // the last restore ran short of memory: the next click retries it, not
@@ -144,6 +144,12 @@ typedef struct _object_data_t
   // the selection changed since then, so a commit has something to store
   gboolean changed;
 } _object_data_t;
+
+static void _clear_outline_input(_object_data_t *d)
+{
+  dt_masks_async_cancel(d->outline_async);
+  g_clear_pointer(&d->outline_pixels, g_bytes_unref);
+}
 
 static _object_data_t *_get_data(dt_masks_form_gui_t *gui)
 {
@@ -232,42 +238,85 @@ static gboolean _commits_paths(const dt_masks_form_t *form)
   return !_is_edit(form) && _as_paths();
 }
 
-// the mask traced into path forms in mask pixels, on the commit's settings
-// so the outline matches the paths. FALSE only when out of memory
-static gboolean _trace(const _object_data_t *d, GList **forms, GList **signs)
+typedef struct _outline_request_t
+{
+  GBytes *pixels;
+  int width, height, cleanup;
+  float smoothing, threshold, feather;
+  GList *forms, *signs;
+  gboolean ready;
+} _outline_request_t;
+
+static _outline_request_t *_outline_request_new(_object_data_t *d)
+{
+  if(!d->outline_pixels)
+  {
+    const size_t size = (size_t)d->mask_w * d->mask_h * sizeof(float);
+    float *copy = g_try_malloc(size);
+    if(!copy) return NULL;
+    memcpy(copy, d->mask, size);
+    d->outline_pixels = g_bytes_new_take(copy, size);
+  }
+  _outline_request_t *request = g_new0(_outline_request_t, 1);
+  request->pixels = g_bytes_ref(d->outline_pixels);
+  request->width = d->mask_w;
+  request->height = d->mask_h;
+  request->cleanup = dt_conf_get_int(CONF_OBJECT_CLEANUP_KEY);
+  request->smoothing = dt_conf_get_float(CONF_OBJECT_SMOOTHING_KEY);
+  request->threshold = 1.0f - CLAMP(dt_conf_get_float(CONF_OBJECT_THRESHOLD_KEY), 0.3f, 0.9f);
+  request->feather = dt_conf_get_float(CONF_OBJECT_FEATHER_KEY);
+  return request;
+}
+
+static void _outline_run(gpointer data)
+{
+  _outline_request_t *request = data;
+  const size_t n = (size_t)request->width * request->height;
+  float *inverse = g_try_malloc(n * sizeof(float));
+  if(!inverse) return;
+  const float *pixels = g_bytes_get_data(request->pixels, NULL);
+  // potrace traces dark ink on white; the object mask is high inside
+  for(size_t i = 0; i < n; i++) inverse[i] = 1.0f - pixels[i];
+  request->forms = ras2forms(inverse, request->width, request->height, NULL,
+                             request->threshold, request->cleanup, request->smoothing,
+                             &request->signs);
+  g_free(inverse);
+  for(GList *fl = request->forms; fl; fl = g_list_next(fl))
+  {
+    dt_masks_form_t *form = fl->data;
+    for(GList *pt = form->points; pt; pt = g_list_next(pt))
+    {
+      dt_masks_point_path_t *point = pt->data;
+      point->border[0] = point->border[1] = request->feather;
+    }
+  }
+  request->ready = TRUE;
+}
+
+static void _outline_request_free(gpointer data)
+{
+  _outline_request_t *request = data;
+  g_bytes_unref(request->pixels);
+  g_list_free_full(request->forms, (GDestroyNotify)dt_masks_free_form);
+  g_list_free(request->signs);
+  g_free(request);
+}
+
+// committing still traces the current settings synchronously, so a right-click
+// never commits an older preview while the newest outline is being calculated
+static gboolean _trace(_object_data_t *d, GList **forms, GList **signs)
 {
   *forms = NULL;
   *signs = NULL;
-
-  // potrace traces dark ink on white, the mask is high inside the object:
-  // invert both the mask and the threshold
-  const size_t n = (size_t)d->mask_w * d->mask_h;
-  float *inv_mask = g_try_malloc(n * sizeof(float));
-  if(!inv_mask)
-    return FALSE;
-
-  for(size_t i = 0; i < n; i++)
-    inv_mask[i] = 1.0f - d->mask[i];
-
-  const int cleanup = dt_conf_get_int(CONF_OBJECT_CLEANUP_KEY);
-  const float smoothing = dt_conf_get_float(CONF_OBJECT_SMOOTHING_KEY);
-  const float thresh = 1.0f - CLAMP(dt_conf_get_float(CONF_OBJECT_THRESHOLD_KEY),
-                                    0.3f, 0.9f);
-  *forms = ras2forms(inv_mask, d->mask_w, d->mask_h, NULL,
-                     thresh, cleanup, (double)smoothing, signs);
-  g_free(inv_mask);
-
-  const float feather = dt_conf_get_float(CONF_OBJECT_FEATHER_KEY);
-  for(GList *fl = *forms; fl; fl = g_list_next(fl))
-  {
-    dt_masks_form_t *f = fl->data;
-    for(GList *pt = f->points; pt; pt = g_list_next(pt))
-    {
-      dt_masks_point_path_t *p = pt->data;
-      p->border[0] = p->border[1] = feather;
-    }
-  }
-  return TRUE;
+  _outline_request_t *request = _outline_request_new(d);
+  if(!request) return FALSE;
+  _outline_run(request);
+  const gboolean ready = request->ready;
+  *forms = request->forms;
+  *signs = request->signs;
+  request->forms = request->signs = NULL;
+  _outline_request_free(request);
+  return ready;
 }
 
 // an edit stays pixels, so it has no outline. the test is what the
@@ -279,34 +328,37 @@ static gboolean _wants_outline(const _object_data_t *d)
     && _commits_paths(darktable.develop->form_visible);
 }
 
-static gboolean _outline_trace_cb(gpointer data)
+static void _outline_apply(gpointer data, gpointer owner)
 {
-  _object_data_t *d = data;
-  d->outline_trace_id = 0;
+  _object_data_t *d = owner;
+  _outline_request_t *request = data;
+  dt_develop_t *dev = darktable.develop;
+  if(d->closing || !dev || !request->ready
+     || d->encoded_imgid != dev->image_storage.id
+     || d->encoded_distort_hash != dt_masks_pixel_distort_hash(dev)
+     || !_wants_outline(d)) return;
   _free_outline(d);
-  if(_wants_outline(d))
-    _trace(d, &d->outline_forms, &d->outline_signs);
+  d->outline_forms = request->forms;
+  d->outline_signs = request->signs;
+  request->forms = request->signs = NULL;
   dt_control_queue_redraw_center();
-  return G_SOURCE_REMOVE;
 }
 
-// a potrace pass is too slow for every scroll step, so the trace waits for
-// input to settle and the last outline stays up meanwhile. with nothing to
-// trace, the outline goes at once
 static void _schedule_outline(_object_data_t *d)
 {
-  if(d->outline_trace_id)
-  {
-    g_source_remove(d->outline_trace_id);
-    d->outline_trace_id = 0;
-  }
+  if(d->closing) return;
   if(!_wants_outline(d))
   {
+    dt_masks_async_cancel(d->outline_async);
     _free_outline(d);
     dt_control_queue_redraw_center();
     return;
   }
-  d->outline_trace_id = g_timeout_add(OUTLINE_TRACE_DELAY_MS, _outline_trace_cb, d);
+  _outline_request_t *request = _outline_request_new(d);
+  if(!request) return;
+  if(!d->outline_async)
+    d->outline_async = dt_masks_async_new(d, _outline_run, _outline_apply, _outline_request_free);
+  dt_masks_async_submit(d->outline_async, request);
 }
 
 // free all resources in _object_data_t (must be called after thread has joined),
@@ -317,8 +369,8 @@ static void _destroy_data(_object_data_t *d)
     return;
   if(d->modifier_poll_id)
     g_source_remove(d->modifier_poll_id);
-  if(d->outline_trace_id)
-    g_source_remove(d->outline_trace_id);
+  dt_masks_async_free(d->outline_async);
+  d->outline_async = NULL;
   if(d->resume_id)
     g_source_remove(d->resume_id);
   if(d->encode_thread)
@@ -347,6 +399,7 @@ static void _destroy_data(_object_data_t *d)
     d->env = NULL;
   }
 
+  _clear_outline_input(d);
   g_free(d->mask);
   _free_outline(d);
   _clear_prompts(d);
@@ -370,6 +423,10 @@ static void _free_data(dt_masks_form_gui_t *gui)
   if(!d)
     return;
   gui->scratchpad = NULL;
+  d->closing = TRUE;
+  dt_masks_async_free(d->outline_async);
+  d->outline_async = NULL;
+  _clear_outline_input(d);
 
   const int state = g_atomic_int_get(&d->encode_state);
   if(state == ENCODE_RUNNING || d->decoding)
@@ -1033,6 +1090,7 @@ static void _run_decoder(_object_data_t *d)
       }
     }
 
+    _clear_outline_input(d);
     g_free(d->mask);
     d->mask = mask;
     d->mask_w = mw;
@@ -1378,6 +1436,7 @@ static void _clear_selection(_object_data_t *d)
   }
   dt_free_align(pts);
 
+  _clear_outline_input(d);
   g_free(d->mask);
   d->mask = NULL;
   d->mask_w = d->mask_h = 0;
@@ -1417,6 +1476,7 @@ static gboolean _resume_edit(_object_data_t *d,
   float *mask = c ? g_try_malloc(sizeof(float) * rw * rh) : NULL;
   if(mask && dt_masks_pixel_to_render(c, &d->grid, rw, rh, mask))
   {
+    _clear_outline_input(d);
     g_free(d->mask);
     d->mask = mask;
     d->mask_w = rw;
@@ -1575,7 +1635,7 @@ static dt_mask_id_t _commit_edit(dt_iop_module_t *module,
 }
 
 // a new object traced into paths, into the module's mask
-static dt_mask_id_t _commit_paths(dt_iop_module_t *module, const _object_data_t *d)
+static dt_mask_id_t _commit_paths(dt_iop_module_t *module, _object_data_t *d)
 {
   GList *forms = NULL, *signs = NULL;
   if(!d || !d->mask || !_trace(d, &forms, &signs)) return NO_MASKID;
@@ -1602,7 +1662,7 @@ static dt_mask_id_t _commit_paths(dt_iop_module_t *module, const _object_data_t 
 // a new object as pixels, or as paths when they cannot be stored
 static dt_mask_id_t _commit_pixels(dt_iop_module_t *module,
                                    dt_masks_form_gui_t *gui,
-                                   const _object_data_t *d,
+                                   _object_data_t *d,
                                    dt_masks_form_t *form)
 {
   GList *points = _finalize_raster(d, NULL);
@@ -1902,6 +1962,7 @@ static void _object_events_post_expose(cairo_t *cr,
     }
     if(d->seg)
       dt_seg_reset_encoding(d->seg);
+    _clear_outline_input(d);
     g_free(d->mask);
     d->mask = NULL;
     d->mask_w = d->mask_h = 0;

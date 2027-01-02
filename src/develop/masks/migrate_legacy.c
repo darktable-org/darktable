@@ -33,8 +33,8 @@
  *
  * New forms go into dev->forms, which style and preset application snapshot,
  * and, on the darkroom-load path (a real history_num), into main.masks_history
- * too: dt_masks_read_masks_history() replaces dev->forms from the database once
- * the history is loaded. Each masks_history row set is a full snapshot that
+ * too: darkroom copies the active forms into dev->forms after reading history.
+ * Each masks_history row set is a full snapshot that
  * only the current history position is read from, so a new form is written
  * under that position, by dt_masks_finish_flexi_migrations(), not under the row
  * being converted. */
@@ -428,9 +428,8 @@ static void _move_polarity_to_root(const dt_iop_module_t *module,
  * Both halves are needed, for different callers. Doing it now covers the paths
  * that never re-read from the database and instead snapshot dev->forms as it
  * stands (style application, live preset application). Queueing covers the
- * darkroom-load path, where dt_masks_read_masks_history() replaces dev->forms
- * wholesale straight after migration and would discard the in-memory work --
- * see dev->pending_flexi_group_splits.
+ * darkroom-load path, where installing the reloaded forms after migration
+ * would discard the in-memory work. See dev->pending_flexi_group_splits.
  *
  * The repair above needs the group's real member list, and on the darkroom-load
  * path there is no point before synthesis where that exists: drawn-only
@@ -1060,7 +1059,7 @@ static void _dispatch(dt_iop_module_t *module,
 
   // the whole-mask invert onto the mask group, now that the group has its
   // marker. Only where nothing re-reads the forms afterwards: on the
-  // darkroom-load path dt_masks_read_masks_history() replaces them, so
+  // darkroom-load path installs reloaded forms, so
   // dt_masks_normalize_flexi_groups() does it there, per history item
   if(history_num < 0) _move_polarity_to_root(module, module->dev->forms, n);
 }
@@ -1237,9 +1236,9 @@ void dt_masks_finish_flexi_migrations(dt_develop_t *dev)
 /* Copy the normalized forms onto the history item that owns the current
    snapshot, so the write at the end of dt_dev_read_history_ext() persists them.
 
-   dt_masks_read_masks_history() attaches each stored form to its history item
-   and then hands dev->forms a *deep copy* of the newest such set
-   (dt_masks_replace_current_forms). Everything above operates on that copy, so
+   dt_masks_read_masks_history() attaches each stored form to its history item.
+   dt_masks_replace_current_forms() makes a *deep copy* of the active set for
+   dev->forms. Everything above operates on that copy, so
    without this step the markers exist only in memory while the writer, which
    walks each item's own list, stores the group exactly as it found it.
 
@@ -1248,7 +1247,7 @@ void dt_masks_finish_flexi_migrations(dt_develop_t *dev)
 static void _sync_forms_to_history(dt_develop_t *dev)
 {
   // the newest item at or below the current end that carries a snapshot: the
-  // same one dt_masks_read_masks_history() copied dev->forms from
+  // same one dt_masks_read_masks_history() returned for dev->forms
   dt_dev_history_item_t *owner = NULL;
   for(GList *l = dev->history; l; l = g_list_next(l))
   {

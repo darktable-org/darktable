@@ -314,6 +314,8 @@ void dt_bauhaus_slider_set(GtkWidget *widget,
 void dt_bauhaus_slider_set_val(GtkWidget *widget,
                                float val);
 float dt_bauhaus_slider_get(GtkWidget *widget);
+// the pointer drag that produced the value-changed signal, or 0
+guint64 dt_bauhaus_slider_get_change_drag_id(GtkWidget *widget);
 float dt_bauhaus_slider_get_val(GtkWidget *widget);
 char *dt_bauhaus_slider_get_text(GtkWidget *widget,
                                  float val);

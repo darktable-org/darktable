@@ -777,7 +777,7 @@ static void _pop_undo(gpointer user_data,
 
     // write new history and reload
     dt_dev_write_history(dev);
-    dt_dev_reload_history_items(dev);
+    dt_dev_reload_history_items_undo(dev);
 
     dt_pthread_mutex_unlock(&dev->history_mutex);
 

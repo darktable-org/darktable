@@ -24,6 +24,7 @@
 #include "develop/blend.h"
 #include "develop/imageop.h"
 #include "develop/imageop_gui.h"
+#include "develop/masks/path.h"
 
 #pragma GCC diagnostic ignored "-Wshadow"
 
@@ -33,6 +34,7 @@ dt_masks_form_t *dt_masks_dup_masks_form(const dt_masks_form_t *form)
 
   dt_masks_form_t *new_form = malloc(sizeof(struct dt_masks_form_t));
   memcpy(new_form, form, sizeof(struct dt_masks_form_t));
+  new_form->path_resize = dt_masks_path_resize_snapshot_ref(form->path_resize);
 
   // then duplicate the GList *points
 
@@ -1100,12 +1102,13 @@ int dt_masks_legacy_params(dt_develop_t *dev,
   return res;
 }
 
+// background tracing creates temporary forms alongside GUI edits
 static dt_mask_id_t form_id = 0;
 
 dt_mask_id_t dt_masks_new_marker_id(GList *forms)
 {
-  dt_mask_id_t id = time(NULL) + form_id++;
-  while(_id_taken(forms, id)) id = time(NULL) + form_id++;
+  dt_mask_id_t id = time(NULL) + g_atomic_int_add(&form_id, 1);
+  while(_id_taken(forms, id)) id = time(NULL) + g_atomic_int_add(&form_id, 1);
   return id;
 }
 
@@ -2256,7 +2259,7 @@ dt_masks_form_t *dt_masks_create(const dt_masks_type_t type)
 
   form->type = type;
   form->version = dt_masks_version();
-  form->formid = time(NULL) + form_id++;
+  form->formid = time(NULL) + g_atomic_int_add(&form_id, 1);
 
   if(type & DT_MASKS_CIRCLE)
     form->functions = &dt_masks_functions_circle;
@@ -2586,7 +2589,7 @@ dt_masks_form_t *dt_masks_form_from_stored(dt_develop_t *dev,
   return form;
 }
 
-void dt_masks_read_masks_history(dt_develop_t *dev, const dt_imgid_t imgid)
+GList *dt_masks_read_masks_history(dt_develop_t *dev, const dt_imgid_t imgid)
 {
   dt_dev_history_item_t *hist_item = NULL;
   const dt_dev_history_item_t *hist_item_last = NULL;
@@ -2672,8 +2675,89 @@ void dt_masks_read_masks_history(dt_develop_t *dev, const dt_imgid_t imgid)
   }
   sqlite3_finalize(stmt);
 
-  // and we update the current forms snapshot
-  dt_masks_replace_current_forms(dev, (hist_item_last)?hist_item_last->forms:NULL);
+  return hist_item_last ? hist_item_last->forms : NULL;
+}
+
+static void _restore_path_resize_forms(GList *forms, GList *saved)
+{
+  if(!saved) return;
+  for(GList *l = forms; l; l = g_list_next(l))
+  {
+    dt_masks_form_t *form = l->data;
+    if(form->type & DT_MASKS_PATH)
+      dt_masks_path_resize_restore(form, dt_masks_get_from_id_ext(saved, form->formid));
+  }
+}
+
+void dt_masks_restore_path_resize_after_undo(dt_develop_t *dev,
+                                             const GList *saved_history,
+                                             const int first_num)
+{
+  int num = first_num;
+  for(const GList *l = dev->history; l; l = g_list_next(l))
+  {
+    const dt_dev_history_item_t *item = l->data;
+    // the undo write numbers rows by list position, ignoring the old item num
+    while(saved_history && num < item->num)
+    {
+      saved_history = g_list_next(saved_history);
+      num++;
+    }
+    if(item->forms && item->num < dev->history_end)
+    {
+      const dt_dev_history_item_t *saved = saved_history && num == item->num
+        ? saved_history->data : NULL;
+      if(saved) _restore_path_resize_forms(item->forms, saved->forms);
+    }
+  }
+}
+
+void dt_masks_restore_path_resize_after_reload(dt_develop_t *dev,
+                                              const GList *saved_history,
+                                              const int saved_history_end,
+                                              const GList *active_forms)
+{
+  // compression and other reloads may renumber rows, so index earlier
+  // versions by form id and let the path code verify their exact outlines
+  GHashTable *versions = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL,
+                                               (GDestroyNotify)g_ptr_array_unref);
+  GList *saved_active = NULL;
+  int num = 0;
+  for(const GList *l = saved_history; l && num < saved_history_end; l = g_list_next(l), num++)
+  {
+    const dt_dev_history_item_t *item = l->data;
+    if(!item->forms) continue;
+    saved_active = item->forms;
+    for(const GList *f = item->forms; f; f = g_list_next(f))
+    {
+      const dt_masks_form_t *form = f->data;
+      if(form->functions != &dt_masks_functions_path) continue;
+      gpointer key = GINT_TO_POINTER(form->formid);
+      GPtrArray *matches = g_hash_table_lookup(versions, key);
+      if(!matches)
+      {
+        matches = g_ptr_array_new();
+        g_hash_table_insert(versions, key, matches);
+      }
+      g_ptr_array_add(matches, f->data);
+    }
+  }
+
+  for(const GList *l = dev->history; l; l = g_list_next(l))
+  {
+    const dt_dev_history_item_t *item = l->data;
+    if(item->num >= dev->history_end) break;
+    for(GList *f = item->forms; f; f = g_list_next(f))
+    {
+      dt_masks_form_t *form = f->data;
+      if(form->functions != &dt_masks_functions_path) continue;
+      const dt_masks_form_t *prior = item->forms == active_forms
+        ? dt_masks_get_from_id_ext(saved_active, form->formid) : NULL;
+      dt_masks_path_resize_restore_unchanged(form, prior,
+        g_hash_table_lookup(versions, GINT_TO_POINTER(form->formid)));
+    }
+  }
+  g_hash_table_destroy(versions);
 }
 
 void dt_masks_write_masks_history_item(const dt_imgid_t imgid,
@@ -2722,6 +2806,7 @@ void dt_masks_free_form(dt_masks_form_t *form)
   if(!form) return;
   g_list_free_full(form->points, free);
   form->points = NULL;
+  dt_masks_path_resize_snapshot_unref(form->path_resize);
   free(form);
 }
 

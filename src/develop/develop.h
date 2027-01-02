@@ -193,6 +193,7 @@ typedef struct dt_develop_t
   gboolean gui_leaving;  // set if everything is scheduled to shut down.
   gboolean gui_synch;    // set to TRUE by the render threads if gui_update should be called in the modules.
 
+  guint64 gui_masks_drag;    // last pointer drag to record a mask edit
   gpointer gui_previous_target; // widget that was changed last time. If same again, don't save undo.
   double   gui_previous_time;   // last time that widget was changed. If too recent, don't save undo.
   double   gui_previous_pipe_time; // time pipe finished after last widget was changed.
@@ -261,9 +262,8 @@ typedef struct dt_develop_t
   GList *pending_flexi_migrations;
 
   // mask_ids (GINT_TO_POINTER) of classic groups a migration kept, to convert
-  // to flexi groups. Drained by dt_masks_normalize_flexi_groups(), after
-  // dt_masks_read_masks_history(): the groups are already in the database, and
-  // the read would replace a conversion made before it. Empty between
+  // to flexi groups. Drained by dt_masks_normalize_flexi_groups() after
+  // the forms read from the database replace dev->forms. Empty between
   // dt_dev_read_history_ext() calls
   GList *pending_flexi_group_splits;
 
@@ -481,7 +481,13 @@ void dt_dev_add_masks_history_item_ext(dt_develop_t *dev,
 void dt_dev_add_masks_history_item(dt_develop_t *dev,
                                    struct dt_iop_module_t *_module,
                                    const gboolean enable);
+void dt_dev_add_masks_history_item_for_drag(dt_develop_t *dev,
+                                            struct dt_iop_module_t *module,
+                                            guint64 drag_id);
+
 void dt_dev_reload_history_items(dt_develop_t *dev);
+// use after undo/redo writes its restored history to the database
+void dt_dev_reload_history_items_undo(dt_develop_t *dev);
 void dt_dev_pop_history_items_ext(dt_develop_t *dev, const int32_t cnt);
 void dt_dev_pop_history_items(dt_develop_t *dev, const int32_t cnt);
 void dt_dev_history_truncate(dt_develop_t *dev, const gboolean compress);

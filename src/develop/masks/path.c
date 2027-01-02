@@ -26,23 +26,34 @@
 #include "develop/blend.h"
 #include "develop/imageop.h"
 #include "develop/masks.h"
+#include "develop/masks/path.h"
 #include "develop/openmp_maths.h"
 
 #include <assert.h>
 
-// Per-form grow/shrink state. Every grow/shrink (whether from the scroll wheel
-// or the mask-manager slider) is a morph of one fixed `baseline` (the shape when
-// resizing started) by a signed offset in image pixels. Since the morph is lossy
-// and expensive, each computed result is cached keyed by that offset, so
-// re-visiting an offset — scrolling back and forth, or returning the slider to a
-// previous value — restores the exact prior shape with no recomputation and no
-// information loss. `offset_px` is the offset currently applied to the baseline.
+// a move makes a new baseline so earlier history snapshots keep their geometry
 typedef struct
 {
-  GList *baseline;     // deep copy of the original points (offset 0); owns its data
-  GHashTable *results; // key: quantized signed offset px → GList* (deep copy)
-  float offset_px;     // signed offset currently applied to the baseline
-  guint settings;      // the tracing settings the cached results were made with
+  gint refs;
+  GList *points;
+} _resize_baseline_t;
+
+typedef struct dt_masks_path_resize_snapshot_t
+{
+  gint refs;
+  _resize_baseline_t *baseline;
+  GList *displayed;
+  float offset_px;
+} _resize_snapshot_t;
+
+// only the live editor needs the cache of previously computed offsets
+typedef struct
+{
+  const dt_masks_form_t *owner;
+  GHashTable *results;
+  guint settings;
+  guint64 revision;
+  guint64 applied_request;
 } _resize_state_t;
 
 // Cache key quantization: 1/16 image-pixel buckets (offsets are integer px or a
@@ -51,6 +62,8 @@ typedef struct
 
 // Accessed only from GUI-thread scroll/button/slider events — no mutex needed.
 static GHashTable *_resize_states = NULL;
+static guint64 _resize_revision = 0;
+static guint64 _resize_request = 0;
 
 // Polygon area centroid (shoelace) of `n` points stored with the given stride
 // (number of floats between consecutive points; 2 for a packed x,y array). The
@@ -2113,28 +2126,143 @@ static GList *_copy_points(const GList *points)
   return g_list_reverse(copy);
 }
 
-// hashtable value destructor for a cached result (a points list)
-static void _resize_result_free(gpointer data)
+static gboolean _points_equal(const GList *a, const GList *b)
 {
-  g_list_free_full((GList *)data, free);
+  for(; a && b; a = g_list_next(a), b = g_list_next(b))
+    if(memcmp(a->data, b->data, sizeof(dt_masks_point_path_t))) return FALSE;
+  return !a && !b;
 }
 
-// hashtable value destructor for a per-form resize state
+static _resize_baseline_t *_resize_baseline_new(const GList *points)
+{
+  _resize_baseline_t *baseline = g_new(_resize_baseline_t, 1);
+  baseline->refs = 1;
+  baseline->points = _copy_points(points);
+  return baseline;
+}
+
+static void _resize_baseline_unref(_resize_baseline_t *baseline)
+{
+  if(!g_atomic_int_dec_and_test(&baseline->refs)) return;
+  g_list_free_full(baseline->points, free);
+  g_free(baseline);
+}
+
+_resize_snapshot_t *dt_masks_path_resize_snapshot_ref(_resize_snapshot_t *snapshot)
+{
+  if(snapshot) g_atomic_int_inc(&snapshot->refs);
+  return snapshot;
+}
+
+void dt_masks_path_resize_snapshot_unref(_resize_snapshot_t *snapshot)
+{
+  if(!snapshot || !g_atomic_int_dec_and_test(&snapshot->refs)) return;
+  _resize_baseline_unref(snapshot->baseline);
+  g_list_free_full(snapshot->displayed, free);
+  g_free(snapshot);
+}
+
+static void _resize_snapshot_replace(dt_masks_form_t *form,
+                                      _resize_baseline_t *baseline,
+                                      const float offset_px)
+{
+  _resize_snapshot_t *snapshot = g_new(_resize_snapshot_t, 1);
+  snapshot->refs = 1;
+  snapshot->displayed = _copy_points(form->points);
+  snapshot->offset_px = offset_px;
+  if(baseline)
+  {
+    g_atomic_int_inc(&baseline->refs);
+    snapshot->baseline = baseline;
+  }
+  else
+    snapshot->baseline = _resize_baseline_new(form->points);
+
+  dt_masks_path_resize_snapshot_unref(form->path_resize);
+  form->path_resize = snapshot;
+}
+
+void dt_masks_path_resize_restore(dt_masks_form_t *form, const dt_masks_form_t *saved)
+{
+  if(!saved || !saved->path_resize || form->type != saved->type
+     || !_points_equal(form->points, saved->path_resize->displayed))
+    return;
+
+  _resize_snapshot_t *snapshot = dt_masks_path_resize_snapshot_ref(saved->path_resize);
+  dt_masks_path_resize_snapshot_unref(form->path_resize);
+  form->path_resize = snapshot;
+}
+
+static gboolean _resize_matches(const dt_masks_form_t *form)
+{
+  return form->path_resize && _points_equal(form->points, form->path_resize->displayed);
+}
+
+static gboolean _resize_snapshots_equal(const _resize_snapshot_t *a,
+                                       const _resize_snapshot_t *b)
+{
+  return a == b || (a && b && a->offset_px == b->offset_px
+                    && (a->baseline == b->baseline
+                        || _points_equal(a->baseline->points, b->baseline->points)));
+}
+
+static gboolean _same_resize_outline(const dt_masks_form_t *form, const dt_masks_form_t *saved)
+{
+  return saved && form->formid == saved->formid && form->type == saved->type
+    && _points_equal(form->points, saved->points);
+}
+
+void dt_masks_path_resize_restore_unchanged(dt_masks_form_t *form,
+                                           const dt_masks_form_t *active,
+                                           const GPtrArray *versions)
+{
+  if(_same_resize_outline(form, active))
+  {
+    dt_masks_path_resize_restore(form, active);
+    return;
+  }
+  if(!versions) return;
+
+  const dt_masks_form_t *match = NULL;
+  const _resize_snapshot_t *snapshot = NULL;
+  for(guint i = 0; i < versions->len; i++)
+  {
+    const dt_masks_form_t *saved = g_ptr_array_index(versions, i);
+    if(!_same_resize_outline(form, saved)) continue;
+    const _resize_snapshot_t *candidate = _resize_matches(saved) ? saved->path_resize : NULL;
+    // the same outline can have a different baseline in another history step
+    if(match && !_resize_snapshots_equal(candidate, snapshot)) return;
+    match = saved;
+    snapshot = candidate;
+  }
+  dt_masks_path_resize_restore(form, match);
+}
+
+static void _resize_result_free(gpointer data)
+{
+  g_list_free_full(data, free);
+}
+
 static void _resize_state_free(gpointer data)
 {
   _resize_state_t *st = data;
-  g_list_free_full(st->baseline, free);
   g_hash_table_destroy(st->results);
   free(st);
 }
 
-// Drop the resize baseline + result cache for a form. Called whenever the shape
-// is changed by something other than a resize or a move (node edits, deletion),
-// so the next resize re-captures a fresh baseline from the edited shape.
-static void _resize_state_invalidate(const dt_mask_id_t formid)
+static _resize_state_t *_resize_state_find(const dt_masks_form_t *form)
 {
-  if(_resize_states)
-    g_hash_table_remove(_resize_states, GINT_TO_POINTER(formid));
+  _resize_state_t *st = _resize_states
+    ? g_hash_table_lookup(_resize_states, GINT_TO_POINTER(form->formid)) : NULL;
+  return st && st->owner == form ? st : NULL;
+}
+
+static void _resize_state_invalidate(dt_masks_form_t *form)
+{
+  if(_resize_state_find(form))
+    g_hash_table_remove(_resize_states, GINT_TO_POINTER(form->formid));
+  dt_masks_path_resize_snapshot_unref(form->path_resize);
+  form->path_resize = NULL;
 }
 
 static void _translate_points(const GList *points, const float dx, const float dy)
@@ -2151,18 +2279,23 @@ static void _translate_points(const GList *points, const float dx, const float d
   }
 }
 
-// A move of the whole path carries its baseline and the shapes kept for it
-// along, so it keeps the offset it has and going back to 0 restores the
-// original outline where the path now is. Dropping them instead would make the
-// moved outline the new 0, and with it any click on the shape that releases
-// without moving.
-void dt_masks_path_resize_follow_move(const dt_mask_id_t formid, const float dx, const float dy)
+void dt_masks_path_translate(dt_masks_form_t *form, const float dx, const float dy)
 {
-  _resize_state_t *st =
-    _resize_states ? g_hash_table_lookup(_resize_states, GINT_TO_POINTER(formid)) : NULL;
-  if(!st) return;
+  if(dx == 0.0f && dy == 0.0f) return;
+  if(form->path_resize && !_resize_matches(form))
+    _resize_state_invalidate(form);
 
-  _translate_points(st->baseline, dx, dy);
+  _translate_points(form->points, dx, dy);
+  if(!form->path_resize) return;
+
+  _resize_baseline_t *baseline = _resize_baseline_new(form->path_resize->baseline->points);
+  _translate_points(baseline->points, dx, dy);
+  _resize_snapshot_replace(form, baseline, form->path_resize->offset_px);
+  _resize_baseline_unref(baseline);
+
+  _resize_state_t *st = _resize_state_find(form);
+  if(!st) return;
+  st->revision = ++_resize_revision;
   GHashTableIter it;
   gpointer shape;
   g_hash_table_iter_init(&it, st->results);
@@ -2179,24 +2312,32 @@ static guint _resize_settings(void)
   return h;
 }
 
-// Fetch (lazily creating) the resize state for a form, capturing the current
-// points as the baseline on first use. Callers must only invoke this while
-// form->points still holds the un-resized shape (true on the first resize after
-// a selection or an invalidating edit).
 static _resize_state_t *_resize_state_get(dt_masks_form_t *form)
 {
-  if(!_resize_states)
-    _resize_states = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, _resize_state_free);
+  if(!_resize_matches(form))
+  {
+    _resize_state_invalidate(form);
+    _resize_snapshot_replace(form, NULL, 0.0f);
+  }
 
-  _resize_state_t *st = g_hash_table_lookup(_resize_states, GINT_TO_POINTER(form->formid));
+  const guint settings = _resize_settings();
+  _resize_state_t *st = _resize_state_find(form);
   if(!st)
   {
+    if(!_resize_states)
+      _resize_states = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, _resize_state_free);
     st = calloc(1, sizeof(_resize_state_t));
-    st->baseline = _copy_points(form->points);
+    st->owner = form;
     st->results = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, _resize_result_free);
-    st->offset_px = 0.0f;
-    st->settings = _resize_settings();
+    st->settings = settings;
+    st->revision = ++_resize_revision;
     g_hash_table_insert(_resize_states, GINT_TO_POINTER(form->formid), st);
+  }
+  else if(st->settings != settings)
+  {
+    g_hash_table_remove_all(st->results);
+    st->settings = settings;
+    st->revision = ++_resize_revision;
   }
   return st;
 }
@@ -3207,19 +3348,39 @@ static GList *_path_revectorize(float *morphed,
   return points;
 }
 
+typedef struct _resize_config_t
+{
+  float width, height;
+  int resolution;
+  gboolean sharp;
+} _resize_config_t;
+
+static _resize_config_t _resize_config(void)
+{
+  _resize_config_t config = { 0 };
+  dt_masks_get_image_size(NULL, NULL, &config.width, &config.height);
+  const char *res = dt_conf_get_string_const("masks/path_resize_resolution");
+  const int value = res ? atoi(res) : 0;
+  config.resolution = value > 0 ? value : 2048;
+  config.sharp = !g_strcmp0(dt_conf_get_string_const("masks/path_resize_curve_smoothing"), "sharp");
+  return config;
+}
+
 // One-shot grow/shrink of form->points by offset_img_px image pixels (up=TRUE
 // grows / outsets, FALSE shrinks / insets): rasterize → EDT offset → re-vectorize
 // → swap in the new points. The caller owns the baseline, the result cache and
 // re-anchoring a clone source. Returns TRUE on success, FALSE on a no-op (too few
 // points, an allocation failure or an empty re-vectorization — form->points is
 // left untouched in that case).
-static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_px, const int up)
+static gboolean _path_morph_core(dt_masks_form_t *form,
+                                 const float offset_img_px,
+                                 const int up,
+                                 const _resize_config_t *config)
 {
   if(g_list_length(form->points) < 3)
     return FALSE;
 
-  float iwidth, iheight, dummy_w, dummy_h;
-  dt_masks_get_image_size(&dummy_w, &dummy_h, &iwidth, &iheight);
+  const float iwidth = config->width, iheight = config->height;
   if(iwidth <= 0.0f || iheight <= 0.0f)
     return FALSE;
 
@@ -3258,9 +3419,7 @@ static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_p
   // Raster resolution and the offset radius (in raster pixels). The tracing
   // resolution applies to the padded canvas, so the raster cost stays constant
   // no matter how far the shape extends beyond the image.
-  const char *res_str = dt_conf_get_string_const("masks/path_resize_resolution");
-  const int res_pref = res_str ? atoi(res_str) : 0;
-  const int trace_res = (res_pref > 0) ? res_pref : 2048;
+  const int trace_res = config->resolution;
   // the canvas is anchored on the shape, so a small shape would be blown up to
   // the full resolution; past two raster pixels per image pixel that only costs
   // time, the outline cannot get more exact than the image it is drawn on
@@ -3294,8 +3453,7 @@ static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_p
   // one. The tolerance is a geometric error expressed in *image* pixels, so it
   // means the same regardless of the internal tracing resolution; it is then
   // converted to raster pixels for the fit.
-  const char *smoothing = dt_conf_get_string_const("masks/path_resize_curve_smoothing");
-  const gboolean sharp = !g_strcmp0(smoothing, "sharp");
+  const gboolean sharp = config->sharp;
   const double alphamax = sharp ? 0.0 : 1.3;
   const double tol_img = sharp ? 0.5 : 2.0;
   // The traced outline itself wanders by about a raster pixel (potrace fits it
@@ -3332,55 +3490,46 @@ static gboolean _path_morph_core(dt_masks_form_t *form, const float offset_img_p
   return TRUE;
 }
 
-// Set the path to its baseline morphed by a signed absolute offset (image px),
-// reusing or filling the per-form result cache so every distinct offset is
-// computed from the baseline exactly once. A clone source is re-anchored to the
-// shape on screen. Returns TRUE if a usable shape resulted; FALSE if the morph
-// erased it (the baseline is restored in that case).
+// takes ownership of the points after a successful resize
+static void _path_resize_install(dt_masks_form_t *form,
+                                 _resize_state_t *st,
+                                 GList *points,
+                                 const float offset_px,
+                                 const int cache_key)
+{
+  const dt_masks_point_path_t *first = form->points ? form->points->data : NULL;
+  const float old_x = first ? first->corner[0] : 0.0f;
+  const float old_y = first ? first->corner[1] : 0.0f;
+  g_list_free_full(form->points, free);
+  form->points = points;
+  if(cache_key) g_hash_table_insert(st->results, GINT_TO_POINTER(cache_key), _copy_points(points));
+  _resize_snapshot_replace(form, form->path_resize->baseline, offset_px);
+  _path_keep_source(form, old_x, old_y);
+}
+
+// resolve an absolute offset from the baseline, leaving the displayed shape
+// untouched if computing a new outline fails
 static gboolean
 _path_resize_apply(dt_masks_form_t *form, _resize_state_t *st, const float offset_px)
 {
-  // first node of the *currently displayed* shape, to keep a clone source put
-  const dt_masks_point_path_t *disp = form->points ? form->points->data : NULL;
-  const float old_fx = disp ? disp->corner[0] : 0.0f;
-  const float old_fy = disp ? disp->corner[1] : 0.0f;
-
-  const guint settings = _resize_settings();
-  if(settings != st->settings)
-  {
-    g_hash_table_remove_all(st->results);
-    st->settings = settings;
-  }
-
+  st->revision = ++_resize_revision;
   const int key = (int)lroundf(offset_px * RESIZE_KEY_Q);
-  const GList *src =
-    (key == 0) ? st->baseline : g_hash_table_lookup(st->results, GINT_TO_POINTER(key));
-
+  const GList *baseline = form->path_resize->baseline->points;
+  const GList *src = key ? g_hash_table_lookup(st->results, GINT_TO_POINTER(key)) : baseline;
   if(src)
   {
-    // baseline (offset 0) or a cached result: restore it verbatim, no morph
-    g_list_free_full(form->points, free);
-    form->points = _copy_points(src);
-    _path_keep_source(form, old_fx, old_fy);
-    st->offset_px = offset_px;
+    _path_resize_install(form, st, _copy_points(src), offset_px, 0);
     return TRUE;
   }
 
-  // cache miss: morph a fresh baseline copy, keeping the displayed shape until
-  // the morph succeeds so an over-shrink leaves the current shape (and offset)
-  // untouched instead of snapping back to the baseline.
-  GList *prev = form->points;
-  form->points = _copy_points(st->baseline);
-  if(!_path_morph_core(form, fabsf(offset_px), offset_px > 0.0f))
+  dt_masks_form_t snapshot = { .points = _copy_points(baseline) };
+  const _resize_config_t config = _resize_config();
+  if(!_path_morph_core(&snapshot, fabsf(offset_px), offset_px > 0.0f, &config))
   {
-    g_list_free_full(form->points, free);
-    form->points = prev;
+    g_list_free_full(snapshot.points, free);
     return FALSE;
   }
-  g_list_free_full(prev, free);
-  g_hash_table_insert(st->results, GINT_TO_POINTER(key), _copy_points(form->points));
-  _path_keep_source(form, old_fx, old_fy);
-  st->offset_px = offset_px;
+  _path_resize_install(form, st, snapshot.points, offset_px, key);
   return TRUE;
 }
 
@@ -3401,16 +3550,16 @@ static gboolean _path_resize_morph(dt_masks_form_t *form, const int up)
 
   int step_amount;
   gboolean use_percent;
-  const float step_px =
-    _path_resize_offset_px(st->baseline, iwidth, iheight, &step_amount, &use_percent);
+  const GList *baseline = form->path_resize->baseline->points;
+  const float step_px = _path_resize_offset_px(baseline, iwidth, iheight, &step_amount, &use_percent);
 
-  const float target = st->offset_px + (up ? step_px : -step_px);
+  const float target = form->path_resize->offset_px + (up ? step_px : -step_px);
   if(!_path_resize_apply(form, st, target))
     return FALSE;
 
   // toast the cumulative offset in the configured unit
-  const int disp =
-    (int)roundf(_path_offset_amount(st->baseline, iwidth, iheight, st->offset_px, use_percent));
+  const int disp = (int)roundf(_path_offset_amount(
+    baseline, iwidth, iheight, form->path_resize->offset_px, use_percent));
   dt_toast_log(_("resize: %+d %s"), disp, use_percent ? "%" : "px");
   return TRUE;
 }
@@ -3433,9 +3582,83 @@ _path_resize_amount(dt_masks_form_t *const form, const int amount, const gboolea
   _resize_state_t *st = _resize_state_get(form);
   const float sign = (amount < 0) ? -1.0f : 1.0f;
   const float offset_px =
-    sign * _path_offset_px(st->baseline, iwidth, iheight, abs(amount), use_percent);
+    sign * _path_offset_px(form->path_resize->baseline->points, iwidth, iheight, abs(amount), use_percent);
 
   return _path_resize_apply(form, st, offset_px);
+}
+
+struct dt_masks_path_resize_request_t
+{
+  dt_masks_form_t snapshot;
+  // identity only: replay moves old forms to allforms, so their addresses
+  // cannot be reused by replacements while this image is open
+  const dt_masks_form_t *original;
+  _resize_config_t config;
+  dt_imgid_t imgid;
+  guint64 revision, sequence;
+  guint settings;
+  float offset;
+  gboolean ready;
+};
+
+dt_masks_path_resize_request_t *dt_masks_path_resize_prepare(dt_masks_form_t *form,
+                                                            const int amount,
+                                                            const gboolean percent)
+{
+  if(!darktable.develop || !form || !(form->type & DT_MASKS_PATH)
+     || g_list_length(form->points) < 3) return NULL;
+  _resize_state_t *st = _resize_state_get(form);
+  dt_masks_path_resize_request_t *request = g_new0(dt_masks_path_resize_request_t, 1);
+  request->config = _resize_config();
+  request->imgid = darktable.develop->image_storage.id;
+  request->revision = st->revision;
+  request->sequence = ++_resize_request;
+  request->settings = st->settings;
+  request->original = form;
+  const GList *baseline = form->path_resize->baseline->points;
+  request->offset = (amount < 0 ? -1.0f : 1.0f)
+    * _path_offset_px(baseline, request->config.width, request->config.height, abs(amount), percent);
+  const int key = (int)lroundf(request->offset * RESIZE_KEY_Q);
+  const GList *cached = key ? g_hash_table_lookup(st->results, GINT_TO_POINTER(key)) : baseline;
+  request->ready = cached != NULL;
+  request->snapshot.points = _copy_points(cached ? cached : baseline);
+  return request;
+}
+
+void dt_masks_path_resize_compute(dt_masks_path_resize_request_t *request)
+{
+  if(!request->ready)
+    request->ready = _path_morph_core(&request->snapshot, fabsf(request->offset),
+                                     request->offset > 0.0f, &request->config);
+}
+
+dt_masks_path_resize_result_t dt_masks_path_resize_finish(dt_masks_form_t *form,
+                                                        dt_masks_path_resize_request_t *request)
+{
+  if(!form || form != request->original || !darktable.develop)
+    return DT_MASKS_PATH_RESIZE_STALE;
+  _resize_state_t *st = _resize_state_find(form);
+  const _resize_config_t current = _resize_config();
+  if(!st || darktable.develop->image_storage.id != request->imgid
+     || st->revision != request->revision || request->sequence <= st->applied_request
+     || _resize_settings() != request->settings
+     || current.width != request->config.width || current.height != request->config.height
+     || !_resize_matches(form))
+    return DT_MASKS_PATH_RESIZE_STALE;
+  if(!request->ready) return DT_MASKS_PATH_RESIZE_FAILED;
+
+  const int key = (int)lroundf(request->offset * RESIZE_KEY_Q);
+  _path_resize_install(form, st, request->snapshot.points, request->offset, key);
+  request->snapshot.points = NULL;
+  st->applied_request = request->sequence;
+  return DT_MASKS_PATH_RESIZE_APPLIED;
+}
+
+void dt_masks_path_resize_free(dt_masks_path_resize_request_t *request)
+{
+  if(!request) return;
+  g_list_free_full(request->snapshot.points, free);
+  g_free(request);
 }
 
 // Report the resize offset currently applied to a form, in the requested unit,
@@ -3445,10 +3668,7 @@ static gboolean
 _path_resize_get(dt_masks_form_t *const form, const gboolean use_percent, float *amount)
 {
   *amount = 0.0f;
-  if(!_resize_states || !form)
-    return FALSE;
-  _resize_state_t *st = g_hash_table_lookup(_resize_states, GINT_TO_POINTER(form->formid));
-  if(!st)
+  if(!form || !_resize_matches(form))
     return FALSE;
 
   float iwidth, iheight, dummy_w, dummy_h;
@@ -3456,7 +3676,8 @@ _path_resize_get(dt_masks_form_t *const form, const gboolean use_percent, float 
   if(iwidth <= 0.0f || iheight <= 0.0f)
     return FALSE;
 
-  *amount = _path_offset_amount(st->baseline, iwidth, iheight, st->offset_px, use_percent);
+  *amount = _path_offset_amount(form->path_resize->baseline->points,
+                                iwidth, iheight, form->path_resize->offset_px, use_percent);
   return TRUE;
 }
 
@@ -3531,7 +3752,7 @@ static int _path_events_mouse_scrolled(dt_iop_module_t *module,
         dt_conf_set_float(DT_MASKS_CONF(form->type, path, border), masks_border);
         // a resize restores the baseline's borders wholesale, so drop it
         // here as _path_modify_property does for the same property
-        _resize_state_invalidate(form->formid);
+        _resize_state_invalidate(form);
         dt_toast_log(_("fade-out border: %3.2f%%"),
                      feather_size * 50.0f / g_list_length(form->points));
       }
@@ -3542,7 +3763,7 @@ static int _path_events_mouse_scrolled(dt_iop_module_t *module,
         if(!_path_resize_centroid(form, up))
           return 1;
         // the scaled outline is the new baseline for shrink/grow
-        _resize_state_invalidate(form->formid);
+        _resize_state_invalidate(form);
       }
       else if(gui->edit_mode == DT_MASKS_EDIT_FULL)
       {
@@ -4008,7 +4229,7 @@ static int _path_events_button_pressed(dt_iop_module_t *module,
       }
 
       // we delete or remove the shape
-      _resize_state_invalidate(form->formid);
+      _resize_state_invalidate(form);
       dt_masks_remove_shape(module, form, parentid);
       dt_control_queue_redraw_center();
       return 1;
@@ -4025,7 +4246,7 @@ static int _path_events_button_pressed(dt_iop_module_t *module,
     gui->point_selected = -1;
     _path_init_ctrl_points(form);
 
-    _resize_state_invalidate(form->formid);
+    _resize_state_invalidate(form);
     dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
 
     // we recreate the form points
@@ -4134,7 +4355,7 @@ static int _path_events_button_released(dt_iop_module_t *module,
     gui->rotate_about_source = FALSE;
     gui->scrollx = gui->scrolly = 0.0f;
     // the shape changed, so the shrink/grow baseline is stale
-    _resize_state_invalidate(form->formid);
+    _resize_state_invalidate(form);
 
     dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
     dt_masks_gui_form_create(form, gui, index, module);
@@ -4171,7 +4392,7 @@ static int _path_events_button_released(dt_iop_module_t *module,
   {
     gui->seg_dragging = -1;
     gpt->clockwise = _path_is_clockwise(form);
-    _resize_state_invalidate(form->formid);
+    _resize_state_invalidate(form);
     dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
     return 1;
   }
@@ -4195,7 +4416,7 @@ static int _path_events_button_released(dt_iop_module_t *module,
     }
     gui->scrollx = gui->scrolly = 0;
 
-    _resize_state_invalidate(form->formid);
+    _resize_state_invalidate(form);
     dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
 
     // we recreate the form points
@@ -4214,7 +4435,7 @@ static int _path_events_button_released(dt_iop_module_t *module,
 
     _path_init_ctrl_points(form);
 
-    _resize_state_invalidate(form->formid);
+    _resize_state_invalidate(form);
     dt_dev_add_masks_history_item(darktable.develop, module, TRUE);
 
     // we recreate the form points
@@ -4407,17 +4628,7 @@ static int _path_events_mouse_moved(dt_iop_module_t *module,
       dt_masks_point_path_t *point = form->points->data;
       const float dx = pts[0] / iwidth - point->corner[0];
       const float dy = pts[1] / iheight - point->corner[1];
-      for(GList *points = form->points; points; points = g_list_next(points))
-      {
-        point = (dt_masks_point_path_t *)points->data;
-        point->corner[0] += dx;
-        point->corner[1] += dy;
-        point->ctrl1[0] += dx;
-        point->ctrl1[1] += dy;
-        point->ctrl2[0] += dx;
-        point->ctrl2[1] += dy;
-      }
-      dt_masks_path_resize_follow_move(form->formid, dx, dy);
+      dt_masks_path_translate(form, dx, dy);
     }
     else
     {
@@ -5982,61 +6193,63 @@ static void _path_modify_property(dt_masks_form_t *const form,
         bx += (point1[0] + point2[0]) * (point1[0] * point2[1] - point2[0] * point1[1]);
         by += (point1[1] + point2[1]) * (point1[0] * point2[1] - point2[0] * point1[1]);
       }
-      bx /= 3.0f * surf;
-      by /= 3.0f * surf;
+      const float area = surf;
+      surf = sqrtf(fabsf(area));
 
-      if(surf)
+      if(geom_changed)
       {
-        surf = sqrtf(fabsf(surf));
-        ratio = fminf(fmaxf(ratio, 0.001f / surf), 2.0f / surf);
+        if(area)
+        {
+          bx /= 3.0f * area;
+          by /= 3.0f * area;
+          ratio = CLAMP(ratio, 0.001f / surf, 2.0f / surf);
+        }
+
+        for(GList *l = form->points; l; l = g_list_next(l))
+        {
+          dt_masks_point_path_t *point = l->data;
+          const float x = (point->corner[0] - bx) * ratio;
+          const float y = (point->corner[1] - by) * ratio;
+          const float ct1x = (point->ctrl1[0] - point->corner[0]) * ratio;
+          const float ct1y = (point->ctrl1[1] - point->corner[1]) * ratio;
+          const float ct2x = (point->ctrl2[0] - point->corner[0]) * ratio;
+          const float ct2y = (point->ctrl2[1] - point->corner[1]) * ratio;
+
+          point->corner[0] = bx + x;
+          point->corner[1] = by + y;
+          point->ctrl1[0] = point->corner[0] + ct1x;
+          point->ctrl1[1] = point->corner[1] + ct1y;
+          point->ctrl2[0] = point->corner[0] + ct2x;
+          point->ctrl2[1] = point->corner[1] + ct2y;
+        }
+        _path_init_ctrl_points(form);
+        _resize_state_invalidate(form);
       }
-
-      // now we move each point
-      for(GList *l = form->points; l; l = g_list_next(l))
-      {
-        dt_masks_point_path_t *point = l->data;
-        const float x = (point->corner[0] - bx) * ratio;
-        const float y = (point->corner[1] - by) * ratio;
-
-        // we stretch ctrl points
-        const float ct1x = (point->ctrl1[0] - point->corner[0]) * ratio;
-        const float ct1y = (point->ctrl1[1] - point->corner[1]) * ratio;
-        const float ct2x = (point->ctrl2[0] - point->corner[0]) * ratio;
-        const float ct2y = (point->ctrl2[1] - point->corner[1]) * ratio;
-
-        // and we set the new points
-        point->corner[0] = bx + x;
-        point->corner[1] = by + y;
-        point->ctrl1[0] = point->corner[0] + ct1x;
-        point->ctrl1[1] = point->corner[1] + ct1y;
-        point->ctrl2[0] = point->corner[0] + ct2x;
-        point->ctrl2[1] = point->corner[1] + ct2y;
-      }
-
-      // now the redraw/save stuff
-      _path_init_ctrl_points(form);
 
       surf *= ratio;
       *max = fminf(*max, 2.0f / surf);
       *min = fmaxf(*min, 0.001f / surf);
       *sum += surf / 2.0f;
       ++*count;
-      if(geom_changed)
-        _resize_state_invalidate(form->formid);
       break;
     case DT_MASKS_PROPERTY_FEATHER:;
       for(const GList *l = form->points; l; l = g_list_next(l))
       {
         dt_masks_point_path_t *point = l->data;
-        point->border[0] = CLAMP(point->border[0] * ratio, 0.0005f, 1.0f);
-        point->border[1] = CLAMP(point->border[1] * ratio, 0.0005f, 1.0f);
-        *sum += point->border[0] + point->border[1];
-        *max = fminf(*max, fminf(1.0f / point->border[0], 1.0f / point->border[1]));
-        *min = fmaxf(*min, fmaxf(0.0005f / point->border[0], 0.0005f / point->border[1]));
+        const float b0 = CLAMP(point->border[0] * ratio, 0.0005f, 1.0f);
+        const float b1 = CLAMP(point->border[1] * ratio, 0.0005f, 1.0f);
+        if(geom_changed)
+        {
+          point->border[0] = b0;
+          point->border[1] = b1;
+        }
+        *sum += b0 + b1;
+        *max = fminf(*max, fminf(1.0f / b0, 1.0f / b1));
+        *min = fmaxf(*min, fmaxf(0.0005f / b0, 0.0005f / b1));
         *count += 2;
       }
       if(geom_changed)
-        _resize_state_invalidate(form->formid);
+        _resize_state_invalidate(form);
       break;
     case DT_MASKS_PROPERTY_ROTATION:;
       // Paths have no stored rotation angle. This reuses the exact
@@ -6096,7 +6309,7 @@ static void _path_modify_property(dt_masks_form_t *const form,
             dt_free_align(npts);
           }
           // the shape changed, so the shrink/grow baseline is stale
-          _resize_state_invalidate(form->formid);
+          _resize_state_invalidate(form);
         }
       }
       // relative dial: report the slider's own value so it stays where set
