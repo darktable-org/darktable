@@ -96,7 +96,7 @@ static inline void dt_UCS_22_build_gamut_LUT(dt_colormatrix_t input_matrix, floa
 
     // Get the hue angle in darktable UCS
     const float hue = atan2f(UV_star_prime[1], UV_star_prime[0]);
-    int index = roundf((float)(LUT_ELEM - 1) * (hue + M_PI_F) / DT_2PI_F);
+    int index = roundf((float)LUT_ELEM * (hue + M_PI_F) / DT_2PI_F);
     index += (index < 0) ? LUT_ELEM : 0;
     index -= (index >= LUT_ELEM) ? LUT_ELEM : 0;
     // Warning: we store M², the square of the colorfulness
