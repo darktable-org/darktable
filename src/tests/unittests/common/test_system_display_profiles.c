@@ -70,7 +70,7 @@ static uint8_t *_bytes(cmsHPROFILE profile,
 
 static int _setup(void **state)
 {
-  // dt_colorspaces_cleanup() saves the soft proof settings to the configuration
+  // dt_color_proof_select() saves the device to the configuration
   darktable.conf = calloc(1, sizeof(dt_conf_t));
   dt_pthread_mutex_init(&darktable.conf->mutex);
   darktable.conf->table = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
@@ -79,6 +79,9 @@ static int _setup(void **state)
   _fixture_t *f = calloc(1, sizeof(_fixture_t));
   dt_colorspaces_t *self = calloc(1, sizeof(dt_colorspaces_t));
   pthread_rwlock_init(&self->xprofile_lock, NULL);
+  g_mutex_init(&self->proof_mutex);
+  self->proof = g_new(dt_proof_settings_t, 1);
+  *self->proof = DT_PROOF_NONE;
 
   f->placeholder = dt_colorspaces_create_srgb_profile();
   _system_profile_add(self, NULL, 0, f->placeholder);
@@ -86,18 +89,18 @@ static int _setup(void **state)
     = f->placeholder;
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_DISPLAY, f->placeholder,
-                                                 "display", -1, -1, TRUE, -1, -1, FALSE));
+                                                 "display", -1, -1, TRUE, -1, FALSE));
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_DISPLAY2, f->placeholder,
-                                                 "display2", -1, -1, FALSE, -1, -1, TRUE));
+                                                 "display2", -1, -1, FALSE, -1, TRUE));
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_SRGB,
                                                  dt_colorspaces_create_srgb_profile(),
-                                                 "sRGB", -1, 0, TRUE, 2, 0, TRUE));
+                                                 "sRGB", -1, 0, TRUE, 0, TRUE));
   self->profiles = g_list_append(self->profiles,
                                  _create_profile(DT_COLORSPACE_ADOBERGB,
                                                  dt_colorspaces_create_adobergb_profile(),
-                                                 "Adobe RGB", 0, 1, TRUE, 3, 1, TRUE));
+                                                 "Adobe RGB", 0, 1, TRUE, 1, TRUE));
   // every window has an output from the start, as dt_colorspaces_init()
   // gives it
   for(int w = 0; w < 2; w++)
@@ -109,7 +112,7 @@ static int _setup(void **state)
   memset(_raised, 0, sizeof(_raised));
 
   // two system profiles a screen may report
-  cmsHPROFILE p3 = _colorspaces_create_display_p3_rgb_profile();
+  cmsHPROFILE p3 = _create_srgb_trc_profile("Display P3 RGB", &P3_Primaries);
   cmsHPROFILE adobe = dt_colorspaces_create_adobergb_profile();
   f->a = _bytes(p3, &f->a_size);
   f->b = _bytes(adobe, &f->b_size);
@@ -410,27 +413,36 @@ static void test_owner_is_no_output(void **state)
   _assert_raised(1, 1);
 }
 
-static void test_display_is_no_histogram_choice(void **state)
+// the settings of each device come back with it, and only the darkroom's
+// pipes ask whether the proof is on
+static void test_proof_remembers_devices(void **state)
 {
-  dt_colorspaces_t *self = darktable.color_profiles;
+  dt_colorspaces_t *cp = darktable.color_profiles;
+  const dt_colorspaces_color_profile_t *wide = dt_colorspaces_get_profile(DT_COLORSPACE_ADOBERGB, "", DT_PROFILE_DIRECTION_OUT);
+  const dt_colorspaces_color_profile_t *small = dt_colorspaces_get_profile(DT_COLORSPACE_SRGB, "", DT_PROFILE_DIRECTION_OUT);
+  assert_non_null(wide);
+  assert_non_null(small);
+  darktable.conf->x_confgen = g_hash_table_new(g_str_hash, g_str_equal);
 
-  // stored by a version that listed the system display profiles
-  self->histogram_type = DT_COLORSPACE_DISPLAY;
-  self->softproof_type = DT_COLORSPACE_DISPLAY2;
-  _drop_unoffered_choices(self);
-  assert_int_equal(self->histogram_type, DT_COLORSPACE_SRGB);
-  assert_int_equal(self->softproof_type, DT_COLORSPACE_SRGB);
+  assert_int_equal(dt_color_proof_snapshot(cp).device.type, DT_COLORSPACE_NONE);
+  dt_proof_settings_t proof = { .device = dt_color_proof_recall(wide) };
+  proof.device.peak = 600.f;
+  proof.device.intent = DT_INTENT_PERCEPTUAL;
+  dt_color_proof_select(cp, &proof, TRUE);
+  assert_true(dt_color_proof_enabled(cp));
+  assert_int_equal(dt_color_proof_snapshot(cp).device.type, DT_COLORSPACE_ADOBERGB);
 
-  self->histogram_type = DT_COLORSPACE_DISPLAY2;
-  _drop_unoffered_choices(self);
-  assert_int_equal(self->histogram_type, DT_COLORSPACE_SRGB);
+  proof.device = dt_color_proof_recall(small);
+  assert_true(proof.device.peak == DT_HDR_REFERENCE_WHITE_NITS);
+  dt_color_proof_select(cp, &proof, FALSE);
+  assert_int_equal(dt_color_proof_snapshot(cp).device.type, DT_COLORSPACE_NONE);
+  assert_int_equal(dt_color_proof_selected(cp).device.type, DT_COLORSPACE_SRGB);
 
-  // what the menus offer stays
-  self->histogram_type = DT_COLORSPACE_ADOBERGB;
-  self->softproof_type = DT_COLORSPACE_ADOBERGB;
-  _drop_unoffered_choices(self);
-  assert_int_equal(self->histogram_type, DT_COLORSPACE_ADOBERGB);
-  assert_int_equal(self->softproof_type, DT_COLORSPACE_ADOBERGB);
+  const dt_color_target_t again = dt_color_proof_recall(wide);
+  assert_true(again.peak == 600.f);
+  assert_int_equal(again.intent, DT_INTENT_PERCEPTUAL);
+  g_hash_table_destroy(darktable.conf->x_confgen);
+  darktable.conf->x_confgen = NULL;
 }
 
 // each system display entry is found by its own window's lookups only
@@ -454,7 +466,7 @@ int main(int argc, char *argv[])
                                     _teardown),
     cmocka_unit_test_setup_teardown(test_platform_owned_entry_is_device, _setup, _teardown),
     cmocka_unit_test_setup_teardown(test_owner_is_no_output, _setup, _teardown),
-    cmocka_unit_test_setup_teardown(test_display_is_no_histogram_choice, _setup, _teardown),
+    cmocka_unit_test_setup_teardown(test_proof_remembers_devices, _setup, _teardown),
     cmocka_unit_test_setup_teardown(test_display_lookup_eligibility, _setup, _teardown),
   };
   return cmocka_run_group_tests(tests, NULL, NULL);

@@ -1457,7 +1457,7 @@ static void _iop_panel_name(dt_iop_module_t *module)
 
 void dt_iop_gui_update_header(dt_iop_module_t *module)
 {
-  if(!module->header) /* some modules such as overexposed don't actually have a header */
+  if(!module->header) /* some modules such as rawoverexposed don't actually have a header */
     return;
 
   /* Updating the toggle state is an internal synchronisation, not a user

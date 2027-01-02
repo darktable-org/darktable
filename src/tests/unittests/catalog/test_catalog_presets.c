@@ -209,6 +209,35 @@ static void test_utility_module(void **state)
   assert_true(dt_presets_exists("beta", OP, 6));
 }
 
+static void test_upgrade_same_name(void **state)
+{
+  const char *op = "test_export_upgrade";
+  dt_presets_insert_lib_preset("print", op, 8, "older", 5);
+  dt_presets_insert_lib_preset("print", op, 10, "newer", 5);
+  GList *stored = dt_presets_list_stored(op);
+  for(const GList *l = stored; l; l = l->next)
+  {
+    const dt_presets_params_t *p = l->data;
+    dt_presets_upgrade_at_rowid(p->rowid, 11, p->op_params, p->op_params_size);
+  }
+  g_list_free_full(stored, dt_presets_params_free);
+
+  sqlite3_stmt *stmt;
+  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                              "SELECT op_version, op_params FROM data.presets"
+                              " WHERE operation=?1 ORDER BY op_version DESC", -1, &stmt, NULL);
+  DT_DEBUG_SQLITE3_BIND_TEXT(stmt, 1, op, -1, SQLITE_TRANSIENT);
+  assert_int_equal(sqlite3_step(stmt), SQLITE_ROW);
+  assert_int_equal(sqlite3_column_int(stmt, 0), 11);
+  assert_memory_equal(sqlite3_column_blob(stmt, 1), "newer", 5);
+  assert_int_equal(sqlite3_step(stmt), SQLITE_ROW);
+  assert_int_equal(sqlite3_column_int(stmt, 0), 8);
+  assert_memory_equal(sqlite3_column_blob(stmt, 1), "older", 5);
+  assert_int_equal(sqlite3_step(stmt), SQLITE_DONE);
+  sqlite3_finalize(stmt);
+  dt_presets_delete_module(op);
+}
+
 static void test_legacy_upgrade(void **state)
 {
   // after test_utility_module only "beta" is left, at version 6
@@ -472,6 +501,7 @@ int main(int argc, char *argv[])
     cmocka_unit_test(test_autoapply),
     cmocka_unit_test(test_utility_module),
     cmocka_unit_test(test_legacy_upgrade),
+    cmocka_unit_test(test_upgrade_same_name),
     cmocka_unit_test(test_builtin),
     cmocka_unit_test(test_lib_presets),
     cmocka_unit_test(test_stage_auto_apply),

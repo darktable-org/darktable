@@ -22,9 +22,11 @@
 #include "common/darktable.h"
 #include "common/variables.h"
 #include "control/control.h"
+#include "control/signal.h"
 #include "dtgtk/button.h"
 #include "gui/gtkentry.h"
 #include "gui/accelerators.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
 #include "imageio/format/imageio_format_api.h"
@@ -271,7 +273,7 @@ int write_image(dt_imageio_module_data_t *data, const char *filename, const void
   if(d->params.icc && d->params.mode == MODE_NORMAL)
   {
     // get the id of the profile
-    const dt_colorspaces_color_profile_t *profile = dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+    const dt_colorspaces_color_profile_t *profile = pipe->delivery.profile;
 
     // look it up in the list
     for(GList *iter = d->icc_profiles; iter; iter = g_list_next(iter))
@@ -568,6 +570,7 @@ static void bpp_toggle_callback(GtkWidget *widget, gpointer user_data)
   // we don't allow typing in that dropdown so -1 shouldn't happen, but coverity doesn't know that
   if(sel >= 0)
     dt_conf_set_int("plugins/imageio/format/pdf/bpp", _pdf_bpp[sel].bpp);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_IMAGEIO_FORMAT_CHANGE);
 }
 
 static void compression_toggle_callback(GtkWidget *widget, gpointer user_data)

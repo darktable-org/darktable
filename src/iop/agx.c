@@ -38,7 +38,7 @@
 #include <pango/pangocairo.h>
 #include <stdlib.h>
 
-DT_MODULE_INTROSPECTION(8, dt_iop_agx_params_t)
+DT_MODULE_INTROSPECTION(9, dt_iop_agx_params_t)
 
 const char *name()
 {
@@ -63,7 +63,8 @@ const char **description(dt_iop_module_t *self)
 
 int flags()
 {
-  return IOP_FLAGS_INCLUDE_IN_STYLES | IOP_FLAGS_SUPPORTS_BLENDING | IOP_FLAGS_ALLOW_TILING;
+  return IOP_FLAGS_INCLUDE_IN_STYLES | IOP_FLAGS_SUPPORTS_BLENDING | IOP_FLAGS_ALLOW_TILING
+         | IOP_FLAGS_AIMS_AT_OUTPUT;
 }
 
 int default_group()
@@ -86,7 +87,7 @@ static const int _blue_index = 2;
 
 typedef enum dt_iop_agx_base_primaries_t
 {
-  DT_AGX_EXPORT_PROFILE = 0, // $DESCRIPTION: "export profile"
+  DT_AGX_IMAGE_PROFILE = 0, // $DESCRIPTION: "output profile"
   DT_AGX_WORK_PROFILE = 1,   // $DESCRIPTION: "working profile"
   DT_AGX_REC2020 = 2,        // $DESCRIPTION: "Rec2020"
   DT_AGX_DISPLAY_P3 = 3,     // $DESCRIPTION: "Display P3"
@@ -154,8 +155,7 @@ typedef struct dt_iop_agx_params_t
   gboolean completely_reverse_primaries; // $DEFAULT: FALSE $DESCRIPTION: "reverse all"
 
   // v8
-  gboolean target_white_from_output; // $DEFAULT: TRUE $DESCRIPTION: "follow output peak"
-  float hdr_purity;                  // $MIN: 0.f $MAX: 1.f $DEFAULT: 0.5f $DESCRIPTION: "HDR purity"
+  float hdr_purity; // $MIN: 0.f $MAX: 1.f $DEFAULT: 0.5f $DESCRIPTION: "HDR purity"
 } dt_iop_agx_params_t;
 
 typedef struct dt_iop_basic_curve_controls_t
@@ -172,12 +172,10 @@ typedef struct dt_iop_agx_gui_data_t
   GtkNotebook *notebook;
   GtkWidget *auto_gamma;
   GtkWidget *curve_gamma;
-  GtkWidget *target_white_from_output;
-  GtkWidget *hdr_purity;
   GtkDrawingArea *graph_drawing_area;
 
   // the darkroom full pipe's headroom, see _ui_pipe_finished()
-  float output_headroom;
+  float image_headroom;
 
   dt_gui_collapsible_section_t look_section;
   dt_gui_collapsible_section_t graph_section;
@@ -291,9 +289,8 @@ typedef struct primaries_params_t
 
 typedef struct dt_iop_agx_data_t
 {
-  tone_mapping_params_t tone_mapping_params;
   primaries_params_t primaries_params;
-  // to rebuild the curve for the output headroom, only known at process time
+  // to build the curve for the output headroom, only known at process time
   dt_iop_agx_params_t params;
 } dt_iop_agx_data_t;
 
@@ -320,17 +317,22 @@ int legacy_params(dt_iop_module_t *self,
     return 0;
   }
 
-  if(old_version == 7)
+  if(old_version == 7 || old_version == 8)
   {
+    typedef struct dt_iop_agx_params_v8_t
+    {
+      char v7[offsetof(dt_iop_agx_params_t, hdr_purity)];
+      gboolean target_white_from_output; // the target peak decides now
+      float hdr_purity;
+    } dt_iop_agx_params_v8_t;
+
+    const dt_iop_agx_params_v8_t *o = old_params;
     dt_iop_agx_params_t *np = calloc(1, sizeof(dt_iop_agx_params_t));
-    memcpy(np, old_params, offsetof(dt_iop_agx_params_t, target_white_from_output));
-    // existing edits keep their white at the reference white and do not
-    // follow the output's peak, so that they render as before
-    np->target_white_from_output = FALSE;
-    np->hdr_purity = 0.5f;
+    memcpy(np, o->v7, sizeof(o->v7));
+    np->hdr_purity = old_version == 8 ? o->hdr_purity : 0.5f;
     *new_params = np;
     *new_params_size = sizeof(dt_iop_agx_params_t);
-    *new_version = 8;
+    *new_version = 9;
 
     return 0;
   }
@@ -441,84 +443,26 @@ static void _set_smooth_primaries(dt_iop_agx_params_t *p)
 // user-selected base profile
 static const dt_iop_order_iccprofile_info_t *
 _agx_get_base_profile(dt_develop_t *dev,
-                      const dt_iop_order_iccprofile_info_t *
-                      pipe_work_profile,
-                      const dt_iop_agx_base_primaries_t
-                      base_primaries_selection)
+                      const dt_dev_pixelpipe_t *pipe,
+                      const dt_iop_agx_base_primaries_t base_primaries_selection)
 {
-  dt_iop_order_iccprofile_info_t *selected_profile_info = NULL;
-
   switch(base_primaries_selection)
   {
-    case DT_AGX_EXPORT_PROFILE:
-    {
-      dt_colorspaces_color_profile_type_t profile_type;
-      const char *profile_filename;
-
-      dt_ioppr_get_export_profile_type(dev, &profile_type, &profile_filename);
-
-      if(profile_type != DT_COLORSPACE_NONE && profile_filename != NULL)
-      {
-        // intent does not matter, we just need the primaries
-        selected_profile_info =
-            dt_ioppr_add_profile_info_to_list(dev, profile_type, profile_filename, INTENT_PERCEPTUAL);
-        if(!selected_profile_info
-           || !dt_is_valid_colormatrix(selected_profile_info->matrix_in_transposed[0][0]))
-        {
-          dt_print(DT_DEBUG_PIPE,
-                   "[agx] Export profile '%s' unusable or missing matrix, falling back to Rec2020.",
-                   dt_colorspaces_get_name(profile_type, profile_filename));
-          selected_profile_info = NULL; // Force fallback
-        }
-      }
-      else
-      {
-        dt_print(DT_DEBUG_ALWAYS,
-                 "[agx] Failed to get configured export profile settings, falling back to Rec2020.");
-        // fallback handled below
-      }
-    }
-    break;
-
+    case DT_AGX_IMAGE_PROFILE:
+      if(pipe->image_profile_info) return pipe->image_profile_info;
+      return dt_ioppr_add_profile_info_to_list(dev, DT_COLORSPACE_LIN_REC2020, "", DT_INTENT_RELATIVE_COLORIMETRIC);
     case DT_AGX_WORK_PROFILE:
-      return pipe_work_profile;
-
+      return dt_ioppr_get_pipe_work_profile_info(pipe);
     case DT_AGX_REC2020:
     case DT_AGX_DISPLAY_P3:
     case DT_AGX_ADOBE_RGB:
     case DT_AGX_SRGB:
     {
-      const dt_colorspaces_color_profile_type_t profile_type =
-          _get_base_profile_type_from_enum(base_primaries_selection);
-      // Use relative intent for standard profiles when used as base
-      selected_profile_info =
-          dt_ioppr_add_profile_info_to_list(dev, profile_type, "", DT_INTENT_RELATIVE_COLORIMETRIC);
-      if(!selected_profile_info
-         || !dt_is_valid_colormatrix(selected_profile_info->matrix_in_transposed[0][0]))
-      {
-        dt_print(DT_DEBUG_PIPE,
-                 "[agx] Standard base profile '%s' unusable or missing matrix, falling back to Rec2020.",
-                 dt_colorspaces_get_name(profile_type, ""));
-        selected_profile_info = NULL; // Force fallback
-      }
+      const dt_colorspaces_color_profile_type_t type = _get_base_profile_type_from_enum(base_primaries_selection);
+      return dt_ioppr_add_profile_info_to_list(dev, type, "", DT_INTENT_RELATIVE_COLORIMETRIC);
     }
-    break;
   }
-
-  // fallback: selected profile not found or invalid
-  if(!selected_profile_info)
-  {
-    selected_profile_info = dt_ioppr_add_profile_info_to_list(dev,
-                                                              DT_COLORSPACE_LIN_REC2020,
-                                                              "",
-                                                              DT_INTENT_RELATIVE_COLORIMETRIC);
-
-    // if even Rec2020 fails, something is very wrong, but let the caller handle NULL if necessary.
-    if(!selected_profile_info)
-      dt_print(DT_DEBUG_ALWAYS, "[agx] CRITICAL: Failed to get even Rec2020 base profile info.");
-  }
-
-  return selected_profile_info;
+  return NULL;
 }
 
 static inline float _luminance_from_matrix(const dt_aligned_pixel_t pixel,
@@ -1029,15 +973,12 @@ static void _set_hdr_params(hdr_params_t *hdr,
   hdr->shoulder_scale = -dx * dy / (dy - dx);
 }
 
-// when following the output, the curve's output, target white included,
-// is relative to the output's peak, and HDR output gets a harder shoulder
-// and _agx_hdr(), as in Blender's AgX HDR. SDR output is unchanged
+// the curve's output, target white included, is relative to the output's
+// peak, and HDR output gets a harder shoulder and _agx_hdr(), as in
+// Blender's AgX HDR
 static tone_mapping_params_t _pipe_tone_mapping_params(const dt_iop_agx_params_t *p,
                                                        const float headroom)
 {
-  if(!p->target_white_from_output)
-    return _calculate_tone_mapping_params(p);
-
   const float hdr_headroom = fmaxf(1.f, headroom);
   dt_iop_agx_params_t pipe_p = *p;
   // capped at the slider's maximum: well above it, powf() in _sigmoid()
@@ -1494,7 +1435,7 @@ void process(dt_iop_module_t *self,
 
   // Get profiles and create matrices
   const dt_iop_order_iccprofile_info_t *const base_profile =
-    _agx_get_base_profile(self->dev, pipe_work_profile, d->primaries_params.base_primaries);
+    _agx_get_base_profile(self->dev, piece->pipe, d->primaries_params.base_primaries);
 
   if(!base_profile)
   {
@@ -1521,9 +1462,8 @@ void process(dt_iop_module_t *self,
   rendering_profile.nonlinearlut = FALSE; // no LUT for this linear transform
 
   const gboolean base_working_same_profile = pipe_work_profile == base_profile;
-  const tone_mapping_params_t tone_mapping_params = d->params.target_white_from_output
-    ? _pipe_tone_mapping_params(&d->params, piece->pipe->output_headroom)
-    : d->tone_mapping_params;
+  const tone_mapping_params_t tone_mapping_params =
+    _pipe_tone_mapping_params(&d->params, piece->pipe->image_headroom);
 
   DT_OMP_FOR()
   for(size_t k = 0; k < 4 * n_pixels; k += 4)
@@ -1575,7 +1515,7 @@ static gboolean _agx_draw_curve(GtkWidget *widget,
 
   // draw the curve the center view renders
   const tone_mapping_params_t tone_mapping_params =
-    _pipe_tone_mapping_params(p, g->output_headroom);
+    _pipe_tone_mapping_params(p, g->image_headroom);
 
   gtk_widget_get_allocation(widget, &g->allocation);
   g->allocation.height -= DT_RESIZE_HANDLE_SIZE;
@@ -1885,7 +1825,7 @@ static void _update_curve_warnings(dt_iop_module_t *self)
 
   const gboolean warnings_enabled = dt_conf_get_bool("plugins/darkroom/agx/enable_curve_warnings");
   const tone_mapping_params_t params =
-    _pipe_tone_mapping_params(p, g->output_headroom);
+    _pipe_tone_mapping_params(p, g->image_headroom);
 
   dt_bauhaus_widget_set_quad_paint(g->basic_curve_controls.curve_toe_power,
                                     params.need_convex_toe && warnings_enabled
@@ -1900,9 +1840,6 @@ static void _update_redraw_dynamic_gui(dt_iop_module_t* const self,
                                        const dt_iop_agx_params_t* const p)
 {
   gtk_widget_set_visible(g->curve_gamma, !p->auto_gamma);
-  // only edits made before HDR output existed have it off
-  gtk_widget_set_visible(g->target_white_from_output, !p->target_white_from_output);
-  gtk_widget_set_visible(g->hdr_purity, p->target_white_from_output);
   gtk_widget_set_visible(g->primaries_controls_vbox, !p->disable_primaries_adjustments);
   const gboolean post_curve_primaries_available = !p->completely_reverse_primaries && !p->disable_primaries_adjustments;
   gtk_widget_set_visible(g->post_curve_primaries_controls_vbox, post_curve_primaries_available);
@@ -2157,20 +2094,11 @@ static GtkWidget* _create_advanced_box(dt_iop_module_t *self,
   dt_bauhaus_slider_set_factor(slider, 100.f);
   gtk_widget_set_tooltip_text(slider, _("max linear output power, relative to the peak of the output"));
 
-  g->target_white_from_output =
-    dt_bauhaus_toggle_from_params(section, "target_white_from_output");
-  gtk_widget_set_tooltip_text
-    (g->target_white_from_output,
-     _("this edit predates HDR output and keeps its white at the 203 nit\n"
-       "reference white. turn on to extend the highlights to the peak of\n"
-       "an HDR output (1000 nits for HLG, the PQ peak set in export),\n"
-       "as in Blender's AgX HDR. SDR output does not change"));
-
-  g->hdr_purity = dt_bauhaus_slider_from_params(section, "hdr_purity");
-  dt_bauhaus_slider_set_format(g->hdr_purity, "%");
-  dt_bauhaus_slider_set_digits(g->hdr_purity, 0);
-  dt_bauhaus_slider_set_factor(g->hdr_purity, 100.f);
-  gtk_widget_set_tooltip_text(g->hdr_purity,
+  slider = dt_bauhaus_slider_from_params(section, "hdr_purity");
+  dt_bauhaus_slider_set_format(slider, "%");
+  dt_bauhaus_slider_set_digits(slider, 0);
+  dt_bauhaus_slider_set_factor(slider, 100.f);
+  gtk_widget_set_tooltip_text(slider,
                               _("for HDR output, how much of the extra saturation and hue shift\n"
                                 "from extending the highlights to the peak is kept"));
 
@@ -2462,7 +2390,7 @@ static void _create_primaries_page(dt_iop_module_t *main,
   GtkWidget *base_primaries_combo = dt_bauhaus_combobox_from_params(page, "base_primaries");
   gtk_widget_set_tooltip_text(base_primaries_combo,
                               _("color space primaries to use as the base for below adjustments.\n"
-                                "'export profile' uses the profile set in 'output color profile'."));
+                                "'output profile' uses the profile set in 'output color profile'."));
 
   g->disable_primaries_adjustments =
     dt_bauhaus_toggle_from_params(page, "disable_primaries_adjustments");
@@ -2648,7 +2576,7 @@ static void _notebook_page_changed(GtkNotebook *notebook,
   }
 }
 
-// a new display profile or PQ peak changes the curve of the darkroom view
+// the graph follows the peak of the rendered image
 static void _ui_pipe_finished(gpointer instance,
                               dt_iop_module_t *self)
 {
@@ -2661,12 +2589,12 @@ static void _ui_pipe_finished(gpointer instance,
   // synching under busy_mutex; a pipe that is busy again will signal
   // once more, and a blocking lock could deadlock against process()
   if(dt_pthread_mutex_trylock(&pipe->busy_mutex)) return;
-  const float headroom = pipe->output_headroom;
+  const float headroom = pipe->image_headroom;
   dt_pthread_mutex_unlock(&pipe->busy_mutex);
 
-  if(headroom == g->output_headroom) return;
+  if(headroom == g->image_headroom) return;
 
-  g->output_headroom = headroom;
+  g->image_headroom = headroom;
   _update_curve_warnings(self);
   gtk_widget_queue_draw(GTK_WIDGET(g->graph_drawing_area));
 }
@@ -2674,7 +2602,7 @@ static void _ui_pipe_finished(gpointer instance,
 void gui_init(dt_iop_module_t *self)
 {
   dt_iop_agx_gui_data_t *g = IOP_GUI_ALLOC(agx);
-  g->output_headroom = 1.f;
+  g->image_headroom = 1.f;
 
   static dt_action_def_t notebook_def = {};
   g->notebook = dt_ui_notebook_new(&notebook_def);
@@ -2712,7 +2640,6 @@ void gui_init(dt_iop_module_t *self)
 
 static void _set_default_curve_and_look_params(dt_iop_agx_params_t *p)
 {
-  p->target_white_from_output = TRUE;
   p->hdr_purity = 0.5f;
   p->look_slope = 1.f;
   p->look_brightness = 1.f;
@@ -2927,8 +2854,6 @@ void commit_params(dt_iop_module_t *self,
   dt_iop_agx_data_t *processing_params = piece->data;
   const dt_iop_agx_params_t *p = gui_params;
 
-  // Calculate curve parameters once
-  processing_params->tone_mapping_params = _calculate_tone_mapping_params(p);
   processing_params->primaries_params = _get_primaries_params(p);
   processing_params->params = *p;
 }
@@ -2997,7 +2922,7 @@ int process_cl(dt_iop_module_t *self,
   const dt_iop_order_iccprofile_info_t *const pipe_work_profile =
     dt_ioppr_get_pipe_work_profile_info(piece->pipe);
   const dt_iop_order_iccprofile_info_t *const base_profile =
-    _agx_get_base_profile(self->dev, pipe_work_profile, d->primaries_params.base_primaries);
+    _agx_get_base_profile(self->dev, piece->pipe, d->primaries_params.base_primaries);
 
   if(!base_profile)
   {
@@ -3045,9 +2970,8 @@ int process_cl(dt_iop_module_t *self,
   }
 
   const int base_working_same_profile = pipe_work_profile == base_profile;
-  const tone_mapping_params_t tone_mapping_params = d->params.target_white_from_output
-    ? _pipe_tone_mapping_params(&d->params, piece->pipe->output_headroom)
-    : d->tone_mapping_params;
+  const tone_mapping_params_t tone_mapping_params =
+    _pipe_tone_mapping_params(&d->params, piece->pipe->image_headroom);
 
   err = dt_opencl_enqueue_kernel_2d_args(
     devid, gd->kernel_agx, width, height,

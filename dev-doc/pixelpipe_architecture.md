@@ -60,7 +60,10 @@ Key members:
 ### Input color profile output
 
 The input color profile module (`colorin`) version 8 outputs the selected
-working RGB profile for new settings. Matrix profiles combine the input-to-XYZ
+working RGB profile for new settings. The working profile menu offers
+linear RGB matrix profiles because scene-referred operations assume linear
+light. Histories using an encoded working profile remain readable and show
+that selection as legacy. Matrix profiles combine the input-to-XYZ
 and XYZ-to-working-RGB matrices; ICC fallback transforms target the working
 profile directly. Gamut clipping still happens in the selected clipping gamut.
 DNG hue/saturation maps operate in ProPhoto RGB before returning working RGB.
@@ -79,7 +82,7 @@ Each module instance in the pipeline (`dt_dev_pixelpipe_iop_t`) maintains a `has
 
 **Always:**
 1.  The image ID.
-2.  The color profiles: input, working, output and export ICC profile info (`pipe->input_profile_info` and friends), by pointer identity — see [What the Cache Key Does Not Cover](#what-the-cache-key-does-not-cover).
+2.  The input and working profile info by pointer identity. The image profile info and headroom enter the key at the first enabled module with `IOP_FLAGS_AIMS_AT_OUTPUT`, the resolved delivery and proof at colorout.
 3.  The hashes of all preceding enabled/non-skipped modules (0 to $N-1$).
 4.  The parameters of the current module (via `piece->hash`, which covers operation name, instance, params, and blending).
 
@@ -100,13 +103,19 @@ When `dt_iop_commit_params` is called (usually after a param change), the `piece
 The key does not hash the pipe or the image record wholesale. It hashes selected fields, so "I can reach it through `piece->pipe` or `self->dev`" is not a reason to assume an input is covered. Three cases worth knowing:
 
 - **Image metadata other than the id.** The id identifies the image; it does not version it. Most of `dt_image_t` is capture data fixed at import, and the darkroom works from a copy of the record taken when the image was loaded (`dev->image_storage`, `src/develop/develop.c`), so that part cannot move under a running pipe. The database-backed part can, and none of it is read from that copy: on every call, `dt_variables_expand()` takes the rating from the live image-cache record and the color labels, tags and user metadata from their own tables (`src/common/variables.c`). Where each can be edited differs — the rating and the color labels from within the darkroom, the tagging panel there too when `plugins/darkroom/tagging/visible` is set, the user-metadata editor in lighttable and tethering only (`src/libs/metadata.c`).
-- **Profile contents.** The four profiles are in the key by identity — the pipe's profile-info *pointers* are hashed, not what they point at. They are in the base hash of every lookup, rather than in a `piece->hash`, because profile changes are committed globally rather than per-module and so cannot be tracked per piece. A develop keeps one profile info per profile content (`dt_ioppr_add_profile_info_to_list()`): by type and file name, and for the system display entries, whose profile changes under the same name with their window's device encoding, also by the registry's `cmsHPROFILE`, so such a change gets a new info, and a new key.
-- **Preferences and other process-global state.** `colorout` reads `plugins/lighttable/export/force_lcms2` from the config (`src/iop/colorout.c`).
+- **Profile contents.** The profiles are in the key by identity — the pipe's profile-info *pointers* are hashed, not what they point at. A develop keeps one profile info per profile content (`dt_ioppr_add_profile_info_to_list()`): by type and file name, and for the system display entries, whose profile changes under the same name with their window's device encoding, also by the registry's `cmsHPROFILE`, so such a change gets a new info, and a new key.
+- **Preferences and other process-global state.** `colorout` reads `plugins/lighttable/export/force_lcms2` from the config, and resolves the pipe's soft proof (`src/iop/colorout.c`). What it resolves from them reaches the key through `pipe->colorout_request`, below.
 
 A module cannot add to the key: `dt_iop_commit_params()` builds `piece->hash` *after* the module's `commit_params()` has returned and assigns it unconditionally (`src/develop/imageop.c`), and `src/iop/iop_api.h` declares nothing else for the purpose. Three routes remain:
 
 - **Put the value in `module->params`.** That is the buffer the wrapper hashes — not the `params` argument the callback was handed, which on the defaults sync is a different object. Getting it there means the normal UI-and-history path, so the value persists to history and XMP as well: this suits small, stable, serializable values only. `overlay` keeps the overlay image's path in its params for exactly this reason, and zero-fills the buffer before writing so that trailing bytes of a previous path cannot bleed into the hash (`src/iop/overlay.c`).
-- **Use a pipe field the framework already hashes.** `colorout` publishes its export profile with `dt_ioppr_set_pipe_export_profile_info()` precisely so that part *is* hashed. This is not a general escape hatch — the four profile-info pointers, the pipe type and the detail-mask flag are fixed slots, not somewhere to hang arbitrary state.
+- **Use a pipe field the framework already hashes.** A module that
+  reads `image_profile_info` or `image_headroom` must set
+  `IOP_FLAGS_AIMS_AT_OUTPUT`, which adds them from that module onward. From
+  colorout onward the key also includes `output_profile_info`,
+  `colorout_encoding`, the image output and proof settings in
+  `colorout_request`, and the window device encoding for UI tones. A proof
+  toggle therefore reuses all earlier processing.
 - **Invalidate explicitly.** For anything that cannot reach the key at all — an external file's contents, the image's tags — drop the stale cache lines yourself. `dt_iop_refresh_center()` and its siblings (see [IOP_Module_API.md — Pipeline Refresh Functions](IOP_Module_API.md#pipeline-refresh-functions)) invalidate every cache line from a given `iop_order` onwards immediately; `dt_dev_reprocess_center()` records the same boundary and the next pipe run applies it. The call is the easy half — the hard half is knowing when to make it, and neither example in the tree has a precise trigger. `rasterfile` hashes its own params and image id to decide when to re-read its file (`src/iop/rasterfile.c`), which catches a change of *which* file but not an edit to the file at that path, so it also reprocesses unconditionally from `gui_focus()`. Database metadata is the same shape: `DT_SIGNAL_METADATA_CHANGED` and `DT_SIGNAL_TAG_CHANGED` announce that something changed, but neither carries an image id, and `DT_SIGNAL_TAG_CHANGED` also fires for tag-dictionary edits that touch no image at all (`src/common/tags.c`). Either invalidate on every event, or re-read the value you depend on and compare it with the one you last used.
 
 ### Cache Storage (`dt_dev_pixelpipe_cache_t`)

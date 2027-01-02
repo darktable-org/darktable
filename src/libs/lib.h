@@ -72,7 +72,9 @@ typedef struct dt_lib_t
       void (*process)(struct dt_lib_module_t *self, const float *const input,
                       int width, int height,
                       const dt_iop_order_iccprofile_info_t *const profile_info_from,
-                      const dt_iop_order_iccprofile_info_t *const profile_info_to);
+                      const dt_iop_order_iccprofile_info_t *const profile_info_to,
+                      // the target peak, in nits
+                      const float peak);
       void (*get_harmony)(struct dt_lib_module_t *self, dt_color_harmony_guide_t *guide);
       void (*set_harmony)(struct dt_lib_module_t *self, const dt_color_harmony_guide_t *guide);
       void (*set_scope)(struct dt_lib_module_t *self, int scope);

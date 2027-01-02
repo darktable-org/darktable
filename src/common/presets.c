@@ -1146,11 +1146,14 @@ GList *dt_presets_list_stored(const char *operation)
 {
   GList *list = NULL;
   sqlite3_stmt *stmt;
+  // same-name versions compete for one slot when upgraded. Try the
+  // newest first so an old preset cannot shadow a more recent one
   DT_DEBUG_SQLITE3_PREPARE_V2(
       dt_database_get(darktable.db),
       "SELECT name, op_version, op_params, blendop_version, blendop_params, rowid"
       " FROM data.presets"
-      " WHERE operation = ?1",
+      " WHERE operation = ?1"
+      " ORDER BY op_version DESC",
       -1, &stmt, NULL);
   DT_DEBUG_SQLITE3_BIND_TEXT(stmt, 1, operation, -1, SQLITE_TRANSIENT);
   while(sqlite3_step(stmt) == SQLITE_ROW)
@@ -1724,7 +1727,7 @@ void dt_presets_upgrade_at_rowid(const int rowid,
   sqlite3_stmt *stmt;
   // clang-format off
   DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
-                              "UPDATE data.presets"
+                              "UPDATE OR IGNORE data.presets"
                               " SET op_version=?1, op_params=?2"
                               " WHERE rowid=?3", -1,
                               &stmt, NULL);

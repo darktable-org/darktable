@@ -1117,13 +1117,12 @@ static int _load_image_from_imgid(lua_State *L)
                                FALSE,  // upscale
                                FALSE,  // is_scaling
                                1.0,    // scale_factor
-                               FALSE,  // thumbnail_export
+                               DT_IMAGEIO_FOR_MEMORY,
                                NULL,   // filter
                                FALSE,  // copy_metadata
                                FALSE,  // export_masks
-                               dst_type,
-                               NULL,
-                               DT_INTENT_PERCEPTUAL,
+                               &(dt_color_target_t){ .type = dst_type,
+                                                     .intent = DT_INTENT_PERCEPTUAL },
                                NULL, NULL, 1, 1, NULL, -1);
 
   if(!cap.pixels)

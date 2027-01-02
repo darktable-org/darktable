@@ -231,11 +231,6 @@
     background-image: url('../pixmaps/plugins/darkroom/nlmeans.svg');
 }
 
-#iop-panel-icon-overexposed
-{
-    background-image: url('../pixmaps/plugins/darkroom/overexposed.svg');
-}
-
 #iop-panel-icon-rawdenoise
 {
     background-image: url('../pixmaps/plugins/darkroom/rawdenoise.svg');

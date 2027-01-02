@@ -21,6 +21,8 @@
 #include "common/darktable.h"
 #include "common/exif.h"
 #include "control/conf.h"
+#include "control/signal.h"
+#include "develop/pixelpipe_hb.h"
 #include "imageio/imageio_common.h"
 #include "imageio/format/imageio_format_api.h"
 
@@ -200,12 +202,8 @@ int write_image(struct dt_imageio_module_data_t *data,
   LIBJXL_ASSERT(
       JxlEncoderFrameSettingsSetOption(frame_settings, JXL_ENC_FRAME_SETTING_DECODING_SPEED, params->tier));
 
-  // Determine the encoder color space, needed below for the PQ intensity target
-  const dt_colorspaces_color_profile_t *output_profile
-      = dt_colorspaces_get_output_profile(imgid, over_type, over_filename);
+  const dt_colorspaces_color_profile_t *output_profile = pipe->delivery.profile;
   const cmsHPROFILE out_profile = output_profile->profile;
-  // Previous call will give us a more accurate color profile type
-  // (not what the user requested in the export menu but what the image is actually using)
   over_type = output_profile->type;
 
   // PQ samples are absolute luminance, so the brightest one is the content peak.
@@ -234,15 +232,9 @@ int write_image(struct dt_imageio_module_data_t *data,
 
   JxlColorEncoding color_encoding;
   color_encoding.color_space = JXL_COLOR_SPACE_RGB;
-  // If not explicitly set in the export menu, use the intent of the actual output profile
-  if(pipe->icc_intent >= DT_INTENT_PERCEPTUAL && pipe->icc_intent < DT_INTENT_LAST)
-    color_encoding.rendering_intent = (JxlRenderingIntent)pipe->icc_intent;
-  else
-    color_encoding.rendering_intent = (JxlRenderingIntent)cmsGetHeaderRenderingIntent(out_profile);
+  color_encoding.white_point = JXL_WHITE_POINT_D65;
+  color_encoding.rendering_intent = (JxlRenderingIntent)pipe->delivery.target.intent;
 
-  // Attempt to find and set the known white point, primaries and transfer function.
-  // If we can't find any of these we fall back to an ICC binary blob.
-  color_encoding.white_point = JXL_WHITE_POINT_D65; // common for most dt output profiles
   switch(over_type)
   {
     case DT_COLORSPACE_SRGB:
@@ -442,7 +434,16 @@ end:
 
 int levels(dt_imageio_module_data_t *data)
 {
-  return IMAGEIO_RGB | IMAGEIO_FLOAT;
+  // libjxl accepts floats at every file precision
+  const dt_imageio_jxl_t *d = (const dt_imageio_jxl_t *)data;
+  switch(d->bpp)
+  {
+    case 8:  return IMAGEIO_RGB | IMAGEIO_INT8;
+    case 10: return IMAGEIO_RGB | IMAGEIO_INT10;
+    case 12: return IMAGEIO_RGB | IMAGEIO_INT12;
+    case 16: return IMAGEIO_RGB | (d->pixel_type ? IMAGEIO_FLOAT : IMAGEIO_INT16);
+    default: return IMAGEIO_RGB | IMAGEIO_FLOAT;
+  }
 }
 
 int flags(dt_imageio_module_data_t *data)
@@ -454,7 +455,7 @@ int flags(dt_imageio_module_data_t *data)
    * direct XMP embedding workaround using JxlEncoderAddBox("xml ") above
    * can be removed.
    */
-  return 0; /* FORMAT_FLAGS_SUPPORT_XMP; */
+  return FORMAT_FLAGS_HDR_SIGNAL;
 }
 
 static inline int _bpp_to_enum(int bpp)
@@ -550,12 +551,14 @@ static void bpp_changed(GtkWidget *widget, dt_imageio_jxl_gui_data_t *gui)
   dt_conf_set_int("plugins/imageio/format/jxl/bpp", bpp);
 
   gtk_widget_set_visible(gui->pixel_type, bpp_enum == 3);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_IMAGEIO_FORMAT_CHANGE);
 }
 
 static void pixel_type_changed(GtkWidget *widget, dt_imageio_jxl_gui_data_t *gui)
 {
   const int pixel_type = dt_bauhaus_combobox_get(widget);
   dt_conf_set_bool("plugins/imageio/format/jxl/pixel_type", pixel_type);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_IMAGEIO_FORMAT_CHANGE);
 }
 
 static void quality_changed(GtkWidget *widget, dt_imageio_jxl_gui_data_t *gui)

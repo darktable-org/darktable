@@ -347,6 +347,9 @@ static int _get_dither_parameters(
       *levels = 65536;
       break;
     case DITHER_FSAUTO:
+      // CMYK quantizes the separated inks, never the RGB intermediate
+      if(piece->pipe->delivery.separation.profile || dt_pipe_is_preview(piece->pipe)
+         || dt_pipe_is_thumb(piece->pipe)) return -1;
       switch(piece->pipe->levels & IMAGEIO_CHANNEL_MASK)
       {
         case IMAGEIO_RGB:
@@ -379,11 +382,6 @@ static int _get_dither_parameters(
         default:
           graymode = -1;
           break;
-      }
-      // no automatic dithering for preview and thumbnail
-      if(dt_pipe_is_preview(piece->pipe) || dt_pipe_is_thumb(piece->pipe))
-      {
-        graymode = -1;
       }
       break;
     default:
@@ -424,8 +422,7 @@ static void _process_floyd_steinberg(
   const int graymode = _get_dither_parameters(data,piece,scale,&levels);
   if(graymode < 0)
   {
-    for(size_t j = 0; j < (size_t)height * width; j++)
-      _clipnan_pixel(out + 4*j, in + 4*j);
+    dt_iop_copy_image_roi(ovoid, ivoid, piece->colors, roi_in, roi_out);
     return;
   }
 

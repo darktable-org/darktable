@@ -49,11 +49,26 @@ The following is a summary of the main features added to darktable
 5.8. Please see the user manual for more details of the individual
 changes (where available).
 
-- N/A
+- The darkroom now shows the image as set in *output color profile*, which
+  is also what an export writes. PQ and HLG profiles give an HDR image,
+  shown in HDR where the screen supports it. Both *sigmoid* and *AgX*
+  follow the target peak.
 
 ## UI/UX Improvements
 
-- N/A
+- Soft proof now simulates a display with its peak brightness, or a
+  printer with its paper. Settings are remembered for each device. The
+  print view has a button to soft proof with its printer settings.
+
+- Merged the clipping indicator and the gamut check into one gamut
+  warning, which marks colors that are too bright, too dark or too
+  saturated.
+
+- Removed the histogram profile. Scopes and color pickers use the output
+  color profile, and the scopes have a scale in nits for PQ and HLG.
+
+- The working profile menu only lists linear RGB profiles. Existing edits
+  keep theirs, labeled as legacy.
 
 ## Performance Improvements
 
@@ -69,11 +84,55 @@ changes (where available).
 
 ## Other Changes
 
-- N/A
+- An output profile selected in the export module, in the print view or
+  with darktable-cli's `--icc-type` now replaces all settings of *output
+  color profile*. `--icc-intent` and `--pq-peak` need `--icc-type`, which
+  no longer accepts "work", "export" and "softproof".
+
+- PQ and HLG can only be exported to file formats that support them, with
+  at least 10 bits. A linear profile with a target peak above 203 nits
+  needs a floating point format.
+
+- Images with a missing output profile are no longer exported as sRGB.
+
+- Floating point TIFF now clips colors outside the output profile, except
+  for linear profiles.
+
+- Added CMYK export to 8 and 16 bit TIFF. The color picker can show the
+  ink percentages.
+
+- Added black point compensation to the *output color profile* and export
+  modules, for the relative colorimetric intent. It is on by default, and
+  off for existing edits and presets.
+
+- The print view applies black point compensation only with the relative
+  colorimetric intent. Images with a target peak above 203 nits need an
+  SDR profile to print.
+
+- The color picker's RGB% mode shows linear light relative to SDR white,
+  without an upper limit.
+
+- The color assessment setting of the second window moved to a right-click
+  on its button.
+
+- Removed "follow output peak" from *sigmoid* and *AgX*, which now always
+  follow the target peak in *output color profile*.
 
 ## Bug Fixes
 
-- N/A
+- Fixed high memory use when dragging sliders in the darkroom, which could
+  get darktable killed on large screens.
+
+- Fixed clipped highlights in floating-point exports with automatic
+  dithering.
+
+- Fixed the upgrade of export presets saved in several versions, which now
+  uses the newest one.
+
+- Fixed a second color conversion when the image and printer profiles in
+  the print view are the same.
+
+- Fixed exported files tagged with the profile of an undone history step.
 
 ## Lua
 

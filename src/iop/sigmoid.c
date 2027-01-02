@@ -31,7 +31,7 @@
 #include <gtk/gtk.h>
 #include <stdlib.h>
 
-DT_MODULE_INTROSPECTION(4, dt_iop_sigmoid_params_t)
+DT_MODULE_INTROSPECTION(5, dt_iop_sigmoid_params_t)
 
 
 #define MIDDLE_GREY 0.1845f
@@ -70,7 +70,6 @@ typedef struct dt_iop_sigmoid_params_t
   float blue_rotation;    // $MIN: -0.4  $MAX: 0.4  $DEFAULT: 0.0 $DESCRIPTION: "blue rotation"
   float purity;           // $MIN:  0.0  $MAX: 1.0  $DEFAULT: 0.0 $DESCRIPTION: "recover purity"
   dt_iop_sigmoid_base_primaries_t base_primaries; // $DEFAULT: DT_SIGMOID_WORK_PROFILE $DESCRIPTION: "base primaries"
-  gboolean white_target_from_output; // $DEFAULT: TRUE $DESCRIPTION: "follow output peak"
 } dt_iop_sigmoid_params_t;
 
 int legacy_params(dt_iop_module_t *self,
@@ -162,13 +161,28 @@ int legacy_params(dt_iop_module_t *self,
   {
     dt_iop_sigmoid_params_t *n = calloc(1, sizeof(dt_iop_sigmoid_params_t));
     memcpy(n, old_params, sizeof(dt_iop_sigmoid_params_v3_t));
-    // existing edits keep their target white and do not follow the
-    // output's peak, so that they render as before
-    n->white_target_from_output = FALSE;
 
     *new_params = n;
     *new_params_size = sizeof(dt_iop_sigmoid_params_t);
-    *new_version = 4;
+    *new_version = 5;
+
+    return 0;
+  }
+  else if(old_version == 4)
+  {
+    typedef struct dt_iop_sigmoid_params_v4_t
+    {
+      dt_iop_sigmoid_params_v3_t v3;
+      gboolean white_target_from_output; // the target peak decides now
+    } dt_iop_sigmoid_params_v4_t;
+
+    const dt_iop_sigmoid_params_v4_t *o = old_params;
+    dt_iop_sigmoid_params_t *n = calloc(1, sizeof(dt_iop_sigmoid_params_t));
+    memcpy(n, &o->v3, sizeof(o->v3));
+
+    *new_params = n;
+    *new_params_size = sizeof(dt_iop_sigmoid_params_t);
+    *new_version = 5;
 
     return 0;
   }
@@ -191,7 +205,6 @@ typedef struct dt_iop_sigmoid_data_t
   float purity;
   dt_iop_sigmoid_base_primaries_t base_primaries;
   // to rebuild the curve for the output headroom, only known at process time
-  gboolean white_target_from_output;
   float middle_grey_contrast;
   float contrast_skewness;
 } dt_iop_sigmoid_data_t;
@@ -199,7 +212,6 @@ typedef struct dt_iop_sigmoid_data_t
 typedef struct dt_iop_sigmoid_gui_data_t
 {
   GtkWidget *color_processing_list, *hue_preservation_slider;
-  GtkWidget *white_target_toggle;
 
   dt_gui_collapsible_section_t display_luminance_section, primaries_section;
 } dt_iop_sigmoid_gui_data_t;
@@ -233,7 +245,8 @@ const char **description(dt_iop_module_t *self)
 
 int flags()
 {
-  return IOP_FLAGS_INCLUDE_IN_STYLES | IOP_FLAGS_SUPPORTS_BLENDING | IOP_FLAGS_ALLOW_TILING;
+  return IOP_FLAGS_INCLUDE_IN_STYLES | IOP_FLAGS_SUPPORTS_BLENDING | IOP_FLAGS_ALLOW_TILING
+         | IOP_FLAGS_AIMS_AT_OUTPUT;
 }
 
 int default_group()
@@ -272,7 +285,6 @@ void init_presets(dt_iop_module_so_t *self)
   // others
 
   dt_iop_sigmoid_params_t p = { 0 };
-  p.white_target_from_output = TRUE;
   p.display_white_target = 100.0f;
   p.display_black_target = 0.0152f;
   p.color_processing = DT_SIGMOID_METHOD_PER_CHANNEL;
@@ -410,7 +422,6 @@ void commit_params(dt_iop_module_t *self,
   d->middle_grey_contrast = p->middle_grey_contrast;
   d->contrast_skewness = p->contrast_skewness;
   d->black_target = 0.01f * p->display_black_target;
-  d->white_target_from_output = p->white_target_from_output;
   _compute_curve(d, 0.01f * p->display_white_target);
 
   d->color_processing = p->color_processing;
@@ -426,14 +437,13 @@ void commit_params(dt_iop_module_t *self,
   d->base_primaries = p->base_primaries;
 }
 
-// when following the output, target white is scaled by the output's headroom,
-// so SDR output is unchanged
+// scale the creative white setting by the image's headroom
 static const dt_iop_sigmoid_data_t *_pipe_data(const dt_dev_pixelpipe_iop_t *piece,
                                                dt_iop_sigmoid_data_t *pipe_d)
 {
   const dt_iop_sigmoid_data_t *d = piece->data;
-  const float headroom = piece->pipe->output_headroom;
-  if(!d->white_target_from_output || headroom <= 1.0f) return d;
+  const float headroom = piece->pipe->image_headroom;
+  if(headroom <= 1.0f) return d;
 
   // capped at the slider's 1600% (3248 nits): the fit overflows for
   // extreme contrast, skew and target black at the highest PQ peaks
@@ -918,9 +928,6 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
   const dt_iop_sigmoid_gui_data_t *g = self->gui_data;
   const dt_iop_sigmoid_params_t *p = self->params;
 
-  // only edits made before HDR output existed have it off
-  gtk_widget_set_visible(g->white_target_toggle, !p->white_target_from_output);
-
   if(!w || w == g->color_processing_list)
   {
     const gboolean is_per_channel = p->color_processing == DT_SIGMOID_METHOD_PER_CHANNEL;
@@ -1025,13 +1032,6 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_format(slider, "%");
   gtk_widget_set_tooltip_text(slider, _("the white luminance of the target display or print.\n"
                                         "can be used creatively for a faded look or blowing out whites earlier."));
-  g->white_target_toggle = dt_bauhaus_toggle_from_params(self, "white_target_from_output");
-  gtk_widget_set_tooltip_text
-    (g->white_target_toggle,
-     _("this edit predates HDR output and keeps target white as set.\n"
-       "turn on to scale target white to the peak of an HDR output\n"
-       "(1000 nits for HLG, the PQ peak set in export), up to 1600%\n"
-       "(3248 nits). SDR output does not change"));
 
   self->widget = main_box;
 }

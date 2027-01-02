@@ -67,6 +67,9 @@ void dt_dev_pixelpipe_cache_cleanup(struct dt_dev_pixelpipe_t *pipe);
 dt_hash_t dt_dev_pixelpipe_cache_hash(const struct dt_iop_roi_t *roi,
                                      struct dt_dev_pixelpipe_t *pipe, const int position);
 
+/** adds the image output to the hash if the piece's module has IOP_FLAGS_AIMS_AT_OUTPUT */
+dt_hash_t dt_dev_pixelpipe_output_hash(dt_hash_t hash, const struct dt_dev_pixelpipe_iop_t *piece);
+
 /** returns a float data buffer in 'data' for the given hash from the cache, dsc is updated too.
   If the hash does not match any cache line, use an old buffer or allocate a fresh one.
   The size of the buffer in 'data' will be at least of size bytes.

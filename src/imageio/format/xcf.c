@@ -19,6 +19,7 @@
 #include "bauhaus/bauhaus.h"
 #include "common/darktable.h"
 #include "common/exif.h"
+#include "control/signal.h"
 #include "develop/pixelpipe_hb.h"
 #include "external/libxcf/xcf.h"
 #include "imageio/imageio_common.h"
@@ -56,7 +57,7 @@ int write_image(dt_imageio_module_data_t *data, const char *filename, const void
   uint32_t profile_len = 0;
   gboolean profile_is_linear = TRUE;
 
-  cmsHPROFILE out_profile = dt_colorspaces_get_output_profile(imgid, over_type, over_filename)->profile;
+  cmsHPROFILE out_profile = pipe->delivery.profile->profile;
   cmsSaveProfileToMem(out_profile, NULL, &profile_len);
   if(profile_len > 0)
   {
@@ -282,7 +283,7 @@ int set_params(dt_imageio_module_format_t *self, const void *params, int size)
 
 int flags(dt_imageio_module_data_t *data)
 {
-  return FORMAT_FLAGS_SUPPORT_LAYERS;
+  return FORMAT_FLAGS_SUPPORT_LAYERS | FORMAT_FLAGS_HDR_SIGNAL;
 }
 
 int bpp(dt_imageio_module_data_t *p)
@@ -340,6 +341,7 @@ static void bpp_combobox_changed(GtkWidget *widget, gpointer user_data)
     dt_conf_set_int("plugins/imageio/format/xcf/bpp", 32);
   else // (bpp == 0)
     dt_conf_set_int("plugins/imageio/format/xcf/bpp", 8);
+  DT_CONTROL_SIGNAL_RAISE(DT_SIGNAL_IMAGEIO_FORMAT_CHANGE);
 }
 
 void gui_init(dt_imageio_module_format_t *self)

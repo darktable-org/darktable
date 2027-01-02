@@ -90,8 +90,12 @@ dt_imageio_retval_t dt_imageio_open(dt_image_t *img,
 dt_imageio_retval_t dt_imageio_open_exotic(dt_image_t *img, const char *filename,
                                            dt_mipmap_buffer_t *buf);
 
-struct dt_imageio_module_format_t;
-struct dt_imageio_module_data_t;
+// a direct copy bypasses the pixelpipe and all output color settings
+static inline gboolean dt_imageio_format_renders(const dt_imageio_module_format_t *format)
+{
+  return g_strcmp0(format->mime(NULL), "x-copy") != 0;
+}
+
 gboolean dt_imageio_export(const dt_imgid_t imgid,
                       const char *filename,
                       struct dt_imageio_module_format_t *format,
@@ -102,15 +106,23 @@ gboolean dt_imageio_export(const dt_imgid_t imgid,
                       const double scale_factor,
                       const gboolean copy_metadata,
                       const gboolean export_masks,
-                      dt_colorspaces_color_profile_type_t icc_type,
-                      const gchar *icc_filename,
-                      dt_iop_color_intent_t icc_intent,
+                      const dt_color_target_t *icc,
                       dt_imageio_module_storage_t *storage,
                       dt_imageio_module_data_t *storage_params,
                       int num,
                       const int total,
                       dt_export_metadata_t *metadata);
 
+// what an image is rendered for
+typedef enum dt_imageio_purpose_t
+{
+  DT_IMAGEIO_FOR_FILE,      // a file, refused if it cannot hold the output
+  DT_IMAGEIO_FOR_MEMORY,    // more processing: the pixels of the output, unclipped
+  DT_IMAGEIO_FOR_THUMBNAIL, // the image output, as the thumbnail cache keeps it
+  DT_IMAGEIO_FOR_SCREEN,    // the image output, as the main window shows it
+} dt_imageio_purpose_t;
+
+// icc replaces the image output, for a file or in memory
 gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid, const char *filename,
                                  struct dt_imageio_module_format_t *format,
                                  struct dt_imageio_module_data_t *format_params,
@@ -120,19 +132,30 @@ gboolean dt_imageio_export_with_flags(const dt_imgid_t imgid, const char *filena
                                  const gboolean upscale,
                                  const gboolean is_scaling,
                                  const double scale_factor,
-                                 const gboolean thumbnail_export,
+                                 const dt_imageio_purpose_t purpose,
                                  const char *filter,
                                  const gboolean copy_metadata,
                                  const gboolean export_masks,
-                                 dt_colorspaces_color_profile_type_t icc_type,
-                                 const gchar *icc_filename,
-                                 dt_iop_color_intent_t icc_intent,
+                                 const dt_color_target_t *icc,
                                  dt_imageio_module_storage_t *storage,
                                  dt_imageio_module_data_t *storage_params,
                                  int num,
                                  const int total,
                                  dt_export_metadata_t *metadata,
                                  const int history_end);
+
+static inline uint16_t dt_imageio_rgb_code(const float value, const float maximum)
+{
+  return roundf(CLAMP(value * maximum, 0.f, maximum));
+}
+
+// of an integer channel, zero for float
+int dt_imageio_level_bits(const dt_imageio_levels_t levels);
+/** why a format cannot store an output, for the export and its settings
+ * alike. NULL if it can */
+const char *dt_imageio_output_problem(const dt_color_delivery_t *delivery,
+                                      const int flags,
+                                      const dt_imageio_levels_t levels);
 
 // general, efficient buffer flipping function using memcopies
 void dt_imageio_flip_buffers(char *out,

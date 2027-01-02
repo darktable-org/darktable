@@ -89,14 +89,6 @@ typedef enum dt_dev_transform_direction_t
   DT_DEV_TRANSFORM_DIR_ALL_GEOMETRY = 5,
 } dt_dev_transform_direction_t;
 
-typedef enum dt_clipping_preview_mode_t
-{
-  DT_CLIPPING_PREVIEW_GAMUT = 0,
-  DT_CLIPPING_PREVIEW_ANYRGB = 1,
-  DT_CLIPPING_PREVIEW_LUMINANCE = 2,
-  DT_CLIPPING_PREVIEW_SATURATION = 3
-} dt_clipping_preview_mode_t;
-
 // Cross-module access to the current settings of the exposure module, registered by
 // its gui_init() and currently used by the histogram and agx.
 //
@@ -368,17 +360,15 @@ typedef struct dt_develop_t
                           const dt_image_orientation_t flipmode);
   } cropping;
 
-  // for the overexposure indicator
+  // marks the colors that the output or the proofed device cannot hold
   struct
   {
     GtkWidget *floating_window, *button; // TODO (#18559): remove gtk stuff from here
 
     gboolean enabled;
     dt_dev_overexposed_colorscheme_t colorscheme;
-    float lower;
-    float upper;
-    dt_clipping_preview_mode_t mode;
-  } overexposed;
+    float margin; // of the signal range, for colors that almost do not fit
+  } gamut_warning;
 
   // for the raw overexposure indicator
   struct
@@ -404,10 +394,12 @@ typedef struct dt_develop_t
     gboolean enabled;
   } late_scaling;
 
-  // the display profile related things (softproof, gamut check, profiles ...)
+  // the soft proof
   struct
   {
-    GtkWidget *floating_window, *softproof_button, *gamut_button; // TODO (#18559): remove gtk stuff from here
+    GtkWidget *floating_window, *softproof_button; // TODO (#18559): remove gtk stuff from here
+    GtkWidget *device, *peak, *printer_options, *intent, *bpc, *paper;
+    GtkWidget *second_window_options;
   } profile;
 
   GtkWidget *second_wnd, *second_wnd_button; // TODO (#18559): remove gtk stuff from here
@@ -513,6 +505,8 @@ void dt_dev_set_histogram_pre(dt_develop_t *dev);
 void dt_dev_reprocess_all(dt_develop_t *dev);
 void dt_dev_reprocess_center(dt_develop_t *dev, const int32_t iop_order);
 void dt_dev_reprocess_preview(dt_develop_t *dev, const int32_t iop_order);
+// all views of the image from colorout on, which resolves the soft proof
+void dt_dev_reprocess_proof(dt_develop_t *dev);
 
 gboolean dt_dev_get_preview_size(const dt_develop_t *dev,
                                  float *wd,
@@ -723,6 +717,7 @@ void dt_dev_undo_end_record(dt_develop_t *dev);
  * colorout is filtered out, and is made in its format. the frame's
  * encoding says what its values are: output's profile, the sRGB colorout
  * replaced it with, or the working RGB.
+ * proof is the soft proof to show, or NULL.
  * if called with a valid CL devid that device is used without locking/unlocking as the caller is doing that
  */
 struct dt_frame_t *dt_dev_image(const dt_imgid_t imgid,
@@ -734,7 +729,8 @@ struct dt_frame_t *dt_dev_image(const dt_imgid_t imgid,
                                 GList *module_filter_out,
                                 const int devid,
                                 const gboolean finalscale,
-                                const dt_display_output_t *output);
+                                const dt_display_output_t *output,
+                                const dt_proof_settings_t *proof);
 
 gboolean dt_dev_equal_chroma(const float *f, const double *d);
 void dt_dev_reset_chroma(dt_develop_t *dev);

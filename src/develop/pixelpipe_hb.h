@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include "common/color_output.h"
 #include "common/atomic.h"
 #include "common/image.h"
 #include "common/iop_order.h"
@@ -255,26 +256,43 @@ typedef struct dt_dev_pixelpipe_t
   struct dt_iop_order_iccprofile_info_t *input_profile_info;
   /** output profile info **/
   struct dt_iop_order_iccprofile_info_t *output_profile_info;
-  /** used only as a cache-identity tag to invalidate the cache **/
-  struct dt_iop_order_iccprofile_info_t *export_profile_info;
-  /** peak luminance of the output relative to the 203 nit reference white,
-      1.0 for SDR; set with the output profile, read by tone mappers **/
-  float output_headroom;
+  // what tone mappers aim for: the primaries and the peak of the output.
+  // without primaries, NULL, each keeps the ones it always used
+  const struct dt_iop_order_iccprofile_info_t *image_profile_info;
+  float image_headroom;
   /** the window the pipe renders for, DT_COLORSPACE_DISPLAY or DISPLAY2,
       recorded where the pipe is created; DT_COLORSPACE_NONE if none **/
   dt_colorspaces_color_profile_type_t window;
-  /** what a presented pipe renders to, its window's output taken at the
-      start of each run; image type DT_COLORSPACE_NONE for pipes nobody
-      presents **/
+  /** the output of the window a presented pipe is shown in, taken at the
+      start of each run, whose device encoding the UI tones are authored
+      in; image type DT_COLORSPACE_NONE for pipes nobody presents **/
   dt_display_output_t output;
   /** what the transform colorout built produces, recorded by its
       commit_params(); type DT_COLORSPACE_NONE when no profile describes
       what it writes **/
   dt_color_encoding_t colorout_encoding;
+  /** the soft proof to show: the darkroom's, taken at each
+      synchronization, or what dt_dev_image() was asked for **/
+  dt_proof_settings_t proof;
+  /** the output the pipe works for, the image's own or icc, and how the
+      screen reaches its device, both resolved by colorout **/
+  dt_color_delivery_t delivery;
+  dt_color_proof_t resolved_proof;
+  /** of the gamut warning, negative without one **/
+  float gamut_margin;
+  /** what colorout was asked to render to, hashed by its commit_params():
+      the resolved target, a soft proof's included, which the params of a
+      presented pipe do not hold **/
+  dt_hash_t colorout_request;
+  /** the output holds values in [0, 1] only. it is clipped after every
+      module: where a file is written, and by gamma for the screen **/
+  gboolean output_clip;
   /** what the pipe's output values mean, resolved when a run starts:
       colorout_encoding, or the final working profile when colorout does
       not run. output_profile_info is its stand-in for matrix-only code **/
   dt_color_encoding_t output_encoding;
+  // of the frame, after a device
+  dt_color_encoding_t view_encoding;
 
   // instances of pixelpipe, stored in GList of dt_dev_pixelpipe_iop_t
   GList *nodes;
@@ -335,10 +353,8 @@ typedef struct dt_dev_pixelpipe_t
   int devid;
   // image struct as it was when the pixelpipe was initialized. copied to avoid race conditions.
   dt_image_t image;
-  // the user might choose to overwrite the output color space and rendering intent.
-  dt_colorspaces_color_profile_type_t icc_type;
-  gchar *icc_filename;
-  dt_iop_color_intent_t icc_intent;
+  // replaces the image's own output, unless its type is DT_COLORSPACE_NONE
+  dt_color_target_t icc;
   // snapshot of modules
   GList *iop;
   // snapshot of modules iop_order
@@ -467,13 +483,17 @@ void dt_dev_pixelpipe_set_input(dt_dev_pixelpipe_t *pipe,
                                 const float iscale);
 // set some metadata for colorout to avoid race conditions.
 void dt_dev_pixelpipe_set_icc(dt_dev_pixelpipe_t *pipe,
-                              const dt_colorspaces_color_profile_type_t icc_type,
-                              const gchar *icc_filename,
-                              const dt_iop_color_intent_t icc_intent);
+                              const dt_color_target_t *override);
 
 /** a reference to the last frame a screen pipe published, or NULL: release
  * it with dt_frame_unref() */
 struct dt_frame_t *dt_dev_pixelpipe_frame(dt_dev_pixelpipe_t *pipe);
+
+/** the RGB of npixels clipped to [0, 1] into out, which may be in, as a
+    file does: what an output_clip pipe's output holds */
+void dt_dev_pixelpipe_clip_output(float *const out,
+                                  const float *const in,
+                                  const size_t npixels);
 
 // returns the dimensions of the full image after processing.
 void dt_dev_pixelpipe_get_dimensions(dt_dev_pixelpipe_t *pipe,

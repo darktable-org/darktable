@@ -27,6 +27,7 @@ typedef struct _rendition_t
   dt_color_encoding_t encoding;
   float *pixels;
   cairo_surface_t *surface;
+  gboolean exceeds;
 } _rendition_t;
 
 struct dt_frame_t
@@ -35,11 +36,11 @@ struct dt_frame_t
   uint32_t id;
   uint32_t made_for;
   dt_frame_geometry_t geometry;
-  dt_frame_format_t format;
+  dt_frame_output_t output;
   dt_color_encoding_t encoding;
-  // the frame's own pixels: float RGBA, or the surface's for RGB24
+  // the frame's own pixels, float RGBA: an 8-bit window gets a rendition,
+  // so that its pixels are quantized once, in its own encoding
   float *pixels;
-  cairo_surface_t *surface;
   // renditions are made on demand, by any thread
   dt_pthread_mutex_t lock;
   GList *renditions;
@@ -90,30 +91,27 @@ static cairo_surface_t *_pack(const float *const pixels,
 
 dt_frame_t *dt_frame_new(const float *pixels,
                          const dt_frame_geometry_t *geometry,
-                         const dt_frame_format_t format,
                          const dt_color_encoding_t *encoding,
-                         const uint32_t made_for)
+                         const uint32_t made_for,
+                         const dt_frame_output_t *output)
 {
   const int width = geometry->width, height = geometry->height;
   if(!pixels || width <= 0 || height <= 0) return NULL;
 
   dt_frame_t *f = g_malloc0(sizeof(dt_frame_t));
-  if(format == DT_FRAME_RGB24)
-    f->surface = _pack(pixels, width, height);
-  else if((f->pixels = dt_alloc_align_float((size_t)4 * width * height)))
-    memcpy(f->pixels, pixels, sizeof(float) * 4 * width * height);
-  if(!f->surface && !f->pixels)
+  if(!(f->pixels = dt_alloc_align_float((size_t)4 * width * height)))
   {
     g_free(f);
     return NULL;
   }
+  memcpy(f->pixels, pixels, sizeof(float) * 4 * width * height);
 
   static dt_atomic_int id;
   f->id = (uint32_t)dt_atomic_add_int(&id, 1) + 1;
   dt_atomic_set_int(&f->refs, 1);
   f->made_for = made_for;
   f->geometry = *geometry;
-  f->format = format;
+  if(output) f->output = *output;
   f->encoding = *encoding;
   dt_pthread_mutex_init(&f->lock);
   return f;
@@ -137,7 +135,6 @@ void dt_frame_unref(dt_frame_t *frame)
     g_free(r);
   }
   g_list_free(frame->renditions);
-  if(frame->surface) cairo_surface_destroy(frame->surface);
   dt_free_align(frame->pixels);
   dt_pthread_mutex_destroy(&frame->lock);
   g_free(frame);
@@ -153,14 +150,14 @@ uint32_t dt_frame_made_for(const dt_frame_t *frame)
   return frame->made_for;
 }
 
+const dt_frame_output_t *dt_frame_output(const dt_frame_t *frame)
+{
+  return &frame->output;
+}
+
 const dt_frame_geometry_t *dt_frame_geometry(const dt_frame_t *frame)
 {
   return &frame->geometry;
-}
-
-dt_frame_format_t dt_frame_format(const dt_frame_t *frame)
-{
-  return frame->format;
 }
 
 const dt_color_encoding_t *dt_frame_encoding(const dt_frame_t *frame)
@@ -168,10 +165,9 @@ const dt_color_encoding_t *dt_frame_encoding(const dt_frame_t *frame)
   return &frame->encoding;
 }
 
-const void *dt_frame_pixels(const dt_frame_t *frame)
+const float *dt_frame_pixels(const dt_frame_t *frame)
 {
-  return frame->surface ? (const void *)cairo_image_surface_get_data(frame->surface)
-                        : (const void *)frame->pixels;
+  return frame->pixels;
 }
 
 // profile infos for conversions, built from the profile an encoding names.
@@ -235,37 +231,6 @@ void dt_frame_cleanup(void)
   g_mutex_unlock(&_infos_lock);
 }
 
-// the frame's pixels as float RGBA: its own, or unpacked into *unpacked,
-// which the caller frees
-static const float *_float_pixels(const dt_frame_t *f,
-                                  float **unpacked)
-{
-  *unpacked = NULL;
-  if(f->pixels) return f->pixels;
-
-  const int width = f->geometry.width, height = f->geometry.height;
-  float *out = dt_alloc_align_float((size_t)4 * width * height);
-  if(!out) return NULL;
-  const uint8_t *const data = cairo_image_surface_get_data(f->surface);
-  const size_t stride = cairo_image_surface_get_stride(f->surface);
-  DT_OMP_FOR()
-  for(int y = 0; y < height; y++)
-  {
-    const uint8_t *in = data + stride * y;
-    float *px = out + (size_t)4 * width * y;
-    for(int x = 0; x < width; x++, in += 4, px += 4)
-    {
-      // cairo's RGB24 is BGRX in memory
-      px[0] = in[2] / 255.0f;
-      px[1] = in[1] / 255.0f;
-      px[2] = in[0] / 255.0f;
-      px[3] = 1.0f;
-    }
-  }
-  *unpacked = out;
-  return out;
-}
-
 // cairo's RGB24 is BGRX in memory
 static inline void _store(uint8_t *const out,
                           const float *const rgb)
@@ -280,7 +245,7 @@ static inline void _store(uint8_t *const out,
 // 8-bit target takes no negative values into its transfer function, and
 // stores the encoded values clipped to [0, 1]: above reference white, PQ and
 // HLG encode within 8 bits
-static void _convert_matrix(const float *const in,
+static gboolean _convert_matrix(const float *const in,
                             const int width,
                             const int height,
                             const dt_iop_order_iccprofile_info_t *const from,
@@ -289,10 +254,11 @@ static void _convert_matrix(const float *const in,
                             uint8_t *const data,
                             const size_t stride)
 {
+  size_t outside = 0;
   dt_colormatrix_t product, m;
   dt_colormatrix_mul(product, to->matrix_out, from->matrix_in);
   transpose_3xSSE(product, m);
-  DT_OMP_FOR(shared(m))
+  DT_OMP_FOR(shared(m) reduction(+ : outside))
   for(int y = 0; y < height; y++)
   {
     const float *px = in + (size_t)4 * width * y;
@@ -301,6 +267,9 @@ static void _convert_matrix(const float *const in,
       dt_aligned_pixel_t linear, rgb, encoded;
       dt_ioppr_decode_rgb(px, linear, from);
       dt_apply_transposed_color_matrix(linear, m, rgb);
+      // past what rounding makes, or an eye sees in the shadows
+      const float brightest = MAX(MAX(rgb[0], rgb[1]), rgb[2]);
+      outside += brightest > 0.01f && MIN(MIN(rgb[0], rgb[1]), rgb[2]) < -0.02f * brightest;
       if(data) for_three_channels(c) rgb[c] = rgb[c] >= 0.0f ? rgb[c] : 0.0f;
       dt_ioppr_encode_rgb(rgb, encoded, to);
       if(data)
@@ -312,6 +281,8 @@ static void _convert_matrix(const float *const in,
       }
     }
   }
+  // a few pixels are not worth a notice
+  return outside > (size_t)width * height / 1000;
 }
 
 // the frame in (format, encoding), from its own pixels. where no profile
@@ -324,9 +295,7 @@ static _rendition_t *_render(const dt_frame_t *f,
   const int width = f->geometry.width, height = f->geometry.height;
   const size_t npixels = (size_t)width * height;
 
-  float *unpacked;
-  const float *in = _float_pixels(f, &unpacked);
-  if(!in) return NULL;
+  const float *const in = f->pixels;
 
   const dt_iop_order_iccprofile_info_t *from = NULL, *to = NULL;
   if(!dt_color_encoding_same_content(&f->encoding, encoding))
@@ -346,26 +315,21 @@ static _rendition_t *_render(const dt_frame_t *f,
   {
     if(format == DT_FRAME_RGB24 && (r->surface = _surface_new(width, height)))
     {
-      _convert_matrix(in, width, height, from, to, NULL,
-                      cairo_image_surface_get_data(r->surface),
-                      cairo_image_surface_get_stride(r->surface));
+      r->exceeds = _convert_matrix(in, width, height, from, to, NULL,
+                                   cairo_image_surface_get_data(r->surface),
+                                   cairo_image_surface_get_stride(r->surface));
       cairo_surface_mark_dirty(r->surface);
     }
     else if(format == DT_FRAME_FLOAT && (r->pixels = dt_alloc_align_float(4 * npixels)))
-      _convert_matrix(in, width, height, from, to, r->pixels, NULL, 0);
+      r->exceeds = _convert_matrix(in, width, height, from, to, r->pixels, NULL, 0);
   }
   else
   {
     // lcms converts a float copy. without a conversion, or with one lcms
     // refuses, the values stay as they are
     float *values = NULL;
-    if(!convert && unpacked && format == DT_FRAME_FLOAT)
-    {
-      values = unpacked;
-      unpacked = NULL;
-    }
-    else if((convert || format == DT_FRAME_FLOAT)
-            && (values = dt_alloc_align_float(4 * npixels)))
+    if((convert || format == DT_FRAME_FLOAT)
+       && (values = dt_alloc_align_float(4 * npixels)))
     {
       memcpy(values, in, sizeof(float) * 4 * npixels);
       if(convert)
@@ -382,7 +346,6 @@ static _rendition_t *_render(const dt_frame_t *f,
     }
   }
 
-  dt_free_align(unpacked);
   if(!r->surface && !r->pixels)
   {
     g_free(r);
@@ -415,23 +378,24 @@ static const _rendition_t *_rendition(dt_frame_t *f,
   return found;
 }
 
-// a rendition in the frame's own format and profile is its pixels: the
-// headroom says what a frame was rendered for, not what its values mean
-static gboolean _own(const dt_frame_t *f,
-                     const dt_frame_format_t format,
-                     const dt_color_encoding_t *encoding)
+// the encoding to render in: the frame's own where encoding has the same
+// content, or where no profile describes it and so asks for the values as
+// they are. the frame's own float rendition is its pixels. the headroom
+// says what a frame was rendered for, not what its values mean
+static const dt_color_encoding_t *_content(const dt_frame_t *f,
+                                           const dt_color_encoding_t *encoding)
 {
-  return format == f->format
-    && (!encoding || dt_color_encoding_same_content(encoding, &f->encoding));
+  return !encoding || encoding->type == DT_COLORSPACE_NONE
+         || dt_color_encoding_same_content(encoding, &f->encoding)
+    ? &f->encoding
+    : encoding;
 }
 
 cairo_surface_t *dt_frame_surface(dt_frame_t *frame,
                                   const dt_color_encoding_t *encoding)
 {
   if(!frame) return NULL;
-  if(_own(frame, DT_FRAME_RGB24, encoding)) return frame->surface;
-  const _rendition_t *r =
-    _rendition(frame, DT_FRAME_RGB24, encoding ? encoding : &frame->encoding);
+  const _rendition_t *r = _rendition(frame, DT_FRAME_RGB24, _content(frame, encoding));
   return r ? r->surface : NULL;
 }
 
@@ -439,10 +403,24 @@ const float *dt_frame_float(dt_frame_t *frame,
                             const dt_color_encoding_t *encoding)
 {
   if(!frame) return NULL;
-  if(_own(frame, DT_FRAME_FLOAT, encoding)) return frame->pixels;
-  const _rendition_t *r =
-    _rendition(frame, DT_FRAME_FLOAT, encoding ? encoding : &frame->encoding);
+  const dt_color_encoding_t *const content = _content(frame, encoding);
+  if(content == &frame->encoding) return frame->pixels;
+  const _rendition_t *r = _rendition(frame, DT_FRAME_FLOAT, content);
   return r ? r->pixels : NULL;
+}
+
+gboolean dt_frame_exceeds(dt_frame_t *frame,
+                          const dt_color_encoding_t *encoding)
+{
+  gboolean exceeds = FALSE;
+  dt_pthread_mutex_lock(&frame->lock);
+  for(GList *l = frame->renditions; l && !exceeds; l = g_list_next(l))
+  {
+    const _rendition_t *r = l->data;
+    exceeds = r->exceeds && dt_color_encoding_same_content(&r->encoding, encoding);
+  }
+  dt_pthread_mutex_unlock(&frame->lock);
+  return exceeds;
 }
 
 cairo_surface_t *dt_frame_device_surface(dt_frame_t *frame,

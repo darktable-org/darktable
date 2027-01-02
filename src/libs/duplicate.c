@@ -239,7 +239,7 @@ void gui_post_expose(dt_lib_module_t *self,
     dt_display_output_t output;
     dt_colorspaces_get_display_output(DT_COLORSPACE_DISPLAY, &output);
     d->frame = dt_dev_image(d->imgid, width, height, FALSE, -1, -1, NULL, DT_DEVICE_NONE,
-                            FALSE, &output);
+                            FALSE, &output, NULL);
 
     d->preview_id = d->imgid;
   }

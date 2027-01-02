@@ -23,75 +23,35 @@
 #include <glib.h>
 #include <unistd.h>
 
-static cmsUInt32Number ComputeOutputFormatDescriptor (cmsUInt32Number dwInput, int OutColorSpace, int bps)
+int dt_apply_printer_profile(void **in, uint32_t width, uint32_t height, int bpp,
+                             const dt_colorspaces_color_profile_t *image,
+                             const dt_colorspaces_color_profile_t *printer_profile,
+                             const dt_color_target_t *target)
 {
-    int IsPlanar  = T_PLANAR(dwInput);
-    int Channels  = 3;
-    int IsFlt     = 0;
-    return (FLOAT_SH(IsFlt)|COLORSPACE_SH(OutColorSpace)|PLANAR_SH(IsPlanar)|CHANNELS_SH(Channels)|BYTES_SH(bps));
-}
-
-static cmsUInt32Number ComputeFormatDescriptor (int OutColorSpace, int bps)
-{
-  int IsPlanar  = 0;
-  int Channels  = 3;
-  int IsFlt = 0;
-  return (FLOAT_SH(IsFlt)|COLORSPACE_SH(OutColorSpace)|PLANAR_SH(IsPlanar)|CHANNELS_SH(Channels)|BYTES_SH(bps));
-}
-
-int dt_apply_printer_profile(void **in, uint32_t width, uint32_t height, int bpp, cmsHPROFILE hInProfile,
-                             cmsHPROFILE hOutProfile, int intent, gboolean black_point_compensation)
-{
-  cmsHTRANSFORM hTransform;
-  cmsUInt32Number wInput, wOutput;
-  int OutputColorSpace;
-
-  if(!hOutProfile || !hInProfile)
-    return 1;
-
-  wInput = ComputeFormatDescriptor (PT_RGB, (bpp==8?1:2));
-
-  OutputColorSpace = _cmsLCMScolorSpace(cmsGetColorSpace(hOutProfile));
-  wOutput = ComputeOutputFormatDescriptor(wInput, OutputColorSpace, (bpp==8?1:2));
-
-  hTransform = cmsCreateTransform
-    (hInProfile,  wInput,
-     hOutProfile, wOutput,
-     intent,
-     black_point_compensation ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0);
-
+  if(!dt_print_accepts_profile(image) || !dt_print_accepts_profile(printer_profile)) return 1;
+  dt_color_conversion_t printer = dt_color_device_conversion(image, printer_profile, target);
+  if(!printer.profile) return 0;
+  printer.bits = bpp;
+  cmsHTRANSFORM hTransform = dt_color_conversion_transform(image->profile, bpp == 8 ? TYPE_RGB_8 : TYPE_RGB_16,
+                                                      &printer);
   if(!hTransform)
   {
     dt_print(DT_DEBUG_ALWAYS, "error printer profile may be corrupted");
     return 1;
   }
 
-  // fixed for 16 bit printing: memory allocation was not accounting for bpp for out, was always 8 bit/channel
-  void *out = g_try_malloc((size_t)3 * (bpp == 8 ? 1 : 2) * width * height);
+  const size_t stride = (size_t)width * 3 * (bpp / 8);
+  uint8_t *out = g_try_malloc_n(height, stride);
   if(!out)
   {
+    cmsDeleteTransform(hTransform);
     dt_print(DT_DEBUG_ALWAYS, "unable to allocate buffer for printer-proofed image");
     return 1;
   }
 
-  if(bpp == 8)
-  {
-    const uint8_t *ptr_in = (uint8_t *)*in;
-    uint8_t *ptr_out = (uint8_t *)out;
-
-    DT_OMP_FOR(shared(hTransform))
-    for(int k=0; k<height; k++)
-      cmsDoTransform(hTransform, (const void *)&ptr_in[k*width*3], (void *)&ptr_out[k*width*3], width);
-  }
-  else
-  {
-    const uint16_t *ptr_in = (uint16_t *)*in;
-    uint16_t *ptr_out = (uint16_t *)out;
-
-    DT_OMP_FOR(shared(hTransform))
-    for(int k=0; k<height; k++)
-      cmsDoTransform(hTransform, (const void *)&ptr_in[k*width*3], (void *)&ptr_out[k*width*3], width);
-  }
+  DT_OMP_FOR(shared(hTransform))
+  for(uint32_t y = 0; y < height; y++)
+    cmsDoTransform(hTransform, (const uint8_t *)*in + y * stride, out + y * stride, width);
 
   cmsDeleteTransform(hTransform);
 

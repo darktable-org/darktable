@@ -27,7 +27,6 @@
 #include "develop/imageop.h"
 #include "develop/imageop_math.h"
 #include "develop/develop.h"
-#include "develop/frame.h"
 #include "develop/pixelpipe.h"
 
 #include <stdio.h>
@@ -84,6 +83,19 @@ static void _transform_hdr_lcms(cmsHTRANSFORM xform,
   dt_free_align(scratchlines);
 }
 
+// a Lab or XYZ output (allow_lab_output) holds littlecms' float encoding
+// of it, as colorout writes it
+static cmsUInt32Number _float_format(const cmsColorSpaceSignature space)
+{
+  switch(space)
+  {
+    case cmsSigRgbData: return TYPE_RGBA_FLT;
+    case cmsSigLabData: return TYPE_LabA_FLT;
+    case cmsSigXYZData: return TYPE_XYZA_FLT;
+    default: return 0;
+  }
+}
+
 static void _transform_from_to_rgb_lab_lcms2(const float *const image_in,
                                              float *const image_out,
                                              const int width,
@@ -106,7 +118,7 @@ static void _transform_from_to_rgb_lab_lcms2(const float *const image_in,
   if(rgb_profile)
   {
     cmsColorSpaceSignature rgb_color_space = cmsGetColorSpace(rgb_profile);
-    if(rgb_color_space != cmsSigRgbData)
+    if(!_float_format(rgb_color_space))
     {
       dt_print(DT_DEBUG_ALWAYS,
                "working profile color space `%c%c%c%c' not supported",
@@ -135,22 +147,21 @@ static void _transform_from_to_rgb_lab_lcms2(const float *const image_in,
 
   cmsHPROFILE input_profile = NULL;
   cmsHPROFILE output_profile = NULL;
-  cmsUInt32Number input_format = TYPE_RGBA_FLT;
+  const cmsUInt32Number rgb_format = _float_format(cmsGetColorSpace(rgb_profile));
+  cmsUInt32Number input_format = rgb_format;
   cmsUInt32Number output_format = TYPE_LabA_FLT;
 
   if(direction == 1) // rgb --> lab
   {
     input_profile = rgb_profile;
-    input_format = TYPE_RGBA_FLT;
     output_profile = lab_profile;
-    output_format = TYPE_LabA_FLT;
   }
   else // lab -->rgb
   {
     input_profile = lab_profile;
     input_format = TYPE_LabA_FLT;
     output_profile = rgb_profile;
-    output_format = TYPE_RGBA_FLT;
+    output_format = rgb_format;
   }
 
   xform = cmsCreateTransform(input_profile, input_format, output_profile, output_format, intent, cmsFLAGS_COPY_ALPHA);
@@ -201,11 +212,11 @@ static void _transform_rgb_to_rgb_lcms2
 
   const cmsColorSpaceSignature rgb_to_color_space = to_rgb_profile ? cmsGetColorSpace(to_rgb_profile) : 0;
   const cmsColorSpaceSignature rgb_from_color_space = from_rgb_profile ? cmsGetColorSpace(from_rgb_profile) : 0;
-  const gboolean to_is_rgb  = rgb_to_color_space == cmsSigRgbData;
   const gboolean to_is_cmyk = rgb_to_color_space == cmsSigCmykData;
-  const gboolean from_is_rgb  = rgb_from_color_space == cmsSigRgbData;
+  const cmsUInt32Number from_format = _float_format(rgb_from_color_space);
+  const cmsUInt32Number to_format = _float_format(rgb_to_color_space);
 
-  if(!from_is_rgb)
+  if(!from_format)
   {
     dt_print(DT_DEBUG_ALWAYS,
              "[_transform_rgb_to_rgb_lcms2] *from profile* color space `%c%c%c%c' not supported",
@@ -216,7 +227,7 @@ static void _transform_rgb_to_rgb_lcms2
     from_rgb_profile = NULL;
   }
 
-  if(!to_is_rgb && !to_is_cmyk)
+  if(!to_format && !to_is_cmyk)
   {
     dt_print(DT_DEBUG_ALWAYS,
       "[_transform_rgb_to_rgb_lcms2] *to profile* color space `%c%c%c%c' not supported",
@@ -240,14 +251,14 @@ static void _transform_rgb_to_rgb_lcms2
 
     uint32_t transformFlags = cmsFLAGS_SOFTPROOFING | cmsFLAGS_BLACKPOINTCOMPENSATION | cmsFLAGS_COPY_ALPHA;
     xform = cmsCreateProofingTransform(
-        from_rgb_profile, TYPE_RGBA_FLT,
+        from_rgb_profile, from_format,
         tmp_rgb_profile, TYPE_RGBA_FLT,
         to_rgb_profile,
         intent, intent, transformFlags);
   }
   else if(from_rgb_profile && to_rgb_profile)
   {
-    xform = cmsCreateTransform(from_rgb_profile, TYPE_RGBA_FLT, to_rgb_profile, TYPE_RGBA_FLT, intent, cmsFLAGS_COPY_ALPHA);
+    xform = cmsCreateTransform(from_rgb_profile, from_format, to_rgb_profile, to_format, intent, cmsFLAGS_COPY_ALPHA);
   }
 
   if(xform)
@@ -473,8 +484,7 @@ static gboolean _ioppr_generate_profile_info(dt_iop_order_iccprofile_info_t *pro
                                              const int type,
                                              const char *filename,
                                              cmsHPROFILE profile,
-                                             const int intent,
-                                             const gboolean check_file)
+                                             const int intent)
 {
   _mark_as_nonmatrix_profile(profile_info);
   _clear_lut_curves(profile_info);
@@ -482,7 +492,8 @@ static gboolean _ioppr_generate_profile_info(dt_iop_order_iccprofile_info_t *pro
   profile_info->nonlinearlut = 0;
   profile_info->grey = 0.1842f;
 
-  if(type == DT_COLORSPACE_FILE && check_file
+  // a profile loaded into the registry outlives its file
+  if(type == DT_COLORSPACE_FILE && !profile
     && (!filename || !filename[0] || !g_file_test(filename, G_FILE_TEST_IS_REGULAR)))
   {
     dt_print(DT_DEBUG_PARAMS, "[generate_profile_info] icc profile '%s' not available",
@@ -598,34 +609,22 @@ dt_ioppr_get_profile_info_from_list(struct dt_develop_t *dev,
   return profile_info;
 }
 
-static dt_iop_order_iccprofile_info_t *
-_new_profile_info(const dt_colorspaces_color_profile_type_t profile_type,
-                  const char *profile_filename,
-                  cmsHPROFILE profile,
-                  const int intent,
-                  const gboolean check_file)
-{
-  dt_iop_order_iccprofile_info_t *profile_info =
-    dt_alloc1_align_type(dt_iop_order_iccprofile_info_t);
-  if(!profile_info) return NULL;
-  dt_ioppr_init_profile_info(profile_info, 0);
-  if(_ioppr_generate_profile_info(profile_info, profile_type, profile_filename, profile,
-                                  intent, check_file))
-  {
-    dt_ioppr_free_profile_info(profile_info);
-    return NULL;
-  }
-  return profile_info;
-}
-
 dt_iop_order_iccprofile_info_t *
 dt_ioppr_new_profile_info(const dt_colorspaces_color_profile_type_t profile_type,
                           const char *profile_filename,
                           cmsHPROFILE profile,
                           const int intent)
 {
-  // the profile, read when the session started, outlives its file
-  return _new_profile_info(profile_type, profile_filename, profile, intent, !profile);
+  dt_iop_order_iccprofile_info_t *profile_info =
+    dt_alloc1_align_type(dt_iop_order_iccprofile_info_t);
+  if(!profile_info) return NULL;
+  dt_ioppr_init_profile_info(profile_info, 0);
+  if(_ioppr_generate_profile_info(profile_info, profile_type, profile_filename, profile, intent))
+  {
+    dt_ioppr_free_profile_info(profile_info);
+    return NULL;
+  }
+  return profile_info;
 }
 
 void dt_ioppr_free_profile_info(dt_iop_order_iccprofile_info_t *profile_info)
@@ -635,18 +634,18 @@ void dt_ioppr_free_profile_info(dt_iop_order_iccprofile_info_t *profile_info)
   dt_free_align(profile_info);
 }
 
-static dt_iop_order_iccprofile_info_t *
-_add_profile_info(struct dt_develop_t *dev,
-                  const dt_colorspaces_color_profile_type_t profile_type,
-                  const char *profile_filename,
-                  cmsHPROFILE profile,
-                  const int intent)
+dt_iop_order_iccprofile_info_t *
+dt_ioppr_add_profile_info_for_content(struct dt_develop_t *dev,
+                                      const dt_colorspaces_color_profile_type_t profile_type,
+                                      const char *profile_filename,
+                                      cmsHPROFILE profile,
+                                      const int intent)
 {
   dt_iop_order_iccprofile_info_t *profile_info =
     dt_ioppr_get_profile_info_from_list(dev, profile_type, profile_filename, profile);
   if(profile_info == NULL)
   {
-    profile_info = _new_profile_info(profile_type, profile_filename, profile, intent, TRUE);
+    profile_info = dt_ioppr_new_profile_info(profile_type, profile_filename, profile, intent);
     if(profile_info)
       dev->allprofile_info = g_list_append(dev->allprofile_info, profile_info);
   }
@@ -666,19 +665,7 @@ dt_ioppr_add_profile_info_to_list(struct dt_develop_t *dev,
   cmsHPROFILE profile = entry ? entry->profile : NULL;
   if(display) pthread_rwlock_unlock(&darktable.color_profiles->xprofile_lock);
 
-  return _add_profile_info(dev, profile_type, profile_filename, profile, intent);
-}
-
-dt_iop_order_iccprofile_info_t *
-dt_ioppr_add_profile_info_for_content(struct dt_develop_t *dev,
-                                      const dt_colorspaces_color_profile_type_t profile_type,
-                                      const char *profile_filename,
-                                      cmsHPROFILE profile,
-                                      const int intent)
-{
-  if(!dt_colorspaces_replaced_in_session(profile_type))
-    return dt_ioppr_add_profile_info_to_list(dev, profile_type, profile_filename, intent);
-  return _add_profile_info(dev, profile_type, profile_filename, profile, intent);
+  return dt_ioppr_add_profile_info_for_content(dev, profile_type, profile_filename, profile, intent);
 }
 
 dt_iop_order_iccprofile_info_t *dt_ioppr_get_iop_work_profile_info(const struct dt_iop_module_t *module,
@@ -811,48 +798,6 @@ dt_ioppr_set_pipe_input_profile_info(struct dt_develop_t *dev,
   return profile_info;
 }
 
-// per thread, so that an export job keeps the peak it was started with
-// without writing the setting shared with the export module and the darkroom
-static __thread int _thread_pq_peak_nits = 0;
-
-void dt_ioppr_set_thread_pq_peak_nits(const int nits)
-{
-  _thread_pq_peak_nits = nits;
-}
-
-float dt_ioppr_profile_headroom(const dt_colorspaces_color_profile_type_t type)
-{
-  switch(dt_colorspaces_hdr_transfer(type))
-  {
-    case DT_HDR_PQ:
-    {
-      const int nits = _thread_pq_peak_nits > 0
-        ? _thread_pq_peak_nits
-        : dt_conf_get_int("plugins/lighttable/export/pq_peak_nits");
-      return fmaxf(1.0f, nits / DT_HDR_REFERENCE_WHITE_NITS);
-    }
-    case DT_HDR_HLG_REC2020:
-    case DT_HDR_HLG_P3:
-      // colorout's OOTF clips HLG at the nominal 1000 nit display
-      return DT_HDR_HLG_PEAK_NITS / DT_HDR_REFERENCE_WHITE_NITS;
-    default:
-      return 1.0f;
-  }
-}
-
-float dt_ioppr_pipe_output_headroom(const struct dt_dev_pixelpipe_t *pipe,
-                                    const dt_colorspaces_color_profile_type_t type)
-{
-  // a screen's headroom is no target for the edit: it grows as the
-  // brightness goes down, to 16 on a dimmed XDR display, and GNOME reports
-  // PQ's nominal 10000 nits. the darkroom renders for no more than the
-  // image's output profile has, so it stays SDR for an SDR output (#23230)
-  const dt_iop_order_iccprofile_info_t *const image = pipe->export_profile_info;
-  const float screen = fminf(pipe->output.image.headroom,
-                             image ? dt_ioppr_profile_headroom(image->type) : 1.0f);
-  return fmaxf(screen, dt_ioppr_profile_headroom(type));
-}
-
 dt_iop_order_iccprofile_info_t *
 dt_ioppr_set_pipe_output_profile_info(struct dt_develop_t *dev,
                                       struct dt_dev_pixelpipe_t *pipe,
@@ -887,50 +832,29 @@ dt_ioppr_set_pipe_output_profile_info(struct dt_develop_t *dev,
 }
 
 dt_iop_order_iccprofile_info_t *
-dt_ioppr_set_pipe_export_profile_info(struct dt_develop_t *dev,
-                                      struct dt_dev_pixelpipe_t *pipe,
-                                      const dt_colorspaces_color_profile_type_t type,
-                                      const char *filename,
-                                      const int intent)
+dt_ioppr_get_matrix_profile_info(struct dt_develop_t *dev,
+                                 const dt_colorspaces_color_profile_type_t type,
+                                 const char *filename,
+                                 cmsHPROFILE content)
 {
-  dt_iop_order_iccprofile_info_t *profile_info =
-    dt_ioppr_add_profile_info_to_list(dev, type, filename, intent);
-  pipe->export_profile_info = profile_info;
-  return profile_info;
+  dt_iop_order_iccprofile_info_t *profile =
+    dt_ioppr_add_profile_info_for_content(dev, type, filename, content, DT_INTENT_RELATIVE_COLORIMETRIC);
+  return profile
+         && dt_is_valid_colormatrix(profile->matrix_in[0][0])
+         && dt_is_valid_colormatrix(profile->matrix_out[0][0])
+    ? profile
+    : NULL;
 }
 
-dt_iop_order_iccprofile_info_t *dt_ioppr_get_scope_profile_info(struct dt_develop_t *dev,
-                                                                const dt_color_encoding_t *rendered)
+dt_iop_order_iccprofile_info_t *
+dt_ioppr_get_scope_profile_info(struct dt_develop_t *dev, const dt_color_delivery_t *delivery)
 {
-  // in proof mode the scopes show what the preview pipe rendered: the
-  // proof profile, sRGB where colorout replaced a missing or unusable one,
-  // and the window's output for an ink proof, which is proofed already
-  if(darktable.color_profiles->mode != DT_PROFILE_NORMAL
-     && rendered && rendered->type != DT_COLORSPACE_NONE)
-    return dt_ioppr_add_profile_info_for_content(dev, rendered->type, rendered->filename,
-                                                 rendered->profile,
-                                                 DT_INTENT_RELATIVE_COLORIMETRIC);
-
-  dt_colorspaces_color_profile_type_t histogram_profile_type;
-  const char *histogram_profile_filename;
-  dt_ioppr_get_histogram_profile_type(&histogram_profile_type, &histogram_profile_filename);
-  return dt_ioppr_add_profile_info_to_list(dev, histogram_profile_type, histogram_profile_filename,
-                                           DT_INTENT_RELATIVE_COLORIMETRIC);
-}
-
-dt_iop_order_iccprofile_info_t *dt_ioppr_get_histogram_profile_info(struct dt_develop_t *dev)
-{
-  // the encoding of the preview's last frame, which the pickers' samples
-  // and the scopes were made from; none before the preview has run
-  dt_color_encoding_t rendered = { .type = DT_COLORSPACE_NONE };
-  dt_dev_pixelpipe_t *const preview = dev ? dev->preview_pipe : NULL;
-  if(darktable.color_profiles->mode != DT_PROFILE_NORMAL && preview)
-  {
-    dt_frame_t *frame = dt_dev_pixelpipe_frame(preview);
-    if(frame) rendered = *dt_frame_encoding(frame);
-    dt_frame_unref(frame);
-  }
-  return dt_ioppr_get_scope_profile_info(dev, &rendered);
+  const dt_color_target_t *const target = &delivery->target;
+  dt_iop_order_iccprofile_info_t *info = delivery->profile
+    ? dt_ioppr_get_matrix_profile_info(dev, target->type, target->filename, delivery->profile->profile)
+    : NULL;
+  return info ? info
+              : dt_ioppr_add_profile_info_to_list(dev, DT_COLORSPACE_SRGB, "", DT_INTENT_RELATIVE_COLORIMETRIC);
 }
 
 dt_iop_order_iccprofile_info_t *dt_ioppr_get_pipe_work_profile_info(const struct dt_dev_pixelpipe_t *pipe)
@@ -1030,9 +954,9 @@ void dt_ioppr_get_work_profile_type(struct dt_develop_t *dev,
     if(_type && _filename)
     {
       // stored params need not terminate the file name, and callers read it as
-      // a C string. Terminate it rather than returning NULL: the histogram
-      // profile path hands the name to strcmp() in
-      // dt_ioppr_get_profile_info_from_list() without a NULL check
+      // a C string. Terminate it rather than returning NULL:
+      // dt_ioppr_get_profile_info_from_list() hands the name to strcmp()
+      // without a NULL check
       const size_t size = colorin_so->get_f("filename_work")->header.size;
       if(!memchr(_filename, '\0', size)) _filename[size - 1] = '\0';
       *profile_type = *_type;
@@ -1047,83 +971,22 @@ void dt_ioppr_get_work_profile_type(struct dt_develop_t *dev,
              "[dt_ioppr_get_work_profile_type] can't find colorin iop");
 }
 
-void dt_ioppr_get_export_profile_type(struct dt_develop_t *dev,
-                                      dt_colorspaces_color_profile_type_t *profile_type,
-                                      const char **profile_filename)
+dt_color_target_t dt_ioppr_get_image_output(const dt_develop_t *dev)
 {
-  *profile_type = DT_COLORSPACE_NONE;
-  *profile_filename = NULL;
+  const dt_iop_module_t *module = dt_iop_get_module_from_list(dev->iop, "colorout");
+  if(!module) return DT_COLOR_TARGET_NONE;
 
-  // use introspection to get the params values
-  dt_iop_module_so_t *colorout_so = NULL;
-  dt_iop_module_t *colorout = NULL;
-
-  for(const GList *modules = g_list_last(darktable.iop);
-      modules;
-      modules = g_list_previous(modules))
-  {
-    dt_iop_module_so_t *module_so = modules->data;
-    if(dt_iop_module_so_is(module_so, "colorout"))
-    {
-      colorout_so = module_so;
-      break;
-    }
-  }
-  if(colorout_so && colorout_so->get_p)
-  {
-    for(const GList *modules = g_list_last(dev->iop); modules; modules = g_list_previous(modules))
-    {
-      dt_iop_module_t *module = modules->data;
-      if(dt_iop_module_is(module, "colorout"))
-      {
-        colorout = module;
-        break;
-      }
-    }
-  }
-  if(colorout)
-  {
-    dt_colorspaces_color_profile_type_t *_type = colorout_so->get_p(colorout->params, "type");
-    char *_filename = colorout_so->get_p(colorout->params, "filename");
-    if(_type && _filename)
-    {
-      // stored params need not terminate the file name; see
-      // dt_ioppr_get_work_profile_type()
-      const size_t size = colorout_so->get_f("filename")->header.size;
-      if(!memchr(_filename, '\0', size)) _filename[size - 1] = '\0';
-      *profile_type = *_type;
-      *profile_filename = _filename;
-    }
-    else
-      dt_print(DT_DEBUG_ALWAYS,
-               "[dt_ioppr_get_export_profile_type] can't get colorout parameters");
-  }
-  else
-    dt_print(DT_DEBUG_ALWAYS,
-             "[dt_ioppr_get_export_profile_type] can't find colorout iop");
-}
-
-void dt_ioppr_get_histogram_profile_type(dt_colorspaces_color_profile_type_t *profile_type,
-                                         const char **profile_filename)
-{
-  if(darktable.color_profiles->histogram_type == DT_COLORSPACE_SOFTPROOF)
-  {
-    *profile_type = darktable.color_profiles->softproof_type;
-    *profile_filename = darktable.color_profiles->softproof_filename;
-  }
-  else if(darktable.color_profiles->histogram_type == DT_COLORSPACE_WORK)
-  {
-    dt_ioppr_get_work_profile_type(darktable.develop, profile_type, profile_filename);
-  }
-  else if(darktable.color_profiles->histogram_type == DT_COLORSPACE_EXPORT)
-  {
-    dt_ioppr_get_export_profile_type(darktable.develop, profile_type, profile_filename);
-  }
-  else
-  {
-    *profile_type = darktable.color_profiles->histogram_type;
-    *profile_filename = darktable.color_profiles->histogram_filename;
-  }
+  const dt_iop_module_so_t *so = module->so;
+  const void *p = module->params;
+  dt_color_target_t image = {
+    .type = *(const dt_colorspaces_color_profile_type_t *)so->get_p(p, "type"),
+    .intent = *(const dt_iop_color_intent_t *)so->get_p(p, "intent"),
+    .bpc = *(const gboolean *)so->get_p(p, "bpc"),
+    .peak = *(const float *)so->get_p(p, "peak")
+  };
+  dt_strlcpy_fixed_to_fixed(image.filename, sizeof(image.filename),
+                            so->get_p(p, "filename"), so->get_f("filename")->header.size);
+  return image;
 }
 
 gchar *dt_ioppr_get_location_tooltip(const char *subdir, const char *for_name)
@@ -1281,27 +1144,57 @@ void dt_ioppr_transform_image_colorspace_rgb
              message ? message : "");
 }
 
+static void _device_and_output(struct dt_develop_t *dev,
+                               const struct dt_dev_pixelpipe_t *pipe,
+                               const dt_color_encoding_t *image,
+                               float *const rgb,
+                               const int width,
+                               const int height,
+                               const gboolean to_output)
+{
+  const dt_color_encoding_t *device = &pipe->output.device;
+  if(device->type == DT_COLORSPACE_NONE || image->type == DT_COLORSPACE_NONE
+     || dt_color_encoding_same_content(device, image))
+    return;
+
+  const dt_iop_order_iccprofile_info_t *dev_info =
+    dt_ioppr_add_profile_info_for_content(dev, device->type, device->filename,
+                                          device->profile, image->intent);
+  const dt_iop_order_iccprofile_info_t *out_info =
+    dt_ioppr_add_profile_info_for_content(dev, image->type, image->filename,
+                                          image->profile, image->intent);
+  if(dev_info && out_info)
+    dt_ioppr_transform_image_colorspace_rgb(rgb, rgb, width, height,
+                                            to_output ? dev_info : out_info,
+                                            to_output ? out_info : dev_info,
+                                            "device values");
+}
+
 void dt_ioppr_device_to_output(struct dt_develop_t *dev,
                                const struct dt_dev_pixelpipe_t *pipe,
                                float *const rgb,
                                const int width,
                                const int height)
 {
-  const dt_color_encoding_t *device = &pipe->output.device;
-  const dt_color_encoding_t *image = &pipe->output_encoding;
-  if(device->type == DT_COLORSPACE_NONE || image->type == DT_COLORSPACE_NONE
-     || dt_color_encoding_same_content(device, image))
-    return;
+  _device_and_output(dev, pipe, &pipe->output_encoding, rgb, width, height, TRUE);
+}
 
-  const dt_iop_order_iccprofile_info_t *from =
-    dt_ioppr_add_profile_info_for_content(dev, device->type, device->filename,
-                                          device->profile, image->intent);
-  const dt_iop_order_iccprofile_info_t *to =
-    dt_ioppr_add_profile_info_for_content(dev, image->type, image->filename,
-                                          image->profile, image->intent);
-  if(from && to)
-    dt_ioppr_transform_image_colorspace_rgb(rgb, rgb, width, height, from, to,
-                                            "device values");
+void dt_ioppr_device_to_view(struct dt_develop_t *dev,
+                             const struct dt_dev_pixelpipe_t *pipe,
+                             float *const rgb,
+                             const int width,
+                             const int height)
+{
+  _device_and_output(dev, pipe, &pipe->view_encoding, rgb, width, height, TRUE);
+}
+
+void dt_ioppr_output_to_device(struct dt_develop_t *dev,
+                               const struct dt_dev_pixelpipe_t *pipe,
+                               float *const rgb,
+                               const int width,
+                               const int height)
+{
+  _device_and_output(dev, pipe, &pipe->output_encoding, rgb, width, height, FALSE);
 }
 
 #ifdef HAVE_OPENCL

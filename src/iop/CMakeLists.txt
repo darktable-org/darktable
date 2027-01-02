@@ -23,7 +23,7 @@ macro (add_iop _lib _src)
   set(_input ${CMAKE_CURRENT_SOURCE_DIR}/${_src})
   set(_output ${CMAKE_CURRENT_BINARY_DIR}/introspection_${_src}) # keep ${_src} in the end to keep the file extension (c vs. cc)
   add_custom_command(
-    DEPENDS ${_input} ${CMAKE_SOURCE_DIR}/src/common/introspection.h ${CMAKE_SOURCE_DIR}/tools/introspection/ast.pm
+    DEPENDS ${_input} ${CMAKE_SOURCE_DIR}/src/common/colorspaces.h ${CMAKE_SOURCE_DIR}/src/common/introspection.h ${CMAKE_SOURCE_DIR}/tools/introspection/ast.pm
     OUTPUT ${_output}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/tools/introspection/
     COMMAND ${perl_BIN} ${CMAKE_SOURCE_DIR}/tools/introspection/parser.pl ${CMAKE_CURRENT_SOURCE_DIR}/../ ${_input} ${_output}
@@ -133,7 +133,6 @@ add_iop(cacorrect "cacorrect.c")
 # We must avoid phositie flipping both in release build for the CPU
 # and for OpenCL code
 target_compile_options(cacorrect PRIVATE -fno-fast-math -ffp-contract=off)
-add_iop(overexposed "overexposed.c")
 add_iop(hotpixels "hotpixels.c")
 add_iop(lowlight "lowlight.c")
 add_iop(spots "spots.c")

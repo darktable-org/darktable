@@ -232,6 +232,12 @@ typedef enum dt_signal_t
     */
   DT_SIGNAL_IMAGEIO_STORAGE_CHANGE,
 
+  /** \brief This signal is raised when the user changes the bit depth or the
+    sample type of an export format
+    no param, no returned value
+    */
+  DT_SIGNAL_IMAGEIO_FORMAT_CHANGE,
+
   /** \brief This signal is raised after preferences have been changed
     no parameters
     no return

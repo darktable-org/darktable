@@ -21,6 +21,7 @@
 
 #include "common/chromatic_adaptation.h"
 #include "common/colorspaces_inline_conversions.h"
+#include "common/color_output.h"
 #include "common/colorspaces.h"
 #include "common/hdr-transfer.h"
 #include "common/file_location.h"
@@ -82,10 +83,9 @@ dt_ioppr_add_profile_info_to_list(struct dt_develop_t *dev,
                                   const char *profile_filename,
                                   const int intent);
 
-/** the same for values made with profile, as an encoding names it: the
- * profile counts for the system display types, which a new screen profile
- * replaces under the same name (dt_colorspaces_replaced_in_session())
- */
+/** use the exact profile that describes these samples. Input and output
+ * directories can have different files with the same basename, and the
+ * system can replace a display profile while a frame is still visible */
 dt_iop_order_iccprofile_info_t *
 dt_ioppr_add_profile_info_for_content(struct dt_develop_t *dev,
                                       const dt_colorspaces_color_profile_type_t profile_type,
@@ -142,44 +142,17 @@ dt_ioppr_set_pipe_output_profile_info(struct dt_develop_t *dev,
                                       cmsHPROFILE profile,
                                       const int intent);
 
-/** the headroom above reference white an output in this profile type has:
-   1 unless its transfer function is HDR (PQ, HLG) */
-float dt_ioppr_profile_headroom(const dt_colorspaces_color_profile_type_t type);
-
-/** the headroom the tone mappers of pipe render for, with its output in
-   this profile type: the window's image headroom, at most the headroom of
-   the image's output profile (colorout's), or the headroom of type if
-   that is more */
-float dt_ioppr_pipe_output_headroom(const struct dt_dev_pixelpipe_t *pipe,
-                                    const dt_colorspaces_color_profile_type_t type);
-
-/** set the PQ peak, in nits, for the pipes processed by the calling thread,
-   or 0 to read it from the export module's setting again */
-void dt_ioppr_set_thread_pq_peak_nits(const int nits);
-
-/** Record the export profile, used as a cache-identity tag. Returns the (possibly NULL)
-   interned profile-info pointer, no fallback for sRGB in case of failure. */
+/** tone mappers need RGB matrices: NULL for a profile without them */
 dt_iop_order_iccprofile_info_t *
-dt_ioppr_set_pipe_export_profile_info(struct dt_develop_t *dev,
-                                      struct dt_dev_pixelpipe_t *pipe,
-                                      const dt_colorspaces_color_profile_type_t type,
-                                      const char *filename,
-                                      const int intent);
+dt_ioppr_get_matrix_profile_info(struct dt_develop_t *dev,
+                                 dt_colorspaces_color_profile_type_t type,
+                                 const char *filename,
+                                 cmsHPROFILE content);
 
-/** the profile the scopes, color pickers and readouts show values in: in
- * proof mode what the preview pipe rendered, rendered (the encoding a pipe
- * recorded for its run), otherwise, or without one, the histogram setting.
- * must not be cleanup() */
+/** what scopes and pickers measure in: the RGB encoding of the output, sRGB
+ * for one without matrices, as CMYK */
 dt_iop_order_iccprofile_info_t *
-dt_ioppr_get_scope_profile_info(struct dt_develop_t *dev,
-                                const dt_color_encoding_t *rendered);
-
-/** dt_ioppr_get_scope_profile_info() with the encoding of the preview pipe's
- * last frame, for readers outside the preview's run
- * histogram profile must not be cleanup()
- */
-dt_iop_order_iccprofile_info_t *
-dt_ioppr_get_histogram_profile_info(struct dt_develop_t *dev);
+dt_ioppr_get_scope_profile_info(struct dt_develop_t *dev, const dt_color_delivery_t *delivery);
 
 /** returns the active work/input/output profile on the pipe */
 dt_iop_order_iccprofile_info_t *
@@ -194,10 +167,24 @@ dt_ioppr_get_pipe_output_profile_info(const struct dt_dev_pixelpipe_t *pipe);
 dt_iop_order_iccprofile_info_t *dt_ioppr_get_gui_profile_info(struct dt_develop_t *dev);
 
 /** converts values authored as device values of the pipe's window, UI
- * tones such as gamma's views and the clipping indicators, in place to what
- * the pipe's output values are (output_encoding, resolved when a run
+ * tones such as gamma's views and the raw clipping indicator, in place to
+ * what the pipe's output values are (output_encoding, resolved when a run
  * starts). leaves them as they are where the pipe has no window */
 void dt_ioppr_device_to_output(struct dt_develop_t *dev,
+                               const struct dt_dev_pixelpipe_t *pipe,
+                               float *const rgb,
+                               const int width,
+                               const int height);
+
+/** as dt_ioppr_device_to_output(), to what the frame holds (view_encoding) */
+void dt_ioppr_device_to_view(struct dt_develop_t *dev,
+                             const struct dt_dev_pixelpipe_t *pipe,
+                             float *const rgb,
+                             const int width,
+                             const int height);
+/** the inverse: converts the pipe's output values in place to device values
+ * of its window, for UI tones made from the image */
+void dt_ioppr_output_to_device(struct dt_develop_t *dev,
                                const struct dt_dev_pixelpipe_t *pipe,
                                float *const rgb,
                                const int width,
@@ -216,13 +203,8 @@ void dt_ioppr_get_work_profile_type(struct dt_develop_t *dev,
 void dt_ioppr_get_input_profile_type(struct dt_develop_t *dev,
                                      dt_colorspaces_color_profile_type_t *profile_type,
                                      const char **profile_filename);
-/** returns the current setting of the export profile on colorout iop */
-void dt_ioppr_get_export_profile_type(struct dt_develop_t *dev,
-                                      dt_colorspaces_color_profile_type_t *profile_type,
-                                      const char **profile_filename);
-/** returns the current setting of the histogram profile */
-void dt_ioppr_get_histogram_profile_type(dt_colorspaces_color_profile_type_t *profile_type,
-                                         const char **profile_filename);
+/** the image output as the darkroom has it, GTK thread only */
+dt_color_target_t dt_ioppr_get_image_output(const struct dt_develop_t *dev);
 
 /* Returns the tooltip with the location of the profile for for_name
    which can be softproof, input, output...
