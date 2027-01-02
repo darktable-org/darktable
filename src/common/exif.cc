@@ -64,6 +64,7 @@ using namespace std;
 #include "common/dng_opcode.h"
 #include "common/image_cache.h"
 #include "common/exif.h"
+#include "common/math.h"
 #include "common/matrices.h"
 #include "common/metadata.h"
 #include "common/ratings.h"
@@ -1675,6 +1676,289 @@ static void _check_profile_look_table(Exiv2::ExifData &exifData,
   }
 }
 
+static void _check_profile_lut(Exiv2::ExifData &exifData,
+                               dt_image_t *img)
+{
+  g_free(img->profile_lut_data);
+  img->profile_lut_data = NULL;
+  img->profile_lut_data_size = 0;
+  img->profile_lut_hue_div = img->profile_lut_sat_div = img->profile_lut_val_div = img->profile_lut_encoding = 0;
+
+  Exiv2::ExifData::const_iterator dims_pos =
+    exifData.findKey(Exiv2::ExifKey("Exif.Image.ProfileLookTableDims"));
+  if(dims_pos == exifData.end() || dims_pos->count() != 3)
+    return;
+
+  const auto hue_div = dims_pos->toLong(0);
+  const auto sat_div = dims_pos->toLong(1);
+  const auto val_div = dims_pos->toLong(2);
+  if(hue_div < 1 || sat_div < 2 || val_div < 1
+     || hue_div > G_MAXINT / 3 / sat_div / val_div)
+    return;
+
+  const int n_entries = hue_div * sat_div * val_div * 3;
+  Exiv2::ExifData::const_iterator pos =
+    exifData.findKey(Exiv2::ExifKey("Exif.Image.ProfileLookTableData"));
+  if(pos == exifData.end() || (int)pos->count() != n_entries)
+    return;
+
+  Exiv2::ExifData::const_iterator enc_pos =
+    exifData.findKey(Exiv2::ExifKey("Exif.Image.ProfileLookTableEncoding"));
+  if(enc_pos != exifData.end())
+    img->profile_lut_encoding = (int)enc_pos->toLong(0);  // 0=linear, 1=sRGB
+
+  img->profile_lut_data = (float *)g_malloc_n(n_entries, sizeof(float));
+  for(int i = 0; i < n_entries; i++)
+    img->profile_lut_data[i] = pos->toFloat(i);
+  img->profile_lut_hue_div = hue_div;
+  img->profile_lut_sat_div = sat_div;
+  img->profile_lut_val_div = val_div;
+  img->profile_lut_data_size = sizeof(float) * n_entries;
+  dt_print(DT_DEBUG_IMAGEIO, "[exif] found ProfileLookTableData (%dx%dx%d), %s encoding",
+           img->profile_lut_hue_div, img->profile_lut_sat_div, img->profile_lut_val_div,
+           img->profile_lut_encoding ? "sRGB" : "linear");
+}
+
+static uint32_t _dng_u32(const uint8_t *p, const Exiv2::ByteOrder order)
+{
+  return order == Exiv2::bigEndian
+    ? ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]
+    : ((uint32_t)p[3] << 24) | ((uint32_t)p[2] << 16) | ((uint32_t)p[1] << 8) | p[0];
+}
+
+static uint16_t _dng_u16(const uint8_t *p, const Exiv2::ByteOrder order)
+{
+  return order == Exiv2::bigEndian ? (p[0] << 8) | p[1] : (p[1] << 8) | p[0];
+}
+
+static float _dng_f32(const uint8_t *p, const Exiv2::ByteOrder order)
+{
+  const uint32_t u = _dng_u32(p, order);
+  float f;
+  memcpy(&f, &u, sizeof(f));
+  return f;
+}
+
+static double _dng_f64(const uint8_t *p, const Exiv2::ByteOrder order)
+{
+  const uint64_t hi = _dng_u32(order == Exiv2::bigEndian ? p : p + 4, order);
+  const uint64_t lo = _dng_u32(order == Exiv2::bigEndian ? p + 4 : p, order);
+  const uint64_t u = (hi << 32) | lo;
+  double d;
+  memcpy(&d, &u, sizeof(d));
+  return d;
+}
+
+// ProfileGainTableMap (DNG 1.6, tag 0xcd2d): MapPointsV, MapPointsH (uint32),
+// MapSpacingV, MapSpacingH, MapOriginV, MapOriginH (double), MapPointsN
+// (uint32), MapInputWeights (5 floats) and the float gains, in the byte order
+// of the file. ProfileGainTableMap2 (DNG 1.7.1, tag 0xcd40) has DataType
+// (uint32), Gamma, GainMin and GainMax (float) ahead of the gains, which are
+// stored as DataType says.
+#define DNG_GTM_TAG 0xcd2d
+#define DNG_GTM2_TAG 0xcd40
+#define DNG_GTM_HEADER_SIZE 64
+#define DNG_GTM2_HEADER_SIZE 80
+
+typedef enum dt_dng_gtm_type_t
+{
+  DNG_GTM_UINT8 = 0,  // 0 to 255 for GainMin to GainMax
+  DNG_GTM_UINT16 = 1, // 0 to 65535 for GainMin to GainMax
+  DNG_GTM_HALF = 2,
+  DNG_GTM_FLOAT = 3
+} dt_dng_gtm_type_t;
+
+static dt_dng_gain_table_map_t *_parse_gain_table_map(const uint8_t *buf,
+                                                      const size_t size,
+                                                      const Exiv2::ByteOrder order,
+                                                      const gboolean version2,
+                                                      size_t *alloc_size)
+{
+  const size_t header_size = version2 ? DNG_GTM2_HEADER_SIZE : DNG_GTM_HEADER_SIZE;
+  if(size < header_size)
+    return NULL;
+
+  const uint32_t pv = _dng_u32(buf, order);
+  const uint32_t ph = _dng_u32(buf + 4, order);
+  const uint32_t pn = _dng_u32(buf + 40, order);
+  if(pv == 0 || ph == 0 || pn == 0 || pv > 65536 || ph > 65536 || pn > 65536)
+    return NULL;
+
+  const uint32_t type = version2 ? _dng_u32(buf + 64, order) : DNG_GTM_FLOAT;
+  const float gamma = version2 ? _dng_f32(buf + 68, order) : 1.0f;
+  const float gain_min = version2 ? _dng_f32(buf + 72, order) : 0.0f;
+  const float gain_max = version2 ? _dng_f32(buf + 76, order) : 0.0f;
+  if(type > DNG_GTM_FLOAT || !(gamma > 0.0f && std::isfinite(gamma)))
+    return NULL;
+
+  const uint64_t count = (uint64_t)pv * ph * pn;
+  const size_t gain_size = type == DNG_GTM_UINT8 ? 1 : type == DNG_GTM_FLOAT ? 4 : 2;
+  if((size - header_size) / gain_size < count)
+    return NULL;
+
+  const double sv = _dng_f64(buf + 8, order);
+  const double sh = _dng_f64(buf + 16, order);
+  const double ov = _dng_f64(buf + 24, order);
+  const double oh = _dng_f64(buf + 32, order);
+  if(!std::isfinite(ov) || !std::isfinite(oh)
+     || (pv > 1 && !(sv > 0.0 && std::isfinite(1.0f / (float)sv)))
+     || (ph > 1 && !(sh > 0.0 && std::isfinite(1.0f / (float)sh))))
+    return NULL;
+
+  *alloc_size = sizeof(dt_dng_gain_table_map_t) + count * sizeof(float);
+  dt_dng_gain_table_map_t *gtm = (dt_dng_gain_table_map_t *)g_try_malloc(*alloc_size);
+  if(!gtm)
+    return NULL;
+
+  gtm->points_v = pv;
+  gtm->points_h = ph;
+  gtm->points_n = pn;
+  gtm->spacing_v = pv > 1 ? sv : 1.0f;
+  gtm->spacing_h = ph > 1 ? sh : 1.0f;
+  gtm->origin_v = ov;
+  gtm->origin_h = oh;
+  gtm->gamma = gamma;
+  for(int i = 0; i < 4; i++) gtm->area[i] = 0.0f;
+  for(int i = 0; i < 5; i++)
+  {
+    gtm->weights[i] = _dng_f32(buf + 44 + 4 * i, order);
+    if(!std::isfinite(gtm->weights[i]))
+    {
+      g_free(gtm);
+      return NULL;
+    }
+  }
+  for(uint64_t i = 0; i < count; i++)
+  {
+    const uint8_t *p = buf + header_size + gain_size * i;
+    const float g =
+      type == DNG_GTM_UINT8 ? gain_min + p[0] / 255.0f * (gain_max - gain_min)
+      : type == DNG_GTM_UINT16 ? gain_min + _dng_u16(p, order) / 65535.0f * (gain_max - gain_min)
+      : type == DNG_GTM_HALF ? dt_half_to_float(_dng_u16(p, order))
+      : _dng_f32(p, order);
+    if(!std::isfinite(g) || g < 0.0f)
+    {
+      g_free(gtm);
+      return NULL;
+    }
+    gtm->gains[i] = g;
+  }
+  return gtm;
+}
+
+static dt_dng_gain_table_map_t *_read_gain_table_map(Exiv2::ExifData &exifData,
+                                                     const uint16_t tag,
+                                                     const Exiv2::ByteOrder file_order,
+                                                     const char *filename,
+                                                     size_t *alloc_size)
+{
+  // the raw IFD takes precedence over IFD0
+  Exiv2::ExifData::const_iterator found = exifData.end();
+  for(Exiv2::ExifData::const_iterator it = exifData.begin(); it != exifData.end(); ++it)
+  {
+    if(it->tag() != tag) continue;
+    if(it->groupName() == "SubImage1")
+    {
+      found = it;
+      break;
+    }
+    if(it->groupName() == "Image" && found == exifData.end())
+      found = it;
+  }
+  if(found == exifData.end())
+    return NULL;
+
+  const size_t size = found->size();
+  uint8_t *buf = (uint8_t *)g_try_malloc(size);
+  if(!buf)
+    return NULL;
+  found->copy(buf, Exiv2::invalidByteOrder);
+
+  // the tag is stored in the byte order of the file; the other order is
+  // tried when that does not give a consistent header
+  const Exiv2::ByteOrder other =
+    file_order == Exiv2::bigEndian ? Exiv2::littleEndian : Exiv2::bigEndian;
+  const gboolean version2 = tag == DNG_GTM2_TAG;
+  dt_dng_gain_table_map_t *gtm =
+    _parse_gain_table_map(buf, size, file_order, version2, alloc_size);
+  if(!gtm)
+    gtm = _parse_gain_table_map(buf, size, other, version2, alloc_size);
+  g_free(buf);
+
+  if(!gtm)
+    dt_print(DT_DEBUG_IMAGEIO, "[exif] `%s` has an invalid ProfileGainTableMap%s",
+             filename, version2 ? "2" : "");
+  return gtm;
+}
+
+static void _check_profile_gain_table_map(Exiv2::ExifData &exifData,
+                                          const Exiv2::ByteOrder file_order,
+                                          dt_image_t *img)
+{
+  g_free(img->profile_gtm);
+  img->profile_gtm = NULL;
+  img->profile_gtm_size = 0;
+
+  // ProfileGainTableMap2 supersedes ProfileGainTableMap
+  size_t alloc_size = 0;
+  dt_dng_gain_table_map_t *gtm =
+    _read_gain_table_map(exifData, DNG_GTM2_TAG, file_order, img->filename, &alloc_size);
+  if(!gtm)
+    gtm = _read_gain_table_map(exifData, DNG_GTM_TAG, file_order, img->filename, &alloc_size);
+  if(!gtm)
+    return;
+
+  // map coordinates are relative to the active area, the full image when absent
+  Exiv2::ExifData::const_iterator area =
+    exifData.findKey(Exiv2::ExifKey("Exif.SubImage1.ActiveArea"));
+  if(area == exifData.end())
+    area = exifData.findKey(Exiv2::ExifKey("Exif.Image.ActiveArea"));
+  if(area != exifData.end() && area->count() == 4
+     && area->toFloat(2) > area->toFloat(0) && area->toFloat(3) > area->toFloat(1))
+    for(int i = 0; i < 4; i++) gtm->area[i] = area->toFloat(i);
+
+  img->profile_gtm = gtm;
+  img->profile_gtm_size = alloc_size;
+  dt_print(DT_DEBUG_IMAGEIO,
+           "[exif] `%s` has ProfileGainTableMap %ux%u points, %u table entries, gamma %.3f",
+           img->filename, gtm->points_v, gtm->points_h, gtm->points_n, gtm->gamma);
+}
+
+static void _check_profile_tone_curve(Exiv2::ExifData &exifData,
+                                      dt_image_t *img)
+{
+  g_free(img->profile_tone_curve);
+  img->profile_tone_curve = NULL;
+  img->profile_tone_curve_points = 0;
+
+  Exiv2::ExifData::const_iterator pos =
+    exifData.findKey(Exiv2::ExifKey("Exif.Image.ProfileToneCurve"));
+  if(pos == exifData.end())
+    return;
+
+  const long count = pos->count();
+  if(count < 4 || count % 2 || count > 2 * 65536)
+    return;
+
+  float *curve = (float *)g_malloc_n(count, sizeof(float));
+  for(long i = 0; i < count; i++)
+  {
+    curve[i] = pos->toFloat(i);
+    // x and y in [0,1] and x strictly increasing
+    if(!std::isfinite(curve[i]) || curve[i] < 0.0f || curve[i] > 1.0f
+       || (i % 2 == 0 && i >= 2 && curve[i] <= curve[i - 2]))
+    {
+      g_free(curve);
+      return;
+    }
+  }
+
+  img->profile_tone_curve = curve;
+  img->profile_tone_curve_points = count / 2;
+  dt_print(DT_DEBUG_IMAGEIO, "[exif] `%s` has ProfileToneCurve with %ld points",
+           img->filename, count / 2);
+}
+
 static gboolean _check_dng_opcodes(Exiv2::ExifData &exifData,
                                    dt_image_t *img)
 {
@@ -1693,7 +1977,13 @@ static gboolean _check_dng_opcodes(Exiv2::ExifData &exifData,
     if(data)
     {
       pos->copy(data, Exiv2::invalidByteOrder);
-      dt_dng_opcode_process_opcode_list_2(data, pos->size(), img);
+      // rawspeed applies stage 2 opcodes itself to lossy JPEG DNGs
+      Exiv2::ExifData::const_iterator comp =
+        exifData.findKey(Exiv2::ExifKey("Exif.SubImage1.Compression"));
+      if(comp == exifData.end())
+        comp = exifData.findKey(Exiv2::ExifKey("Exif.Image.Compression"));
+      const gboolean lossy = comp != exifData.end() && comp->toLong() == 34892;
+      dt_dng_opcode_process_opcode_list_2(data, pos->size(), img, lossy);
       g_free(data);
       has_opcodes = TRUE;
     }
@@ -2135,6 +2425,9 @@ void dt_exif_img_check_additional_tags(dt_image_t *img,
       gboolean blended = FALSE;
       const int sel_illu = _check_forward_matrix(exifData, img, weights, &blended);
       _check_profile_look_table(exifData, img, sel_illu, blended ? weights : NULL);
+      _check_profile_lut(exifData, img);
+      _check_profile_gain_table_map(exifData, image->byteOrder(), img);
+      _check_profile_tone_curve(exifData, img);
       _check_highlight_preservation(exifData, img);
       _check_shading_compensation(exifData, img);
     }

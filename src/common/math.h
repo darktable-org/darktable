@@ -21,6 +21,7 @@
 #include <stddef.h>
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 #include "common/darktable.h"
 
 #define LUT_ELEM 512 // gamut LUT number of elements:
@@ -39,6 +40,37 @@ static inline float sum3f(const float *array)
 static inline float mean3f(const float *array)
 {
   return sum3f(array) * DT_ONE_THIRD;
+}
+
+// IEEE 754 binary16 -> binary32, including subnormals, inf and NaN
+static inline float dt_half_to_float(const uint16_t h)
+{
+  const uint32_t sign = (uint32_t)(h & 0x8000u) << 16;
+  const uint32_t exp = (h >> 10) & 0x1fu;
+  const uint32_t mant = h & 0x3ffu;
+  uint32_t bits;
+  if(exp == 0)
+  {
+    if(mant == 0)
+      bits = sign; /* +-0 */
+    else
+    {
+      /* subnormal: normalise */
+      uint32_t e = exp, m = mant;
+      int shift = 0;
+      while(!(m & 0x400u)) { m <<= 1; shift++; }
+      m &= 0x3ffu;
+      e = 127 - 15 - shift + 1;
+      bits = sign | (e << 23) | (m << 13);
+    }
+  }
+  else if(exp == 0x1fu)
+    bits = sign | 0x7f800000u | (mant << 13); /* inf / NaN */
+  else
+    bits = sign | ((exp + 127 - 15) << 23) | (mant << 13);
+  float f;
+  memcpy(&f, &bits, sizeof f);
+  return f;
 }
 
 // select speed vs accuracy tradeoff

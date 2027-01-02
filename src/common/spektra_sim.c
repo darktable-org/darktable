@@ -572,39 +572,6 @@ static int json_read_darray_upto(JsonObject *obj,
   return n;
 }
 
-/* IEEE 754 binary16 -> binary32. Handles subnormals and inf/NaN; the LUT is
-   plain finite reflectance data, but a decoder that quietly mangles the edge
-   cases is worse than one that costs a branch on a once-per-load path. */
-static inline float _sf_half_to_float(const uint16_t h)
-{
-  const uint32_t sign = (uint32_t)(h & 0x8000u) << 16;
-  const uint32_t exp = (h >> 10) & 0x1fu;
-  const uint32_t mant = h & 0x3ffu;
-  uint32_t bits;
-  if(exp == 0)
-  {
-    if(mant == 0)
-      bits = sign; /* +-0 */
-    else
-    {
-      /* subnormal: normalise */
-      uint32_t e = exp, m = mant;
-      int shift = 0;
-      while(!(m & 0x400u)) { m <<= 1; shift++; }
-      m &= 0x3ffu;
-      e = 127 - 15 - shift + 1;
-      bits = sign | (e << 23) | (m << 13);
-    }
-  }
-  else if(exp == 0x1fu)
-    bits = sign | 0x7f800000u | (mant << 13); /* inf / NaN */
-  else
-    bits = sign | ((exp + 127 - 15) << 23) | (mant << 13);
-  float f;
-  memcpy(&f, &bits, sizeof f);
-  return f;
-}
-
 static gboolean json_read_dmatrix(JsonObject *obj,
                                   const char *key,
                                   double *out,
@@ -710,7 +677,7 @@ static gboolean _read_table_file(sf_table_t *t,
     uint16_t *h16 = malloc(count * sizeof(uint16_t));
     ok = h16 && fread(h16, sizeof(uint16_t), count, fh) == count;
     if(ok)
-      for(size_t i = 0; i < count; i++) t->spectra[i] = _sf_half_to_float(h16[i]);
+      for(size_t i = 0; i < count; i++) t->spectra[i] = dt_half_to_float(h16[i]);
     free(h16);
   }
   else
