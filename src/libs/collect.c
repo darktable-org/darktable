@@ -3110,6 +3110,19 @@ static gboolean _fixup_stale_selection(dt_lib_collect_t *d)
     return FALSE;
   }
 
+    // a typed wildcard search (e.g. "/photos/2026/%") is not a tree selection,
+  // even though it starts with an absolute path: _folder_plain_path() would
+  // strip the trailing "%" and the closest-film-roll lookup below would then
+  // rewrite the rule to a single film roll on the next collection refresh
+  // (e.g. a filter change), losing the wildcard. Leave such rules untouched.
+  // The "|%" suffix stored for ctrl-clicked folder selections is not a typed
+  // search (see _is_typed_search()) and still gets the stale-selection fixup.
+  if(_is_typed_search(text))
+  {
+    g_free(text);
+    return FALSE;
+  }
+
   gchar *folder = _folder_plain_path(text);
 
   // a free-form search string with a wildcard (e.g. "%007") is no path; only
