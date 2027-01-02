@@ -621,6 +621,13 @@ GdkModifierType dt_gui_get_current_event_state(GtkEventController *controller)
 #endif
 }
 
+GdkModifierType dt_gui_primary_modifier(void)
+{
+  return gdk_keymap_get_modifier_mask
+    (gdk_keymap_get_for_display(gdk_display_get_default()),
+      GDK_MODIFIER_INTENT_PRIMARY_ACCELERATOR);
+}
+
 gboolean dt_gui_get_scroll_deltas(const GdkEvent *event,
                                   gdouble *delta_x,
                                   gdouble *delta_y)

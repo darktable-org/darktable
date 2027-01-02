@@ -728,6 +728,7 @@ gboolean dt_gui_get_current_root_coords(gdouble *x, gdouble *y);
  * the controller; GTK3 (which has no gtk_event_controller_get_current_event*)
  * reads the event currently being dispatched, same as dt_gui_get_current_root_coords. */
 GdkModifierType dt_gui_get_current_event_state(GtkEventController *controller);
+GdkModifierType dt_gui_primary_modifier(void);
 
 GtkGestureSingle *(dt_gui_connect_click)(GtkWidget *widget,
                                          GCallback pressed,

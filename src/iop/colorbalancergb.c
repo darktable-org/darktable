@@ -29,8 +29,10 @@
 #include "develop/imageop_math.h"
 #include "develop/openmp_maths.h"
 #include "develop/imageop_gui.h"
+#include "dtgtk/colorwheel.h"
 #include "dtgtk/drawingarea.h"
 #include "dtgtk/gradientslider.h"
+#include "dtgtk/togglebutton.h"
 #include "gui/accelerators.h"
 #include "gui/draw.h"
 #include "gui/gtk.h"
@@ -115,6 +117,14 @@ typedef enum dt_iop_colorbalancergb_mask_data_t
 } dt_iop_colorbalancergb_mask_data_t;
 
 
+typedef struct dt_iop_colorbalancergb_wheel_t
+{
+  dt_iop_module_t *self;
+  GtkWidget *area, *hue, *chroma, *toggle, *sliders;
+  guint visibility_mask;
+  size_t hue_offset, chroma_offset;
+} dt_iop_colorbalancergb_wheel_t;
+
 typedef struct dt_iop_colorbalancergb_gui_data_t
 {
   GtkWidget *shadows_H, *midtones_H, *highlights_H, *global_H;
@@ -133,6 +143,7 @@ typedef struct dt_iop_colorbalancergb_gui_data_t
   gboolean mask_display;
   dt_iop_colorbalancergb_mask_data_t mask_type;
   const dt_iop_order_iccprofile_info_t *sliders_output_profile;
+  dt_iop_colorbalancergb_wheel_t wheels[4];
 } dt_iop_colorbalancergb_gui_data_t;
 
 
@@ -1417,6 +1428,104 @@ static void paint_hue_sliders(const dt_iop_order_iccprofile_info_t *output_profi
     dt_bauhaus_slider_set_stop(g->highlights_H, stop, RGB[0], RGB[1], RGB[2]);
     dt_bauhaus_slider_set_stop(g->midtones_H, stop, RGB[0], RGB[1], RGB[2]);
   }
+
+  GdkRGBA colors[73];
+  for(int i = 0; i < G_N_ELEMENTS(colors); i++)
+  {
+    const float h = CONVENTIONAL_DEG_TO_YRG_RAD(i * 360.f / 72.f);
+    const float max_chroma = Ych_max_chroma_without_negatives(output_matrix_LMS_to_RGB,
+                                                             cosf(h), sinf(h));
+    dt_aligned_pixel_t RGB;
+    _YchToRGB(&RGB, MIN(0.2f, max_chroma), h, output_profile, output_matrix_LMS_to_RGB);
+    colors[i] = (GdkRGBA){ RGB[0], RGB[1], RGB[2], 1.0 };
+  }
+  for(int i = 0; i < 4; i++)
+    dtgtk_color_wheel_set_colors(g->wheels[i].area, colors, G_N_ELEMENTS(colors));
+}
+
+static void _wheel_changed(GtkWidget *widget,
+                            float hue,
+                            float chroma,
+                            dt_iop_colorbalancergb_wheel_t *wheel)
+{
+  DT_GUARD_GUI_UPDATE();
+  dt_iop_module_t *self = wheel->self;
+  float *hue_param = &G_STRUCT_MEMBER(float, self->params, wheel->hue_offset);
+  float *chroma_param = &G_STRUCT_MEMBER(float, self->params, wheel->chroma_offset);
+  if(*hue_param == hue
+     && *chroma_param == chroma)
+    return;
+
+  dt_iop_request_focus(self);
+  dt_iop_color_picker_reset(self, TRUE);
+  *hue_param = hue;
+  *chroma_param = chroma;
+  DT_ENTER_GUI_UPDATE();
+  dt_bauhaus_slider_set(wheel->hue, hue);
+  dt_bauhaus_slider_set(wheel->chroma, chroma);
+  DT_LEAVE_GUI_UPDATE();
+  gui_changed(self, wheel->hue, NULL);
+  dt_dev_add_history_item(self->dev, self, TRUE);
+}
+
+static void _wheel_visibility_changed(GtkToggleButton *toggle,
+                                       dt_iop_colorbalancergb_wheel_t *wheel)
+{
+  DT_GUARD_GUI_UPDATE();
+  const gboolean visible = gtk_toggle_button_get_active(toggle);
+  guint flags = dt_conf_get_int("plugins/darkroom/colorbalancergb/visible_wheels");
+  flags = visible ? flags | wheel->visibility_mask : flags & ~wheel->visibility_mask;
+  dt_conf_set_int("plugins/darkroom/colorbalancergb/visible_wheels", flags);
+  gtk_widget_set_visible(wheel->area, visible);
+}
+
+static void _wheel_new(dt_iop_module_t *self,
+                       dt_iop_colorbalancergb_wheel_t *wheel,
+                       const char *section,
+                       const char *label,
+                       const size_t hue_offset,
+                       const size_t chroma_offset)
+{
+  const dt_iop_colorbalancergb_gui_data_t *g = self->gui_data;
+  wheel->self = self;
+  wheel->visibility_mask = 1U << (wheel - g->wheels);
+  wheel->hue_offset = hue_offset;
+  wheel->chroma_offset = chroma_offset;
+  wheel->area = dtgtk_color_wheel_new();
+  gtk_widget_set_size_request(wheel->area,
+                               DT_PIXEL_APPLY_DPI(88), DT_PIXEL_APPLY_DPI(88));
+  gtk_widget_set_valign(wheel->area, GTK_ALIGN_CENTER);
+  gtk_widget_set_no_show_all(wheel->area, TRUE);
+  g_object_set_data(G_OBJECT(wheel->area), "iop-instance", self);
+  gtk_widget_set_tooltip_text(wheel->area,
+    _("drag to adjust hue and chroma; double-click to reset\n"
+      "ctrl+drag for precision; ctrl+shift+drag to exceed the chroma soft limit\n"
+      "scroll to adjust luminance; right-click for a larger wheel"));
+  g_signal_connect(wheel->area, "color-changed", G_CALLBACK(_wheel_changed), wheel);
+  dt_action_define_iop(self, section, N_("color wheel"), wheel->area,
+                        &dt_action_def_color_wheel);
+  const gboolean visible = dt_conf_get_int
+    ("plugins/darkroom/colorbalancergb/visible_wheels") & wheel->visibility_mask;
+  wheel->toggle = dtgtk_togglebutton_new_full(dtgtk_cairo_paint_modulegroup_color,
+    0, NULL, &(dtgtk_button_config_t){
+      .tooltip = _("show or hide this color wheel"),
+      .action = DT_ACTION(self),
+      .action_section = section,
+      .action_label = N_("show color wheel"),
+      .action_def = &dt_action_def_toggle,
+      .toggled_cb = G_CALLBACK(_wheel_visibility_changed),
+      .toggled_data = wheel,
+      .active = visible,
+    });
+  gtk_widget_set_valign(wheel->toggle, GTK_ALIGN_CENTER);
+  GtkWidget *header = dt_gui_hbox
+    (dt_gui_expand(dt_ui_section_label_new(label)), wheel->toggle);
+  wheel->sliders = dt_gui_expand(dt_gui_vbox());
+  gtk_widget_set_valign(wheel->sliders, GTK_ALIGN_CENTER);
+  GtkWidget *row = dt_gui_hbox(wheel->area, wheel->sliders);
+  gtk_box_set_spacing(GTK_BOX(row), DT_PIXEL_APPLY_DPI(6));
+  gtk_widget_set_visible(wheel->area, visible);
+  dt_gui_box_add(self->widget, header, row);
 }
 
 void gui_focus(dt_iop_module_t *self, gboolean in)
@@ -1721,6 +1830,16 @@ void gui_changed(dt_iop_module_t *self, GtkWidget *w, void *previous)
   DT_LEAVE_GUI_UPDATE();
 
   g->sliders_output_profile = output_profile;
+
+  for(int i = 0; i < 4; i++)
+  {
+    dt_iop_colorbalancergb_wheel_t *wheel = &g->wheels[i];
+    if(!w
+       || w == wheel->hue
+       || w == wheel->chroma
+       || output_profile_changed)
+      dtgtk_color_wheel_update(wheel->area);
+  }
 }
 
 void gui_update(dt_iop_module_t *self)
@@ -1769,6 +1888,16 @@ void gui_update(dt_iop_module_t *self)
   dt_bauhaus_slider_set(g->mask_grey_fulcrum, p->mask_grey_fulcrum);
   dt_bauhaus_slider_set(g->grey_fulcrum, p->grey_fulcrum);
   dt_bauhaus_combobox_set(g->saturation_formula, p->saturation_formula);
+
+  const guint visible = dt_conf_get_int
+    ("plugins/darkroom/colorbalancergb/visible_wheels");
+  for(int i = 0; i < 4; i++)
+  {
+    dt_iop_colorbalancergb_wheel_t *wheel = &g->wheels[i];
+    const gboolean active = visible & wheel->visibility_mask;
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(wheel->toggle), active);
+    gtk_widget_set_visible(wheel->area, active);
+  }
 
   gui_changed(self, NULL, NULL);
   dt_iop_color_picker_reset(self, TRUE);
@@ -1915,8 +2044,11 @@ void gui_init(dt_iop_module_t *self)
 
   const char *hue_picker_tooltip = _("pick opposite color from image\nctrl+click to pick selected color");
 
-  dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "global offset")));
-  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("offset"));
+  _wheel_new(self, &g->wheels[0], N_("offset"),
+             C_("section", "global offset"),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, global_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, global_C));
+  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("offset"), g->wheels[0].sliders);
 
   g->global_Y = dt_bauhaus_slider_from_params(sect, "global_Y");
   dt_bauhaus_slider_set_soft_range(g->global_Y, -0.05, 0.05);
@@ -1935,9 +2067,16 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->global_C, 4);
   dt_bauhaus_slider_set_format(g->global_C, "%");
   gtk_widget_set_tooltip_text(g->global_C, _("chroma of the global color offset"));
+  g->wheels[0].hue = g->global_H;
+  g->wheels[0].chroma = g->global_C;
+  dtgtk_color_wheel_bind(g->wheels[0].area, g->global_H,
+                          g->global_C, g->global_Y);
 
-  dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "shadows lift")));
-  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("lift"));
+  _wheel_new(self, &g->wheels[1], N_("lift"),
+             C_("section", "shadows lift"),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, shadows_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, shadows_C));
+  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("lift"), g->wheels[1].sliders);
 
   g->shadows_Y = dt_bauhaus_slider_from_params(sect, "shadows_Y");
   dt_bauhaus_slider_set_soft_range(g->shadows_Y, -1.0, 1.0);
@@ -1956,9 +2095,16 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->shadows_C, 4);
   dt_bauhaus_slider_set_format(g->shadows_C, "%");
   gtk_widget_set_tooltip_text(g->shadows_C, _("chroma of the color gain in shadows"));
+  g->wheels[1].hue = g->shadows_H;
+  g->wheels[1].chroma = g->shadows_C;
+  dtgtk_color_wheel_bind(g->wheels[1].area, g->shadows_H,
+                          g->shadows_C, g->shadows_Y);
 
-  dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "highlights gain")));
-  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("gain"));
+  _wheel_new(self, &g->wheels[2], N_("gain"),
+             C_("section", "highlights gain"),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, highlights_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, highlights_C));
+  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("gain"), g->wheels[2].sliders);
 
   g->highlights_Y = dt_bauhaus_slider_from_params(sect, "highlights_Y");
   dt_bauhaus_slider_set_soft_range(g->highlights_Y, -0.5, 0.5);
@@ -1977,9 +2123,16 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->highlights_C, 4);
   dt_bauhaus_slider_set_format(g->highlights_C, "%");
   gtk_widget_set_tooltip_text(g->highlights_C, _("chroma of the color gain in highlights"));
+  g->wheels[2].hue = g->highlights_H;
+  g->wheels[2].chroma = g->highlights_C;
+  dtgtk_color_wheel_bind(g->wheels[2].area, g->highlights_H,
+                          g->highlights_C, g->highlights_Y);
 
-  dt_gui_box_add(self->widget, dt_ui_section_label_new(C_("section", "power")));
-  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("power"));
+  _wheel_new(self, &g->wheels[3], N_("power"),
+             C_("section", "power"),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, midtones_H),
+             G_STRUCT_OFFSET(dt_iop_colorbalancergb_params_t, midtones_C));
+  sect = DT_IOP_SECTION_FOR_PARAMS(self, N_("power"), g->wheels[3].sliders);
 
   g->midtones_Y = dt_bauhaus_slider_from_params(sect, "midtones_Y");
   dt_bauhaus_slider_set_soft_range(g->midtones_Y, -0.25, 0.25);
@@ -1998,6 +2151,10 @@ void gui_init(dt_iop_module_t *self)
   dt_bauhaus_slider_set_digits(g->midtones_C, 4);
   dt_bauhaus_slider_set_format(g->midtones_C, "%");
   gtk_widget_set_tooltip_text(g->midtones_C, _("chroma of the color exponent in mid-tones"));
+  g->wheels[3].hue = g->midtones_H;
+  g->wheels[3].chroma = g->midtones_C;
+  dtgtk_color_wheel_bind(g->wheels[3].area, g->midtones_H,
+                          g->midtones_C, g->midtones_Y);
 
   // Page masks
   self->widget = dt_ui_notebook_page(g->notebook, N_("masks"), _("isolate luminances"));

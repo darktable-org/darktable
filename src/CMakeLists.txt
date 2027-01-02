@@ -162,6 +162,7 @@ FILE(GLOB SOURCE_FILES
   "develop/preview_data.c"
   "develop/tiling.c"
   "dtgtk/button.c"
+  "dtgtk/colorwheel.c"
   "dtgtk/culling.c"
   "dtgtk/drawingarea.c"
   "dtgtk/expander.c"

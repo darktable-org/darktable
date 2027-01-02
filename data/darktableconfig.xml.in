@@ -3520,6 +3520,13 @@
     <longdescription>height of filmic rgb graph in per cent</longdescription>
   </dtconfig>
   <dtconfig>
+    <name>plugins/darkroom/colorbalancergb/visible_wheels</name>
+    <type min="0" max="15">int</type>
+    <default>0</default>
+    <shortdescription>visible color balance rgb wheels</shortdescription>
+    <longdescription>visibility flags for the offset, lift, gain and power color wheels</longdescription>
+  </dtconfig>
+  <dtconfig>
     <name>plugins/darkroom/colorbalancergb/graphheight</name>
     <type min="100" max="300">int</type>
     <default>200</default>

@@ -53,7 +53,9 @@ changes (where available).
 
 ## UI/UX Improvements
 
-- N/A
+- Added optional color wheels beside the sliders in color balance rgb's
+  "4 ways" tab. Each wheel can be shown independently to adjust hue and
+  chroma together by dragging.
 
 ## Performance Improvements
 
