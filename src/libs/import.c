@@ -2155,15 +2155,24 @@ static void _import_from_dialog_new(dt_lib_module_t* self)
   gtk_window_set_focus(GTK_WINDOW(d->from.dialog), NULL);
 }
 
-static void _import_set_collection(const char *dirname)
+static void _import_set_collection(const char *dirname, const gboolean recursive)
 {
   if(dirname)
   {
     dt_collection_properties_t property =
       dt_conf_get_int("plugins/lighttable/collect/item0");
 
-    if(property != DT_COLLECTION_PROP_FOLDERS
-       && property != DT_COLLECTION_PROP_FILMROLL)
+    if(recursive)
+    {
+      // a recursive import spans the selected folder and all its
+      // subfolders: use the folders view with its `*` suffix, which
+      // matches the folder itself and every descendant. A filmroll
+      // wildcard (`%%`) is repointed by the collect module to the
+      // shortest descendant filmroll, hiding the other subfolders.
+      property = DT_COLLECTION_PROP_FOLDERS;
+    }
+    else if(property != DT_COLLECTION_PROP_FOLDERS
+            && property != DT_COLLECTION_PROP_FILMROLL)
     {
       // the current collection is not based on filmrolls or folders
       // fallback to DT_COLLECTION_PROP_FILMROLL. Otherwise we keep
@@ -2172,7 +2181,14 @@ static void _import_set_collection(const char *dirname)
     }
     dt_conf_set_int("plugins/lighttable/collect/num_rules", 1);
     dt_conf_set_int("plugins/lighttable/collect/item0", property);
-    dt_conf_set_string("plugins/lighttable/collect/string0", dirname);
+    if(recursive)
+    {
+      gchar *value = g_strconcat(dirname, "*", NULL);
+      dt_conf_set_string("plugins/lighttable/collect/string0", value);
+      g_free(value);
+    }
+    else
+      dt_conf_set_string("plugins/lighttable/collect/string0", dirname);
     dt_collection_update_query(darktable.collection,
                                DT_COLLECTION_CHANGE_NEW_QUERY, DT_COLLECTION_PROP_UNDEF,
                                NULL);
@@ -2283,11 +2299,15 @@ static void _import_from_dialog_run(dt_lib_module_t* self)
 
       if(d->import_case == DT_IMPORT_INPLACE)
       {
-        // point at the filmroll of the first imported image, not the
-        // folder selected in the dialog: with recursive import the two
-        // differ, and a wildcard on the parent matches every subfolder's
-        // filmroll instead of the one the image landed in
-        _import_set_collection(import_dirname);
+        // with recursive import, point at the folder selected in the
+        // dialog so all subfolders are shown; otherwise point at the
+        // filmroll of the first imported image
+        gchar *selected_folder = NULL;
+        const gboolean recursive = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(d->recursive))
+                                   && (selected_folder = dt_conf_get_path("ui_last/import_last_directory"))
+                                   && selected_folder[0];
+        _import_set_collection(recursive ? selected_folder : import_dirname, recursive);
+        g_free(selected_folder);
         g_free(import_dirname);
         const dt_imgid_t imgid = dt_conf_get_int("ui_last/import_last_image");
         if(unique && dt_is_valid_imgid(imgid))
