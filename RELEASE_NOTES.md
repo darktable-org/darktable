@@ -132,6 +132,9 @@ changes (where available).
   a mask shape being drawn, which made small values hard to set. They
   are logarithmic again and no longer round to whole percents.
 
+- Fixed the image information panel pairing one metadata tag's name
+  with another tag's value after a row reorder or a newly added tag.
+
 ## Lua
 
 ### API Version
