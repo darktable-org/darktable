@@ -297,18 +297,27 @@ static void _undo_do_undo_redo(dt_undo_t *self,
                              DT_COLLECTION_CHANGE_RELOAD, DT_COLLECTION_PROP_UNDEF, imgs);
 }
 
+// the darkroom's undo only restores the edit and leaves the work to the
+// pipes, so the busy cursor would only delay it by a pass of the GTK main
+// loop, 25 ms in a Xvfb darkroom
+static void _undo_do_undo_redo_busy(dt_undo_t *self,
+                                    const uint32_t filter,
+                                    const dt_undo_action_t action)
+{
+  const gboolean busy = filter != DT_UNDO_DEVELOP;
+  if(busy) dt_gui_cursor_set_busy();
+  _undo_do_undo_redo(self, filter, action);
+  if(busy) dt_gui_cursor_clear_busy();
+}
+
 void dt_undo_do_redo(dt_undo_t *self, const uint32_t filter)
 {
-  dt_gui_cursor_set_busy();
-  _undo_do_undo_redo(self, filter, DT_ACTION_REDO);
-  dt_gui_cursor_clear_busy();
+  _undo_do_undo_redo_busy(self, filter, DT_ACTION_REDO);
 }
 
 void dt_undo_do_undo(dt_undo_t *self, const uint32_t filter)
 {
-  dt_gui_cursor_set_busy();
-  _undo_do_undo_redo(self, filter, DT_ACTION_UNDO);
-  dt_gui_cursor_clear_busy();
+  _undo_do_undo_redo_busy(self, filter, DT_ACTION_UNDO);
 }
 
 static void _undo_clear_list(GList **list, const uint32_t filter)

@@ -702,6 +702,46 @@ static gboolean _create_deleted_modules(GList **_iop_list, GList *history_list)
   return changed;
 }
 
+// used for undo and redo when no module instance was added or removed.
+// It restores the history the same way a click in the history panel does,
+// which keeps the pipe caches and is much faster than rebuilding the pipes.
+// As after such a click, the database is updated later, not here
+static void _pop_undo_same_instances(dt_develop_t *dev,
+                                     dt_undo_history_t *hist)
+{
+  dt_dev_undo_start_record(dev);
+  dt_pthread_mutex_lock(&dev->history_mutex);
+
+  GList *history = dev->history;
+  const int history_end = dev->history_end;
+  GList *iop_order_list = dev->iop_order_list;
+  dev->history = hist->history;
+  dev->history_end = hist->history_end;
+  dev->iop_order_list = hist->iop_order_list;
+  hist->history = history;
+  hist->history_end = history_end;
+  hist->iop_order_list = iop_order_list;
+
+  dev->focus_hash = FALSE;
+  dev->history_sealed = FALSE;
+
+  // dt_dev_pop_history_items() replaces the shapes only if an item between
+  // the old and the new position has some, but the swapped history can
+  // have other shapes at the same position
+  const dt_dev_history_item_t *forms = NULL;
+  const GList *h = dev->history;
+  for(int i = 0; i < dev->history_end && h; i++, h = g_list_next(h))
+    if(((dt_dev_history_item_t *)h->data)->forms) forms = h->data;
+  dt_masks_replace_current_forms(dev, forms ? forms->forms : NULL);
+
+  dt_dev_pop_history_items(dev, dev->history_end);
+
+  dt_pthread_mutex_unlock(&dev->history_mutex);
+
+  dt_dev_reorder_gui_module_list(dev);
+  dt_dev_undo_end_record(dev);
+}
+
 static void _pop_undo(gpointer user_data,
                       dt_undo_type_t type,
                       dt_undo_data_t data,
@@ -756,34 +796,43 @@ static void _pop_undo(gpointer user_data,
     // be triggered by the calls below
     d->record_undo = FALSE;
 
-    dt_pthread_mutex_lock(&dev->history_mutex);
+    if(!pipe_remove)
+    {
+      g_list_free(iop_temp);
+      dt_dev_pixelpipe_unlock_all(dev);
+      _pop_undo_same_instances(dev, hist);
+    }
+    else
+    {
+      dt_pthread_mutex_lock(&dev->history_mutex);
 
-    hist->history = dev->history;
-    hist->history_end = dev->history_end;
-    hist->iop_order_list = dev->iop_order_list;
+      hist->history = dev->history;
+      hist->history_end = dev->history_end;
+      hist->iop_order_list = dev->iop_order_list;
 
-    dev->history = history_temp;
-    dev->history_end = history_end_temp;
-    dev->iop_order_list = iop_order_list_temp;
+      dev->history = history_temp;
+      dev->history_end = history_end_temp;
+      dev->iop_order_list = iop_order_list_temp;
 
-    g_list_free(dev->iop);
-    dev->iop = iop_temp;
+      g_list_free(dev->iop);
+      dev->iop = iop_temp;
 
-    // topology has changed
-    dt_dev_pixelpipe_rebuild(dev);
+      // topology has changed
+      dt_dev_pixelpipe_rebuild(dev);
 
-    // if dev->iop has changed reflect that on module list
-    if(pipe_remove) dt_dev_reorder_gui_module_list(dev);
+      // if dev->iop has changed reflect that on module list
+      if(pipe_remove) dt_dev_reorder_gui_module_list(dev);
 
-    // write new history and reload
-    dt_dev_write_history(dev);
-    dt_dev_reload_history_items(dev);
+      // write new history and reload
+      dt_dev_write_history(dev);
+      dt_dev_reload_history_items(dev);
 
-    dt_pthread_mutex_unlock(&dev->history_mutex);
+      dt_pthread_mutex_unlock(&dev->history_mutex);
 
-    dt_ioppr_resync_modules_order(dev);
+      dt_ioppr_resync_modules_order(dev);
 
-    dt_dev_pixelpipe_unlock_all(dev);
+      dt_dev_pixelpipe_unlock_all(dev);
+    }
 
     dt_dev_modulegroups_set(darktable.develop,
                             dt_dev_modulegroups_get(darktable.develop));
