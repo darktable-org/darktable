@@ -42,14 +42,16 @@ char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **
 char *dt_bridge_encode_params_hex(const char *op, void *fields_jsonobject, char **err);
 
 /** render a raw (by path or imgid) through the base pipeline plus an optional
-    module `stack` (JsonArray*), on a throwaway duplicate so the source is
-    untouched; on success hands back a g_malloc'd PNG in png_out / png_len */
+    module `stack` (JsonArray*). the stack is only a preview unless `commit` is
+    set, which writes it to the history and sidecar of the image named by imgid;
+    on success hands back a g_malloc'd PNG in png_out / png_len */
 gboolean dt_bridge_render_png(const char *path, int imgid_in, int width, int height,
                               void *stack_jsonarray, gboolean disable_tone_mappers,
-                              int history_end, uint8_t **png_out, size_t *png_len,
-                              char **err);
+                              int history_end, gboolean commit,
+                              uint8_t **png_out, size_t *png_len, char **err);
 
-/** like render, but returns per-channel statistics as JSON instead of a PNG */
+/** like render, but returns per-channel statistics as JSON instead of a PNG,
+    and never keeps the stack */
 char *dt_bridge_image_stats_json(const char *path, int imgid_in, int width, int height,
                                  void *stack_jsonarray, gboolean disable_tone_mappers,
                                  int history_end, char **err);
@@ -85,8 +87,11 @@ char *dt_bridge_get_conf_json(const char *key, char **err);
 char *dt_bridge_list_conf_json(const char *prefix);
 
 /** refuse every tool that edits the library, and roll back the history
-    darktable auto-applies the first time it renders an undeveloped image */
+    darktable auto-applies the first time it exports an undeveloped image */
 void dt_bridge_set_read_only(const gboolean on);
+
+/** nothing outlives this server, so refuse to save a style that would */
+void dt_bridge_set_adhoc(const gboolean on);
 
 /** clear an image's edit history */
 gboolean dt_bridge_reset_history(int imgid, char **err);

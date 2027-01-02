@@ -150,6 +150,11 @@ static void _handle_tools_call(FILE *out, JsonNode *id, JsonObject *req)
   {
     JsonNode *an = json_object_get_member(params, "arguments");
     if(JSON_NODE_HOLDS_OBJECT(an)) args = json_node_get_object(an);
+    else if(!JSON_NODE_HOLDS_NULL(an))
+    {
+      _send_error(out, id, ERR_INVALID_PARAMS, "arguments must be an object");
+      return;
+    }
   }
 
   gboolean found = FALSE;
@@ -234,6 +239,12 @@ void mcp_jsonrpc_loop(FILE *in, FILE *out)
     {
       if(id) _send_error(out, id, ERR_INVALID_REQUEST, "missing method");
     }
+    else if(!id)
+    {
+      // a notification: it must not be answered, and a client that cannot be told
+      // about a failure did not mean to run a tool. only a shutdown needs no reply
+      if(!strcmp(method, "shutdown")) done = TRUE;
+    }
     else if(!strcmp(method, "initialize"))
       _send_result(out, id, _initialize_result());
     else if(!strcmp(method, "tools/list"))
@@ -242,14 +253,12 @@ void mcp_jsonrpc_loop(FILE *in, FILE *out)
       _handle_tools_call(out, id, req);
     else if(!strcmp(method, "ping"))
       _send_result(out, id, _empty_object());
-    else if(g_str_has_prefix(method, "notifications/"))
-      { /* notifications get no response */ }
     else if(!strcmp(method, "shutdown"))
     {
       _send_result(out, id, _empty_object());
       done = TRUE;
     }
-    else if(id)
+    else
       _send_error(out, id, ERR_METHOD_NOT_FOUND, "method not found");
 
     g_object_unref(parser);

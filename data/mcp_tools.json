@@ -2,11 +2,13 @@
   {
     "name": "list_modules",
     "description": "List all darktable processing modules with their current param version and whether they expose introspection.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
   },
   {
     "name": "module_schema",
-    "description": "Describe a module's parameter layout: each field's name, type, byte offset, and min/max/default (enum values listed).",
+    "description": "Describe a module's parameter layout: each field's name, type, byte offset, and min/max/default (enum values listed). A name with [] is an array: `dimensions` gives the count for each [], and an index from 0 goes inside, e.g. red[1] or basecurve[0][2].x.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -18,7 +20,8 @@
   },
   {
     "name": "decode_params",
-    "description": "Decode a hex op_params blob into named field values for the given module (blob must match the module's current param size).",
+    "description": "Decode a hex op_params blob into named field values for the given module (blob must match the module's current param size). Arrays come as JSON arrays, those of objects without their unused, all-zero tail.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -32,11 +35,12 @@
   {
     "name": "encode_params",
     "description": "Seed a module's default params, apply the given fields (numbers, or symbolic names for enums), and return a hex op_params blob. A number outside the field's introspected min/max is rejected rather than clamped; module_schema publishes those bounds.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
         "operation": { "type": "string" },
-        "fields": { "description": "field name -> value. a number must sit within the min/max module_schema reports for that field, or the call is rejected; enums take their symbolic name or their integer value", "type": "object" }
+        "fields": { "description": "field name -> value. name one array element (\"red[1]\": 0.5), or give the whole array (\"red\": [1, 0.5, 0, 0]). a number must sit within the min/max module_schema reports for that field, or the call is rejected; enums take their symbolic name or their integer value", "type": "object" }
       },
       "required": ["operation"],
       "additionalProperties": false
@@ -44,7 +48,8 @@
   },
   {
     "name": "render",
-    "description": "Develop a raw (by input.path or input.imgid) through the base pipeline plus an optional module stack, returning a PNG preview. Each stack entry is {operation, params{} or blob_hex, multi_priority?, enabled?, before?, after?}. A stack is written to the image's history and is how an edit is committed; use --read-only or an in-memory library to render without persisting.",
+    "description": "Develop a raw (by input.path or input.imgid) through the base pipeline plus an optional module stack, returning a PNG preview. Each stack entry is {operation, params{} or blob_hex, multi_priority?, enabled?, before?, after?}. The stack is a preview: the image is left as it was unless commit is true, which is how an edit is kept.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -53,12 +58,13 @@
           "properties": {
             "path": { "type": "string" },
             "imgid": { "type": "integer" }
-          }
+          },
+          "additionalProperties": false
         },
         "width": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 1024x1024", "type": "integer" },
         "height": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 1024x1024", "type": "integer" },
         "stack": {
-          "description": "edits layered on top of the base state and written to the image's own history, so they persist; run the server with --read-only, or against an in-memory library, to render without committing",
+          "description": "edits layered on top of the base state, for this request only unless commit is true",
           "type": "array",
           "items": {
             "type": "object",
@@ -66,16 +72,19 @@
               "operation": { "type": "string" },
               "before": { "description": "place this module immediately before the named one in the pipeline. relative rather than a raw iop_order, which is an opaque number a caller cannot choose sensibly. read current positions from get_history", "type": "string" },
               "after": { "description": "place this module immediately after the named one in the pipeline", "type": "string" },
-              "params": { "description": "field name -> value, encoded exactly as encode_params does: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
+              "params": { "description": "field name -> value, encoded exactly as encode_params does, array elements such as \"red[1]\" included: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
               "blob_hex": { "type": "string" },
-              "multi_priority": { "type": "integer" },
+              "multi_priority": { "description": "which instance of the module to change, as get_history reports it; 0, the first, when omitted", "type": "integer" },
+              "new_instance": { "description": "add another instance of the module with its default values and apply this entry to it, instead of changing an existing one. it is placed after the first instance unless before or after says otherwise, and gets the next free multi_priority, by which later entries can refer to it", "type": "boolean" },
               "enabled": { "type": "boolean" }
             },
-            "required": ["operation"]
+            "required": ["operation"],
+            "additionalProperties": false
           }
         },
-        "disable_tone_mappers": { "description": "switch off whichever tone mapper darktable auto-applies, as set by plugins/darkroom/workflow, so that a tone mapper you add in the stack owns the tone curve. WARNING: this is written to the image's history and its sidecar like any other edit, so it outlives the request; reset_history undoes it", "type": "boolean" },
-        "history_end": { "description": "how many entries of the image's existing history to apply, counted from the start; -1 or omitted uses all of it. applied before `stack`, so the two compose: history_end picks the base state and stack adds edits on top of it. WARNING: combined with a stack this rewrites the image's history -- entries past history_end are dropped for good. on its own it changes nothing", "type": "integer" }
+        "commit": { "description": "write the stack, and disable_tone_mappers, to the image's history and sidecar so that they persist. needs input.imgid, and is refused when the server runs with --read-only. false or omitted changes nothing", "type": "boolean" },
+        "disable_tone_mappers": { "description": "switch off whichever tone mapper darktable auto-applies, as set by plugins/darkroom/workflow, so that a tone mapper you add in the stack owns the tone curve.", "type": "boolean" },
+        "history_end": { "description": "how many entries of the image's existing history to apply, counted from the start; -1 or omitted uses all of it. applied before `stack`, so the two compose: history_end picks the base state and stack adds edits on top of it. WARNING: with commit and a stack this rewrites the image's history -- entries past history_end are dropped for good. otherwise it changes nothing", "type": "integer" }
       },
       "required": ["input"],
       "additionalProperties": false
@@ -83,7 +92,8 @@
   },
   {
     "name": "image_stats",
-    "description": "Like render, but returns per-channel statistics (min/max/mean/p1/p50/p99 + clip counts) of the developed preview instead of a PNG. Useful for measuring the tonal effect of a param change.",
+    "description": "Like render, but returns per-channel statistics (min/max/mean/p1/p50/p99 + clip counts) of the developed preview instead of a PNG. Useful for measuring the tonal effect of a param change; it never changes the image.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -92,13 +102,32 @@
           "properties": {
             "path": { "type": "string" },
             "imgid": { "type": "integer" }
-          }
+          },
+          "additionalProperties": false
         },
         "width": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 512x512", "type": "integer" },
         "height": { "description": "bounding box in pixels, not a target size: the image is fitted inside width x height keeping aspect ratio, so the smaller constraint wins. omit or pass 0 to leave a dimension unconstrained, which then limits by the other alone but never enlarges past the image's own size; give both to upscale. with neither given, defaults to 512x512", "type": "integer" },
-        "stack": { "description": "edits layered on top of the base state and written to the image's own history, so they persist; run the server with --read-only, or against an in-memory library, to render without committing", "type": "array", "items": { "type": "object" } },
-        "disable_tone_mappers": { "description": "switch off whichever tone mapper darktable auto-applies, as set by plugins/darkroom/workflow, so that a tone mapper you add in the stack owns the tone curve. WARNING: this is written to the image's history and its sidecar like any other edit, so it outlives the request; reset_history undoes it", "type": "boolean" },
-        "history_end": { "description": "how many entries of the image's existing history to apply, counted from the start; -1 or omitted uses all of it. applied before `stack`, so the two compose: history_end picks the base state and stack adds edits on top of it. WARNING: combined with a stack this rewrites the image's history -- entries past history_end are dropped for good. on its own it changes nothing", "type": "integer" }
+        "stack": {
+          "description": "edits layered on top of the base state, for this request only",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operation": { "type": "string" },
+              "before": { "description": "place this module immediately before the named one in the pipeline. relative rather than a raw iop_order, which is an opaque number a caller cannot choose sensibly. read current positions from get_history", "type": "string" },
+              "after": { "description": "place this module immediately after the named one in the pipeline", "type": "string" },
+              "params": { "description": "field name -> value, encoded exactly as encode_params does, array elements such as \"red[1]\" included: a number outside the field's introspected min/max is rejected, not clamped", "type": "object" },
+              "blob_hex": { "type": "string" },
+              "multi_priority": { "description": "which instance of the module to change, as get_history reports it; 0, the first, when omitted", "type": "integer" },
+              "new_instance": { "description": "add another instance of the module with its default values and apply this entry to it, instead of changing an existing one. it is placed after the first instance unless before or after says otherwise, and gets the next free multi_priority, by which later entries can refer to it", "type": "boolean" },
+              "enabled": { "type": "boolean" }
+            },
+            "required": ["operation"],
+            "additionalProperties": false
+          }
+        },
+        "disable_tone_mappers": { "description": "switch off whichever tone mapper darktable auto-applies, as set by plugins/darkroom/workflow, so that a tone mapper you add in the stack owns the tone curve.", "type": "boolean" },
+        "history_end": { "description": "how many entries of the image's existing history to apply, counted from the start; -1 or omitted uses all of it. applied before `stack`, so the two compose: history_end picks the base state and stack adds edits on top of it.", "type": "integer" }
       },
       "required": ["input"],
       "additionalProperties": false
@@ -107,6 +136,7 @@
   {
     "name": "import_images",
     "description": "add files to the library so they can be edited, rated and exported by imgid. this is the way images should enter darktable: rendering by input.path instead imports the file only for that one request and then removes it again, keeping nothing. give 'paths', or a 'folder' to add a whole shoot",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -121,26 +151,30 @@
   {
     "name": "list_film_rolls",
     "description": "the library's film rolls: `name` as darktable displays it, the full `folder` path, and the image count. a film roll is darktable's unit for an imported folder. list them to discover what list_images can filter on -- `film_roll` for an exact id, or `folder` for a substring that also spans a parent directory holding several rolls",
-    "inputSchema": { "type": "object", "properties": {} }
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
+    "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
   },
   {
     "name": "list_images",
     "description": "List images in the library with their rating and color labels, optionally filtered by folder, minimum rating, color label or rejected flag. Point the server at a catalog with --core --library <db> or --core --configdir <dir>.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
         "limit": { "description": "maximum images to return; omit for all", "type": "integer" },
         "film_roll": { "description": "exact film roll id from list_film_rolls", "type": "integer" },
         "folder": { "description": "substring of the film roll's folder path, e.g. \"2026-02\"; use film_roll for an exact match", "type": "string" },
-        "rating": { "description": "minimum star rating, 0-5. omit for any", "type": "integer" },
+        "rating": { "description": "minimum star rating, 0-5. leaves out rejected images unless rejected is set. omit for any", "type": "integer" },
         "color": { "description": "only images carrying this color label: red, yellow, green, blue or purple", "type": "string" },
         "rejected": { "description": "only images flagged as rejected", "type": "boolean" }
-      }
+      },
+      "additionalProperties": false
     }
   },
   {
     "name": "get_history",
-    "description": "Return the current edit-history stack of a library image, decoded per module (num, operation, version, enabled, multi_priority, fields).",
+    "description": "Return the current edit-history stack of a library image, decoded per module (num, operation, version, enabled, active, multi_priority, fields). Entries with active false were undone in the darkroom and have no effect on the image.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": { "imgid": { "type": "integer" } },
@@ -151,38 +185,45 @@
   {
     "name": "get_metadata",
     "description": "camera, lens, exposure and sensor data for one image: ISO, shutter, aperture, focal length, exposure bias, capture time, and the raw black level and white point. the `raw` block gives the sensor's actual black level and white point, which is the shadow and highlight headroom available; it appears only once the image has been through the pipeline at least once, since rawprepare is what reads those values, so render it before relying on them",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
         "imgid": { "description": "image to describe", "type": "integer" }
       },
-      "required": ["imgid"]
+      "required": ["imgid"],
+      "additionalProperties": false
     }
   },
   {
     "name": "list_conf",
     "description": "list darktable's declared configuration settings with their current value, type, default and allowed range. read-only: a setting is changed by restarting the server with --conf key=value, which keeps every result within one session comparable",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
         "prefix": { "description": "only keys starting with this, e.g. \"plugins/darkroom/\". the full namespace is large and mostly unrelated to rendering", "type": "string" }
-      }
+      },
+      "additionalProperties": false
     }
   },
   {
     "name": "get_conf",
     "description": "one configuration setting with its current value, type, default and allowed range. settings such as plugins/darkroom/workflow and write_sidecar_files change what render and export produce, so reading them explains results that otherwise look wrong",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
         "key": { "description": "configuration key, e.g. \"plugins/darkroom/workflow\"", "type": "string" }
       },
-      "required": ["key"]
+      "required": ["key"],
+      "additionalProperties": false
     }
   },
   {
     "name": "set_rating",
     "description": "set the star rating on one or more images, or reject them. reject is a flag beside the stars rather than a rating value, so a rejected frame keeps the rating it had. takes a list because rating is how a shoot is culled",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -190,12 +231,14 @@
         "rating": { "description": "0-5 stars; required unless reject is set", "type": "integer" },
         "reject": { "description": "flag these as rejected instead of setting stars", "type": "boolean" }
       },
-      "required": ["imgids"]
+      "required": ["imgids"],
+      "additionalProperties": false
     }
   },
   {
     "name": "set_color_label",
     "description": "set or toggle a color label on one or more images",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -203,12 +246,14 @@
         "color": { "description": "red, yellow, green, blue or purple", "type": "string" },
         "toggle": { "description": "remove the label from images that already carry it, rather than setting it everywhere", "type": "boolean" }
       },
-      "required": ["imgids", "color"]
+      "required": ["imgids", "color"],
+      "additionalProperties": false
     }
   },
   {
     "name": "list_styles",
     "description": "List saved darktable styles as { total, styles: [{name, description}] }. total counts every match, so a 'limit' that cut the list short is visible.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -221,6 +266,7 @@
   {
     "name": "apply_style",
     "description": "Apply a saved style to the history of one image (imgid) or several (imgids).",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -236,6 +282,7 @@
   {
     "name": "save_style",
     "description": "Create a new saved style from a library image's current history.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -250,17 +297,20 @@
   {
     "name": "reset_history",
     "description": "clear an image's edit history, returning it to the state it had on import. refused when the server runs with --read-only",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
         "imgid": { "description": "image to clear", "type": "integer" }
       },
-      "required": ["imgid"]
+      "required": ["imgid"],
+      "additionalProperties": false
     }
   },
   {
     "name": "import_style",
     "description": "Import a .dtstyle file into the styles database.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": { "path": { "type": "string" } },
@@ -270,7 +320,8 @@
   },
   {
     "name": "export_images",
-    "description": "Develop and write image files: one image via input, or several via imgids. names a target with out_path/out_dir, or leaves it to darktable's configured export location. reports the paths written, and under skipped/skipped_paths any target left alone because a file was already there and darktable's conflict policy says to skip.",
+    "description": "Develop and write image files: one image via input, or several via imgids. writes each image as it already is: edits (stack, disable_tone_mappers) belong to render. names a target with out_path/out_dir, or leaves it to darktable's configured export location. reports the paths written, and under skipped/skipped_paths any target left alone because a file was already there and darktable's conflict policy says to skip.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -279,10 +330,11 @@
           "properties": {
             "path": { "type": "string" },
             "imgid": { "type": "integer" }
-          }
+          },
+          "additionalProperties": false
         },
-        "out_path": { "description": "destination file for a single image. omit out_path and out_dir to let darktable choose, which by default is $(FILE_FOLDER)/darktable_exported/ beside each source file", "type": "string" },
-        "format": { "description": "output format: jpeg, png, tiff, webp, jxl, avif, exr, pfm, ppm, j2k (whichever your build has). inferred from out_path's extension when omitted, else darktable's configured export format, which ships as jpeg", "type": "string" },
+        "out_path": { "description": "destination file for a single image. an existing file is never overwritten: a free name such as name_01.jpg is taken instead, or the export is skipped when darktable's conflict policy says so. read the actual path from the reply. omit out_path and out_dir to let darktable choose, which by default is $(FILE_FOLDER)/darktable_exported/ beside each source file", "type": "string" },
+        "format": { "description": "output format: jpeg, png, tiff, webp, jxl, avif, exr, pfm, ppm, j2k (whichever your build has). inferred from out_path's extension when omitted, and refused when it does not match that extension; else darktable's configured export format, which ships as jpeg", "type": "string" },
         "quality": { "description": "encoder quality for the lossy formats (jpeg, webp, jxl, avif); the format's configured default is used when omitted", "type": "integer" },
         "upscale": { "description": "allow the export to be larger than the source image", "type": "boolean" },
         "high_quality": { "description": "high quality resampling: slower, better on big downscales", "type": "boolean" },

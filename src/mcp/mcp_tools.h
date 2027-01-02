@@ -20,9 +20,12 @@
 
 #include <json-glib/json-glib.h>
 
-/** load tool metadata (name/description/inputSchema) from a JSON file; returns
+/** load tool metadata (name/description/annotations/inputSchema) from a JSON file; returns
     the number of tools, or -1 if the file is missing or not a JSON array */
 int mcp_tools_load(const char *path);
+
+/** leave the tools that only edit the library out of mcp_tools_list_node() */
+void mcp_tools_set_read_only(const gboolean on);
 
 /** JSON array of tool descriptors for a `tools/list` result (caller owns it) */
 JsonNode *mcp_tools_list_node(void);

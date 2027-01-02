@@ -32,6 +32,7 @@
 #include "views/view.h"
 #include "common/introspection.h"
 #include "common/iop_order.h"
+#include "common/mipmap_cache.h"
 #include "common/history.h"
 #include "common/styles.h"
 #include "common/usermanual_url.h"
@@ -41,8 +42,10 @@
 #include "imageio/imageio_module.h"
 
 #include <cairo/cairo.h>
+#include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 #include <limits.h>
+#include <math.h>
 #include <sqlite3.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,6 +60,14 @@ static gboolean _read_only = FALSE;
 void dt_bridge_set_read_only(const gboolean on)
 {
   _read_only = on;
+}
+
+// set when the whole catalog is in memory and goes away with the server
+static gboolean _adhoc = FALSE;
+
+void dt_bridge_set_adhoc(const gboolean on)
+{
+  _adhoc = on;
 }
 
 static void _seterr(char **err, const char *fmt, ...)
@@ -141,11 +152,13 @@ static const char *_type_name(dt_introspection_type_t t)
     case DT_INTROSPECTION_TYPE_USHORT: return "ushort";
     case DT_INTROSPECTION_TYPE_BOOL:   return "bool";
     case DT_INTROSPECTION_TYPE_ENUM:   return "enum";
+    case DT_INTROSPECTION_TYPE_CHAR:   return "string";    // only as an array
+    case DT_INTROSPECTION_TYPE_FLOATCOMPLEX: return "complex";
     default:                           return "other";
   }
 }
 
-// is this a flat scalar leaf we can read/write generically?
+// is this a single number, switch or enum value?
 static gboolean _is_scalar(dt_introspection_type_t t)
 {
   switch(t)
@@ -166,16 +179,40 @@ static gboolean _is_scalar(dt_introspection_type_t t)
   }
 }
 
-// read the scalar at p (of introspection type t) and add it to the builder
+// a type introspection only knows the size of, or an array of those
+static gboolean _is_opaque(dt_introspection_field_t *f)
+{
+  while(f->header.type == DT_INTROSPECTION_TYPE_ARRAY) f = f->Array.field;
+  return f->header.type == DT_INTROSPECTION_TYPE_OPAQUE;
+}
+
+// curves, shapes and the like come as an array of structs sized for the most
+// there can be, and the unused tail of it is zero
+static gboolean _all_zero(const char *p, const size_t size)
+{
+  for(size_t i = 0; i < size; i++)
+    if(p[i]) return FALSE;
+  return TRUE;
+}
+
+// a double JSON can hold: it has no way to write an infinity or a NaN
+static void _add_double(JsonBuilder *b, const double v)
+{
+  if(isfinite(v)) json_builder_add_double_value(b, v);
+  else            json_builder_add_null_value(b);
+}
+
+// read the value at p, described by f, and add it to the builder: a struct as an
+// object, an array as an array, an array of char as a string
 static void _add_value(JsonBuilder *b, dt_introspection_field_t *f, const void *p)
 {
   switch(f->header.type)
   {
     case DT_INTROSPECTION_TYPE_FLOAT:
-      json_builder_add_double_value(b, *(const float *)p);
+      _add_double(b, *(const float *)p);
       break;
     case DT_INTROSPECTION_TYPE_DOUBLE:
-      json_builder_add_double_value(b, *(const double *)p);
+      _add_double(b, *(const double *)p);
       break;
     case DT_INTROSPECTION_TYPE_INT:
       json_builder_add_int_value(b, *(const int *)p);
@@ -208,28 +245,47 @@ static void _add_value(JsonBuilder *b, dt_introspection_field_t *f, const void *
       else     json_builder_add_int_value(b, v);
       break;
     }
+    case DT_INTROSPECTION_TYPE_FLOATCOMPLEX:
+      json_builder_begin_array(b);
+      _add_double(b, ((const float *)p)[0]);
+      _add_double(b, ((const float *)p)[1]);
+      json_builder_end_array(b);
+      break;
+    case DT_INTROSPECTION_TYPE_STRUCT:
+      json_builder_begin_object(b);
+      for(dt_introspection_field_t **c = f->Struct.fields; *c; c++)
+      {
+        if(_is_opaque(*c)) continue;
+        json_builder_set_member_name(b, (*c)->header.field_name);
+        _add_value(b, *c, (const char *)p + (*c)->header.offset - f->header.offset);
+      }
+      json_builder_end_object(b);
+      break;
+    case DT_INTROSPECTION_TYPE_ARRAY:
+    {
+      dt_introspection_field_t *item = f->Array.field;
+      if(item->header.type == DT_INTROSPECTION_TYPE_CHAR)
+      {
+        gchar *raw = g_strndup(p, f->Array.count);
+        gchar *str = g_utf8_make_valid(raw, -1);
+        json_builder_add_string_value(b, str);
+        g_free(str);
+        g_free(raw);
+        break;
+      }
+      size_t n = f->Array.count;
+      const size_t size = item->header.size;
+      if(item->header.type == DT_INTROSPECTION_TYPE_STRUCT)
+        while(n && _all_zero((const char *)p + (n - 1) * size, size)) n--;
+      json_builder_begin_array(b);
+      for(size_t i = 0; i < n; i++)
+        _add_value(b, item, (const char *)p + i * size);
+      json_builder_end_array(b);
+      break;
+    }
     default:
       json_builder_add_null_value(b);
       break;
-  }
-}
-
-// write default value of a scalar field into blob at p
-static void _write_default(dt_introspection_field_t *f, void *p)
-{
-  switch(f->header.type)
-  {
-    case DT_INTROSPECTION_TYPE_FLOAT:  *(float *)p = f->Float.Default; break;
-    case DT_INTROSPECTION_TYPE_DOUBLE: *(double *)p = f->Double.Default; break;
-    case DT_INTROSPECTION_TYPE_INT:    *(int *)p = f->Int.Default; break;
-    case DT_INTROSPECTION_TYPE_UINT:   *(unsigned int *)p = f->UInt.Default; break;
-    case DT_INTROSPECTION_TYPE_INT8:   *(int8_t *)p = f->Int8.Default; break;
-    case DT_INTROSPECTION_TYPE_UINT8:  *(uint8_t *)p = f->UInt8.Default; break;
-    case DT_INTROSPECTION_TYPE_SHORT:  *(short *)p = f->Short.Default; break;
-    case DT_INTROSPECTION_TYPE_USHORT: *(unsigned short *)p = f->UShort.Default; break;
-    case DT_INTROSPECTION_TYPE_BOOL:   *(gboolean *)p = f->Bool.Default; break;
-    case DT_INTROSPECTION_TYPE_ENUM:   *(int *)p = f->Enum.Default; break;
-    default: break;
   }
 }
 
@@ -312,6 +368,155 @@ char *dt_bridge_list_modules_json(void)
   return out;
 }
 
+// describe a field, or for a struct or array the values inside it. `name` is the
+// path to it as a caller writes it, with [] where an index goes, and `dims` has
+// one count for each of those
+static void _schema_field(JsonBuilder *b, dt_introspection_field_t *f,
+                          const char *name, GArray *dims)
+{
+  if(f->header.type == DT_INTROSPECTION_TYPE_STRUCT)
+  {
+    for(dt_introspection_field_t **c = f->Struct.fields; *c; c++)
+    {
+      gchar *sub = name ? g_strdup_printf("%s.%s", name, (*c)->header.field_name)
+                        : g_strdup((*c)->header.field_name);
+      _schema_field(b, *c, sub, dims);
+      g_free(sub);
+    }
+    return;
+  }
+
+  const gboolean is_string = f->header.type == DT_INTROSPECTION_TYPE_ARRAY
+                          && f->Array.field->header.type == DT_INTROSPECTION_TYPE_CHAR;
+  if(f->header.type == DT_INTROSPECTION_TYPE_ARRAY && !is_string)
+  {
+    GArray *inner = g_array_new(FALSE, FALSE, sizeof(gint64));
+    if(dims) g_array_append_vals(inner, dims->data, dims->len);
+    const gint64 count = f->Array.count;
+    g_array_append_val(inner, count);
+    gchar *sub = g_strconcat(name, "[]", NULL);
+    _schema_field(b, f->Array.field, sub, inner);
+    g_free(sub);
+    g_array_free(inner, TRUE);
+    return;
+  }
+
+  if(!is_string && !_is_scalar(f->header.type)
+     && f->header.type != DT_INTROSPECTION_TYPE_FLOATCOMPLEX)
+    return;
+
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "name");
+  json_builder_add_string_value(b, name);
+  json_builder_set_member_name(b, "type");
+  json_builder_add_string_value(b, _type_name(is_string ? DT_INTROSPECTION_TYPE_CHAR
+                                                        : f->header.type));
+  if(dims)
+  {
+    json_builder_set_member_name(b, "dimensions");
+    json_builder_begin_array(b);
+    for(guint i = 0; i < dims->len; i++)
+      json_builder_add_int_value(b, g_array_index(dims, gint64, i));
+    json_builder_end_array(b);
+  }
+  if(is_string)
+  {
+    json_builder_set_member_name(b, "max_length");
+    json_builder_add_int_value(b, (gint64)f->Array.count - 1);
+  }
+  json_builder_set_member_name(b, "offset");
+  json_builder_add_int_value(b, (gint64)f->header.offset);
+  switch(f->header.type)
+  {
+    case DT_INTROSPECTION_TYPE_FLOAT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_double_value(b, f->Float.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_double_value(b, f->Float.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_double_value(b, f->Float.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_DOUBLE:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_double_value(b, f->Double.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_double_value(b, f->Double.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_double_value(b, f->Double.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_INT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->Int.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->Int.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Int.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_UINT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->UInt.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->UInt.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->UInt.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_INT8:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->Int8.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->Int8.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Int8.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_UINT8:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->UInt8.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->UInt8.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->UInt8.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_SHORT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->Short.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->Short.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Short.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_USHORT:
+      json_builder_set_member_name(b, "min");
+      json_builder_add_int_value(b, f->UShort.Min);
+      json_builder_set_member_name(b, "max");
+      json_builder_add_int_value(b, f->UShort.Max);
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->UShort.Default);
+      break;
+    case DT_INTROSPECTION_TYPE_BOOL:
+      json_builder_set_member_name(b, "default");
+      json_builder_add_boolean_value(b, f->Bool.Default != 0);
+      break;
+    case DT_INTROSPECTION_TYPE_ENUM:
+      json_builder_set_member_name(b, "default");
+      json_builder_add_int_value(b, f->Enum.Default);
+      json_builder_set_member_name(b, "values");
+      json_builder_begin_array(b);
+      for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
+      {
+        json_builder_begin_object(b);
+        json_builder_set_member_name(b, "name");
+        json_builder_add_string_value(b, e->name);
+        json_builder_set_member_name(b, "value");
+        json_builder_add_int_value(b, e->value);
+        json_builder_end_object(b);
+      }
+      json_builder_end_array(b);
+      break;
+    default: break;
+  }
+  json_builder_end_object(b);
+}
+
 char *dt_bridge_module_schema_json(const char *op, char **err)
 {
   dt_iop_module_so_t *so = _find_so(op);
@@ -320,14 +525,13 @@ char *dt_bridge_module_schema_json(const char *op, char **err)
     _seterr(err, "unknown module operation '%s'", op ? op : "(null)");
     return NULL;
   }
-  if(!so->have_introspection || !so->get_introspection || !so->get_introspection_linear)
+  if(!so->have_introspection || !so->get_introspection)
   {
     _seterr(err, "module '%s' has no introspection", op);
     return NULL;
   }
 
   dt_introspection_t *intro = so->get_introspection();
-  dt_introspection_field_t *lin = so->get_introspection_linear();
 
   JsonBuilder *b = json_builder_new();
   json_builder_begin_object(b);
@@ -341,91 +545,13 @@ char *dt_bridge_module_schema_json(const char *op, char **err)
   json_builder_set_member_name(b, "fields");
   json_builder_begin_array(b);
 
-  for(dt_introspection_field_t *f = lin;
-      f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
-  {
-    if(!_is_scalar(f->header.type)) continue;  // skip root struct / arrays / unions
-    json_builder_begin_object(b);
-    json_builder_set_member_name(b, "name");
-    json_builder_add_string_value(b, f->header.field_name);
-    json_builder_set_member_name(b, "type");
-    json_builder_add_string_value(b, _type_name(f->header.type));
-    json_builder_set_member_name(b, "offset");
-    json_builder_add_int_value(b, (gint64)f->header.offset);
-    switch(f->header.type)
-    {
-      case DT_INTROSPECTION_TYPE_FLOAT:
-        json_builder_set_member_name(b, "min");
-        json_builder_add_double_value(b, f->Float.Min);
-        json_builder_set_member_name(b, "max");
-        json_builder_add_double_value(b, f->Float.Max);
-        json_builder_set_member_name(b, "default");
-        json_builder_add_double_value(b, f->Float.Default);
-        break;
-      case DT_INTROSPECTION_TYPE_INT:
-        json_builder_set_member_name(b, "min");
-        json_builder_add_int_value(b, f->Int.Min);
-        json_builder_set_member_name(b, "max");
-        json_builder_add_int_value(b, f->Int.Max);
-        json_builder_set_member_name(b, "default");
-        json_builder_add_int_value(b, f->Int.Default);
-        break;
-      case DT_INTROSPECTION_TYPE_UINT:
-        json_builder_set_member_name(b, "min");
-        json_builder_add_int_value(b, f->UInt.Min);
-        json_builder_set_member_name(b, "max");
-        json_builder_add_int_value(b, f->UInt.Max);
-        json_builder_set_member_name(b, "default");
-        json_builder_add_int_value(b, f->UInt.Default);
-        break;
-      case DT_INTROSPECTION_TYPE_BOOL:
-        json_builder_set_member_name(b, "default");
-        json_builder_add_boolean_value(b, f->Bool.Default != 0);
-        break;
-      case DT_INTROSPECTION_TYPE_ENUM:
-        json_builder_set_member_name(b, "default");
-        json_builder_add_int_value(b, f->Enum.Default);
-        json_builder_set_member_name(b, "values");
-        json_builder_begin_array(b);
-        for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
-        {
-          json_builder_begin_object(b);
-          json_builder_set_member_name(b, "name");
-          json_builder_add_string_value(b, e->name);
-          json_builder_set_member_name(b, "value");
-          json_builder_add_int_value(b, e->value);
-          json_builder_end_object(b);
-        }
-        json_builder_end_array(b);
-        break;
-      default: break;
-    }
-    json_builder_end_object(b);
-  }
+  _schema_field(b, intro->field, NULL, NULL);
 
   json_builder_end_array(b);
   json_builder_end_object(b);
   char *out = _builder_to_string(b);
   g_object_unref(b);
   return out;
-}
-
-// write a { field: value, ... } object for all scalar fields of `blob`
-static void _write_fields_object(dt_iop_module_so_t *so, const void *blob,
-                                 JsonBuilder *b)
-{
-  dt_introspection_field_t *lin = so->get_introspection_linear();
-  json_builder_begin_object(b);
-  for(dt_introspection_field_t *f = lin;
-      f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
-  {
-    if(!_is_scalar(f->header.type)) continue;
-    void *p = so->get_p((void *)blob, f->header.name);
-    if(!p) continue;
-    json_builder_set_member_name(b, f->header.field_name);
-    _add_value(b, f, p);
-  }
-  json_builder_end_object(b);
 }
 
 char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **err)
@@ -436,7 +562,7 @@ char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **
     _seterr(err, "unknown module operation '%s'", op ? op : "(null)");
     return NULL;
   }
-  if(!so->have_introspection || !so->get_introspection || !so->get_p)
+  if(!so->have_introspection || !so->get_introspection)
   {
     _seterr(err, "module '%s' has no introspection", op);
     return NULL;
@@ -463,7 +589,7 @@ char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **
   json_builder_set_member_name(b, "version");
   json_builder_add_int_value(b, intro->params_version);
   json_builder_set_member_name(b, "fields");
-  _write_fields_object(so, blob, b);
+  _add_value(b, intro->field, blob);
   json_builder_end_object(b);
 
   char *out = _builder_to_string(b);
@@ -472,97 +598,241 @@ char *dt_bridge_decode_params_json(const char *op, const char *blob_hex, char **
   return out;
 }
 
-// build a params blob from `defaults`, then overwrite the named fields.
-// `defaults` is NULL when there is no module instance to take them from
+// store a JSON value in a scalar field, refusing one of the wrong type or range.
+// `name` is what the caller called the field, for the message
+static gboolean _set_scalar(dt_iop_module_so_t *so, dt_introspection_field_t *f,
+                            void *p, JsonNode *node, const char *name, char **err)
+{
+  const dt_introspection_type_t type = f->header.type;
+  const GType vt = JSON_NODE_HOLDS_VALUE(node) ? json_node_get_value_type(node)
+                                               : G_TYPE_INVALID;
+
+  if(type == DT_INTROSPECTION_TYPE_ENUM && vt == G_TYPE_STRING)
+  {
+    const char *sym = json_node_get_string(node);
+    for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
+      if(!g_strcmp0(e->name, sym))
+      {
+        *(int *)p = e->value;
+        return TRUE;
+      }
+    _seterr(err, "unknown enum value '%s' for field '%s'", sym, name);
+    return FALSE;
+  }
+  if(type == DT_INTROSPECTION_TYPE_ENUM && vt == G_TYPE_INT64)
+  {
+    const gint64 val = json_node_get_int(node);
+    for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
+      if(e->value == val)
+      {
+        *(int *)p = e->value;
+        return TRUE;
+      }
+    _seterr(err, "%" G_GINT64_FORMAT " is not a value of field '%s'"
+                 " (see module_schema)", val, name);
+    return FALSE;
+  }
+
+  // json-glib reads anything that is not a number as 0
+  const gboolean is_num = type != DT_INTROSPECTION_TYPE_ENUM
+                       && (vt == G_TYPE_INT64 || vt == G_TYPE_DOUBLE);
+  if(!is_num && !(type == DT_INTROSPECTION_TYPE_BOOL && vt == G_TYPE_BOOLEAN))
+  {
+    _seterr(err, "field '%s' of module '%s' needs a %s", name, so->op,
+            type == DT_INTROSPECTION_TYPE_BOOL ? "boolean"
+            : type == DT_INTROSPECTION_TYPE_ENUM ? "value name or number"
+                                                 : "number");
+    return FALSE;
+  }
+
+  // refuse rather than clamp: a silently corrected value would render
+  // fine and leave the caller believing the number they sent was used
+  const double num = json_node_get_double(node);
+  if(type != DT_INTROSPECTION_TYPE_FLOAT && type != DT_INTROSPECTION_TYPE_DOUBLE
+     && num != floor(num))
+  {
+    _seterr(err, "field '%s' of module '%s' needs a whole number", name, so->op);
+    return FALSE;
+  }
+  // a value that is already there may be outside the range: borders ships with an
+  // aspect of -1, and sending back what decode_params returned has to work
+  const gboolean same = type == DT_INTROSPECTION_TYPE_FLOAT
+                     && *(const float *)p == (float)num;
+  double lo = 0.0, hi = 0.0;
+  if(!same && !_num_in_range(f, num, &lo, &hi))
+  {
+    _seterr(err, "field '%s' of module '%s' is %g, outside its range"
+                 " [%g, %g] (see module_schema)", name, so->op, num, lo, hi);
+    return FALSE;
+  }
+  _write_num(f, p, num);
+  return TRUE;
+}
+
+// find the field a name such as "exposure", "red[1]" or "basecurve[0][2].x" stands
+// for, inside the params block `base`. NULL when there is none
+static dt_introspection_field_t *_find_field(dt_introspection_field_t *root,
+                                             void *base, const char *name, void **p)
+{
+  dt_introspection_field_t *f = root;
+  *p = base;
+  const char *s = name;
+  while(TRUE)
+  {
+    const size_t len = strcspn(s, ".[");
+    gchar *member = g_strndup(s, len);
+    *p = dt_introspection_get_child(f, *p, member, &f);
+    g_free(member);
+    if(!*p) return NULL;
+    s += len;
+
+    while(*s == '[')
+    {
+      if(!g_ascii_isdigit(s[1])) return NULL;
+      char *end = NULL;
+      const guint64 i = g_ascii_strtoull(s + 1, &end, 10);
+      if(*end != ']' || i > G_MAXINT) return NULL;
+      *p = dt_introspection_access_array(f, *p, i, &f);
+      if(!*p) return NULL;
+      s = end + 1;
+    }
+    if(!*s) return f;
+    if(*s++ != '.') return NULL;
+  }
+}
+
+// store a JSON value in a field of any type; the inverse of _add_value()
+static gboolean _set_value(dt_iop_module_so_t *so, dt_introspection_field_t *f,
+                           void *p, JsonNode *node, const char *name, char **err)
+{
+  if(_is_scalar(f->header.type)) return _set_scalar(so, f, p, node, name, err);
+
+  if(f->header.type == DT_INTROSPECTION_TYPE_STRUCT)
+  {
+    if(!JSON_NODE_HOLDS_OBJECT(node))
+    {
+      _seterr(err, "field '%s' of module '%s' needs an object", name, so->op);
+      return FALSE;
+    }
+    JsonObject *o = json_node_get_object(node);
+    GList *members = json_object_get_members(o);
+    gboolean ok = TRUE;
+    for(GList *m = members; m && ok; m = g_list_next(m))
+    {
+      gchar *sub = g_strdup_printf("%s.%s", name, (const char *)m->data);
+      dt_introspection_field_t *child = NULL;
+      void *cp = dt_introspection_get_child(f, p, m->data, &child);
+      if(cp)
+        ok = _set_value(so, child, cp, json_object_get_member(o, m->data), sub, err);
+      else
+      {
+        _seterr(err, "unknown field '%s' for module '%s'", sub, so->op);
+        ok = FALSE;
+      }
+      g_free(sub);
+    }
+    g_list_free(members);
+    return ok;
+  }
+
+  if(f->header.type == DT_INTROSPECTION_TYPE_FLOATCOMPLEX)
+  {
+    JsonArray *arr = JSON_NODE_HOLDS_ARRAY(node) ? json_node_get_array(node) : NULL;
+    float v[2] = { 0.0f, 0.0f };
+    gboolean ok = arr && json_array_get_length(arr) == 2;
+    for(int i = 0; ok && i < 2; i++)
+    {
+      JsonNode *n = json_array_get_element(arr, i);
+      const GType t = JSON_NODE_HOLDS_VALUE(n) ? json_node_get_value_type(n)
+                                               : G_TYPE_INVALID;
+      ok = t == G_TYPE_INT64 || t == G_TYPE_DOUBLE;
+      if(ok) v[i] = json_node_get_double(n);
+    }
+    if(ok) memcpy(p, v, sizeof(v));
+    else _seterr(err, "field '%s' of module '%s' needs an array of two numbers",
+                 name, so->op);
+    return ok;
+  }
+
+  if(f->header.type != DT_INTROSPECTION_TYPE_ARRAY)
+  {
+    _seterr(err, "field '%s' of module '%s' cannot be set by name; pass a full"
+                 " blob_hex instead", name, so->op);
+    return FALSE;
+  }
+
+  dt_introspection_field_t *item = f->Array.field;
+  const size_t count = f->Array.count;
+  const size_t size = item->header.size;
+
+  if(item->header.type == DT_INTROSPECTION_TYPE_CHAR)
+  {
+    const char *str = JSON_NODE_HOLDS_VALUE(node)
+                      && json_node_get_value_type(node) == G_TYPE_STRING
+                        ? json_node_get_string(node) : NULL;
+    if(!str || strlen(str) >= count)
+    {
+      _seterr(err, "field '%s' of module '%s' needs a string of at most %zu bytes",
+              name, so->op, count - 1);
+      return FALSE;
+    }
+    // the whole block is hashed, so nothing of the old text may stay behind
+    memset(p, 0, count);
+    memcpy(p, str, strlen(str));
+    return TRUE;
+  }
+
+  JsonArray *arr = JSON_NODE_HOLDS_ARRAY(node) ? json_node_get_array(node) : NULL;
+  const size_t n = arr ? json_array_get_length(arr) : 0;
+  // structs may stop short, as _add_value() writes them
+  const gboolean structs = item->header.type == DT_INTROSPECTION_TYPE_STRUCT;
+  if(!arr || n > count || (n < count && !structs))
+  {
+    _seterr(err, "field '%s' of module '%s' needs an array of %s%zu values",
+            name, so->op, structs ? "at most " : "", count);
+    return FALSE;
+  }
+  for(size_t i = 0; i < n; i++)
+  {
+    gchar *sub = g_strdup_printf("%s[%zu]", name, i);
+    const gboolean ok = _set_value(so, item, (char *)p + i * size,
+                                   json_array_get_element(arr, i), sub, err);
+    g_free(sub);
+    if(!ok) return FALSE;
+  }
+  memset((char *)p + n * size, 0, (count - n) * size);
+  return TRUE;
+}
+
+// build a params blob from `defaults`, then overwrite the named fields
 static uint8_t *_seed_and_apply(dt_iop_module_so_t *so, const void *defaults,
                                 JsonObject *fields, size_t *size, char **err)
 {
   dt_introspection_t *intro = so->get_introspection();
-  dt_introspection_field_t *lin = so->get_introspection_linear();
+  uint8_t *blob = g_malloc(intro->size);
+  memcpy(blob, defaults, intro->size);
 
-  uint8_t *blob = g_malloc0(intro->size);
-
-  if(defaults)
+  GList *members = fields ? json_object_get_members(fields) : NULL;
+  gboolean ok = TRUE;
+  for(GList *it = members; it && ok; it = g_list_next(it))
   {
-    // arrays and curve nodes come across intact, so having one no longer
-    // rules out setting a module's scalar fields by name
-    memcpy(blob, defaults, intro->size);
-  }
-  else
-  {
-    // only scalar defaults are reachable here, and a non-scalar left at
-    // zero would be worse than refusing
-    for(dt_introspection_field_t *f = lin;
-        f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
-      if(!_is_scalar(f->header.type) && f->header.size != intro->size)
-      {
-        _seterr(err, "module '%s' has non-scalar parameters; pass a full blob_hex"
-                     " instead of fields", so->op);
-        g_free(blob);
-        return NULL;
-      }
-
-    for(dt_introspection_field_t *f = lin;
-        f && f->header.type != DT_INTROSPECTION_TYPE_NONE; f++)
+    const char *name = (const char *)it->data;
+    void *p = NULL;
+    dt_introspection_field_t *f = _find_field(intro->field, blob, name, &p);
+    if(f)
+      ok = _set_value(so, f, p, json_object_get_member(fields, name), name, err);
+    else
     {
-      if(!_is_scalar(f->header.type)) continue;
-      void *p = so->get_p(blob, f->header.name);
-      if(p) _write_default(f, p);
+      _seterr(err, "unknown field '%s' for module '%s' (see module_schema)",
+              name, so->op);
+      ok = FALSE;
     }
   }
-
-  if(fields)
+  g_list_free(members);
+  if(!ok)
   {
-    GList *members = json_object_get_members(fields);
-    for(GList *it = members; it; it = g_list_next(it))
-    {
-      const char *name = (const char *)it->data;
-      dt_introspection_field_t *f = so->get_f(name);
-      if(!f || !_is_scalar(f->header.type))
-      {
-        _seterr(err, "unknown or non-scalar field '%s' for module '%s'", name, so->op);
-        g_list_free(members);
-        g_free(blob);
-        return NULL;
-      }
-      void *p = so->get_p(blob, f->header.name);
-      if(!p) continue;
-      JsonNode *node = json_object_get_member(fields, name);
-      if(f->header.type == DT_INTROSPECTION_TYPE_ENUM
-         && json_node_get_value_type(node) == G_TYPE_STRING)
-      {
-        const char *sym = json_node_get_string(node);
-        int val = 0;
-        gboolean found = FALSE;
-        for(dt_introspection_type_enum_tuple_t *e = f->Enum.values; e && e->name; e++)
-          if(!g_strcmp0(e->name, sym)) { val = e->value; found = TRUE; break; }
-        if(!found)
-        {
-          _seterr(err, "unknown enum value '%s' for field '%s'", sym, name);
-          g_list_free(members);
-          g_free(blob);
-          return NULL;
-        }
-        *(int *)p = val;
-      }
-      else
-      {
-        // refuse rather than clamp: a silently corrected value would render
-        // fine and leave the caller believing the number they sent was used
-        const double num = json_node_get_double(node);
-        double lo = 0.0, hi = 0.0;
-        if(!_num_in_range(f, num, &lo, &hi))
-        {
-          _seterr(err, "field '%s' of module '%s' is %g, outside its range"
-                       " [%g, %g] (see module_schema)", name, so->op, num, lo, hi);
-          g_list_free(members);
-          g_free(blob);
-          return NULL;
-        }
-        _write_num(f, p, num);
-      }
-    }
-    g_list_free(members);
+    g_free(blob);
+    return NULL;
   }
 
   *size = intro->size;
@@ -577,14 +847,31 @@ char *dt_bridge_encode_params_hex(const char *op, void *fields_jsonobject, char 
     _seterr(err, "unknown module operation '%s'", op ? op : "(null)");
     return NULL;
   }
-  if(!so->have_introspection || !so->get_introspection || !so->get_p || !so->get_f)
+  if(!so->have_introspection || !so->get_introspection)
   {
     _seterr(err, "module '%s' has no introspection", op);
     return NULL;
   }
 
+  // a module instance knows its defaults, arrays and strings included, which the
+  // introspection data cannot express
+  dt_iop_module_t *module = calloc(1, sizeof(dt_iop_module_t));
+  if(dt_iop_load_module_by_so(module, so, NULL))
+  {
+    free(module);
+    _seterr(err, "could not load module '%s'", op);
+    return NULL;
+  }
+
   size_t size = 0;
-  uint8_t *blob = _seed_and_apply(so, NULL, (JsonObject *)fields_jsonobject, &size, err);
+  uint8_t *blob = NULL;
+  if(module->params_size == (int32_t)so->get_introspection()->size)
+    blob = _seed_and_apply(so, module->default_params,
+                           (JsonObject *)fields_jsonobject, &size, err);
+  else
+    _seterr(err, "module '%s' has no usable defaults", op);
+  dt_iop_cleanup_module(module);
+  free(module);
   if(!blob) return NULL;
   char *hex = _bytes_to_hex(blob, size);
   g_free(blob);
@@ -836,22 +1123,38 @@ static dt_imgid_t _import_file(const char *path, dt_filmid_t *created_film,
 // this a scratch import leaves an .xmp beside the user's raw
 typedef struct dt_mcp_xmp_mute_t
 {
-  gchar *saved;
+  gchar *saved;             // the --conf value this one stands in for, if any
   gboolean active;
 } dt_mcp_xmp_mute_t;
 
+// as an override, not with dt_conf_set_string(): a value given with --conf wins
+// over the preference (conf.c:_conf_get_var), and the preference would be left
+// at "never" in darktablerc should the server die before the unmute
+static void _xmp_override(const char *value)
+{
+  dt_pthread_mutex_lock(&darktable.conf->mutex);
+  if(value)
+    g_hash_table_insert(darktable.conf->override_entries,
+                        g_strdup("write_sidecar_files"), g_strdup(value));
+  else
+    g_hash_table_remove(darktable.conf->override_entries, "write_sidecar_files");
+  dt_pthread_mutex_unlock(&darktable.conf->mutex);
+}
+
 static void _xmp_mute(dt_mcp_xmp_mute_t *m)
 {
-  const char *cur = dt_conf_get_string_const("write_sidecar_files");
-  m->saved = g_strdup(cur ? cur : "on import");
+  dt_pthread_mutex_lock(&darktable.conf->mutex);
+  m->saved = g_strdup(g_hash_table_lookup(darktable.conf->override_entries,
+                                          "write_sidecar_files"));
+  dt_pthread_mutex_unlock(&darktable.conf->mutex);
   m->active = TRUE;
-  dt_conf_set_string("write_sidecar_files", "never");
+  _xmp_override("never");
 }
 
 static void _xmp_unmute(dt_mcp_xmp_mute_t *m)
 {
   if(!m->active) return;
-  dt_conf_set_string("write_sidecar_files", m->saved);
+  _xmp_override(m->saved);
   g_free(m->saved);
   m->saved = NULL;
   m->active = FALSE;
@@ -868,8 +1171,8 @@ typedef struct dt_mcp_scratch_t
 } dt_mcp_scratch_t;
 
 // resolve a request's input to an imgid. a path already in the catalog is
-// refused: reusing the row would make a stack's persistence invisible to the
-// caller, and removing it afterwards would delete their image
+// refused: whether the image's own edits apply would be invisible to the
+// caller, and removing the row afterwards would delete their image
 static dt_imgid_t _resolve_input(const char *path, int imgid_in,
                                  dt_mcp_scratch_t *sc, char **err)
 {
@@ -898,9 +1201,8 @@ static dt_imgid_t _resolve_input(const char *path, int imgid_in,
   if(dt_is_valid_imgid(existing))
   {
     _seterr(err, "'%s' is already in the catalog as imgid %d: use input.imgid %d"
-            " instead, where edits persist and the sidecar follows; add"
-            " history_end 0 to that call to ignore its existing edits",
-            path, existing, existing);
+            " instead; add history_end 0 to that call to ignore its existing"
+            " edits", path, existing, existing);
     return NO_IMGID;
   }
 
@@ -962,8 +1264,8 @@ static void _drop_scratch(dt_mcp_scratch_t *sc)
   _xmp_unmute(&sc->mute);
 }
 
-// under --read-only an image has to come back as it was, and the first pipeline
-// run on an undeveloped one writes out the auto-applied modules
+// a request that must not edit an image has to hand it back as it was, and the
+// first pipeline run on an undeveloped one writes out the auto-applied modules
 // (develop.c:2246 sets the flag, :2847 writes the history)
 typedef struct dt_mcp_pristine_t
 {
@@ -971,13 +1273,14 @@ typedef struct dt_mcp_pristine_t
   dt_mcp_xmp_mute_t mute;
 } dt_mcp_pristine_t;
 
-// arm the rollback, if this run is one that needs it
-static void _pristine_hold(dt_imgid_t imgid, dt_mcp_pristine_t *pr)
+// arm the rollback, if the caller wants one and this run is one that needs it
+static void _pristine_hold(dt_imgid_t imgid, const gboolean hold,
+                           dt_mcp_pristine_t *pr)
 {
   pr->imgid = NO_IMGID;
   pr->mute.saved = NULL;
   pr->mute.active = FALSE;
-  if(!_read_only
+  if(!hold
      || !dt_is_valid_imgid(imgid)
      || !_image_is_undeveloped(dt_database_get(darktable.db), imgid))
     return;
@@ -1008,6 +1311,49 @@ static void _pristine_release(dt_mcp_pristine_t *pr)
   _xmp_unmute(&pr->mute);
 }
 
+// a stack only reaches the pipeline through the image's stored history, so a
+// preview writes it there inside a transaction and never commits that. this
+// takes back everything at once: history, masks, module order, flags, hashes
+static void _preview_begin(dt_mcp_xmp_mute_t *mute)
+{
+  _xmp_mute(mute);
+  dt_database_start_transaction(darktable.db);
+}
+
+static void _preview_end(dt_imgid_t imgid, dt_mcp_xmp_mute_t *mute)
+{
+  dt_database_rollback_transaction(darktable.db);
+  // the cache wrote through to rows that are gone again, so read them back. the
+  // decoded raw has to go with it: its layout (img->buf_dsc) is only known to the
+  // cached entry, and a reloaded one would misread the buffer
+  dt_image_cache_remove(imgid);
+  dt_mipmap_cache_evict_at_size(imgid, DT_MIPMAP_FULL);
+  _xmp_unmute(mute);
+}
+
+// add an instance of a module right after `base`, the way the darkroom's "new
+// instance" does (imageop.c:dt_iop_gui_duplicate): with its own default params
+static dt_iop_module_t *_new_instance(dt_develop_t *dev, dt_iop_module_t *base,
+                                      char **err)
+{
+  if(base->flags() & IOP_FLAGS_ONE_INSTANCE)
+  {
+    _seterr(err, "module '%s' does not support a second instance", base->op);
+    return NULL;
+  }
+
+  // instances are told apart by the history, so the first one has to be in there
+  gboolean known = FALSE;
+  for(GList *h = dev->history; h && !known; h = g_list_next(h))
+    known = ((dt_dev_history_item_t *)h->data)->module == base;
+  if(!known) dt_dev_add_history_item_ext(dev, base, base->enabled, TRUE);
+
+  dt_iop_module_t *mod = dt_dev_module_duplicate_ext(dev, base, TRUE);
+  if(mod) dt_iop_reload_defaults(mod);
+  else    _seterr(err, "could not add an instance of module '%s'", base->op);
+  return mod;
+}
+
 // apply one stack entry to a module instance in dev and snapshot it to history
 static gboolean _apply_entry(dt_develop_t *dev, JsonObject *entry, char **err)
 {
@@ -1019,12 +1365,27 @@ static gboolean _apply_entry(dt_develop_t *dev, JsonObject *entry, char **err)
   const gboolean enabled = json_object_has_member(entry, "enabled")
                      ? json_object_get_boolean_member(entry, "enabled") : TRUE;
 
-  dt_iop_module_t *mod = dt_iop_get_module_by_op_priority(dev->iop, op, multi_priority);
-  if(!mod)
+  const gboolean new_instance = json_object_has_member(entry, "new_instance")
+                     && json_object_get_boolean_member(entry, "new_instance");
+  // its number is darktable's to choose, so asking for one is a mix-up
+  if(new_instance && json_object_has_member(entry, "multi_priority"))
   {
-    _seterr(err, "module '%s' (priority %d) not found in pipe", op, multi_priority);
+    _seterr(err, "'%s': give 'new_instance' or 'multi_priority', not both", op);
     return FALSE;
   }
+
+  dt_iop_module_t *mod =
+    dt_iop_get_module_by_op_priority(dev->iop, op, new_instance ? -1 : multi_priority);
+  if(!mod)
+  {
+    if(dt_iop_get_module_by_op_priority(dev->iop, op, -1))
+      _seterr(err, "module '%s' has no instance with multi_priority %d;"
+                   " new_instance adds one", op, multi_priority);
+    else
+      _seterr(err, "module '%s' not found in pipe", op);
+    return FALSE;
+  }
+  if(new_instance && !(mod = _new_instance(dev, mod, err))) return FALSE;
 
   // relative placement: a raw iop_order is an opaque number a caller has no
   // way to choose sensibly
@@ -1091,16 +1452,15 @@ static gboolean _apply_entry(dt_develop_t *dev, JsonObject *entry, char **err)
       JsonNode *fn = json_object_get_member(entry, "params");
       if(JSON_NODE_HOLDS_OBJECT(fn)) fields = json_node_get_object(fn);
     }
-    if(!mod->so->have_introspection)
+    if(!mod->so->have_introspection
+       || mod->params_size != (int32_t)mod->so->get_introspection()->size)
     {
       _seterr(err, "module '%s' has no introspection for 'params'", op);
       return FALSE;
     }
     // the live block, so setting one field layers onto the image's current
     // values instead of resetting the rest to defaults
-    const void *defaults = (mod->params_size == (int32_t)mod->so->get_introspection()->size)
-      ? mod->params : NULL;
-    blob = _seed_and_apply(mod->so, defaults, fields, &size, err);
+    blob = _seed_and_apply(mod->so, mod->params, fields, &size, err);
     if(!blob) return FALSE;
   }
 
@@ -1228,26 +1588,17 @@ static cairo_surface_t *_render_to_surface(dt_imgid_t imgid, int w, int h,
   return surf;
 }
 
-// commit the requested edits to the image's history. the stack goes to the
-// image itself, not a throwaway copy, so it persists
+// write the requested edits to the image's history. `commit` says they are there
+// to stay, so the sidecar has to follow
 static gboolean _commit_stack(dt_imgid_t work, JsonArray *stack,
                               gboolean disable_tone_mappers, int *history_end,
-                              gboolean scratch, char **err)
+                              gboolean commit, char **err)
 {
   const guint n_stack = stack ? json_array_get_length(stack) : 0;
   const gboolean has_edits = disable_tone_mappers || n_stack > 0;
 
   if(has_edits)
   {
-    // a scratch row is removed again before the request returns, so editing it
-    // changes nothing the caller could keep and needs no read-only refusal
-    if(_read_only && !scratch)
-    {
-      _seterr(err, "server is --read-only: applying a stack would modify image %d",
-              work);
-      return FALSE;
-    }
-
     dt_develop_t dev;
     dt_dev_init(&dev, FALSE);
     dt_dev_load_image(&dev, work);
@@ -1301,7 +1652,7 @@ static gboolean _commit_stack(dt_imgid_t work, JsonArray *stack,
 
     // direct rather than dt_image_synch_xmp(), whose queue is drained by a
     // background job that a request-scoped server outlives
-    if(!scratch) dt_image_write_sidecar_file(work);
+    if(commit) dt_image_write_sidecar_file(work);
   }
   return TRUE;
 }
@@ -1310,7 +1661,7 @@ static gboolean _commit_stack(dt_imgid_t work, JsonArray *stack,
 static cairo_surface_t *_render_surface(const char *path, int imgid_in, int width,
                                         int height, JsonArray *stack,
                                         gboolean disable_tone_mappers, int history_end,
-                                        char **err)
+                                        gboolean commit, char **err)
 {
   // -1 is the only "whole history" value; anything else negative would be
   // stored verbatim by dt_dev_pop_history_items_ext() and then persisted
@@ -1320,19 +1671,39 @@ static cairo_surface_t *_render_surface(const char *path, int imgid_in, int widt
     return NULL;
   }
 
+  if(commit && _read_only)
+  {
+    _seterr(err, "server is --read-only: cannot commit a stack");
+    return NULL;
+  }
+  if(commit && imgid_in <= 0)
+  {
+    _seterr(err, "commit needs input.imgid: a file given by input.path is not kept"
+                 " in the library, so import it with import_images first");
+    return NULL;
+  }
+
   dt_mcp_scratch_t sc = { FALSE, NO_FILMID, NULL, { NULL, FALSE } };
   const dt_imgid_t work = _resolve_input(path, imgid_in, &sc, err);
   if(!dt_is_valid_imgid(work)) return NULL;
 
   // a scratch row is dropped whole, so only an image the caller keeps needs
-  // holding. the two never mute the sidecar at the same time
+  // protecting, and only one of the three mutes the sidecar at a time. without
+  // edits the transaction is not used: it would also take back the raw levels
+  // rawprepare stores, which get_metadata reports
+  const gboolean edits = disable_tone_mappers
+                      || (stack && json_array_get_length(stack) > 0);
+  const gboolean preview = edits && !commit && !sc.active;
+  dt_mcp_xmp_mute_t mute = { NULL, FALSE };
   dt_mcp_pristine_t pr;
-  _pristine_hold(sc.active ? NO_IMGID : work, &pr);
+  _pristine_hold(work, !commit && !preview && !sc.active, &pr);
+  if(preview) _preview_begin(&mute);
 
   cairo_surface_t *surf = NULL;
-  if(_commit_stack(work, stack, disable_tone_mappers, &history_end, sc.active, err))
+  if(_commit_stack(work, stack, disable_tone_mappers, &history_end, commit, err))
     surf = _render_to_surface(work, width, height, history_end, err);
 
+  if(preview) _preview_end(work, &mute);
   _pristine_release(&pr);
   if(sc.active) _drop_scratch(&sc);
   return surf;
@@ -1347,13 +1718,13 @@ static cairo_status_t _png_writer(void *closure, const unsigned char *data,
 
 gboolean dt_bridge_render_png(const char *path, int imgid_in, int width, int height,
                               void *stack_jsonarray, gboolean disable_tone_mappers,
-                              int history_end, uint8_t **png_out, size_t *png_len,
-                              char **err)
+                              int history_end, gboolean commit,
+                              uint8_t **png_out, size_t *png_len, char **err)
 {
   cairo_surface_t *surf = _render_surface(path, imgid_in, width, height,
                                           (JsonArray *)stack_jsonarray,
                                           disable_tone_mappers,
-                                          history_end, err);
+                                          history_end, commit, err);
   gboolean ok = FALSE;
   if(surf)
   {
@@ -1381,7 +1752,8 @@ char *dt_bridge_image_stats_json(const char *path, int imgid_in, int width, int 
                                           unsized ? 512 : width,
                                           unsized ? 512 : height,
                                           (JsonArray *)stack_jsonarray,
-                                          disable_tone_mappers, history_end, err);
+                                          disable_tone_mappers, history_end,
+                                          FALSE, err);
   if(!surf) return NULL;
 
   cairo_surface_flush(surf);
@@ -1671,7 +2043,10 @@ char *dt_bridge_list_images_json(int limit, const char *folder, int rating,
   if(folder && *folder)     g_string_append(q, " AND f.folder LIKE ?1 ESCAPE '\\'");
   if(film_roll > 0)         g_string_append(q, " AND f.id = ?4");
   if(rating >= 0)           g_string_append(q, " AND (i.flags & 7) >= ?2");
+  // as in darktable's own rating filter (collection.c:2330), the stars a
+  // rejected image still holds do not make it a well rated one
   if(rejected_only)         g_string_append(q, " AND (i.flags & 8) != 0");
+  else if(rating >= 0)      g_string_append(q, " AND (i.flags & 8) = 0");
   if(color && *color)
     g_string_append(q, " AND EXISTS (SELECT 1 FROM main.color_labels c"
                        "              WHERE c.imgid = i.id AND c.color = ?3)");
@@ -1764,7 +2139,8 @@ char *dt_bridge_get_history_json(int imgid, char **err)
 
   sqlite3 *db = dt_database_get(darktable.db);
   sqlite3_stmt *st = NULL;
-  const char *q = "SELECT num, operation, op_params, module, enabled, multi_priority, multi_name"
+  const char *q = "SELECT num, operation, op_params, module, enabled, multi_priority, multi_name,"
+                  "       num < (SELECT history_end FROM main.images WHERE id = ?1)"
                   " FROM main.history WHERE imgid = ?1 ORDER BY num";
   if(!db || sqlite3_prepare_v2(db, q, -1, &st, NULL) != SQLITE_OK)
   {
@@ -1799,6 +2175,10 @@ char *dt_bridge_get_history_json(int imgid, char **err)
     json_builder_add_int_value(b, version);
     json_builder_set_member_name(b, "enabled");
     json_builder_add_boolean_value(b, enabled != 0);
+    // entries past the end stay stored after going back in the darkroom's
+    // history list, but no longer have an effect
+    json_builder_set_member_name(b, "active");
+    json_builder_add_boolean_value(b, sqlite3_column_int(st, 7) != 0);
     json_builder_set_member_name(b, "iop_order");
     json_builder_add_int_value(b, dt_ioppr_get_iop_order(order_list, op ? op : "", mp));
     json_builder_set_member_name(b, "multi_priority");
@@ -1811,13 +2191,13 @@ char *dt_bridge_get_history_json(int imgid, char **err)
 
     // decode fields when the stored blob matches the module's current layout
     dt_iop_module_so_t *so = op ? dt_iop_get_module_so(op) : NULL;
-    if(so && so->have_introspection && so->get_introspection && so->get_p)
+    if(so && so->have_introspection && so->get_introspection)
     {
       dt_introspection_t *intro = so->get_introspection();
       if(blob && (size_t)blen == intro->size && version == intro->params_version)
       {
         json_builder_set_member_name(b, "fields");
-        _write_fields_object(so, blob, b);
+        _add_value(b, intro->field, blob);
       }
     }
     json_builder_end_object(b);
@@ -2275,6 +2655,14 @@ gboolean dt_bridge_save_style(const char *name, const char *description,
     _seterr(err, "server is --read-only: cannot save a style");
     return FALSE;
   }
+  // the style would be gone with the server, while the .dtstyle that
+  // dt_styles_create_from_image() leaves in the user's configuration stays
+  if(_adhoc)
+  {
+    _seterr(err, "save_style: this server has no library to keep a style in;"
+                 " start it with --core --configdir <dir>");
+    return FALSE;
+  }
 
   if(!name)
   {
@@ -2366,8 +2754,15 @@ static int _conflict_action(void)
   return dt_conf_get_int("plugins/imageio/storage/disk/overwrite");
 }
 
+static gboolean _name_in_use(const char *file)
+{
+  return g_file_test(file, G_FILE_TEST_EXISTS)
+      || g_file_test(file, G_FILE_TEST_IS_SYMLINK);
+}
+
 // apply plugins/imageio/storage/disk/overwrite, default a free "_01" name
-// rather than clobber (disk.c:451). NULL means no name: *skipped separates the
+// rather than clobber (disk.c:451). a symlink is never written through, not even
+// a dangling one: it can lead anywhere. NULL means no name: *skipped separates the
 // policy leaving a file alone from every candidate being taken. the policy is
 // about files on disk before the export, so a target `claimed` by this same
 // call is never overwritten or skipped, or the batch would lose an image
@@ -2376,11 +2771,12 @@ static gchar *_resolve_conflict(const char *file, const int action,
 {
   *skipped = FALSE;
   const gboolean taken = claimed && g_hash_table_contains(claimed, file);
-  if(!taken && !g_file_test(file, G_FILE_TEST_EXISTS)) return g_strdup(file);
+  if(!taken && !_name_in_use(file)) return g_strdup(file);
 
   if(!taken)
   {
-    if(action == 1 || action == 2) return g_strdup(file);   // overwrite
+    if((action == 1 || action == 2) && !g_file_test(file, G_FILE_TEST_IS_SYMLINK))
+      return g_strdup(file);                                // overwrite
     if(action == 3) { *skipped = TRUE; return NULL; }       // skip
   }
 
@@ -2399,7 +2795,7 @@ static gchar *_resolve_conflict(const char *file, const int action,
     g_free(out);
     out = *ext ? g_strdup_printf("%s_%.2d.%s", stem, seq, ext)
                : g_strdup_printf("%s_%.2d", stem, seq);
-    if(!g_file_test(out, G_FILE_TEST_EXISTS)
+    if(!_name_in_use(out)
        && !(claimed && g_hash_table_contains(claimed, out)))
     {
       free_name = TRUE;
@@ -2414,21 +2810,47 @@ static gchar *_resolve_conflict(const char *file, const int action,
   return out;
 }
 
+// do the two names lead to one file? the inode also sees through hard links and
+// a file system that ignores case; Windows reports none
+static gboolean _same_file(const char *a, const char *b)
+{
+  GStatBuf sa, sb;
+  return !g_stat(a, &sa) && !g_stat(b, &sb)
+      && sa.st_ino != 0 && sa.st_ino == sb.st_ino && sa.st_dev == sb.st_dev;
+}
+
+// is this file an original: the source of the image being exported, or of any
+// other image in the library?
+static gboolean _is_original(const char *file, dt_imgid_t imgid)
+{
+  char source[PATH_MAX] = { 0 };
+  gboolean from_cache = FALSE;
+  dt_image_full_path(imgid, source, sizeof(source), &from_cache);
+  if(_same_file(file, source)) return TRUE;
+
+  gchar *norm = _canonical_path(file);
+  const gboolean found =
+    dt_is_valid_imgid(dt_image_get_id_full_path(norm ? norm : file));
+  g_free(norm);
+  return found;
+}
+
 // the single decision about where one exported image goes:
-//   out_path  the caller named the file, used exactly as given
+//   out_path  the caller named the file
 //   out_dir   <out_dir>/<source basename>.<ext>
 //   neither   darktable's configured pattern
-// the conflict policy applies only to a name we chose, never the caller's.
-// *skipped is the path it left alone, NULL otherwise (caller frees)
+// the conflict policy applies to all three, except that a file the caller named is
+// never overwritten. *skipped is the path it left alone, NULL otherwise (caller
+// frees)
 static gchar *_export_target(dt_imgid_t imgid, int seq, const char *out_path,
                              const char *out_dir, const char *ext,
                              GHashTable *claimed, gchar **skipped, char **err)
 {
   *skipped = NULL;
-  if(out_path && *out_path) return g_strdup(out_path);
-
   gchar *candidate = NULL;
-  if(out_dir && *out_dir)
+  if(out_path && *out_path)
+    candidate = g_strdup(out_path);
+  else if(out_dir && *out_dir)
   {
     char full[PATH_MAX] = { 0 };
     gboolean from_cache = FALSE;
@@ -2449,8 +2871,15 @@ static gchar *_export_target(dt_imgid_t imgid, int seq, const char *out_path,
     _seterr(err, "export_images: could not work out a target for image %d", imgid);
     return NULL;
   }
+  // overwriting is only ever for an earlier export. a name from the caller can be
+  // any file of the user's, an original is never replaced, and a read-only server
+  // replaces nothing: they all take a free name instead
+  int action = _conflict_action();
+  if((action == 1 || action == 2)
+     && ((out_path && *out_path) || _read_only || _is_original(candidate, imgid)))
+    action = 0;
   gboolean skip = FALSE;
-  gchar *final = _resolve_conflict(candidate, _conflict_action(), claimed, &skip);
+  gchar *final = _resolve_conflict(candidate, action, claimed, &skip);
   if(skip)
     *skipped = g_strdup(candidate);
   else if(!final)
@@ -2526,6 +2955,20 @@ static gboolean _write_export(dt_imgid_t imgid, const char *filename,
   const dt_iop_color_intent_t icc_intent =
     dt_conf_get_int("plugins/lighttable/export/iccintent");
 
+  // likewise which metadata may leave the library; without it everything in the
+  // source file goes along, a location the user had turned off included
+  gchar *md_conf = dt_lib_export_metadata_get_conf();
+  dt_export_metadata_t metadata = { 0, dt_util_str_to_glist("\1", md_conf) };
+  g_free(md_conf);
+  if(metadata.list)
+  {
+    // the flags lead the list, in hex, darktable's defaults when none are set
+    // (metadata_export.c:39); the rest are the formulas
+    metadata.flags = strtol(metadata.list->data, NULL, 16);
+    g_free(metadata.list->data);
+    metadata.list = g_list_delete_link(metadata.list, metadata.list);
+  }
+
   // NB: returns FALSE on success
   const gboolean failed = dt_imageio_export_with_flags(
       imgid, filename, fmt, fdata,
@@ -2533,12 +2976,22 @@ static gboolean _write_export(dt_imgid_t imgid, const char *filename,
       FALSE /*is_scaling*/, 1.0, FALSE /*thumbnail*/, NULL /*filter*/,
       TRUE /*copy_metadata*/, FALSE /*export_masks*/,
       icc_type, icc_filename, icc_intent, NULL, NULL,
-      1, 1, NULL /*metadata*/, history_end);
+      1, 1, &metadata, history_end);
 
+  g_list_free_full(metadata.list, g_free);
   g_free(icc_filename);
   fmt->free_params(fmt, fdata);
   if(failed) _seterr(err, "export_images: could not write '%s'", filename);
   return !failed;
+}
+
+// darktable knows some formats by another name than their common abbreviation
+static const char *_format_alias(const char *name)
+{
+  if(!g_ascii_strcasecmp(name, "jpg")) return "jpeg";
+  if(!g_ascii_strcasecmp(name, "tif")) return "tiff";
+  if(!g_ascii_strcasecmp(name, "jp2")) return "j2k";
+  return name;
 }
 
 // pick the format module: an explicit name, else the extension the caller put
@@ -2559,10 +3012,7 @@ static dt_imageio_module_format_t *_pick_format(const char *format_name,
     want = (conf && *conf) ? conf : "jpeg";
   }
 
-  // darktable knows jpeg by that name, not by the common abbreviation
-  if(!g_strcmp0(want, "jpg")) want = "jpeg";
-  if(!g_strcmp0(want, "tif")) want = "tiff";
-
+  want = _format_alias(want);
   dt_imageio_module_format_t *fmt = dt_imageio_get_format_by_name(want);
   if(!fmt) _seterr(err, "export_images: unknown format '%s'", want);
   g_free(guess);
@@ -2614,6 +3064,21 @@ gboolean dt_bridge_export_images(const char *in_path, int imgid_in,
   gchar *ext = g_strdup(probe ? fmt->extension(probe) : "png");
   if(probe) fmt->free_params(fmt, probe);
 
+  // a file named .png that holds a jpeg is of use to nobody
+  gchar *base = out_path ? g_path_get_basename(out_path) : NULL;
+  const char *dot = base ? strrchr(base, '.') : NULL;
+  if(dot && *ext && g_ascii_strcasecmp(dot + 1, ext)
+     && g_ascii_strcasecmp(_format_alias(dot + 1), fmt->plugin_name))
+  {
+    _seterr(err, "export_images: '%s' does not end in .%s, but the format is '%s';"
+                 " leave out 'format' to go by the extension", out_path, ext,
+            fmt->plugin_name);
+    g_free(base);
+    g_free(ext);
+    return FALSE;
+  }
+  g_free(base);
+
   // resolve the input up front so a path-addressed image has a real imgid
   // before its target is worked out: it then lands where an imgid-addressed
   // one would, rather than somewhere of its own
@@ -2657,7 +3122,7 @@ gboolean dt_bridge_export_images(const char *in_path, int imgid_in,
     // as in _render_surface(): --read-only must not develop an image on its way
     // out to a JPEG
     dt_mcp_pristine_t pr;
-    _pristine_hold(sc.active ? NO_IMGID : id, &pr);
+    _pristine_hold(id, _read_only && !sc.active, &pr);
     all_ok = _write_export(id, target, fmt, quality, width, height, history_end,
                            upscale, high_quality, err);
     _pristine_release(&pr);
