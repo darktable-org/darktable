@@ -1195,6 +1195,16 @@ size_t dt_util_strcase_extension_offset(const char *filename,
     : fn_len;
 }
 
+// ("name.JPG", "jpg", 1) -> "name_01.JPG", ("name.png", "jpg", 1) -> "name.png_01"
+gchar *dt_util_filename_add_sequence(const char *filename,
+                                     const char *ext,
+                                     const int seq)
+{
+  // the text before ".ext", then "_NN", then ".ext" copied from filename
+  const size_t offset = dt_util_strcase_extension_offset(filename, ext);
+  return g_strdup_printf("%.*s_%.2d%s", (int)offset, filename, seq, filename + offset);
+}
+
 GList *dt_read_file_pattern(const char *dir_path,
                             const char *pattern_str)
 {

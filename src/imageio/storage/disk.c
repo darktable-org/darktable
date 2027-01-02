@@ -473,13 +473,13 @@ int store(dt_imageio_module_storage_t *self,
       }
       g_free(output_dir);
 
-      // don't append ".ext" again if the pattern already ends with it
-      // (any case); c marks where unique-filename suffixes insert
+      // don't append ".ext" again if the pattern already ends with it (any case)
       const char *ext = d->vp->export_extension;
-      char *c = filename + dt_util_strcase_extension_offset(filename, ext);
-      size_t filename_free_space = sizeof(filename) - (c - filename);
       if(!dt_util_strcase_ends_with_extension(filename, ext))
-        snprintf(c, filename_free_space, ".%s", ext);
+      {
+        const size_t len = strlen(filename);
+        snprintf(filename + len, sizeof(filename) - len, ".%s", ext);
+      }
 
       // conflict handling option: unique filename is generated if the
       // file already exists
@@ -487,12 +487,18 @@ int store(dt_imageio_module_storage_t *self,
       {
         int seq = 1;
 
-        // increase filename suffix until a filename is generated that is unique
+        // increase filename suffix until a filename is generated that is
+        // unique. the suffix goes before the extension as the pattern
+        // spelled it
+        gchar *base = g_strdup(filename);
         while(g_file_test(filename, G_FILE_TEST_EXISTS))
         {
-          snprintf(c, filename_free_space, "_%.2d.%s", seq, ext);
+          gchar *candidate = dt_util_filename_add_sequence(base, ext, seq);
+          g_strlcpy(filename, candidate, sizeof(filename));
+          g_free(candidate);
           seq++;
         }
+        g_free(base);
       }
       // conflict handling option: skip
       else if(d->onsave_action == DT_EXPORT_ONCONFLICT_SKIP)

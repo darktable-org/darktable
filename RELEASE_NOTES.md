@@ -73,7 +73,11 @@ changes (where available).
 
 ## Bug Fixes
 
-- N/A
+- Fixed export with "create unique filename" losing the case of the
+  file extension when the filename pattern applies case modifiers to
+  `$(EXPORT.EXTENSION)`: exporting `IMG_1234.CR3` twice with
+  `$(FILE.NAME).$(EXPORT.EXTENSION^^)` gave `IMG_1234.JPG` and then
+  `IMG_1234_01.jpg` instead of `IMG_1234_01.JPG`.
 
 ## Lua
 

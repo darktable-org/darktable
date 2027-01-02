@@ -1,6 +1,7 @@
 add_subdirectory(catalog)
 add_subdirectory(common)
 add_subdirectory(hdr)
+add_subdirectory(imageio)
 add_subdirectory(iop)
 add_subdirectory(masks)
 add_subdirectory(util)
